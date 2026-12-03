@@ -1,0 +1,22 @@
+{
+  "name": "@webinfo-net/convex",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Convex backend for WEB INFO-NET — schema, queries and mutations.",
+  "main": "./schema.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "clean": "node -e \"require('node:fs').rmSync('convex/_generated',{recursive:true,force:true})\""
+  },
+  "dependencies": {
+    "@webinfo-net/business-logic": "workspace:*",
+    "@webinfo-net/shared": "workspace:*",
+    "@webinfo-net/validation": "workspace:*",
+    "convex": "1.51.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

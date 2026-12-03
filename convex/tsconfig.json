@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "@webinfo-net/shared": ["../packages/shared/src/index.ts"],
+      "@webinfo-net/validation": ["../packages/validation/src/index.ts"],
+      "@webinfo-net/business-logic": ["../packages/business-logic/src/index.ts"]
+    }
+  },
+  "include": ["**/*.ts", ".convex/**/*"],
+  "exclude": ["node_modules", "convex/_generated"]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "webinfo-net",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WEB INFO-NET — Ugandan real estate marketplace and multi-agency property management SaaS.",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "pnpm --filter @webinfo-net/web dev",
+    "dev:mobile": "pnpm --filter @webinfo-net/mobile dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint -- --fix",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
+    "clean": "turbo run clean",
+    "convex:dev": "pnpm --filter @webinfo-net/web convex dev",
+    "convex:deploy": "pnpm --filter @webinfo-net/web convex deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "16.5.0",
+    "prettier": "3.10.1",
+    "turbo": "2.11.13",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

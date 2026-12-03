@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "WEB INFO-NET",
+    "slug": "webinfo-net",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "webinfonet",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.webinfonet.mobile"
+    },
+    "android": {
+      "package": "com.webinfonet.mobile",
+      "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#0f766e"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      }
+    }
+  }
+}
