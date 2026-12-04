@@ -75,8 +75,8 @@ needed to produce native binaries.
 # 1. Install dependencies (from the repository root)
 pnpm install
 
-# 2. Create the Convex backend — this writes convex/.env.local
-pnpm --filter @webinfo-net/web convex dev
+# 2. Create the Convex backend — this writes .env.local in the repository root
+pnpm convex:dev
 
 # 3. Point the clients at the deployment
 #    copy apps/web/.env.local.example  → apps/web/.env.local
@@ -92,18 +92,21 @@ pnpm dev:mobile       # scan the QR code with Expo Go
 
 ### Everyday commands
 
-| Command             | What it does                                      |
-| ------------------- | ------------------------------------------------- |
-| `pnpm dev`          | Runs every dev task through Turborepo             |
-| `pnpm dev:web`      | Next.js dev server on port 3000                   |
-| `pnpm dev:mobile`   | Expo dev server                                   |
-| `pnpm build`        | Builds all packages, then the web and mobile apps |
-| `pnpm lint`         | ESLint across every workspace                     |
-| `pnpm typecheck`    | TypeScript across every workspace                 |
-| `pnpm test`         | The backend test suite                            |
-| `pnpm format`       | Prettier write                                    |
-| `pnpm format:check` | Prettier check (used in CI)                       |
-| `pnpm clean`        | Removes build output                              |
+| Command              | What it does                                           |
+| -------------------- | ------------------------------------------------------ |
+| `pnpm dev`           | Runs every dev task through Turborepo                  |
+| `pnpm dev:web`       | Next.js dev server on port 3000                        |
+| `pnpm dev:mobile`    | Expo dev server                                        |
+| `pnpm build`         | Builds all packages, then the web and mobile apps      |
+| `pnpm lint`          | ESLint across every workspace                          |
+| `pnpm typecheck`     | TypeScript across every workspace                      |
+| `pnpm test`          | The backend test suite                                 |
+| `pnpm format`        | Prettier write                                         |
+| `pnpm format:check`  | Prettier check (used in CI)                            |
+| `pnpm clean`         | Removes build output                                   |
+| `pnpm convex:dev`    | Pushes the backend to the Convex dev deployment        |
+| `pnpm convex:deploy` | Pushes the backend to the Convex production deployment |
+| `pnpm seed:convex`   | Writes the demo marketplace into a deployment          |
 
 ### Tests
 
@@ -148,6 +151,7 @@ placeholder — the project ships no credentials.
 | `EXPO_PUBLIC_APP_NAME`   | Mobile  | no       | Display name in the app shell                        |
 | `CONVEX_DEPLOYMENT`      | Backend | yes      | Convex deployment name                               |
 | `CONVEX_DEPLOYMENT_KEY`  | Backend | yes      | Convex admin key — **secret**                        |
+| `SEED_TOKEN`             | Backend | no       | Unlocks the seed mutation — **secret**               |
 
 Anything prefixed `NEXT_PUBLIC_` or `EXPO_PUBLIC_` is compiled into the client
 bundle. Only ever put public values in those.
@@ -229,9 +233,16 @@ More detail: [docs/design-system.md](./docs/design-system.md).
 
 The foundation is complete and verified: dependencies install, every workspace
 typechecks and lints, and the web and mobile apps build. The Convex backend
-contains a complete schema and working queries and mutations, but it has **not
-been deployed** — that needs your Convex account, so no credentials are
-committed here.
+contains a complete schema and working queries and mutations, and it is
+**deployed** to the `beinomugisha-innocent/mvp` project — the production
+deployment is `https://necessary-panther-721.convex.cloud` and the dev
+deployment is `https://calm-kangaroo-973.convex.cloud`. No credentials are
+committed here: the deployment name lives in the git-ignored `.env.local` that
+`pnpm convex:dev` writes.
+
+The database is seeded with the demo marketplace — 6 agencies, 10 agents and 24
+published listings — through `pnpm seed:convex`. Re-run it with `--replace` to
+write the fixtures again from scratch.
 
 Application features beyond the foundation (authentication screens, live
 listings, payments) are the next stage. See

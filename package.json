@@ -23,8 +23,13 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
     "clean": "turbo run clean",
-    "convex:dev": "pnpm --filter @webinfo-net/web convex dev",
-    "convex:deploy": "pnpm --filter @webinfo-net/web convex deploy"
+    "convex:dev": "convex dev",
+    "convex:deploy": "convex deploy",
+    "convex:codegen": "convex codegen",
+    "seed:convex": "node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/seed-convex.ts"
+  },
+  "dependencies": {
+    "convex": "1.51.0"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
