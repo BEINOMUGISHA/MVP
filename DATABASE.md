@@ -465,6 +465,37 @@ lease is active, and `property:publish` permission is required for the change.
 
 ---
 
+## Seeding
+
+The public site ships with development fixtures
+([`apps/web/src/lib/data/sample-data.ts`](./apps/web/src/lib/data/sample-data.ts))
+so it can be built and reviewed before a backend exists. The same fixtures are
+written into a real deployment by:
+
+```bash
+SEED_TOKEN=<token> pnpm seed:convex           # writes the fixtures
+SEED_TOKEN=<token> pnpm seed:convex --replace # rewrites them from scratch
+```
+
+The write goes through the `seed:seedDemoData` mutation in
+[`convex/seed.ts`](./convex/seed.ts), which creates 6 agencies, 10 agent
+accounts with their profiles, 24 published listings and their gallery media.
+
+The mutation is closed to the public. It refuses to run unless the deployment
+carries a `SEED_TOKEN` environment variable that matches the one the caller
+sends, so a stranger cannot write agency-owner accounts into the database. Set
+it with:
+
+```bash
+npx convex env set SEED_TOKEN <token>            # dev deployment
+npx convex env set SEED_TOKEN <token> --prod     # production deployment
+```
+
+Re-running without `--replace` is refused once the database holds agencies,
+so an accidental second run cannot duplicate the demo data.
+
+---
+
 ## Planned changes
 
 These are not implemented yet — they are listed so the data model can evolve
