@@ -1,47 +1,220 @@
-import { Building2, Menu } from 'lucide-react';
+'use client';
+
+import { LifeBuoy, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import * as React from 'react';
 
+import { Logo } from '@/components/brand/logo';
+import { PRIMARY_NAV, SECONDARY_NAV } from '@/components/layout/nav-config';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
-const NAVIGATION = [
-  { label: 'Buy', href: '/listings?transactionType=sale' },
-  { label: 'Rent', href: '/listings?transactionType=rent' },
-  { label: 'Agencies', href: '/agencies' },
-  { label: 'Manage', href: '/dashboard' },
-];
-
+/**
+ * Site header — the public, marketing shell.
+ *
+ * The header is deliberately light: a translucent emerald-tinted surface,
+ * a hairline border, and generous horizontal padding. The wordmark carries
+ * the brand, so nothing else competes with it.
+ *
+ * On phones the navigation collapses into a slide-over panel that slides
+ * from the right, which is the expected gesture for the region.
+ *
+ * The header steps aside inside the agency workspace, which brings its own
+ * sidebar and top bar.
+ */
 export function SiteHeader() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = React.useState(false);
+  const [menuPath, setMenuPath] = React.useState(pathname);
+
+  // A route change closes the panel, including a back-navigation.
+  //
+  // This is the documented way to reset state when a value it depends on
+  // changes: adjust the state during render rather than in an effect, so
+  // React re-renders once instead of committing twice.
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
+
+  React.useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
+  if (pathname.startsWith('/dashboard')) {
+    return null;
+  }
+
+  /** Is this the page the visitor is on? */
+  const isCurrent = (href: string) => {
+    const [path, query] = href.split('?');
+    if (path !== pathname) return false;
+    // A filtered link is only "current" when the filter matches.
+    if (!query) return pathname === path;
+    return false;
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Building2 className="h-6 w-6 text-primary" aria-hidden />
-          <span className="tracking-tight">WEB INFO-NET</span>
-        </Link>
+    <>
+      <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-surface-canvas/85 backdrop-blur-md">
+        <div className="container-page flex h-[4.5rem] items-center justify-between gap-4">
+          <Link
+            href="/"
+            aria-label="WEB INFO-NET home"
+            className="rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+          >
+            <Logo size="sm" />
+          </Link>
 
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Main">
-          {NAVIGATION.map((item) => (
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {PRIMARY_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                className={cn(
+                  'rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30',
+                  isCurrent(item.href)
+                    ? 'bg-emerald-50 text-emerald-900'
+                    : 'text-ink-600 hover:bg-emerald-50 hover:text-emerald-900',
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="flex items-center gap-2">
             <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              href="/support"
+              className="hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30 md:inline-flex"
             >
-              {item.label}
+              <LifeBuoy className="size-4" aria-hidden />
+              Support
             </Link>
-          ))}
-        </nav>
 
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-            Sign in
-          </Button>
-          <Button size="sm">Get started</Button>
-          <Button variant="ghost" size="icon" className="md:hidden">
-            <Menu className="h-5 w-5" aria-hidden />
-            <span className="sr-only">Open menu</span>
-          </Button>
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
+              <Link href="/login">Sign in</Link>
+            </Button>
+
+            <Button variant="primary" size="sm" className="hidden sm:inline-flex" asChild>
+              <Link href="/register?intent=agency">List a property</Link>
+            </Button>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={menuOpen}
+              className={cn(
+                'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-700',
+                'transition-colors hover:bg-ink-50 lg:hidden',
+                'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30',
+              )}
+            >
+              <Menu className="size-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Slide-over navigation for phones and tablets. */}
+      <div
+        className={cn(
+          'fixed inset-0 z-50 lg:hidden',
+          menuOpen ? 'pointer-events-auto' : 'pointer-events-none',
+        )}
+        aria-hidden={!menuOpen}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close menu"
+          onClick={() => setMenuOpen(false)}
+          className={cn(
+            'absolute inset-0 bg-emerald-950/45 backdrop-blur-[2px] transition-opacity duration-200',
+            menuOpen ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+        <div
+          className={cn(
+            'absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-white shadow-xl',
+            'transition-transform duration-300 ease-standard',
+            menuOpen ? 'translate-x-0' : 'translate-x-full',
+          )}
+        >
+          <div className="flex h-[4.5rem] items-center justify-between border-b border-ink-100 px-5">
+            <Logo size="sm" />
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close menu"
+              className="flex size-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+
+          <nav aria-label="Mobile" className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
+            {PRIMARY_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+              >
+                {item.label}
+              </Link>
+            ))}
+
+            <Separator className="my-3" />
+
+            {SECONDARY_NAV.filter((item) => item.href !== '/about').map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMenuOpen(false)}
+                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+              >
+                {item.label}
+              </Link>
+            ))}
+
+            <Separator className="my-3" />
+
+            <Link
+              href="/login"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+            >
+              Sign in
+            </Link>
+          </nav>
+
+          <div className="space-y-3 border-t border-ink-100 p-4">
+            <Button variant="primary" size="lg" className="w-full" asChild>
+              <Link href="/register">Create an account</Link>
+            </Button>
+            <Button variant="outline" size="lg" className="w-full" asChild>
+              <Link href="/register?intent=agency">List a property</Link>
+            </Button>
+            <p className="flex items-center justify-center gap-1.5 pt-1 text-[12px] text-ink-500">
+              <Phone className="size-3.5" aria-hidden />
+              +256 772 184 500
+            </p>
+          </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }

@@ -7,9 +7,11 @@ import { mutation, query } from './lib/types';
 
 /** The signed-in user's own profile. */
 export const me = query({
-  args: {},
-  handler: async (ctx) => {
-    const user = await requireUser(ctx);
+  args: {
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
     const { passwordHash: _passwordHash, ...safeUser } = user;
     return safeUser;
   },
@@ -17,9 +19,11 @@ export const me = query({
 
 /** The agencies the signed-in user belongs to. */
 export const myAgencies = query({
-  args: {},
-  handler: async (ctx) => {
-    const user = await requireUser(ctx);
+  args: {
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
 
     const profiles = await ctx.db
       .query('agentProfiles')
@@ -34,9 +38,12 @@ export const myAgencies = query({
 
 /** Update the signed-in user's profile. */
 export const updateProfile = mutation({
-  args: { input: v.any() },
+  args: {
+    token: v.optional(v.string()),
+    input: v.any(),
+  },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireUser(ctx, args.token);
     const input = updateProfileSchema.parse(args.input);
 
     const patch: Record<string, unknown> = { updatedAt: now() };

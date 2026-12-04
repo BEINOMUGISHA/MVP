@@ -67,11 +67,16 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   'platform-admin': PERMISSIONS,
 };
 
-/** Permissions granted by an agency membership. */
+/**
+ * Permissions granted by an agency membership.
+ *
+ * Membership alone does not grant `property:publish` or `property:delete`:
+ * publishing is a moderation step and deleting is irreversible, so both are
+ * held by a role or by the `canManageListings` flag on the membership.
+ */
 const MEMBERSHIP_PERMISSIONS: readonly Permission[] = [
   'property:create',
   'property:update',
-  'property:publish',
   'inquiry:respond',
   'maintenance:manage',
   'tenant:manage',
@@ -146,4 +151,41 @@ export function can(context: AccessContext, permission: Permission, agencyId?: s
 export function isSameAgency(context: AccessContext, agencyId: string): boolean {
   if (context.role === 'platform-admin') return true;
   return context.agencyProfile?.agencyId === agencyId;
+}
+
+/**
+ * The listing attributes the "may I manage this?" decision depends on.
+ */
+export interface ManagedListing {
+  agencyId: string;
+  /** The agent who created the listing. */
+  agentId: string;
+}
+
+/**
+ * Whether the caller may manage one specific listing.
+ *
+ * Holding `property:update` inside an agency is not enough on its own: an
+ * ordinary agent manages the listings they created, while an agency owner, an
+ * agency admin or an agent flagged as `canManageListings` manages the whole
+ * agency portfolio. Without this rule any agent could edit a colleague's
+ * listing just because they share an agency.
+ */
+export function canManageProperty(
+  context: AccessContext,
+  listing: ManagedListing,
+  userId: string,
+  permission: Permission,
+): boolean {
+  if (!can(context, permission, listing.agencyId)) return false;
+  if (context.role === 'platform-admin') return true;
+
+  const profile = context.agencyProfile;
+  if (!profile) return false;
+
+  // These roles cover the agency portfolio, not just the agent's own listings.
+  if (profile.canManageListings) return true;
+  if (profile.roles.includes('agency-owner') || profile.roles.includes('agency-admin')) return true;
+
+  return listing.agentId === userId;
 }

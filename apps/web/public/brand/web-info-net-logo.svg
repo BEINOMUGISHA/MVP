@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 64" width="300" height="64" role="img" aria-label="WEB INFO-NET — Property Agency and Management">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#164634"/>
+      <stop offset="52%" stop-color="#123B31"/>
+      <stop offset="100%" stop-color="#08221C"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="8" width="48" height="48" rx="12" fill="url(#tile)"/>
+  <path d="M11.25 21.75 24 12l12.75 9.75" fill="none" stroke="#D6A84F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.8 28.3 19.35 39.3 24 30.3l4.65 9 6.15-11.4" fill="none" stroke="#F4F6F5" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="64" y="31" font-family="Manrope, system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.8" fill="#17231F">WEB<tspan font-weight="600"> INFO-NET</tspan></text>
+  <text x="65" y="46" font-family="Inter, system-ui, sans-serif" font-size="8.4" font-weight="700" letter-spacing="1.7" fill="#64748B">PROPERTY AGENCY &amp; MANAGEMENT</text>
+</svg>

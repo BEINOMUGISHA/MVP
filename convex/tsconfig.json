@@ -11,5 +11,5 @@
     }
   },
   "include": ["**/*.ts", ".convex/**/*"],
-  "exclude": ["node_modules", "convex/_generated"]
+  "exclude": ["node_modules", "convex/_generated", "test"]
 }

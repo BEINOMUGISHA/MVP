@@ -18,6 +18,8 @@
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint -- --fix",
     "typecheck": "turbo run typecheck",
+    "test": "pnpm run test:build && node --experimental-strip-types --import ./tools/register-ts-resolver.mjs --test convex/test/*.test.ts",
+    "test:build": "pnpm --filter @webinfo-net/shared build && pnpm --filter @webinfo-net/validation build && pnpm --filter @webinfo-net/business-logic build",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
     "clean": "turbo run clean",

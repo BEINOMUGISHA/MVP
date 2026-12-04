@@ -5,29 +5,55 @@ import { z } from 'zod';
 
 import {
   AMENITIES,
+  AVAILABILITY_STATUSES,
+  CURRENCIES,
   DISTRICTS,
+  FURNISHING_LEVELS,
   LISTING_STATUSES,
+  NEGOTIABILITY_OPTIONS,
   PAYMENT_PERIODS,
   PROPERTY_TYPES,
   PROPERTY_SORT_OPTIONS,
   TRANSACTION_TYPES,
 } from '@webinfo-net/shared';
 
-import {
-  idSchema,
-  optionalUrlSchema,
-  positiveUgxAmountSchema,
-  shortTextSchema,
-  ugxAmountSchema,
-} from './common.js';
+import { idSchema, positiveUgxAmountSchema, shortTextSchema, ugxAmountSchema } from './common.js';
 
 /** Amenities are stored as a plain string array so the schema stays portable. */
 const amenitySchema = z.enum(AMENITIES);
 
-/** Create a new property listing. */
-const createPropertyFields = {
+/**
+ * The agency's own reference for the property.
+ *
+ * Optional on the way in — the backend issues one when the agency leaves it
+ * blank — but when it is supplied it has to look like a reference the platform
+ * issued.
+ */
+const propertyReferenceSchema = z
+  .string()
+  .trim()
+  .regex(/^WIN-[A-Z]{3}-\d{5}$/, 'Enter a reference in the form WIN-KLA-00421')
+  .optional();
+
+/** The landlord behind the listing. */
+const landlordSchema = z.object({
+  name: shortTextSchema,
+  phone: z.string().trim().min(1, 'Landlord phone number is required').max(30),
+  email: z.email('Enter a valid email address').optional(),
+});
+
+/**
+ * The fields of a listing, without any defaults.
+ *
+ * The creation defaults are applied separately, because an update schema has
+ * to leave a field alone when the client did not send it. Zod's `.partial()`
+ * does not remove a field's default — it still fills the field in — so the two
+ * shapes are built from the same base but applied differently.
+ */
+const propertyFieldSchemas = {
   agencyId: idSchema,
   title: shortTextSchema,
+  reference: propertyReferenceSchema,
   description: z
     .string()
     .trim()
@@ -37,28 +63,48 @@ const createPropertyFields = {
   transactionType: z.enum(TRANSACTION_TYPES),
   price: ugxAmountSchema.optional(),
   rentAmount: positiveUgxAmountSchema.optional(),
+  currency: z.enum(CURRENCIES),
   paymentPeriod: z.enum(PAYMENT_PERIODS).optional(),
-  bedrooms: z.number().int().min(0).max(20).default(0),
-  bathrooms: z.number().int().min(0).max(20).default(0),
+  negotiability: z.enum(NEGOTIABILITY_OPTIONS),
+  bedrooms: z.number().int().min(0).max(20),
+  bathrooms: z.number().int().min(0).max(20),
   sizeSqm: z.number().positive('Size must be greater than zero').max(1_000_000).optional(),
   plotSizeSqm: z.number().positive().max(10_000_000).optional(),
+  parkingSpaces: z.number().int().min(0).max(500),
+  furnishing: z.enum(FURNISHING_LEVELS),
   district: z.enum(DISTRICTS),
+  city: z.string().trim().max(120).optional(),
   area: z.string().trim().max(120).optional(),
   address: z.string().trim().max(300).optional(),
   latitude: z.number().min(-90).max(90).optional(),
   longitude: z.number().min(-180).max(180).optional(),
-  amenities: z.array(amenitySchema).default([]),
-  imageUrls: z.array(z.string().min(1)).max(20, 'A listing can hold at most 20 images').default([]),
-  videoUrl: optionalUrlSchema,
+  availabilityStatus: z.enum(AVAILABILITY_STATUSES),
+  availableFrom: z.number().int().nonnegative().optional(),
+  landlord: landlordSchema.optional(),
+  amenities: z.array(amenitySchema),
+  imageUrls: z.array(z.string().min(1)).max(20, 'A listing can hold at most 20 images'),
+  videoUrls: z.array(z.string().min(1)).max(5, 'A listing can hold at most 5 videos'),
 };
 
 /**
- * The unrefined object schema.
+ * The unrefined creation schema.
  *
- * Kept separate so `updatePropertySchema` can derive from it — calling
- * `.partial()` on a refined schema is not part of the Zod object API.
+ * A new listing starts with sensible values for the fields the agency did
+ * not think about.
  */
-const createPropertyObjectSchema = z.object(createPropertyFields);
+const createPropertyObjectSchema = z.object({
+  ...propertyFieldSchemas,
+  currency: propertyFieldSchemas.currency.default('UGX'),
+  negotiability: propertyFieldSchemas.negotiability.default('negotiable'),
+  bedrooms: propertyFieldSchemas.bedrooms.default(0),
+  bathrooms: propertyFieldSchemas.bathrooms.default(0),
+  parkingSpaces: propertyFieldSchemas.parkingSpaces.default(0),
+  furnishing: propertyFieldSchemas.furnishing.default('unfurnished'),
+  availabilityStatus: propertyFieldSchemas.availabilityStatus.default('available-now'),
+  amenities: propertyFieldSchemas.amenities.default([]),
+  imageUrls: propertyFieldSchemas.imageUrls.default([]),
+  videoUrls: propertyFieldSchemas.videoUrls.default([]),
+});
 
 export const createPropertySchema = createPropertyObjectSchema
   .refine((value) => value.transactionType !== 'sale' || value.price !== undefined, {
@@ -75,12 +121,29 @@ export const createPropertySchema = createPropertyObjectSchema
   .refine((value) => value.transactionType !== 'rent' || value.paymentPeriod !== undefined, {
     message: 'Choose how often rent is collected',
     path: ['paymentPeriod'],
+  })
+  .refine(
+    (value) => value.availabilityStatus !== 'available-from' || value.availableFrom !== undefined,
+    {
+      message: 'Choose the date the property becomes available',
+      path: ['availableFrom'],
+    },
+  )
+  .refine((value) => (value.latitude === undefined) === (value.longitude === undefined), {
+    message: 'Provide both coordinates together, or leave both empty',
+    path: ['latitude'],
   });
 
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;
 
-/** Update an existing listing. */
-export const updatePropertySchema = createPropertyObjectSchema
+/**
+ * Update an existing listing.
+ *
+ * Every field is optional and none of them carries a default, so a field the
+ * client did not send keeps the value it already had.
+ */
+export const updatePropertySchema = z
+  .object(propertyFieldSchemas)
   .partial()
   .extend({ propertyId: idSchema })
   .omit({ agencyId: true });
@@ -96,11 +159,38 @@ export const changeListingStatusSchema = z.object({
 
 export type ChangeListingStatusInput = z.infer<typeof changeListingStatusSchema>;
 
+/**
+ * A geographic viewport, used by the map search.
+ *
+ * The bounds are checked here so a hand-edited URL cannot ask the backend for
+ * the whole world.
+ */
+const mapBoundsSchema = z
+  .object({
+    north: z.number().min(-90).max(90),
+    south: z.number().min(-90).max(90),
+    east: z.number().min(-180).max(180),
+    west: z.number().min(-180).max(180),
+  })
+  .refine((value) => value.north >= value.south, {
+    message: 'The top of the map must be north of the bottom',
+    path: ['north'],
+  })
+  .refine((value) => value.east >= value.west, {
+    message: 'The right of the map must be east of the left',
+    path: ['east'],
+  });
+
+export type MapBoundsInput = z.infer<typeof mapBoundsSchema>;
+
 /** Filters accepted by the property search query. */
 export const searchPropertiesSchema = z.object({
   district: z.enum(DISTRICTS).optional(),
+  city: z.string().trim().max(120).optional(),
   area: z.string().trim().max(120).optional(),
   propertyType: z.enum(PROPERTY_TYPES).optional(),
+  /** Several property types at once. */
+  propertyTypes: z.array(z.enum(PROPERTY_TYPES)).max(PROPERTY_TYPES.length).optional(),
   transactionType: z.enum(TRANSACTION_TYPES).optional(),
   minPrice: ugxAmountSchema.optional(),
   maxPrice: ugxAmountSchema.optional(),
@@ -109,10 +199,19 @@ export const searchPropertiesSchema = z.object({
   bedrooms: z.number().int().min(0).max(20).optional(),
   bathrooms: z.number().int().min(0).max(20).optional(),
   amenities: z.array(amenitySchema).optional(),
+  /** Minimum furnishing level. */
+  furnishing: z.enum(FURNISHING_LEVELS).optional(),
+  /** Only listings whose documents have been verified. */
+  verifiedOnly: z.boolean().optional(),
+  /** Only listings a visitor could move into now. */
+  availableNow: z.boolean().optional(),
+  /** Only listings available from this date onwards. */
+  availableFrom: z.number().int().nonnegative().optional(),
   agencyId: idSchema.optional(),
   agentId: idSchema.optional(),
   isFeatured: z.boolean().optional(),
   search: z.string().trim().max(120).optional(),
+  bounds: mapBoundsSchema.optional(),
   sort: z.enum(PROPERTY_SORT_OPTIONS).default('newest'),
   cursor: z.string().optional(),
   limit: z.number().int().min(1).max(60).default(24),

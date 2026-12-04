@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Responsive check — WEB INFO-NET</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #17231f;
+        background: #f4f6f5;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0 0 16px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        max-width: 900px;
+      }
+      th,
+      td {
+        border: 1px solid #dee5e5;
+        padding: 6px 10px;
+        text-align: left;
+        background: #fff;
+      }
+      th {
+        background: #f7f9f9;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #64748b;
+      }
+      .ok {
+        color: #16a34a;
+        font-weight: 700;
+      }
+      .fail {
+        color: #dc2626;
+        font-weight: 700;
+      }
+      .info {
+        color: #64748b;
+      }
+      iframe {
+        position: fixed;
+        left: -10000px;
+        border: 0;
+      }
+      #summary {
+        margin: 16px 0;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Internal QA harness.
+
+      Loads each route in a same-origin iframe at a range of viewport widths
+      and reports any horizontal overflow — the single most common responsive
+      defect. Open /__qa/responsive-check.html with the dev server running.
+
+      Remove this file before the public launch.
+    -->
+    <h1>Responsive check — WEB INFO-NET</h1>
+    <div id="summary">Running…</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Route</th>
+          <th>Width</th>
+          <th>Result</th>
+          <th>Scroll width</th>
+          <th>Widest element</th>
+          <th>Inner width</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+      const ROUTES = [
+        '/',
+        '/design-system',
+        '/design-system?only=cards',
+        '/design-system?only=forms',
+        '/dashboard',
+      ];
+      const WIDTHS = [360, 390, 480, 640, 768, 834, 1024, 1280, 1440];
+      const HEIGHT = 900;
+
+      const rows = document.getElementById('rows');
+      const summary = document.getElementById('summary');
+
+      function measure(route, width) {
+        return new Promise((resolve) => {
+          const frame = document.createElement('iframe');
+          frame.style.width = width + 'px';
+          frame.style.height = HEIGHT + 'px';
+          frame.src = route;
+
+          const finish = (result) => {
+            frame.remove();
+            resolve(result);
+          };
+
+          frame.onload = () => {
+            const doc = frame.contentDocument;
+            const win = frame.contentWindow;
+            if (!doc || !win) {
+              finish({ route, width, ok: false, detail: 'no document' });
+              return;
+            }
+
+            const root = doc.documentElement;
+            const scrollWidth = Math.max(root.scrollWidth, doc.body ? doc.body.scrollWidth : 0);
+            const clientWidth = root.clientWidth;
+            const overflow = scrollWidth - clientWidth;
+
+            // Find the widest offending element, so the report is actionable.
+            let widest = null;
+            let widestWidth = 0;
+            const elements = doc.querySelectorAll('body *');
+            for (const element of elements) {
+              const rect = element.getBoundingClientRect();
+              if (rect.width > widestWidth) {
+                widestWidth = rect.width;
+                widest = element;
+              }
+            }
+
+            const label = widest
+              ? widest.tagName.toLowerCase() +
+                (widest.className && typeof widest.className === 'string'
+                  ? '.' + widest.className.split(' ').filter(Boolean).slice(0, 3).join('.')
+                  : '')
+              : '—';
+
+            finish({
+              route,
+              width,
+              ok: overflow <= 1,
+              detail: overflow > 1 ? label : 'none',
+              scrollWidth,
+              clientWidth,
+              widestWidth: Math.round(widestWidth),
+              innerWidth: win.innerWidth,
+            });
+          };
+
+          frame.onerror = () => finish({ route, width, ok: false, detail: 'load error' });
+
+          document.body.appendChild(frame);
+          setTimeout(() => finish({ route, width, ok: false, detail: 'timeout' }), 30000);
+        });
+      }
+
+      (async () => {
+        const results = [];
+        for (const route of ROUTES) {
+          for (const width of WIDTHS) {
+            results.push(await measure(route, width));
+            paint(results);
+          }
+        }
+        const failures = results.filter((result) => !result.ok);
+        summary.textContent = failures.length
+          ? failures.length + ' of ' + results.length + ' checks FAILED'
+          : 'All ' + results.length + ' checks passed';
+        summary.className = failures.length ? 'fail' : 'ok';
+      })();
+
+      function paint(results) {
+        rows.innerHTML = results
+          .map((result) => {
+            const ok = result.ok;
+            return (
+              '<tr>' +
+              '<td>' + result.route + '</td>' +
+              '<td>' + result.width + 'px</td>' +
+              '<td class="' + (ok ? 'ok' : 'fail') + '">' +
+              (ok ? 'PASS' : 'FAIL') + '</td>' +
+              '<td class="info">' + (result.scrollWidth || '?') + ' / ' + (result.clientWidth || '?') + '</td>' +
+              '<td class="info">' + (result.detail || 'none') + (result.widestWidth ? ' (' + result.widestWidth + 'px)' : '') + '</td>' +
+              '<td class="info">' + (result.innerWidth || '?') + '</td>' +
+              '</tr>'
+            );
+          })
+          .join('');
+      }
+    </script>
+  </body>
+</html>

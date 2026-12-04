@@ -22,7 +22,8 @@ shared packages they all build on.
 | Backend    | Convex (schema, queries, mutations)                        |
 | Database   | Convex database                                            |
 | Styling    | Tailwind CSS 4 (web), Tailwind CSS 3 + NativeWind (mobile) |
-| Components | shadcn/ui conventions on the web                           |
+| Design     | Shared token package, Manrope + Inter, emerald/gold brand  |
+| Components | WEB INFO-NET component kit on the web                      |
 | Validation | Zod 4, shared between client and server                    |
 | Tooling    | pnpm 12, Turborepo 2, ESLint 9, Prettier 3                 |
 
@@ -99,9 +100,31 @@ pnpm dev:mobile       # scan the QR code with Expo Go
 | `pnpm build`        | Builds all packages, then the web and mobile apps |
 | `pnpm lint`         | ESLint across every workspace                     |
 | `pnpm typecheck`    | TypeScript across every workspace                 |
+| `pnpm test`         | The backend test suite                            |
 | `pnpm format`       | Prettier write                                    |
 | `pnpm format:check` | Prettier check (used in CI)                       |
 | `pnpm clean`        | Removes build output                              |
+
+### Tests
+
+The backend is covered by a test suite that runs against an in-memory Convex
+runtime, so it needs no deployment:
+
+```bash
+pnpm test
+```
+
+The suite drives the real Convex handlers against the real schema — every
+write is validated by the schema's own validators, and every index scan uses
+the indexes the schema declares — so a query that names an index the schema
+does not have fails in the test as it would in production. It covers the
+listing lifecycle (creating, editing, publishing, searching, archiving,
+deleting), the permission rules, and the interactions that hang off a
+listing: saving it, comparing it, looking at it again and attaching
+photographs to it.
+
+The suite runs on Node's built-in test runner, with TypeScript types stripped
+at load time, so there is no test framework to install.
 
 > **pnpm 12 runs a supply-chain policy on every install.** It refuses packages
 > published within its minimum release age and blocks unreviewed build
@@ -159,13 +182,46 @@ More detail: [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## Documentation
 
-| Document                                     | Covers                                                      |
-| -------------------------------------------- | ----------------------------------------------------------- |
-| [ARCHITECTURE.md](./ARCHITECTURE.md)         | Layers, boundaries, data flow, key decisions                |
-| [DATABASE.md](./DATABASE.md)                 | Every Convex table, indexes and relationships               |
-| [SECURITY.md](./SECURITY.md)                 | Auth model, tenancy, threat model, secure development rules |
-| [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md) | Roadmap, milestones, working agreements                     |
-| [`docs/`](./docs)                            | Extended notes per area                                     |
+| Document                                         | Covers                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------- |
+| [ARCHITECTURE.md](./ARCHITECTURE.md)             | Layers, boundaries, data flow, key decisions                |
+| [DATABASE.md](./DATABASE.md)                     | Every Convex table, indexes and relationships               |
+| [SECURITY.md](./SECURITY.md)                     | Auth model, tenancy, threat model, secure development rules |
+| [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md)     | Roadmap, milestones, working agreements                     |
+| [docs/design-system.md](./docs/design-system.md) | Brand, design tokens, component specifications              |
+| [`docs/`](./docs)                                | Extended notes per area                                     |
+
+---
+
+## Design system
+
+The visual language of the product lives in
+[`packages/design-tokens`](./packages/design-tokens) — one typed source of
+truth that generates the Tailwind theme for the web app and the preset for the
+mobile app, so a brand colour changed in one place lands on every platform.
+
+| Token set        | Contents                                              |
+| ---------------- | ----------------------------------------------------- |
+| Colour           | Emerald, action green, warm gold, ink, surfaces       |
+| Typography       | Manrope headings, Inter body, a fluid type scale      |
+| Spacing & layout | 4px base unit, gutters, section rhythm, touch targets |
+| Radius & shadows | Emerald-tinted shadows, a 12px control radius         |
+| Motion           | Durations, easings                                    |
+
+The components themselves are in `apps/web/src/components/ui/`, and the live
+specification is at **`/design-system`** in the running web app — every value
+on that page is read from the token package at runtime, so the documentation
+cannot drift from what ships.
+
+```bash
+# After editing a token
+pnpm --filter @webinfo-net/design-tokens build
+
+# Review the system in the browser
+pnpm dev:web   # → http://localhost:3000/design-system
+```
+
+More detail: [docs/design-system.md](./docs/design-system.md).
 
 ---
 

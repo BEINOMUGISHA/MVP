@@ -124,52 +124,149 @@ agency?" in one lookup.
 
 The listing table — the centre of the product.
 
-| Field                                          | Type     | Notes                                                                           |
-| ---------------------------------------------- | -------- | ------------------------------------------------------------------------------- |
-| `agencyId`                                     | string   | Owning agency; indexed                                                          |
-| `agentId`                                      | string   | Listing agent; indexed                                                          |
-| `title`                                        | string   | Public headline                                                                 |
-| `description`                                  | string   | Long-form copy                                                                  |
-| `propertyType`                                 | enum     | `apartment`, `house`, `land`, … (15 values)                                     |
-| `transactionType`                              | enum     | `sale`, `rent`, `sale-or-rent`, `lease`                                         |
-| `status`                                       | enum     | `draft`, `pending-review`, `published`, `rejected`, `expired`, `rented`, `sold` |
-| `price`                                        | number?  | Sale price in UGX                                                               |
-| `rentAmount`                                   | number?  | Rent per payment period in UGX                                                  |
-| `paymentPeriod`                                | enum?    | `monthly`, `quarterly`, `semi-annual`, `annual`                                 |
-| `bedrooms` / `bathrooms`                       | number   | Whole numbers                                                                   |
-| `sizeSqm` / `plotSizeSqm`                      | number?  | Areas in square metres                                                          |
-| `district`                                     | district | Indexed with `status`                                                           |
-| `area`                                         | string?  | Neighbourhood, e.g. "Ntinda"                                                    |
-| `address`                                      | string?  | Street address                                                                  |
-| `latitude` / `longitude`                       | number?  | Geo coordinates                                                                 |
-| `amenities`                                    | string[] | From the fixed amenity vocabulary                                               |
-| `imageUrls`                                    | string[] | Up to 20 images                                                                 |
-| `videoUrl`                                     | string?  | Optional walkthrough video                                                      |
-| `viewCount` / `inquiryCount` / `favoriteCount` | number   | Denormalised counters                                                           |
-| `isFeatured`                                   | boolean  | Promoted placement                                                              |
-| `isVerified`                                   | boolean  | Agency or listing verified by the platform                                      |
-| `publishedAt`                                  | number?  | Set when the listing first goes live                                            |
-| `expiresAt`                                    | number?  | When the listing lapses                                                         |
-| `createdAt` / `updatedAt`                      | number   |                                                                                 |
+| Field                                          | Type     | Notes                                                                               |
+| ---------------------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `agencyId`                                     | string   | Owning agency; indexed                                                              |
+| `agentId`                                      | string   | Listing agent; indexed                                                              |
+| `title`                                        | string   | Public headline                                                                     |
+| `slug`                                         | string?  | The shareable public identifier; indexed                                            |
+| `reference`                                    | string?  | The agency's own reference, e.g. `WIN-KLA-00421`; unique within the agency          |
+| `description`                                  | string   | Long-form copy                                                                      |
+| `propertyType`                                 | enum     | `apartment`, `flat`, `house`, `hotel`, `hostel`, `warehouse`, `land`, … (16 values) |
+| `transactionType`                              | enum     | `sale`, `rent`, `sale-or-rent`, `lease`                                             |
+| `status`                                       | enum     | `draft`, `pending-review`, `published`, `rejected`, `expired`, `rented`, `sold`     |
+| `price`                                        | number?  | Sale price                                                                          |
+| `rentAmount`                                   | number?  | Rent per payment period                                                             |
+| `currency`                                     | enum     | `UGX`, `USD`, `EUR`, `GBP`, `KES`, `TZS`                                            |
+| `paymentPeriod`                                | enum?    | `monthly`, `quarterly`, `semi-annual`, `annual`                                     |
+| `negotiability`                                | enum     | `negotiable`, `fixed`                                                               |
+| `bedrooms` / `bathrooms`                       | number   | Whole numbers                                                                       |
+| `sizeSqm` / `plotSizeSqm`                      | number?  | Areas in square metres                                                              |
+| `parkingSpaces`                                | number   | Parking spaces included with the property                                           |
+| `furnishing`                                   | enum     | `unfurnished`, `semi-furnished`, `furnished`                                        |
+| `district`                                     | district | Indexed with `status`                                                               |
+| `city`                                         | string?  | The city or town; indexed with the district                                         |
+| `area`                                         | string?  | Neighbourhood, e.g. "Ntinda"                                                        |
+| `address`                                      | string?  | Street address                                                                      |
+| `latitude` / `longitude`                       | number?  | Geo coordinates; indexed together                                                   |
+| `availabilityStatus`                           | enum     | `available-now`, `available-from`, `occupied`, `let-agreed`                         |
+| `availableFrom`                                | number?  | When the property becomes available                                                 |
+| `landlord`                                     | object?  | `{ name, phone, email? }` — the owner behind the listing                            |
+| `amenities`                                    | string[] | From the fixed amenity vocabulary                                                   |
+| `imageUrls`                                    | string[] | Up to 20 images, kept in step with `propertyMedia`                                  |
+| `videoUrls`                                    | string[] | Up to 5 video tours                                                                 |
+| `viewCount` / `inquiryCount` / `favoriteCount` | number   | Denormalised counters                                                               |
+| `isFeatured`                                   | boolean  | Promoted placement                                                                  |
+| `isVerified`                                   | boolean  | Agency or listing verified by the platform                                          |
+| `verificationStatus`                           | enum     | `unverified`, `pending`, `verified`, `rejected`                                     |
+| `isArchived`                                   | boolean  | Withdrawn by the agency; leaves the public search but stays in the portfolio        |
+| `archivedAt`                                   | number?  | When the listing was archived                                                       |
+| `publishedAt`                                  | number?  | Set when the listing first goes live                                                |
+| `expiresAt`                                    | number?  | When the listing lapses                                                             |
+| `createdAt` / `updatedAt`                      | number   |                                                                                     |
 
 **Indexes**
 
-| Index                   | Fields                      | Used by                     |
-| ----------------------- | --------------------------- | --------------------------- |
-| `by_agency`             | `agencyId`                  | An agency's whole portfolio |
-| `by_agency_status`      | `agencyId`, `status`        | Agency dashboard            |
-| `by_status`             | `status`                    | Public search               |
-| `by_district_status`    | `district`, `status`        | District-filtered search    |
-| `by_type_status`        | `propertyType`, `status`    | Type-filtered search        |
-| `by_transaction_status` | `transactionType`, `status` | Rent/sale tabs              |
-| `by_agent`              | `agentId`                   | An agent's own listings     |
-| `by_featured`           | `isFeatured`                | Promoted placements         |
-| `by_created_at`         | `createdAt`                 | Newest-first sorting        |
-| `by_price`              | `price`                     | Price-range search          |
-| `by_rent`               | `rentAmount`                | Rent-range search           |
+| Index                     | Fields                         | Used by                     |
+| ------------------------- | ------------------------------ | --------------------------- |
+| `by_agency`               | `agencyId`                     | An agency's whole portfolio |
+| `by_agency_status`        | `agencyId`, `status`           | Agency dashboard            |
+| `by_agency_archived`      | `agencyId`, `isArchived`       | The agency's portfolio      |
+| `by_agency_reference`     | `agencyId`, `reference`        | Looking up a reference      |
+| `by_status`               | `status`                       | Public search               |
+| `by_district_status`      | `district`, `status`           | District-filtered search    |
+| `by_district_city_status` | `district`, `city`, `status`   | City-filtered search        |
+| `by_type_status`          | `propertyType`, `status`       | Type-filtered search        |
+| `by_transaction_status`   | `transactionType`, `status`    | Rent/sale tabs              |
+| `by_agent`                | `agentId`                      | An agent's own listings     |
+| `by_featured`             | `isFeatured`                   | Promoted placements         |
+| `by_created_at`           | `createdAt`                    | Newest-first sorting        |
+| `by_price`                | `price`                        | Price-range search          |
+| `by_rent`                 | `rentAmount`                   | Rent-range search           |
+| `by_slug`                 | `slug`                         | The public listing page     |
+| `by_furnishing_status`    | `furnishing`, `status`         | Furnishing filter           |
+| `by_availability_status`  | `availabilityStatus`, `status` | Availability filter         |
+| `by_verification_status`  | `verificationStatus`, `status` | Verified-only filter        |
+| `by_location`             | `latitude`, `longitude`        | Map search                  |
 
 Indexes are defined for the filters that actually run. A filter without an
 index is a full scan, so adding a filter means adding an index too.
+
+---
+
+### `propertyMedia`
+
+The photographs and video tours attached to a listing.
+
+Media lives in its own table so the ordering, the captions and the derived
+thumbnail are kept alongside it. The `properties` table still carries a
+denormalised `imageUrls` array so a card renders without a second round trip.
+
+| Field              | Type    | Notes                                            |
+| ------------------ | ------- | ------------------------------------------------ |
+| `agencyId`         | string  | Owning agency; indexed                           |
+| `propertyId`       | string  | The listing; indexed                             |
+| `kind`             | enum    | `image`, `video`                                 |
+| `storageId`        | string? | The file in Convex storage; indexed              |
+| `url`              | string  | Where the file is served from                    |
+| `thumbnailUrl`     | string? | A low-resolution copy shown while the full loads |
+| `width` / `height` | number? | The dimensions of the original                   |
+| `sizeBytes`        | number? | The size of the original file                    |
+| `mimeType`         | string? |                                                  |
+| `caption`          | string? |                                                  |
+| `position`         | number  | Position in the gallery; lower comes first       |
+| `isCover`          | boolean | The photograph shown on cards                    |
+| `createdAt`        | number  |                                                  |
+
+**Indexes:** `by_property`, `by_property_position`, `by_agency`, `by_storage`
+
+---
+
+### `propertyComparisons`
+
+The listings a visitor is comparing side by side. The comparison is stored so
+it survives a page reload and follows the visitor between devices.
+
+| Field                     | Type     | Notes                                        |
+| ------------------------- | -------- | -------------------------------------------- |
+| `userId`                  | string   | The owner; indexed                           |
+| `propertyIds`             | string[] | The listings, in the order they were added   |
+| `name`                    | string?  | A short name the visitor gave the comparison |
+| `createdAt` / `updatedAt` | number   |                                              |
+
+**Indexes:** `by_user`, `by_user_updated`
+
+---
+
+### `propertyViews`
+
+The listings a visitor opened. One row per visitor and listing — the row is
+updated rather than duplicated, so the table stays small however much a visitor
+browses.
+
+| Field        | Type   | Notes                   |
+| ------------ | ------ | ----------------------- |
+| `userId`     | string | The owner; indexed      |
+| `propertyId` | string | The listing; indexed    |
+| `viewedAt`   | number | When it was last opened |
+
+**Indexes:** `by_user`, `by_user_viewed`, `by_property`
+
+---
+
+### `savedSearches`
+
+A search the visitor asked the platform to remember.
+
+| Field                     | Type    | Notes                          |
+| ------------------------- | ------- | ------------------------------ |
+| `userId`                  | string  | The owner; indexed             |
+| `name`                    | string  | The name the visitor gave it   |
+| `filters`                 | any     | The filters that were in force |
+| `resultCount`             | number? | How many listings matched      |
+| `createdAt` / `updatedAt` | number  |                                |
+
+**Indexes:** `by_user`, `by_user_updated`
 
 ---
 

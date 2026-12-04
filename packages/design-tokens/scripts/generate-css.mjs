@@ -25,7 +25,19 @@ const importDist = (file) => import(pathToFileURL(resolve(distDir, file)).href);
 
 const { designTokens } = await importDist('tokens.js');
 
-const { palette, semanticColors, radii, spacing, typography, shadows, breakpoints } = designTokens;
+const {
+  palette,
+  surface,
+  semanticColors,
+  typography,
+  spacing,
+  layout,
+  radii,
+  shadows,
+  motion,
+  zIndex,
+  breakpoints,
+} = designTokens;
 
 /** Tailwind v4 theme variables, emitted into `@theme`. */
 const lines = [];
@@ -48,6 +60,11 @@ for (const [family, shades] of Object.entries(palette)) {
   }
 }
 
+// Flat application chrome (canvas, card, hairline…).
+for (const [name, value] of Object.entries(surface)) {
+  push(`--color-surface-${name}`, value);
+}
+
 for (const [name, value] of Object.entries(semanticColors)) {
   push(`--color-${name}-light`, value.light);
   push(`--color-${name}`, value.DEFAULT);
@@ -66,6 +83,30 @@ const SPACING_BASE = '0.25rem';
 push('--spacing', SPACING_BASE);
 push('--spacing-px', spacing.px);
 
+// --- Layout rhythm ---------------------------------------------------------
+//
+// Named layout tokens keep the page rhythm on a shared cadence instead of
+// every component inventing its own gutters and section padding.
+
+const flattenLayout = (value, prefix) => {
+  if (typeof value === 'string') {
+    push(`--${prefix}`, value);
+    return;
+  }
+  for (const [key, nested] of Object.entries(value)) {
+    flattenLayout(nested, `${prefix}-${escapeKey(key)}`);
+  }
+};
+
+flattenLayout(layout.container, 'layout-container');
+flattenLayout(layout.gutter, 'layout-gutter');
+flattenLayout(layout.prose, 'layout-prose');
+flattenLayout(layout.headerHeight, 'layout-header-height');
+flattenLayout(layout.sidebarWidth, 'layout-sidebar-width');
+flattenLayout(layout.touchTarget, 'layout-touch-target');
+flattenLayout(layout.section, 'layout-section');
+flattenLayout(layout.cardPadding, 'layout-card-padding');
+
 // --- Radii -----------------------------------------------------------------
 
 for (const [key, value] of Object.entries(radii)) {
@@ -78,8 +119,21 @@ for (const [key, stack] of Object.entries(typography.fontFamily)) {
   push(`--font-${key}`, stack.join(', '));
 }
 
+/**
+ * The type scale. Tailwind v4 supports per-size modifiers, so a single
+ * `text-h1` utility carries the right size, leading, tracking and weight.
+ */
+for (const [key, style] of Object.entries(typography.typeScale)) {
+  push(`--text-${escapeKey(key)}`, style.size);
+  push(`--text-${escapeKey(key)}--line-height`, style.lineHeight);
+  push(`--text-${escapeKey(key)}--letter-spacing`, style.letterSpacing);
+  push(`--text-${escapeKey(key)}--font-weight`, style.fontWeight);
+}
+
+// Legacy flat scale — kept for the Tailwind v3 (mobile) preset and for any
+// utility that still wants a bare size.
 for (const [key, size] of Object.entries(typography.fontSize)) {
-  push(`--text-${escapeKey(key)}`, size);
+  push(`--text-size-${escapeKey(key)}`, size);
 }
 
 for (const [key, weight] of Object.entries(typography.fontWeight)) {
@@ -90,10 +144,30 @@ for (const [key, height] of Object.entries(typography.lineHeight)) {
   push(`--leading-${key}`, height);
 }
 
+for (const [key, spacingValue] of Object.entries(typography.letterSpacing)) {
+  push(`--tracking-${key}`, spacingValue);
+}
+
 // --- Shadows ---------------------------------------------------------------
 
 for (const [key, value] of Object.entries(shadows)) {
   push(`--shadow-${escapeKey(key)}`, value);
+}
+
+// --- Motion ----------------------------------------------------------------
+
+for (const [key, value] of Object.entries(motion.duration)) {
+  push(`--duration-${key}`, value);
+}
+
+for (const [key, value] of Object.entries(motion.easing)) {
+  push(`--ease-${key}`, value);
+}
+
+// --- Layers ----------------------------------------------------------------
+
+for (const [key, value] of Object.entries(zIndex)) {
+  push(`--z-${key}`, value);
 }
 
 // --- Breakpoints -----------------------------------------------------------

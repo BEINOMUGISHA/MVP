@@ -6,7 +6,7 @@
   "description": "Convex backend for WEB INFO-NET — schema, queries and mutations.",
   "main": "./schema.ts",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
     "lint": "eslint .",
     "clean": "node -e \"require('node:fs').rmSync('convex/_generated',{recursive:true,force:true})\""
   },
@@ -17,6 +17,7 @@
     "convex": "1.51.0"
   },
   "devDependencies": {
+    "@types/node": "22.20.7",
     "typescript": "5.9.3"
   }
 }

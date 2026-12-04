@@ -10,25 +10,72 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* -------------------------------------------------------------------------- */
+/* Webfonts                                                                   */
+/* -------------------------------------------------------------------------- */
 /*
- * Semantic layer — shadcn/ui compatible.
+ * Manrope (headings) and Inter (body copy).
+ *
+ * `local()` is listed first so an installed copy is used without a network
+ * round trip. The `url()` fallback points at the self-hosted files described
+ * in docs/design-system.md — drop `Manrope-Variable.woff2` and
+ * `Inter-Variable.woff2` into `apps/web/public/fonts/` to activate them.
+ *
+ * If the files are absent the request 404s and the browser simply falls
+ * through to the next family in the stack, so the interface never breaks.
+ */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src:
+    local('Manrope'),
+    local('Manrope-Regular'),
+    url('/fonts/Manrope-Variable.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src:
+    local('Inter'),
+    local('Inter-Regular'),
+    url('/fonts/Inter-Variable.woff2') format('woff2');
+}
+
+/* -------------------------------------------------------------------------- */
+/* Semantic layer                                                             */
+/* -------------------------------------------------------------------------- */
+/*
  * These variables describe *role* (background, foreground, primary …) and
  * point at the shared tokens so a single token change re-themes the app.
  */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  --background: var(--color-ink-50);
-  --foreground: var(--color-ink-950);
+  --background: var(--color-surface-canvas);
+  --foreground: var(--color-ink-900);
 
-  --card: #ffffff;
-  --card-foreground: var(--color-ink-950);
+  --card: var(--color-surface-card);
+  --card-foreground: var(--color-ink-900);
 
-  --popover: #ffffff;
-  --popover-foreground: var(--color-ink-950);
+  --popover: var(--color-surface-card);
+  --popover-foreground: var(--color-ink-900);
 
-  --primary: var(--color-brand-700);
+  /* Brand spine — deep emerald. */
+  --primary: var(--color-emerald-900);
   --primary-foreground: #ffffff;
+
+  /* Action green — reserved for conversion moments. */
+  --action: var(--color-green-600);
+  --action-foreground: #ffffff;
+
+  /* Warm gold — premium accent. */
+  --gold: var(--color-gold-500);
+  --gold-foreground: var(--color-emerald-950);
 
   --secondary: var(--color-ink-100);
   --secondary-foreground: var(--color-ink-900);
@@ -36,8 +83,8 @@
   --muted: var(--color-ink-100);
   --muted-foreground: var(--color-ink-500);
 
-  --accent: var(--color-brand-50);
-  --accent-foreground: var(--color-brand-800);
+  --accent: var(--color-emerald-50);
+  --accent-foreground: var(--color-emerald-800);
 
   --destructive: var(--color-danger);
   --destructive-foreground: #ffffff;
@@ -48,63 +95,69 @@
   --warning: var(--color-warning);
   --warning-foreground: var(--color-ink-950);
 
+  --info: var(--color-info);
+  --info-foreground: #ffffff;
+
   --border: var(--color-ink-200);
   --input: var(--color-ink-200);
-  --ring: var(--color-brand-600);
+  --ring: var(--color-green-600);
 
-  --chart-1: var(--color-brand-600);
-  --chart-2: var(--color-gold-500);
-  --chart-3: var(--color-ink-500);
-  --chart-4: var(--color-brand-400);
-  --chart-5: var(--color-gold-300);
+  --chart-1: var(--color-emerald-800);
+  --chart-2: var(--color-green-600);
+  --chart-3: var(--color-gold-500);
+  --chart-4: var(--color-ink-500);
+  --chart-5: var(--color-emerald-400);
 
-  --sidebar: #ffffff;
-  --sidebar-foreground: var(--color-ink-950);
-  --sidebar-primary: var(--color-brand-700);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--color-ink-100);
-  --sidebar-accent-foreground: var(--color-ink-900);
-  --sidebar-border: var(--color-ink-200);
-  --sidebar-ring: var(--color-brand-600);
+  --sidebar: var(--color-emerald-950);
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: var(--color-gold-500);
+  --sidebar-primary-foreground: var(--color-emerald-950);
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: var(--color-gold-500);
 }
 
 .dark {
-  --background: var(--color-ink-950);
-  --foreground: var(--color-ink-50);
+  --background: var(--color-emerald-950);
+  --foreground: var(--color-emerald-50);
 
-  --card: var(--color-ink-900);
-  --card-foreground: var(--color-ink-50);
+  --card: var(--color-emerald-900);
+  --card-foreground: var(--color-emerald-50);
 
-  --popover: var(--color-ink-900);
-  --popover-foreground: var(--color-ink-50);
+  --popover: var(--color-emerald-900);
+  --popover-foreground: var(--color-emerald-50);
 
-  --primary: var(--color-brand-400);
-  --primary-foreground: var(--color-ink-950);
+  --primary: var(--color-emerald-300);
+  --primary-foreground: var(--color-emerald-950);
 
-  --secondary: var(--color-ink-800);
-  --secondary-foreground: var(--color-ink-50);
+  --action: var(--color-green-500);
+  --action-foreground: var(--color-emerald-950);
 
-  --muted: var(--color-ink-800);
-  --muted-foreground: var(--color-ink-400);
+  --gold: var(--color-gold-400);
+  --gold-foreground: var(--color-emerald-950);
 
-  --accent: var(--color-brand-900);
-  --accent-foreground: var(--color-brand-100);
+  --secondary: var(--color-emerald-800);
+  --secondary-foreground: var(--color-emerald-50);
 
-  --destructive: var(--color-danger-dark);
+  --muted: var(--color-emerald-800);
+  --muted-foreground: var(--color-emerald-300);
+
+  --accent: var(--color-emerald-800);
+  --accent-foreground: var(--color-emerald-50);
+
+  --destructive: var(--color-danger);
   --destructive-foreground: #ffffff;
 
-  --border: var(--color-ink-800);
-  --input: var(--color-ink-800);
-  --ring: var(--color-brand-500);
+  --border: var(--color-emerald-800);
+  --input: var(--color-emerald-800);
+  --ring: var(--color-green-400);
 
-  --sidebar: var(--color-ink-900);
-  --sidebar-foreground: var(--color-ink-50);
-  --sidebar-primary: var(--color-brand-400);
-  --sidebar-primary-foreground: var(--color-ink-950);
-  --sidebar-accent: var(--color-ink-800);
-  --sidebar-accent-foreground: var(--color-ink-50);
-  --sidebar-border: var(--color-ink-800);
-  --sidebar-ring: var(--color-brand-500);
+  --sidebar: var(--color-emerald-950);
+  --sidebar-foreground: var(--color-emerald-50);
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: var(--color-emerald-50);
+  --sidebar-border: rgb(255 255 255 / 0.12);
 }
 
 @theme inline {
@@ -116,6 +169,10 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-action: var(--action);
+  --color-action-foreground: var(--action-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -128,6 +185,8 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -144,11 +203,6 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
@@ -156,23 +210,80 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /*
+   * Smooth scrolling is opt-out for people who ask for reduced motion.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
     font-feature-settings:
       'rlig' 1,
       'calt' 1;
+    text-rendering: optimizeLegibility;
   }
 
   h1,
   h2,
   h3,
-  h4 {
-    @apply font-display tracking-tight;
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+  }
+
+  /* One consistent focus ring across the whole product. */
+  :focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--color-emerald-800);
+    color: #ffffff;
   }
 }
 
 @layer utilities {
   .container-page {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-10;
+  }
+
+  /* A quiet gradient wash used behind hero sections. */
+  .bg-brand-wash {
+    background-image:
+      radial-gradient(
+        60rem 30rem at 15% -10%,
+        rgb(18 59 49 / 0.08),
+        transparent 60%
+      ),
+      radial-gradient(
+        40rem 24rem at 90% 0%,
+        rgb(214 168 79 / 0.12),
+        transparent 55%
+      );
+  }
+
+  /* Clamp helpers for listing titles. */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }

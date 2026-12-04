@@ -65,8 +65,6 @@ export const DISTRICTS = [
   'Soroti',
   'Kumi',
   'Kaliro',
-  'Iganga',
-  'Kamuli',
   'Namutumba',
   'Luuka',
 ] as const;

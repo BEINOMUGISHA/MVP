@@ -10,6 +10,7 @@ root and are the ones to read first.
 | [../DATABASE.md](../DATABASE.md)                 | Every table, index and relationship |
 | [../SECURITY.md](../SECURITY.md)                 | Security model, tenancy rules, gaps |
 | [../DEVELOPMENT_PLAN.md](../DEVELOPMENT_PLAN.md) | Roadmap and working agreements      |
+| [design-system.md](./design-system.md)           | Brand, design tokens and components |
 
 ## Folders
 

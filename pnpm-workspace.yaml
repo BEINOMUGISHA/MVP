@@ -11,6 +11,14 @@ packages:
 allowBuilds:
   esbuild: true
 
+# Do not re-install dependencies before every script.
+#
+# The workspace is installed once with `pnpm install`; re-checking before each
+# run adds a slow install step to every command and fails outright when the
+# machine cannot write to the pnpm store. Run `pnpm install` by hand after
+# changing a dependency.
+verifyDepsBeforeRun: false
+
 # pnpm refuses packages published within its minimum release age. These
 # exclusions pin the exact versions this project depends on.
 minimumReleaseAgeExclude:

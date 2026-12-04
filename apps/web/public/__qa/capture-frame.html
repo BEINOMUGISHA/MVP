@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Capture frame — WEB INFO-NET</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        overflow: hidden;
+      }
+      #frame {
+        display: block;
+        border: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Capture frame.
+
+      Chrome enforces a minimum window width (around 500px on Windows), so
+      `--window-size=390,844` lays the page out at the minimum and the
+      screenshot ends up cropped. Rendering the app inside an iframe of an
+      exact width gives a true viewport instead.
+
+      Usage:
+        /__qa/capture-frame.html?url=%2Fdesign-system%3Fonly%3Dcards&w=390&h=844
+
+      The caller crops the resulting PNG to (0, 0, w, h).
+
+      Internal QA harness — remove before the public launch.
+    -->
+    <iframe id="frame" scrolling="no"></iframe>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const url = params.get('url') || '/';
+      const width = params.get('w') || '390';
+      const height = params.get('h') || '844';
+
+      const frame = document.getElementById('frame');
+      frame.style.width = width + 'px';
+      frame.style.height = height + 'px';
+      frame.src = url;
+    </script>
+  </body>
+</html>
