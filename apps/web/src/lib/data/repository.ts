@@ -27,12 +27,22 @@ import {
 import type {
   AgencySummary,
   AgentSummary,
+  AgentSchedule,
+  GatewayPayment,
+  GatewayPendingRefund,
+  GatewayProvider,
+  GatewayReconciliation,
   ListingDetail,
   ListingFilters,
   ListingPage,
   ListingSummary,
   MapBounds,
   MapListing,
+  MapLocation,
+  PassAgencyOption,
+  PassPackage,
+  PassPropertyOption,
+  PassWallet,
   PopularLocation,
   PropertyCategory,
   PublicStats,
@@ -40,6 +50,11 @@ import type {
   SavedListing,
   SavedSearchRecord,
   SearchFacets,
+  ViewingDetail,
+  ViewingProperty,
+  ViewingSlotDay,
+  ViewingSummary,
+  WalletPayment,
 } from './types';
 
 /**
@@ -955,4 +970,303 @@ export async function getAgencyPortfolio(
   const listings = result.map(toListingSummary);
 
   return options.includeArchived ? listings : listings.filter((listing) => !listing.isArchived);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Viewing passes                                                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The customer's wallet.
+ *
+ * The wallet is the customer's own record, so it needs the session; there is
+ * no sample-data version of it, because a wallet of made-up credits would be
+ * worse than no wallet at all.
+ */
+export async function getPassWallet(): Promise<PassWallet | null> {
+  if (!isConvexConfigured()) return null;
+
+  const token = await getSessionToken();
+  if (!token) return null;
+
+  const wallet = await convexQuery<PassWallet>('passWallet:myWallet', {}, token);
+
+  return wallet;
+}
+
+/**
+ * The packages on sale across the platform.
+ *
+ * This one is public: a visitor has to be able to see what they are buying,
+ * and the policies travel with the package so the customer knows the terms
+ * before they pay.
+ */
+export async function getPassCatalogue(): Promise<PassPackage[]> {
+  if (!isConvexConfigured()) return [];
+
+  try {
+    const packages = await convexQuery<PassPackage[]>('viewingPackages:listCatalogue', {});
+
+    return packages;
+  } catch {
+    // The catalogue is public, so a backend that cannot be reached must not
+    // take the page down with it. The page says there is nothing on sale.
+    return [];
+  }
+}
+
+/**
+ * The packages an agency sells, including the ones it has taken off sale.
+ *
+ * This is the administrator's list, so it needs the session.
+ */
+export async function getAgencyPassPackages(agencyId: string): Promise<PassPackage[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  const packages = await convexQuery<PassPackage[]>(
+    'viewingPackages:listPackages',
+    { agencyId },
+    token,
+  );
+
+  return packages;
+}
+
+/**
+ * The payments an agency is waiting to settle.
+ *
+ * A purchase is recorded the moment the customer pays; the credits are issued
+ * when the payment is verified, so this list is what the agency looks at.
+ */
+export async function getAgencyPassPayments(agencyId: string): Promise<WalletPayment[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<WalletPayment[]>('passPayments:listPayments', { agencyId }, token);
+}
+
+/** The agencies an administrator may include in a package. */ export async function getPassAgencyOptions(): Promise<
+  PassAgencyOption[]
+> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<PassAgencyOption[]>(
+    'viewingPackages:listParticipatingAgencies',
+    {},
+    token,
+  );
+}
+
+/** The listings an administrator may include in a package. */
+export async function getPassPropertyOptions(agencyId?: string): Promise<PassPropertyOption[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<PassPropertyOption[]>(
+    'viewingPackages:listEligibleProperties',
+    agencyId ? { agencyId } : {},
+    token,
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* The payment gateway                                                           */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The providers the platform can take money through.
+ *
+ * This one is deliberately not behind the session: the payment screen has to
+ * know which methods are on offer before anybody has signed in. It carries no
+ * credential — only a label, a mode and the names of any missing settings.
+ */
+export async function getPaymentProviders(): Promise<GatewayProvider[]> {
+  if (!isConvexConfigured()) return [];
+
+  const result = await convexQuery<{ providers: GatewayProvider[] }>(
+    'payments:listPaymentProviders',
+    {},
+  );
+
+  return result.providers;
+}
+
+/**
+ * The reconciliation report.
+ *
+ * Platform staff only. The backend refuses anybody else, so a failure here is
+ * a permission problem rather than a missing deployment.
+ */
+export async function getReconciliationSummary(): Promise<GatewayReconciliation | null> {
+  if (!isConvexConfigured()) return null;
+
+  const token = await getSessionToken();
+  if (!token) return null;
+
+  return await convexQuery<GatewayReconciliation>(
+    'paymentReconciliation:reconciliationSummary',
+    {},
+    token,
+  );
+}
+
+/**
+ * The settled payments that nobody has signed off yet.
+ */
+export async function getUnreconciledPayments(): Promise<GatewayPayment[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<GatewayPayment[]>(
+    'paymentReconciliation:listUnreconciledPayments',
+    {},
+    token,
+  );
+}
+
+/**
+ * Every payment on record, newest first.
+ */
+export async function getAllPayments(): Promise<GatewayPayment[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<GatewayPayment[]>('paymentReconciliation:listAllPayments', {}, token);
+}
+
+/**
+ * The refunds that were recorded but are still waiting for a person.
+ */
+export async function getPendingRefunds(): Promise<GatewayPendingRefund[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<GatewayPendingRefund[]>(
+    'paymentReconciliation:listPendingRefunds',
+    {},
+    token,
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Viewings                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The customer's own viewings, newest first.
+ *
+ * This is the customer's record, so it needs the session; there is no
+ * sample-data version of it, because a history of made-up viewings would be
+ * worse than no history at all.
+ */
+export async function getViewingHistory(): Promise<ViewingSummary[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<ViewingSummary[]>('viewings:myViewingHistory', {}, token);
+}
+
+/**
+ * One viewing, in full.
+ *
+ * The customer who booked it and the staff who host it both read it; the
+ * backend decides which of them is asking.
+ */
+export async function getViewingDetail(bookingId: string): Promise<ViewingDetail | null> {
+  if (!isConvexConfigured()) return null;
+
+  const token = await getSessionToken();
+  if (!token) return null;
+
+  try {
+    return await convexQuery<ViewingDetail>('viewings:getViewingDetail', { bookingId }, token);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The listings the customer's passes reach.
+ *
+ * These are the listings a viewing may be booked against, so the list comes
+ * from the customer's own passes rather than from the whole catalogue.
+ */
+export async function getBookableProperties(): Promise<ViewingProperty[]> {
+  if (!isConvexConfigured()) return [];
+
+  const token = await getSessionToken();
+  if (!token) return [];
+
+  return await convexQuery<ViewingProperty[]>('viewings:listBookableProperties', {}, token);
+}
+
+/**
+ * The slots an agent offers on a date.
+ */
+export async function getViewingSlots(
+  propertyId: string,
+  date: string,
+): Promise<ViewingSlotDay | null> {
+  if (!isConvexConfigured()) return null;
+
+  return await convexQuery<ViewingSlotDay>('viewings:listAvailableSlots', { propertyId, date });
+}
+
+/**
+ * The map view of a listing.
+ *
+ * The backend decides how precise the point may be: the exact location for the
+ * people entitled to it, and an approximate point for everybody else.
+ */
+export async function getMapLocation(
+  propertyId: string,
+  bookingId?: string,
+): Promise<MapLocation | null> {
+  if (!isConvexConfigured()) return null;
+
+  const token = await getSessionToken();
+
+  try {
+    return await convexQuery<MapLocation>(
+      'maps:getMapLocation',
+      { propertyId, bookingId },
+      token,
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * An agent's day.
+ */
+export async function getAgentSchedule(date: string): Promise<AgentSchedule | null> {
+  if (!isConvexConfigured()) return null;
+
+  const token = await getSessionToken();
+  if (!token) return null;
+
+  try {
+    return await convexQuery<AgentSchedule>('viewings:agentSchedule', { date }, token);
+  } catch {
+    return null;
+  }
 }
