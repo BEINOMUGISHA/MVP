@@ -129,6 +129,23 @@ export default function ViewingPassPage() {
         </div>
       </section>
 
+      {/* Multi-property passes */}
+      <section className="border-b border-ink-200 bg-emerald-50/50">
+        <div className="container-page flex flex-col items-start gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-2xl text-body-sm text-ink-700">
+            <span className="font-semibold text-ink-900">Looking at more than one property?</span>{' '}
+            Some agencies also sell multi-property passes: one payment buys a bundle of viewing
+            credits, and each credit covers one property you are eligible to see.
+          </p>
+          <Button variant="primary" size="sm" asChild>
+            <Link href="/passes">
+              <TicketCheck aria-hidden />
+              Browse multi-property passes
+            </Link>
+          </Button>
+        </div>
+      </section>
+
       {/* How it works */}
       <section className="container-page py-16 lg:py-20">
         <SectionHeading

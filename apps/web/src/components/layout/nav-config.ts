@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarDays,
   FileText,
   Home,
   KeyRound,
@@ -7,6 +8,7 @@ import {
   LifeBuoy,
   type LucideIcon,
   Map,
+  Receipt,
   Settings,
   TicketCheck,
   Users,
@@ -52,6 +54,9 @@ export const SECONDARY_NAV: NavItem[] = [
   { label: 'Contact us', href: '/contact', icon: FileText },
   { label: 'About us', href: '/about', icon: Building2 },
   { label: 'Viewing passes', href: '/viewing-pass', icon: TicketCheck },
+  { label: 'Multi-property passes', href: '/passes', icon: TicketCheck },
+  { label: 'My wallet', href: '/wallet', icon: Wallet },
+  { label: 'My viewings', href: '/viewings', icon: CalendarDays },
 ];
 
 /** Agency dashboard navigation, grouped into sections. */
@@ -72,9 +77,15 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
     section: 'Operations',
     items: [
       { label: 'Agreements', href: '/dashboard/agreements', icon: FileText },
+      { label: 'Viewing passes', href: '/dashboard/viewing-passes', icon: TicketCheck },
+      { label: 'Viewings', href: '/dashboard/viewings', icon: CalendarDays },
       { label: 'Settings', href: '/dashboard/settings', icon: Settings },
       { label: 'Help centre', href: '/help', icon: LifeBuoy },
     ],
+  },
+  {
+    section: 'Platform',
+    items: [{ label: 'Payments', href: '/dashboard/payments', icon: Receipt }],
   },
 ];
 
