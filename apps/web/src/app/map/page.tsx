@@ -8,7 +8,7 @@ import { getMapListings } from '@/lib/data/repository';
 export const metadata: Metadata = {
   title: 'Properties on the map',
   description:
-    'See where every property sits across Uganda. Plot listings by their exact coordinates and pan the map to explore a district.',
+    'See where every property sits across Uganda. Pan the Google map to explore a district and select a property to see the details.',
   alternates: { canonical: '/map' },
 };
 
@@ -17,6 +17,11 @@ export const metadata: Metadata = {
  *
  * A visitor who knows roughly where they want to live panning the map beats
  * reading a list of addresses.
+ *
+ * The pins are approximate — the map plots every published listing at once,
+ * and an exact map of every home is not something the public is owed. The
+ * exact position of a listing is released to a customer who holds a confirmed
+ * viewing.
  */
 export default async function MapPage() {
   const listings = await getMapListings({
@@ -35,7 +40,7 @@ export default async function MapPage() {
         </h1>
         <p className="mt-2 max-w-2xl text-body text-ink-500">
           {listings.length > 0
-            ? `${listings.length} ${listings.length === 1 ? 'property is' : 'properties are'} plotted at their exact coordinates.`
+            ? `${listings.length} ${listings.length === 1 ? 'property is' : 'properties are'} plotted at an approximate position, with the area they may really be in shown around each pin.`
             : 'No listing on this deployment carries coordinates yet, so there is nothing to plot. An agency adds them when it registers a property.'}
         </p>
       </header>
