@@ -31,13 +31,18 @@ typechecks and lints, and both apps build.
 
 _Goal: a real user can sign in and see their own data on web and mobile._
 
-### Backend
+### Backend — **done**
 
-- Choose and integrate an auth provider (Clerk, Auth0 or Convex Auth).
-- Write a `provisionUser` mutation that creates a `users` row on first sign-in
-  and stores `authSubject`.
-- Add `users.resetToken` / `users.resetTokenExpiresAt` for password recovery.
-- Add rate limiting to sign-in and password-reset flows.
+- The platform runs its own session table, so registration works with an
+  email address **and** a phone number, and either can sign in.
+- Passwords are salted, peppered PBKDF2 digests; one-time codes and reset
+  tokens are stored as digests only.
+- One-time code verification for both channels, single-use and expiring.
+- Password recovery by code and by link, both of which end every session.
+- Session management: list the signed-in devices, end one, end them all.
+- Account verification, and lockout after repeated failed sign-ins.
+- Full role model and agency membership, with the tenant boundary enforced in
+  one place. See [`docs/security/architecture.md`](./docs/security/architecture.md).
 
 ### Web
 
@@ -69,7 +74,8 @@ _Goal: an agency can publish a listing and a customer can find it._
 - `properties.update` and `properties.delete`.
 - `properties.publish` with a moderation check.
 - `favorites.toggle` with the composite index guard.
-- `auditLogs` writes on every privileged mutation.
+- `auditLogs` writes on every privileged mutation. **Done** — `lib/audit.ts`
+  writes a row for every privileged action and every refused attempt.
 
 ### Web
 
