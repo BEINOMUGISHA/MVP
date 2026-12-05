@@ -1,7 +1,12 @@
 # Security
 
-Security posture for the WEB INFO-NET platform: the model as it is implemented
-today, the rules every contributor must follow, and the work still outstanding.
+Security posture for the WEB INFO-NET platform: the model as it is
+implemented today, the rules every contributor must follow, and the work
+still outstanding.
+
+The full architecture — with the reasoning behind each control — is in
+[`docs/security/architecture.md`](./docs/security/architecture.md). This
+document is the working reference.
 
 Nothing in this repository contains credentials, keys or tokens.
 
@@ -24,71 +29,63 @@ permissions inside the function.
 
 ### Authentication
 
-Authentication is delegated to Convex's identity layer, which integrates with
-OIDC providers (Clerk, Auth0, WorkOS, or Convex Auth).
-
-The bridge is the `users.authSubject` field: the subject claim from the
-provider is stored on the user document and indexed. Every protected function
-starts with:
+The platform runs its own session table. `users.authSubject` still links an
+account to an external identity provider, so both routes work.
 
 ```ts
-const user = await requireUser(ctx);
+const user = await requireUser(ctx, token);
 ```
 
 `requireUser` throws a typed `ConvexError` when the caller is anonymous, has
 no linked account, or is suspended. No protected function body runs before
 that check.
 
+Registration takes **an email address and a phone number**; either one can
+then be used to sign in and either can receive a one-time code.
+
 ### Passwords
 
-`users.passwordHash` is optional and currently unused — no authentication
-provider is wired up yet. When password auth is added it must use **argon2id**
-(or bcrypt with a cost factor of ≥ 12) with a per-user salt. Never store a
-plaintext or reversibly encrypted password, and never log one.
+| Property       | Implementation                             |
+| -------------- | ------------------------------------------ |
+| Algorithm      | PBKDF2-HMAC-SHA-256, 210 000 rounds        |
+| Salt           | 16 random bytes per password               |
+| Pepper         | `AUTH_PEPPER`, mixed into the key material |
+| Storage format | `pbkdf2-sha256$<rounds>$<salt>$<digest>`   |
+| Comparison     | Constant-time                              |
+
+Never store a plaintext or reversibly encrypted password, and never log one.
+The round count travels inside the digest, so it can be raised later without
+invalidating the passwords already on file.
 
 ---
 
 ## 2. Multi-tenancy
 
-**Every agency-owned table carries `agencyId`, and every query filters on it.**
+> **An agency is the boundary.** A caller may only touch an agency's data
+> when they hold a live membership in that _same_ agency.
 
-This is enforced structurally:
+Every table that carries `agencyId` also has a `by_agency` index whose first
+field is `agencyId`. Most tables lead with it; where a table is reached
+through a parent — `propertyMedia`, `propertyDocuments`, `inquiries`,
+`payments`, `propertyAssignments` — the parent's index comes first and the
+tenant is established by the parent's own authorisation check.
+
+The check happens **before** any permission is evaluated, so no permission
+grant can widen the boundary by accident.
 
 ```ts
-// convex/lib/auth.ts
+// convex/lib/authorization.ts
 export async function requireAgencyAccess(
   ctx: Ctx,
   user: UserDoc,
   agencyId: Id<'agencies'>,
   permission: Permission,
 ): Promise<AccessContext> {
-  const access = await buildAccessContext(ctx, user, agencyId);
+  const membership = await getMembership(ctx, user._id, agencyId);
+  const access: AccessContext = { role: user.role, membership };
 
-  if (!can(access, permission, agencyId)) {
-    throw new ConvexError({ code: 'forbidden', message: '...' });
-  }
-
-  return access;
-}
-```
-
-And in `packages/business-logic/src/permissions.ts`:
-
-```ts
-export function can(
-  context: AccessContext,
-  permission: Permission,
-  agencyId?: string,
-): boolean {
-  if (context.role === 'platform-admin') return true;
-
-  const profile = context.agencyProfile;
-  if (!profile) return false;
-
-  // Cross-agency access is never allowed.
-  if (agencyId && profile.agencyId !== agencyId) return false;
-
-  return effectivePermissions(context).has(permission);
+  if (can(access, permission, agencyId as string)) return access;
+  // …refusals…
 }
 ```
 
@@ -103,7 +100,7 @@ export function can(
 ```ts
 // ✅ Correct — the agency comes from the document
 const property = await ctx.db.get(propertyId);
-await requireAgencyAccess(ctx, user, property.agencyId, 'property:update');
+await requirePropertyAccess(ctx, user, property, 'property:update');
 
 // ❌ Wrong — trusts a client-supplied agency id
 await requireAgencyAccess(ctx, user, args.agencyId, 'property:update');
@@ -111,34 +108,49 @@ await requireAgencyAccess(ctx, user, args.agencyId, 'property:update');
 
 ---
 
-## 3. Permissions
+## 3. Roles and permissions
 
-Two independent axes of authority combine:
+Authority is decided on three independent axes.
 
-1. **Platform role** — `customer`, `agent`, `agency-owner`, `agency-admin`,
-   `platform-admin`.
-2. **Agency membership** — what the user may do _inside one agency_.
+| Axis                  | Where it lives            | What it governs                                  |
+| --------------------- | ------------------------- | ------------------------------------------------ |
+| **Platform role**     | `users.role`              | Standing as platform staff, and as an individual |
+| **Agency membership** | `agencyMemberships`       | What the person may do **inside one agency**     |
+| **Scope**             | `agencyMemberships.scope` | Which resources inside that agency they reach    |
 
-Effective permissions are the union of both, scoped to the agency in question.
+**The membership is the only source of truth for tenant-scoped authority.**
+`users.role` describes the person across the platform; `agentProfiles` is
+presentation for the public directory. Neither is consulted when deciding
+what somebody may do inside an agency.
+
+### Platform roles
+
+| Role                     | Holds                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `platform-super-admin`   | Every permission, including `platform:configure` and `agency:delete`                                           |
+| `platform-support-admin` | Everything except `agency:delete`, `agency:update`, `team:manage`, `subscription:manage`, `platform:configure` |
+
+### Agency roles
+
+| Role               | Reach               | Summary                                                                     |
+| ------------------ | ------------------- | --------------------------------------------------------------------------- |
+| `agency-owner`     | whole agency        | Everything, including billing, team and listing deletion                    |
+| `agency-admin`     | whole agency        | As the owner, except billing                                                |
+| `agency-manager`   | whole agency        | Runs the portfolio: listings, leases, payments, deals, expenses             |
+| `property-manager` | assigned properties | Leases, tenants, maintenance, invoices and expenses for assigned properties |
+| `agent`            | whole agency        | Creates and edits their own listings; answers enquiries                     |
+
+`landlord`, `tenant`, `buyer`, `property-seeker` and `customer` hold no
+agency permissions at all — they reach their own records only.
+
+### The privilege ceiling
+
+Nobody may grant a role higher than the one they hold: an owner can create an
+owner, an admin an admin or below, a manager an agent or a property manager.
+The last owner of an agency cannot be demoted or removed, and nobody can
+remove themselves.
+
 The full matrix lives in `packages/business-logic/src/permissions.ts`.
-
-| Permission           | customer | agent | agency-owner | agency-admin | platform-admin |
-| -------------------- | :------: | :---: | :----------: | :----------: | :------------: |
-| `property:create`    |    —     |   ✓   |      ✓       |      ✓       |       ✓        |
-| `property:update`    |    —     |   ✓   |      ✓       |      ✓       |       ✓        |
-| `property:delete`    |    —     |   —   |      ✓       |      ✓       |       ✓        |
-| `property:publish`   |    —     |   —   |      ✓       |      ✓       |       ✓        |
-| `property:feature`   |    —     |   —   |      ✓       |      —       |       ✓        |
-| `inquiry:respond`    |    —     |   ✓   |      ✓       |      ✓       |       ✓        |
-| `agency:update`      |    —     |   —   |      ✓       |      ✓       |       ✓        |
-| `team:manage`        |    —     |   —   |      ✓       |      ✓       |       ✓        |
-| `lease:manage`       |    —     |   —   |      ✓       |      ✓       |       ✓        |
-| `payment:record`     |    —     |   —   |      ✓       |      ✓       |       ✓        |
-| `maintenance:manage` |    —     |   ✓   |      ✓       |      ✓       |       ✓        |
-| `tenant:manage`      |    —     |   ✓   |      ✓       |      ✓       |       ✓        |
-
-An inactive agency membership contributes **no** permissions, even if the
-platform role would otherwise grant them.
 
 ---
 
@@ -162,6 +174,8 @@ The schema enforces the business rules that protect the database:
 - At most 20 images per listing.
 - Bedrooms and bathrooms are within sane bounds.
 - Ugandan phone numbers are normalised to `+256XXXXXXXXX` or rejected.
+- A self-service registration may only choose a role that carries no
+  authority inside an agency.
 
 ### Injection
 
@@ -182,8 +196,14 @@ risks — unbounded queries and unbounded input — are handled by:
 | `EXPO_PUBLIC_*` | Shipped in the app bundle | Public values only |
 | _(no prefix)_   | Server only               | Secrets live here  |
 
-`CONVEX_DEPLOYMENT_KEY` is the only secret in the current setup. It belongs in
-`convex/.env.local`, which is git-ignored.
+| Variable          | Required | Purpose                                                                   |
+| ----------------- | -------- | ------------------------------------------------------------------------- |
+| `AUTH_PEPPER`     | **yes**  | The server-side secret mixed into every password digest                   |
+| `AUTH_EXPOSE_OTP` | no       | Makes one-time codes readable from the response. **Local and test only.** |
+
+```bash
+npx convex env set AUTH_PEPPER "$(openssl rand -base64 32)"
+```
 
 Rules:
 
@@ -207,12 +227,61 @@ Run this before every push. It is a backstop, not a substitute for care.
 
 ### Sensitive fields
 
-| Field                      | Where                | Handling                                                     |
-| -------------------------- | -------------------- | ------------------------------------------------------------ |
-| `tenants.nationalIdNumber` | Database             | Never exposed through a public query; never logged           |
-| `users.phone`              | Database             | Exposed only to the owner and the agency managing the tenant |
-| `users.email`              | Database             | Exposed only where the UI needs to contact the person        |
-| Payment references         | `payments.reference` | Visible to the managing agency only                          |
+| Data                           | Where                                 | Handling                                               |
+| ------------------------------ | ------------------------------------- | ------------------------------------------------------ |
+| Landlord bank details          | `landlords.bankAccountNumber`         | Returned to the owning agency only; redacted elsewhere |
+| Landlord tax / identity number | `landlords.tinNumber`                 | Returned to the owning agency only; redacted elsewhere |
+| Customer identity number       | `customers.nationalIdNumber`          | The owning agency, and the customer themselves         |
+| Tenant identity number         | `tenants.nationalIdNumber`            | The managing agency, and the tenant                    |
+| Agreement documents            | `agreements.documentUrl`              | The owning agency only                                 |
+| Password digests               | `users.passwordHash`                  | Never returned, never logged                           |
+| One-time codes and tokens      | `authOtpCodes`, `passwordResetTokens` | Only digests stored                                    |
+| Commission and ledger amounts  | `commissions`, `viewingCreditLedger`  | The owning agency only                                 |
+| **Listing address and map**    | `properties.address`, `latitude`, `longitude` | The agency, and a customer with a confirmed viewing |
+
+Redaction **removes** the sensitive fields rather than blanking them, so a
+caller cannot tell "no bank details on file" from "you may not see them".
+
+### The address of a listing
+
+A property's address is where a family lives. It is not the public's to have,
+and it is not the public's to find by accident.
+
+The address is released to exactly two kinds of viewer:
+
+1. **The agency's own staff** — they have to be able to describe it over the
+   phone.
+2. **A customer who holds a confirmed viewing**, with a pass that is still
+   valid.
+
+Everybody else is shown an approximate point: a real coordinate, moved a few
+hundred metres away, with the radius returned so the map can draw the circle
+that shows how far it might be. The offset is derived from a hash of the
+listing id, so the same listing always shows the same point and a visitor
+watching the page does not see the pin jump around the district.
+
+Three things make this hold in practice:
+
+- **The gate runs on the server.** The decision is made in `convex/maps.ts`
+  before any coordinate is written into a response.
+- **The browser key cannot route.** The Google Maps browser key is public —
+  anybody who opens the page has it — so it may draw the map and put pins on
+  it, but the route to a viewing is worked out on the server, with the
+  secret key, only after the gate has passed.
+- **The reason travels with the answer.** The response says *why* the viewer
+  is seeing an approximation, so the application can explain itself rather
+  than showing a pin in the wrong place.
+
+A booking that is cancelled, moved or missed releases the address, and so
+does a pass that has expired — the same way an expired pass stops a new
+booking.
+
+The rules live in `packages/business-logic/src/viewings.ts` and are covered
+by `convex/test/mapAccess.test.ts`, which asserts the gate from the outside:
+a visitor, a customer with a request, a customer whose pass has expired, a
+customer whose booking was cancelled, and another customer all get an
+approximation; only a confirmed viewing, and the agency's own staff, get the
+truth.
 
 ### Personal data
 
@@ -221,18 +290,69 @@ Uganda's Data Protection and Privacy Act applies. The practical rules:
 - Collect the minimum needed for the transaction.
 - Show a tenant's national ID only to an authorised agency member, and never
   in a list view.
-- Record every read of sensitive identity data in `auditLogs`.
+- Record every privileged action in `auditLogs`.
 - Support correction and deletion of customer accounts on request.
 
 ### Payment data
 
 Card details are **never** collected by this platform. A payment gateway
 provider handles them; this platform stores only the gateway reference and the
-amount. `payments.reference` is an opaque gateway identifier.
+amount. `paymentTransactions.reference` is an opaque gateway identifier, and
+`paymentTransactions.providerReference` is the provider's own identifier for
+the payment. Neither is a card number, and neither can be used to take money
+away from a card.
+
+Provider credentials are read from the deployment environment at call time.
+They are **never** written to the database, never returned from a query, and
+never written to the audit trail or the payment event log. The administrator's
+dashboard shows the _names_ of the environment variables that are missing, so
+an operator knows what to configure — never their values.
+
+### Verifying a payment
+
+Every rule the payment gateway holds is server-side, and the most important
+ones are these:
+
+- **A payment is priced by the server.** A client may ask for a payment; it
+  may not say what the payment is worth. The amount comes from the package,
+  the invoice or the subscription being paid for.
+- **A payment is settled by the server.** A payment reaches `succeeded` only
+  when the backend has confirmed it with the provider — through a callback
+  whose signature was verified, or through a status check the backend made.
+  There is no function that takes a client's word for a payment, and no
+  frontend message is ever believed.
+- **A callback without a valid signature changes nothing.** The signature
+  covers the raw bytes of the body, and a missing signature is a failed
+  signature. The comparison is constant-time, so it does not leak how much of
+  a forged signature was correct.
+- **A payment that has not settled grants no credits.** The viewing credits
+  are issued inside the settlement, after the provider's amount has been
+  checked against the amount that was asked for, and through the one door
+  that can issue them.
+- **A deployment taking real money refuses rather than pretends.** With
+  `PAYMENT_GATEWAY_MODE=live`, a provider whose credentials are missing is
+  _disabled_ rather than downgraded to a simulation.
+
+See [`docs/architecture/payment-gateway.md`](docs/architecture/payment-gateway.md)
+for the full model.
 
 ---
 
-## 7. Transport and headers
+## 7. The audit trail
+
+`auditLogs` is append-only — nothing in the codebase updates or deletes a
+row. It records the actor, the agency, the action, the entity, the outcome
+(`success`, `failure` or `denied`), a severity and scrubbed metadata.
+
+A **refused** attempt is recorded too. A pattern of them is exactly what an
+operator needs to see.
+
+The audit metadata is scrubbed of anything that looks like a credential — a
+mistake in a log is a permanent leak, because the rows are append-only.
+
+---
+
+## 8. Transport and headers
 
 - All traffic is HTTPS in production; the deployment terminates TLS.
 - `NEXT_PUBLIC_CONVEX_URL` must be an `https://` deployment URL. The clients
@@ -260,7 +380,7 @@ foundation.
 
 ---
 
-## 8. Dependencies
+## 9. Dependencies
 
 The lockfile is committed and installs are reproducible.
 
@@ -281,32 +401,40 @@ notably `typescript-eslint` (TypeScript `>=4.8.4 <6.1.0`), `eslint-config-next`
 
 ---
 
-## 9. Known gaps
+## 10. Known gaps
 
 These are honest, tracked items — not oversights:
 
-| Gap                                     | Impact                                    | Planned fix                                                    |
-| --------------------------------------- | ----------------------------------------- | -------------------------------------------------------------- |
-| No authentication provider wired up     | The app cannot be deployed publicly as-is | Milestone 1 — see [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md) |
-| Rate limiting absent                    | An expensive query could be repeated      | Convex rate limits on public queries                           |
-| No audit rows written yet               | Privileged actions are not yet logged     | Milestone 2                                                    |
-| Security headers not set                | Missing defence in depth                  | Milestone 1                                                    |
-| `nationalIdNumber` stored in plain text | Sensitive data at rest                    | Move to an encrypted `tenantVerifications` table               |
-| No file-upload validation               | Malicious uploads possible                | Validate MIME type, size and magic bytes at the storage layer  |
-| No CORS policy review                   | Over-broad origins would be accepted      | Restrict to the deployed web origin                            |
-| No dependency scanning in CI            | Vulnerabilities found late                | Add `pnpm audit --audit-level high` to CI                      |
+| Gap                                            | Impact                                                                                          | Planned fix                                                                                                     |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `nationalIdNumber` stored in plain text        | Sensitive data at rest                                                                          | Move to an encrypted `tenantVerifications` table                                                                |
+| No MFA                                         | A stolen password is enough to sign in                                                          | Add a TOTP second factor against the `login-2fa` purpose                                                        |
+| Rate limiting is per-application               | A distributed attack is throttled by the application, not at the edge                           | Convex rate limits on the public queries                                                                        |
+| Session tokens travel in the request body      | They must not be logged by a proxy                                                              | Move to `Authorization` headers                                                                                 |
+| No file-upload magic-byte validation           | A mislabelled file could be stored                                                              | Validate MIME type, size and magic bytes at the storage layer                                                   |
+| Security headers not set                       | Missing defence in depth                                                                        | First deployment milestone                                                                                      |
+| No CORS policy review                          | Over-broad origins would be accepted                                                            | Restrict to the deployed web origin                                                                             |
+| No dependency scanning in CI                   | Vulnerabilities found late                                                                      | Add `pnpm audit --audit-level high` to CI                                                                       |
+| Live provider paths never exercised            | The HTTP calls to MTN, Airtel and the card gateway have never run, because no credentials exist | Test end to end against each provider's own sandbox with real credentials, then set `PAYMENT_GATEWAY_MODE=live` |
+| The card gateway is a seam, not an integration | No card provider is wired up                                                                    | Implement the `POST {base}/sessions` call for the chosen gateway                                                |
+| Sandbox callbacks share one default secret     | Anyone who knows the default could forge a sandbox callback                                     | `PAYMENT_SANDBOX_SECRET` on every deployment that is not a developer's own machine                              |
 
 ---
 
-## 10. Secure development checklist
+## 11. Secure development checklist
 
 Before merging a change:
 
 - [ ] Every new mutation calls `requireUser(ctx)` and validates with a shared schema.
 - [ ] Every agency-scoped read takes `agencyId` from the resource, not the arguments.
+- [ ] Every agency-scoped read goes through `requireAgencyAccess` or
+      `requirePropertyAccess` — never a hand-rolled check.
+- [ ] A new agency-owned table is indexed by `agencyId` first.
 - [ ] No new public query returns another agency's data.
-- [ ] No secret, token or credential is committed.
+- [ ] No secret, token or credential is committed, and none reaches the audit trail.
 - [ ] No sensitive field is added to a list response.
 - [ ] New input has a `max()` limit in its Zod schema.
 - [ ] New queries use an index; a new filter means a new index.
-- [ ] `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
+- [ ] A cross-agency attempt is covered by a test in
+      `convex/test/tenantIsolation.test.ts`.
+- [ ] `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` all pass.
