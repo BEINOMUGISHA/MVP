@@ -374,6 +374,9 @@ importers:
       '@tailwindcss/postcss':
         specifier: 4.3.5
         version: 4.3.5
+      '@types/google.maps':
+        specifier: 3.58.1
+        version: 3.58.1
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7
@@ -404,6 +407,9 @@ importers:
       '@webinfo-net/business-logic':
         specifier: workspace:*
         version: link:../packages/business-logic
+      '@webinfo-net/payments':
+        specifier: workspace:*
+        version: link:../packages/payments
       '@webinfo-net/shared':
         specifier: workspace:*
         version: link:../packages/shared
@@ -437,6 +443,16 @@ importers:
         specifier: 5.9.3
         version: 5.9.3
 
+  packages/payments:
+    dependencies:
+      '@webinfo-net/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   packages/shared:
     devDependencies:
       typescript:
@@ -445,6 +461,9 @@ importers:
 
   packages/validation:
     dependencies:
+      '@webinfo-net/payments':
+        specifier: workspace:*
+        version: link:../payments
       '@webinfo-net/shared':
         specifier: workspace:*
         version: link:../shared
@@ -2065,6 +2084,9 @@ packages:
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
+
+  '@types/google.maps@3.58.1':
+    resolution: {integrity: sha512-X9QTSvGJ0nCfMzYOnaVs/k6/4L+7F5uCS+4iUmkLEls6J9S/Phv+m/i3mDeyc49ZBgwab3EFO1HEoBY7k98EGQ==}
 
   '@types/istanbul-lib-coverage@2.0.6':
     resolution: {integrity: sha512-2QF/t/auWm0lsy8XtKVPG19v3sSOQlJe/YHZgfjb/KBBHOGSV+J2q/S671rcq9uTBrLAXmZpqJiaQbMT+zNU1w==}
@@ -6837,6 +6859,8 @@ snapshots:
       '@types/node': 26.6.11
 
   '@types/estree@1.0.11': {}
+
+  '@types/google.maps@3.58.1': {}
 
   '@types/istanbul-lib-coverage@2.0.6': {}
 

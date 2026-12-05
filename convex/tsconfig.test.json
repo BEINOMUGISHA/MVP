@@ -7,7 +7,8 @@
     "paths": {
       "@webinfo-net/shared": ["../packages/shared/src/index.ts"],
       "@webinfo-net/validation": ["../packages/validation/src/index.ts"],
-      "@webinfo-net/business-logic": ["../packages/business-logic/src/index.ts"]
+      "@webinfo-net/business-logic": ["../packages/business-logic/src/index.ts"],
+      "@webinfo-net/payments": ["../packages/payments/src/index.ts"]
     }
   },
   "include": ["test/**/*.ts", "**/*.ts"],

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@webinfo-net/business-logic": "workspace:*",
+    "@webinfo-net/payments": "workspace:*",
     "@webinfo-net/shared": "workspace:*",
     "@webinfo-net/validation": "workspace:*",
     "convex": "1.51.0"
