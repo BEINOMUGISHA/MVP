@@ -17,6 +17,7 @@ import {
   shortTextSchema,
   ugandanPhoneSchema,
 } from './common.js';
+import { SELF_SERVICE_ROLES } from './user.js';
 
 /** The kinds of message the public site can send. */
 export const CONTACT_MESSAGE_KINDS = [
@@ -83,13 +84,17 @@ export type SignInInput = z.infer<typeof signInSchema>;
  *
  * A customer account exists so a visitor can save properties and get alerts.
  * An agent account is the first step towards joining an agency.
+ *
+ * The role a person picks for themselves is limited to the roles that carry
+ * no authority inside an agency. Agency staff roles — owner, admin, manager —
+ * are deliberately absent: nobody may make themselves one of those.
  */
 export const registerSchema = z.object({
   fullName: fullNameSchema,
   email: emailSchema,
   phone: ugandanPhoneSchema,
   password: passwordSchema,
-  role: z.enum(['customer', 'agent']).default('customer'),
+  role: z.enum(SELF_SERVICE_ROLES).default('customer'),
   acceptedTerms: z.literal(true, { error: 'You must accept the terms to continue' }),
 });
 

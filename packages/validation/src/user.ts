@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 
-import { AGENCY_ROLES, DISTRICTS } from '@webinfo-net/shared';
+import { AGENCY_ROLES, CURRENCIES, DISTRICTS } from '@webinfo-net/shared';
 
 import {
   emailSchema,
@@ -27,11 +27,33 @@ export const signUpSchema = z.object({
 
 export type SignUpInput = z.infer<typeof signUpSchema>;
 
-/** Update the mutable parts of a user profile. */
+/**
+ * Update the mutable parts of a user profile.
+ *
+ * The account fields and the profile fields are updated together — a person
+ * who changes their name expects it to change everywhere.
+ */
 export const updateProfileSchema = z.object({
   fullName: fullNameSchema.optional(),
   phone: ugandanPhoneSchema.optional(),
   avatarUrl: optionalUrlSchema,
+  bio: z.string().trim().max(1000).optional(),
+  dateOfBirth: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date as YYYY-MM-DD')
+    .optional(),
+  addressLine: z.string().trim().max(300).optional(),
+  city: z.string().trim().max(80).optional(),
+  district: z.enum(DISTRICTS).optional(),
+  country: z.string().trim().min(2).max(80).optional(),
+  emergencyContactName: z.string().trim().max(120).optional(),
+  emergencyContactPhone: ugandanPhoneSchema.optional(),
+  preferredCurrency: z.enum(CURRENCIES).optional(),
+  emailNotifications: z.boolean().optional(),
+  smsNotifications: z.boolean().optional(),
+  pushNotifications: z.boolean().optional(),
+  marketingOptIn: z.boolean().optional(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
@@ -43,6 +65,90 @@ export const changePasswordSchema = z.object({
 });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+/**
+ * The roles a person may pick for themselves when they register.
+ *
+ * Agency staff roles are deliberately absent: nobody may make themselves an
+ * agency owner, an agency admin or an agency manager. Those roles are only
+ * ever granted by somebody who already holds them, through an agency
+ * membership.
+ */
+export const SELF_SERVICE_ROLES = [
+  'customer',
+  'buyer',
+  'property-seeker',
+  'tenant',
+  'landlord',
+  'agent',
+] as const;
+
+/**
+ * Sign in with an email address or a phone number.
+ *
+ * The identifier is a single field so the client can offer one box for both,
+ * and so the backend resolves the account the same way whichever was typed.
+ */
+export const identifierSignInSchema = z.object({
+  /** An email address or a Ugandan phone number. */
+  identifier: z.string().trim().min(3, 'Enter your email address or phone number'),
+  password: z.string().min(1, 'Enter your password'),
+});
+
+export type IdentifierSignInInput = z.infer<typeof identifierSignInSchema>;
+
+/** What a one-time code may be used for. */
+export const OTP_PURPOSES = [
+  'email-verification',
+  'phone-verification',
+  'password-reset',
+  'login-2fa',
+] as const;
+
+export type OtpPurpose = (typeof OTP_PURPOSES)[number];
+
+/** Ask for a one-time code. */
+export const otpRequestSchema = z.object({
+  /** An email address or a Ugandan phone number. */
+  identifier: z.string().trim().min(3, 'Enter your email address or phone number'),
+  purpose: z.enum(OTP_PURPOSES),
+  /** How the code should be delivered. */
+  channel: z.enum(['email', 'sms']).optional(),
+});
+
+export type OtpRequestInput = z.infer<typeof otpRequestSchema>;
+
+/** Enter a one-time code. */
+export const otpVerifySchema = z.object({
+  identifier: z.string().trim().min(3, 'Enter your email address or phone number'),
+  code: z.string().trim().min(4, 'Enter the code we sent you').max(10),
+  purpose: z.enum(OTP_PURPOSES),
+});
+
+export type OtpVerifyInput = z.infer<typeof otpVerifySchema>;
+
+/**
+ * Ask for a password reset.
+ *
+ * The response never says whether the account exists — see the note on the
+ * mutation itself.
+ */
+export const passwordResetRequestSchema = z.object({
+  identifier: z.string().trim().min(3, 'Enter your email address or phone number'),
+});
+
+export type PasswordResetRequestInput = z.infer<typeof passwordResetRequestSchema>;
+
+/**
+ * Set a new password with a code that was sent to the account.
+ */
+export const passwordResetCompleteSchema = z.object({
+  identifier: z.string().trim().min(3, 'Enter your email address or phone number'),
+  code: z.string().trim().min(6, 'Enter the reset code').max(64),
+  newPassword: passwordSchema,
+});
+
+export type PasswordResetCompleteInput = z.infer<typeof passwordResetCompleteSchema>;
 
 /** Submit identity documents for KYC review. */
 export const kycSubmissionSchema = z.object({
