@@ -40,8 +40,20 @@ export type TableName = TableNamesInDataModel<DataModel>;
 /** A document of a given table, including `_id` and `_creationTime`. */
 export type Doc<Table extends TableName> = DocumentByName<DataModel, Table>;
 
-/** The document id type of a given table. */
-export type Id<Table extends TableName> = Doc<Table>['_id'];
+/**
+ * The document id type of a given table.
+ *
+ * This is written the same way Convex writes it — a string carrying the table
+ * it points at — rather than as `Doc<Table>['_id']`.
+ *
+ * The two are structurally identical, but they are not equally cheap for the
+ * compiler. `Doc<Table>['_id']` can only be resolved by expanding the
+ * document type of *every* table in the schema, and inferring the table from
+ * an id written that way needs that whole expansion. Spelled out directly, the
+ * table name is a plain property of the id, so TypeScript infers it from the
+ * discriminant alone.
+ */
+export type Id<Table extends TableName> = string & { __tableName: Table };
 
 export type QueryCtx = GenericQueryCtx<DataModel>;
 export type MutationCtx = GenericMutationCtx<DataModel>;

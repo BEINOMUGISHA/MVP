@@ -1,11 +1,23 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
 import { updateProfileSchema } from '@webinfo-net/validation';
 
 import { now, requireUser } from './lib/auth';
+import { writeAudit } from './lib/audit';
 import { mutation, query } from './lib/types';
 
-/** The signed-in user's own profile. */
+/**
+ * The signed-in account and its public profile.
+ *
+ * The account holds the credentials and the authorisation state; the profile
+ * holds what is safe to show to another person. They are separate documents,
+ * so editing a profile can never touch a credential — and the password hash
+ * is stripped from every response.
+ */
+
+/**
+ * The signed-in user's own account.
+ */
 export const me = query({
   args: {
     token: v.optional(v.string()),
@@ -13,11 +25,19 @@ export const me = query({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
     const { passwordHash: _passwordHash, ...safeUser } = user;
-    return safeUser;
+
+    const profile = await ctx.db
+      .query('profiles')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .first();
+
+    return { account: safeUser, profile: profile ?? null };
   },
 });
 
-/** The agencies the signed-in user belongs to. */
+/**
+ * The agencies the signed-in user belongs to.
+ */
 export const myAgencies = query({
   args: {
     token: v.optional(v.string()),
@@ -25,18 +45,28 @@ export const myAgencies = query({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
 
-    const profiles = await ctx.db
-      .query('agentProfiles')
+    const memberships = await ctx.db
+      .query('agencyMemberships')
       .withIndex('by_user', (q) => q.eq('userId', user._id))
       .collect();
 
-    const agencies = await Promise.all(profiles.map((profile) => ctx.db.get(profile.agencyId)));
+    const agencies = await Promise.all(
+      memberships
+        .filter((membership) => membership.isActive)
+        .map((membership) => ctx.db.get(membership.agencyId)),
+    );
 
     return agencies.filter((agency) => agency !== null);
   },
 });
 
-/** Update the signed-in user's profile. */
+/**
+ * Update the signed-in user's profile.
+ *
+ * The account and the profile are updated together, so a change of name or
+ * number is reflected in both. The fields the account owns — the email
+ * address, the role and the verification state — cannot be changed here.
+ */
 export const updateProfile = mutation({
   args: {
     token: v.optional(v.string()),
@@ -46,12 +76,121 @@ export const updateProfile = mutation({
     const user = await requireUser(ctx, args.token);
     const input = updateProfileSchema.parse(args.input);
 
-    const patch: Record<string, unknown> = { updatedAt: now() };
-    if (input.fullName !== undefined) patch.fullName = input.fullName;
-    if (input.phone !== undefined) patch.phone = input.phone;
-    if (input.avatarUrl !== undefined) patch.avatarUrl = input.avatarUrl;
+    const timestamp = now();
 
-    await ctx.db.patch(user._id, patch);
-    return args.input;
+    // The account fields.
+    const accountPatch: Record<string, unknown> = { updatedAt: timestamp };
+    if (input.fullName !== undefined) accountPatch.fullName = input.fullName;
+    if (input.phone !== undefined) accountPatch.phone = input.phone;
+    if (input.avatarUrl !== undefined) accountPatch.avatarUrl = input.avatarUrl;
+
+    if (Object.keys(accountPatch).length > 1) {
+      await ctx.db.patch(user._id, accountPatch);
+    }
+
+    // The profile fields.
+    const existing = await ctx.db
+      .query('profiles')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .first();
+
+    const profilePatch: Record<string, unknown> = { updatedAt: timestamp };
+    if (input.fullName !== undefined) profilePatch.fullName = input.fullName;
+    if (input.avatarUrl !== undefined) profilePatch.avatarUrl = input.avatarUrl;
+    if (input.bio !== undefined) profilePatch.bio = input.bio;
+    if (input.dateOfBirth !== undefined) profilePatch.dateOfBirth = input.dateOfBirth;
+    if (input.addressLine !== undefined) profilePatch.addressLine = input.addressLine;
+    if (input.city !== undefined) profilePatch.city = input.city;
+    if (input.district !== undefined) profilePatch.district = input.district;
+    if (input.country !== undefined) profilePatch.country = input.country;
+    if (input.emergencyContactName !== undefined) {
+      profilePatch.emergencyContactName = input.emergencyContactName;
+    }
+    if (input.emergencyContactPhone !== undefined) {
+      profilePatch.emergencyContactPhone = input.emergencyContactPhone;
+    }
+    if (input.preferredCurrency !== undefined) {
+      profilePatch.preferredCurrency = input.preferredCurrency;
+    }
+    if (input.emailNotifications !== undefined) {
+      profilePatch.emailNotifications = input.emailNotifications;
+    }
+    if (input.smsNotifications !== undefined) {
+      profilePatch.smsNotifications = input.smsNotifications;
+    }
+    if (input.pushNotifications !== undefined) {
+      profilePatch.pushNotifications = input.pushNotifications;
+    }
+    if (input.marketingOptIn !== undefined) {
+      profilePatch.marketingOptIn = input.marketingOptIn;
+    }
+
+    if (existing) {
+      await ctx.db.patch(existing._id, profilePatch);
+    } else {
+      await ctx.db.insert('profiles', {
+        userId: user._id,
+        fullName: input.fullName ?? user.fullName,
+        avatarUrl: input.avatarUrl ?? user.avatarUrl,
+        bio: input.bio,
+        dateOfBirth: input.dateOfBirth,
+        addressLine: input.addressLine,
+        city: input.city,
+        district: input.district,
+        country: input.country ?? 'Uganda',
+        emergencyContactName: input.emergencyContactName,
+        emergencyContactPhone: input.emergencyContactPhone,
+        preferredCurrency: input.preferredCurrency,
+        emailNotifications: input.emailNotifications ?? true,
+        smsNotifications: input.smsNotifications ?? true,
+        pushNotifications: input.pushNotifications ?? true,
+        marketingOptIn: input.marketingOptIn ?? false,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+    }
+
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      action: 'profile.update',
+      entityType: 'profile',
+      entityId: user._id,
+      metadata: {
+        fields: Object.keys(profilePatch).filter((key) => key !== 'updatedAt'),
+      },
+    });
+
+    return { updated: true };
+  },
+});
+
+/**
+ * The public profile of a member of an agency.
+ *
+ * Only the parts that are safe to show are returned: no email address, no
+ * phone number, no identity document.
+ */
+export const getPublicProfile = query({
+  args: {
+    userId: v.id('users'),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    if (!user) {
+      throw new ConvexError({ code: 'not-found', message: 'That profile does not exist.' });
+    }
+
+    const profile = await ctx.db
+      .query('profiles')
+      .withIndex('by_user', (q) => q.eq('userId', args.userId))
+      .first();
+
+    return {
+      fullName: user.fullName,
+      avatarUrl: user.avatarUrl,
+      bio: profile?.bio,
+      district: profile?.district,
+      city: profile?.city,
+    };
   },
 });

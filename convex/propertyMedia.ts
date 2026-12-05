@@ -8,8 +8,14 @@ import {
   uploadMediaSchema,
 } from '@webinfo-net/validation';
 import { thumbnailUrl } from '@webinfo-net/shared';
+import { isPlatformStaff } from '@webinfo-net/business-logic';
 
-import { requirePropertyAccess, requireUser } from './lib/auth';
+import {
+  buildAccessContext,
+  getOptionalUser,
+  requirePropertyAccess,
+  requireUser,
+} from './lib/auth';
 import { mutation, query } from './lib/types';
 
 /**
@@ -315,10 +321,31 @@ export const reorderMedia = mutation({
 
 /**
  * The gallery of a listing, in order.
+ *
+ * The photographs of a published listing are public — they are what the
+ * listing page shows. The photographs of a listing that has not been
+ * published are not: they are shown only to the agency's own staff, on the
+ * same rule as the listing itself.
  */
 export const listMedia = query({
-  args: { propertyId: v.id('properties') },
+  args: {
+    propertyId: v.id('properties'),
+    token: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
+    const property = await ctx.db.get(args.propertyId);
+    if (!property) return [];
+
+    if (property.status !== 'published' || property.isArchived) {
+      const viewer = await getOptionalUser(ctx, args.token);
+      if (!viewer) return [];
+
+      const access = await buildAccessContext(ctx, viewer, property.agencyId);
+      if (access.membership?.agencyId !== property.agencyId && !isPlatformStaff(viewer.role)) {
+        return [];
+      }
+    }
+
     const media = await ctx.db
       .query('propertyMedia')
       .withIndex('by_property_position', (q) => q.eq('propertyId', args.propertyId))

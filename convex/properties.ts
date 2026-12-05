@@ -1,6 +1,11 @@
 import { v } from 'convex/values';
 
 import { filterProperties, sortProperties, similarProperties } from '@webinfo-net/business-logic';
+import { isPlatformStaff } from '@webinfo-net/business-logic';
+import {
+  APPROXIMATE_LOCATION_RADIUS_METERS,
+  approximateCoordinate,
+} from '@webinfo-net/business-logic';
 import {
   createPropertySchema,
   searchPropertiesSchema,
@@ -223,8 +228,8 @@ export const listProperties = query({
     // An agency member sees their own unpublished listings when they ask for
     // their own agency.
     if (viewer && parsed.agencyId) {
-      const access = await buildAccessContext(ctx, viewer, parsed.agencyId);
-      if (access.agencyProfile) {
+      const access = await buildAccessContext(ctx, viewer, asId<'agencies'>(parsed.agencyId));
+      if (access.membership) {
         const own = await ctx.db
           .query('properties')
           .withIndex('by_agency', (q) => q.eq('agencyId', asId<'agencies'>(parsed.agencyId!)))
@@ -314,7 +319,7 @@ export const getProperty = query({
     if (!viewer) return null;
 
     const access = await buildAccessContext(ctx, viewer, property.agencyId);
-    if (access.agencyProfile?.agencyId !== property.agencyId && viewer.role !== 'platform-admin') {
+    if (access.membership?.agencyId !== property.agencyId && !isPlatformStaff(viewer.role)) {
       return null;
     }
 
@@ -343,8 +348,8 @@ export const getPropertyBySlug = query({
 
       const access = await buildAccessContext(ctx, viewer, property.agencyId);
       if (
-        access.agencyProfile?.agencyId !== property.agencyId &&
-        viewer.role !== 'platform-admin'
+        access.membership?.agencyId !== property.agencyId &&
+        !isPlatformStaff(viewer.role)
       ) {
         return null;
       }
@@ -442,6 +447,17 @@ export const getPublicStats = query({
  *
  * A listing without coordinates cannot be placed on a map, so it is left out
  * of the result rather than being shown at an assumed position.
+ *
+ * ## The positions are approximate
+ *
+ * This query is public, and the map it feeds plots every published listing at
+ * once — which is exactly the shape of thing that lets somebody work out
+ * where homes are. So each listing is returned at a point a few hundred
+ * metres away from the true one, and the radius is returned with it so the
+ * map can show how far the pin might really be.
+ *
+ * The viewport is matched against the **true** coordinates, so the set of
+ * listings is right even though the pins are not exact.
  */
 export const listPropertiesOnMap = query({
   args: {
@@ -469,22 +485,35 @@ export const listPropertiesOnMap = query({
       );
     });
 
-    return inBounds.slice(0, args.limit ?? 500).map((property) => ({
-      id: property._id,
-      title: property.title,
-      slug: property.slug,
-      latitude: property.latitude ?? 0,
-      longitude: property.longitude ?? 0,
-      price: property.price,
-      rentAmount: property.rentAmount,
-      currency: property.currency,
-      transactionType: property.transactionType,
-      propertyType: property.propertyType,
-      bedrooms: property.bedrooms,
-      bathrooms: property.bathrooms,
-      imageUrls: property.imageUrls,
-      isVerified: property.isVerified,
-    }));
+    return inBounds.slice(0, args.limit ?? 500).map((property) => {
+      const approximate = approximateCoordinate(
+        property.latitude!,
+        property.longitude!,
+        property._id as string,
+        APPROXIMATE_LOCATION_RADIUS_METERS,
+      );
+
+      return {
+        id: property._id,
+        title: property.title,
+        slug: property.slug,
+        latitude: approximate.latitude,
+        longitude: approximate.longitude,
+        /** How far the pin was moved from the true position. */
+        radiusMeters: approximate.radiusMeters,
+        /** The map is public, so the pin is never the true position. */
+        precision: 'approximate' as const,
+        price: property.price,
+        rentAmount: property.rentAmount,
+        currency: property.currency,
+        transactionType: property.transactionType,
+        propertyType: property.propertyType,
+        bedrooms: property.bedrooms,
+        bathrooms: property.bathrooms,
+        imageUrls: property.imageUrls,
+        isVerified: property.isVerified,
+      };
+    });
   },
 });
 

@@ -15,7 +15,7 @@ import {
 } from '@webinfo-net/shared';
 
 import type { AccessContext } from './permissions.js';
-import { can } from './permissions.js';
+import { can, isPlatformStaff } from './permissions.js';
 
 /** The number a search should compare against for a given property. */
 export function comparisonPrice(property: Property): number {
@@ -207,8 +207,8 @@ export function isPublished(property: Property): boolean {
  */
 export function canViewProperty(property: Property, viewer: AccessContext | null): boolean {
   if (!viewer) return isPublished(property);
-  if (viewer.role === 'platform-admin') return true;
-  if (viewer.agencyProfile?.agencyId === property.agencyId) return true;
+  if (isPlatformStaff(viewer.role)) return true;
+  if (viewer.membership?.agencyId === property.agencyId) return true;
   return isPublished(property);
 }
 

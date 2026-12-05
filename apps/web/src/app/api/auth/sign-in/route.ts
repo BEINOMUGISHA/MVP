@@ -27,9 +27,24 @@ export async function POST(request: Request) {
 
   try {
     const result = await convexMutation<{
-      token: string;
-      user: { id: string; email: string; fullName: string; role: string };
+      token?: string;
+      user?: { id: string; email: string; fullName: string; role: string };
+      error?: { code: string; message: string };
     }>('auth:signIn', { input });
+
+    // A refused sign-in comes back as a value rather than as a thrown error,
+    // because the backend has to record the failed attempt before refusing —
+    // and a mutation that throws loses everything it wrote.
+    if (result.error || !result.token) {
+      return NextResponse.json(
+        {
+          error:
+            result.error?.message ??
+            'We could not sign you in. Please check your details and try again.',
+        },
+        { status: 401 },
+      );
+    }
 
     const response = NextResponse.json({ user: result.user, ok: true });
     response.cookies.set(SESSION_COOKIE, result.token, sessionCookieOptions);

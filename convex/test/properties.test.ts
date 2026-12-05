@@ -143,13 +143,16 @@ describe('creating a listing', () => {
   test('refuses an agent from another agency', async () => {
     world.store.signIn(OTHER_AGENT_SUBJECT);
 
+    // The refusal names the boundary: the caller is not a member of the
+    // agency that owns the data, which is a different thing from being a
+    // member who lacks the permission.
     await assert.rejects(
       () =>
         invoke(createProperty, world.ctx, {
           agencyId: world.agencyId,
           input: listingInput(),
         }),
-      /permission/i,
+      /not authorised to access this agency/i,
     );
   });
 

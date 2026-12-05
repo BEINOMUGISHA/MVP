@@ -1,101 +1,258 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 
-import { registerSchema, signInSchema } from '@webinfo-net/validation';
+import { normalizeUgandanPhone } from '@webinfo-net/shared';
+import {
+  changePasswordSchema,
+  identifierSignInSchema,
+  otpRequestSchema,
+  otpVerifySchema,
+  passwordResetCompleteSchema,
+  passwordResetRequestSchema,
+  registerSchema,
+  signInSchema,
+  type OtpPurpose,
+} from '@webinfo-net/validation';
 
-import { now } from './lib/auth';
-import { mutation, query } from './lib/types';
+import { findSession, getOptionalUser, now, requireUser } from './lib/auth';
+import { writeAudit } from './lib/audit';
+import {
+  createOpaqueToken,
+  createOtpCode,
+  createSalt,
+  hashPassword,
+  hashSecret,
+  normalizeEmail,
+  passwordWeaknesses,
+  verifyPassword,
+} from './lib/crypto';
+import {
+  clearFailures,
+  countRecentFailures,
+  isRateLimited,
+  LOCKOUT_MS,
+  MAX_FAILED_ATTEMPTS,
+  recordAttempt,
+} from './lib/rateLimit';
+import { mutation, query, type Ctx, type Doc, type Id, type MutationCtx } from './lib/types';
 
 /**
- * Account creation and sign-in.
+ * Accounts, sessions and the recovery of a lost password.
  *
- * Passwords are hashed with PBKDF2-SHA256 and a per-account salt. The hash
- * never leaves the server, and the plain password is never stored.
+ * The rules that run through this module:
  *
- * The Web Crypto API is used rather than Node's `crypto` module, because it
- * is available in every Convex runtime.
+ *  1. **The server is the authority.** The role, the verification state and
+ *     the session state are all read from the database. Nothing a client
+ *     sends is believed — the client's idea of who it is only ever decides
+ *     *which account to look up*, never what that account may do.
+ *  2. **No secrets are stored.** A password is kept only as a salted,
+ *     peppered PBKDF2 digest. A one-time code and a reset token are kept only
+ *     as SHA-256 digests.
+ *  3. **Nothing leaks.** The same message is returned whether an account
+ *     exists or not, so the sign-in and recovery forms cannot be used to
+ *     discover who is registered.
  */
 
 /** How long a session stays valid. */
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** How many rounds of PBKDF2 to apply. */
-const PBKDF2_ITERATIONS = 100_000;
+/** How long a one-time code stays valid. */
+const OTP_TTL_MS = 10 * 60 * 1000;
 
-/** Derive a hash from a password and a salt. */
-async function hashPassword(password: string, salt: string): Promise<string> {
-  const encoder = new TextEncoder();
+/** How long a password reset link stays valid. */
+const RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    encoder.encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits'],
-  );
+/** How many times a one-time code may be entered before it is burnt. */
+const MAX_OTP_ATTEMPTS = 5;
 
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: 'PBKDF2',
-      salt: encoder.encode(salt),
-      iterations: PBKDF2_ITERATIONS,
-      hash: 'SHA-256',
-    },
-    keyMaterial,
-    256,
-  );
-
-  return Array.from(new Uint8Array(bits))
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
+/**
+ * Whether the one-time code is returned in the response.
+ *
+ * Off unless the deployment sets `AUTH_EXPOSE_OTP`. It exists so that a
+ * local environment and the test suite can complete a verification without a
+ * mail or SMS gateway — it must never be on in production.
+ */
+function exposeCodes(): boolean {
+  return process.env.AUTH_EXPOSE_OTP === 'true';
 }
 
-/** A random salt, as hex. */
-function createSalt(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes)
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
-}
+type UserDoc = Doc<'users'>;
 
-/** A random session token. */
-function createToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return Array.from(bytes)
-    .map((byte) => byte.toString(16).padStart(2, '0'))
-    .join('');
+/**
+ * The answer to a request for a one-time code.
+ *
+ * The shape is the same whether or not the code was actually sent, so the
+ * caller cannot tell from the response whether an account exists. The code
+ * itself is only present where the deployment allows it.
+ */
+interface CodeResponse {
+  sent: boolean;
+  /** The masked address the code went to. */
+  destination?: string;
+  /** The code, where the deployment allows it to be returned. */
+  code?: string;
 }
 
 /**
- * Compare two strings without leaking their length through timing.
+ * The answer to a request for a password reset link.
  */
-function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
+interface LinkResponse {
+  sent: boolean;
+  destination?: string;
+  /** The link token, where the deployment allows it to be returned. */
+  token?: string;
+}
 
-  let difference = 0;
-  for (let index = 0; index < a.length; index += 1) {
-    difference |= a.charCodeAt(index) ^ b.charCodeAt(index);
+/** The account shape the clients are given. It never includes the hash. */
+function toPublicUser(user: UserDoc) {
+  return {
+    id: user._id as string,
+    email: user.email,
+    phone: user.phone,
+    fullName: user.fullName,
+    role: user.role,
+    isVerified: user.isVerified,
+    kycStatus: user.kycStatus,
+    avatarUrl: user.avatarUrl,
+    emailVerified: Boolean(user.emailVerifiedAt),
+    phoneVerified: Boolean(user.phoneVerifiedAt),
+  };
+}
+
+/**
+ * Find the account an identifier refers to.
+ *
+ * An identifier is either an email address or a phone number, and the two are
+ * told apart by the presence of an `@`. A phone number is normalised first, so
+ * `0772 123 456` and `+256772123456` find the same account.
+ */
+async function resolveAccount(ctx: Ctx, identifier: string): Promise<UserDoc | null> {
+  const trimmed = identifier.trim();
+
+  if (trimmed.includes('@')) {
+    return ctx.db
+      .query('users')
+      .withIndex('by_email', (q) => q.eq('email', normalizeEmail(trimmed)))
+      .first();
   }
-  return difference === 0;
+
+  const phone = normalizeUgandanPhone(trimmed);
+  if (!phone) return null;
+
+  return ctx.db.query('users').withIndex('by_phone', (q) => q.eq('phone', phone)).first();
+}
+
+/** Open a session for an account and return its token. */
+async function issueSession(
+  ctx: MutationCtx,
+  userId: Id<'users'>,
+  meta?: { ipAddress?: string; userAgent?: string; deviceLabel?: string },
+): Promise<string> {
+  const token = createOpaqueToken();
+  const timestamp = now();
+
+  await ctx.db.insert('sessions', {
+    token,
+    userId,
+    createdAt: timestamp,
+    expiresAt: timestamp + SESSION_TTL_MS,
+    lastSeenAt: timestamp,
+    ipAddress: meta?.ipAddress,
+    userAgent: meta?.userAgent,
+    deviceLabel: meta?.deviceLabel,
+  });
+
+  return token;
+}
+
+/**
+ * Record a security event on an account.
+ *
+ * Written for every attempt, successful or not, so that a pattern of probing
+ * shows up even when nothing was gained.
+ */
+async function recordAuthEvent(
+  ctx: MutationCtx,
+  event: {
+    userId?: Id<'users'>;
+    event:
+      | 'sign-up'
+      | 'sign-in'
+      | 'sign-out'
+      | 'sign-in-failed'
+      | 'account-locked'
+      | 'otp-requested'
+      | 'otp-verified'
+      | 'otp-failed'
+      | 'password-reset-requested'
+      | 'password-reset-completed'
+      | 'password-changed'
+      | 'session-revoked'
+      | 'account-suspended';
+    identifier?: string;
+    channel?: 'email' | 'sms' | 'password';
+    success: boolean;
+    ipAddress?: string;
+    userAgent?: string;
+    agencyId?: Id<'agencies'>;
+  },
+): Promise<void> {
+  await ctx.db.insert('authEvents', {
+    userId: event.userId,
+    event: event.event,
+    identifier: event.identifier,
+    channel: event.channel,
+    success: event.success,
+    ipAddress: event.ipAddress,
+    userAgent: event.userAgent,
+    agencyId: event.agencyId,
+    createdAt: now(),
+  });
 }
 
 /**
  * Create an account.
  *
- * A customer account exists so the visitor can save properties and receive
- * alerts. An agent account is the first step towards joining an agency.
+ * Both an email address and a phone number are collected, because either can
+ * be used to sign in and either can receive a one-time code. The role a
+ * person picks for themselves is limited to the roles that carry no authority
+ * inside an agency — agency staff roles can only be granted by somebody who
+ * already holds them.
  */
 export const signUp = mutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = registerSchema.parse(args.input);
 
-    const existing = await ctx.db
+    const email = normalizeEmail(input.email);
+    const phone = input.phone;
+
+    const existingByEmail = await ctx.db
       .query('users')
-      .withIndex('by_email', (q) => q.eq('email', input.email.toLowerCase()))
+      .withIndex('by_email', (q) => q.eq('email', email))
       .first();
 
-    if (existing) {
-      throw new Error('An account already exists with that email address.');
+    if (existingByEmail) {
+      throw new ConvexError({
+        code: 'conflict',
+        message: 'An account already exists with that email address.',
+      });
+    }
+
+    const existingByPhone = await ctx.db
+      .query('users')
+      .withIndex('by_phone', (q) => q.eq('phone', phone))
+      .first();
+
+    if (existingByPhone) {
+      throw new ConvexError({
+        code: 'conflict',
+        message: 'An account already exists with that phone number.',
+      });
+    }
+
+    const weaknesses = passwordWeaknesses(input.password, [input.fullName, email, phone]);
+    if (weaknesses.length > 0) {
+      throw new ConvexError({ code: 'invalid', message: weaknesses[0] });
     }
 
     const timestamp = now();
@@ -103,32 +260,48 @@ export const signUp = mutation({
     const passwordHash = await hashPassword(input.password, salt);
 
     const userId = await ctx.db.insert('users', {
-      email: input.email.toLowerCase(),
-      phone: input.phone,
+      email,
+      phone,
       fullName: input.fullName,
-      passwordHash: `${salt}:${passwordHash}`,
-      role: input.role === 'agent' ? 'agent' : 'customer',
+      passwordHash,
+      role: input.role,
       isVerified: false,
       isSuspended: false,
       kycStatus: 'unverified',
+      passwordChangedAt: timestamp,
       createdAt: timestamp,
       updatedAt: timestamp,
     });
 
-    const token = createToken();
-    await ctx.db.insert('sessions', {
-      token,
+    await ctx.db.insert('profiles', {
       userId,
+      fullName: input.fullName,
+      country: 'Uganda',
+      emailNotifications: true,
+      smsNotifications: true,
+      pushNotifications: true,
+      marketingOptIn: false,
       createdAt: timestamp,
-      expiresAt: timestamp + SESSION_TTL_MS,
-      lastSeenAt: timestamp,
+      updatedAt: timestamp,
+    });
+
+    const token = await issueSession(ctx, userId);
+
+    await recordAuthEvent(ctx, { userId, event: 'sign-up', identifier: email, success: true });
+    await writeAudit(ctx, {
+      actorUserId: userId,
+      action: 'account.sign-up',
+      entityType: 'user',
+      entityId: userId,
+      metadata: { role: input.role },
     });
 
     const user = await ctx.db.get(userId);
 
     return {
       token,
-      user: user && { id: user._id, email: user.email, fullName: user.fullName, role: user.role },
+      user: user ? toPublicUser(user) : null,
+      verificationRequired: ['email', 'phone'],
     };
   },
 });
@@ -140,68 +313,661 @@ export const signIn = mutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = signInSchema.parse(args.input);
-
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_email', (q) => q.eq('email', input.email.toLowerCase()))
-      .first();
-
-    // The same message is returned whether the account does not exist or the
-    // password is wrong, so the form cannot be used to discover which
-    // addresses are registered.
-    if (!user || !user.passwordHash) {
-      throw new Error('That email address and password do not match an account.');
-    }
-
-    if (user.isSuspended) {
-      throw new Error('This account has been suspended. Please contact support.');
-    }
-
-    const [salt, storedHash] = user.passwordHash.split(':');
-    if (!salt || !storedHash) {
-      throw new Error('That email address and password do not match an account.');
-    }
-
-    const candidate = await hashPassword(input.password, salt);
-
-    if (!safeEqual(candidate, storedHash)) {
-      throw new Error('That email address and password do not match an account.');
-    }
-
-    const timestamp = now();
-    const token = createToken();
-
-    await ctx.db.insert('sessions', {
-      token,
-      userId: user._id,
-      createdAt: timestamp,
-      expiresAt: timestamp + SESSION_TTL_MS,
-      lastSeenAt: timestamp,
-    });
-
-    return {
-      token,
-      user: { id: user._id, email: user.email, fullName: user.fullName, role: user.role },
-    };
+    return authenticate(ctx, input.email, input.password);
   },
 });
 
 /**
- * End a session.
+ * Sign in with an email address *or* a phone number, and a password.
+ *
+ * The identifier is resolved against the email index and the phone index, so
+ * a user who signs in with the number they registered with reaches the same
+ * account as one who uses their address.
  */
-export const signOut = mutation({
-  args: { token: v.string() },
+export const signInWithIdentifier = mutation({
+  args: { input: v.any() },
   handler: async (ctx, args) => {
-    const session = await ctx.db
-      .query('sessions')
-      .withIndex('by_token', (q) => q.eq('token', args.token))
-      .first();
+    const input = identifierSignInSchema.parse(args.input);
+    return authenticate(ctx, input.identifier, input.password);
+  },
+});
 
-    if (session) {
-      await ctx.db.delete(session._id);
+/**
+ * The outcome of a sign-in attempt.
+ *
+ * A sign-in that fails is **returned**, not thrown.
+ *
+ * This matters more than it looks. A Convex mutation is transactional: when it
+ * throws, every write it made is rolled back. The sign-in path has to write
+ * the failed attempt to the ledger *before* it refuses the caller — that
+ * record is what counts the attempts and what locks the account — so a
+ * throwing mutation would throw away the very record it needs. The refusal
+ * therefore comes back as a value, and the caller turns it into the error the
+ * user sees.
+ */
+export type SignInOutcome =
+  | {
+      ok: true;
+      token: string;
+      user: ReturnType<typeof toPublicUser> | null;
+      error?: undefined;
+    }
+  | {
+      ok: false;
+      token?: undefined;
+      user?: undefined;
+      error: { code: string; message: string };
+    };
+
+/**
+ * The shared sign-in path.
+ *
+ * A wrong password, an unknown account and a suspended account all produce
+ * the same refusal, and every attempt is counted so that repeated guessing
+ * locks the account.
+ */
+async function authenticate(
+  ctx: MutationCtx,
+  identifier: string,
+  password: string,
+): Promise<SignInOutcome> {
+  const trimmed = identifier.trim();
+  const channel = trimmed.includes('@') ? 'email' : 'sms';
+
+  if (await isRateLimited(ctx, trimmed)) {
+    return {
+      ok: false,
+      error: {
+        code: 'rate-limited',
+        message: 'Too many attempts. Please try again in a few minutes.',
+      },
+    };
+  }
+
+  const user = await resolveAccount(ctx, trimmed);
+
+  const invalid = {
+    code: 'unauthenticated',
+    message: 'Those details do not match an account.',
+  };
+
+  if (!user || !user.passwordHash) {
+    await recordAttempt(ctx, { identifier: trimmed, success: false });
+    await recordAuthEvent(ctx, {
+      userId: user?._id,
+      event: 'sign-in-failed',
+      identifier: trimmed,
+      channel,
+      success: false,
+    });
+    return { ok: false, error: invalid };
+  }
+
+  if (user.isSuspended) {
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'sign-in-failed',
+      identifier: trimmed,
+      channel,
+      success: false,
+    });
+    return {
+      ok: false,
+      error: {
+        code: 'forbidden',
+        message: 'This account has been suspended. Please contact support.',
+      },
+    };
+  }
+
+  if (user.lockedUntil && user.lockedUntil > now()) {
+    return {
+      ok: false,
+      error: {
+        code: 'rate-limited',
+        message: 'This account is temporarily locked. Please try again shortly.',
+      },
+    };
+  }
+
+  const matches = await verifyPassword(password, user.passwordHash);
+
+  if (!matches) {
+    await recordAttempt(ctx, { identifier: trimmed, success: false });
+
+    const failures = await countRecentFailures(ctx, trimmed);
+
+    if (failures >= MAX_FAILED_ATTEMPTS) {
+      await ctx.db.patch(user._id, {
+        failedLoginCount: failures,
+        lockedUntil: now() + LOCKOUT_MS,
+        updatedAt: now(),
+      });
+
+      await recordAuthEvent(ctx, {
+        userId: user._id,
+        event: 'account-locked',
+        identifier: trimmed,
+        channel,
+        success: false,
+      });
     }
 
-    return true;
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'sign-in-failed',
+      identifier: trimmed,
+      channel,
+      success: false,
+    });
+
+    return { ok: false, error: invalid };
+  }
+
+  await clearFailures(ctx, trimmed);
+  await recordAttempt(ctx, { identifier: trimmed, success: true });
+
+  await ctx.db.patch(user._id, {
+    failedLoginCount: 0,
+    lockedUntil: undefined,
+    lastLoginAt: now(),
+    updatedAt: now(),
+  });
+
+  const token = await issueSession(ctx, user._id);
+
+  await recordAuthEvent(ctx, {
+    userId: user._id,
+    event: 'sign-in',
+    identifier: trimmed,
+    channel,
+    success: true,
+  });
+
+  return { ok: true, token, user: toPublicUser(user) };
+}
+
+/**
+ * Ask for a one-time code.
+ *
+ * The code may be delivered to an email address or to a phone number. The
+ * response is the same whether or not the account exists, so the form cannot
+ * be used to find out who is registered.
+ */
+export const requestOtp = mutation({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = otpRequestSchema.parse(args.input);
+    const identifier = input.identifier.trim();
+
+    const response: CodeResponse = { sent: true };
+
+    const user = await resolveAccount(ctx, identifier);
+
+    if (!user) {
+      await recordAuthEvent(ctx, {
+        event: 'otp-requested',
+        identifier,
+        channel: input.channel,
+        success: true,
+      });
+      return response;
+    }
+
+    const channel = input.channel ?? (identifier.includes('@') ? 'email' : 'sms');
+    const destination = channel === 'email' ? user.email : user.phone;
+
+    const code = createOtpCode();
+
+    await ctx.db.insert('authOtpCodes', {
+      userId: user._id,
+      purpose: input.purpose,
+      channel,
+      destination,
+      codeHash: await hashSecret(code),
+      attempts: 0,
+      expiresAt: now() + OTP_TTL_MS,
+      createdAt: now(),
+    });
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'otp-requested',
+      identifier,
+      channel,
+      success: true,
+    });
+
+    response.destination = channel === 'email' ? maskEmail(destination) : maskPhone(destination);
+    if (exposeCodes()) response.code = code;
+
+    return response;
+  },
+});
+
+/**
+ * Enter a one-time code.
+ *
+ * A code may be used once, expires after ten minutes, and is burnt after
+ * too many wrong guesses.
+ */
+export const verifyOtp = mutation({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = otpVerifySchema.parse(args.input);
+    const identifier = input.identifier.trim();
+
+    const user = await resolveAccount(ctx, identifier);
+
+    if (!user) {
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'That code is not correct or has expired.',
+      });
+    }
+
+    const codes = await ctx.db
+      .query('authOtpCodes')
+      .withIndex('by_user_purpose', (q) =>
+        q.eq('userId', user._id).eq('purpose', input.purpose),
+      )
+      .collect();
+
+    const usable = codes.filter((code) => !code.consumedAt && code.expiresAt > now());
+    const candidateHash = await hashSecret(input.code);
+    const match = usable.find((code) => code.codeHash === candidateHash);
+
+    if (!match) {
+      const latest = usable.sort((a, b) => b.createdAt - a.createdAt)[0];
+
+      if (latest) {
+        const attempts = latest.attempts + 1;
+        await ctx.db.patch(latest._id, {
+          attempts,
+          // A code that has been guessed at too often is burnt outright.
+          consumedAt: attempts >= MAX_OTP_ATTEMPTS ? now() : undefined,
+        });
+      }
+
+      await recordAuthEvent(ctx, {
+        userId: user._id,
+        event: 'otp-failed',
+        identifier,
+        success: false,
+      });
+
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'That code is not correct or has expired.',
+      });
+    }
+
+    await ctx.db.patch(match._id, { consumedAt: now() });
+
+    await applyVerifiedPurpose(ctx, user, input.purpose);
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'otp-verified',
+      identifier,
+      channel: match.channel,
+      success: true,
+    });
+
+    return { verified: true };
+  },
+});
+
+/**
+ * Apply what a verified code proves.
+ *
+ * Verifying an address or a number marks that channel as confirmed and, with
+ * it, the account as verified.
+ */
+async function applyVerifiedPurpose(
+  ctx: MutationCtx,
+  user: UserDoc,
+  purpose: OtpPurpose,
+): Promise<void> {
+  const timestamp = now();
+
+  if (purpose === 'email-verification') {
+    await ctx.db.patch(user._id, {
+      emailVerifiedAt: timestamp,
+      isVerified: true,
+      updatedAt: timestamp,
+    });
+    return;
+  }
+
+  if (purpose === 'phone-verification') {
+    await ctx.db.patch(user._id, {
+      phoneVerifiedAt: timestamp,
+      isVerified: true,
+      updatedAt: timestamp,
+    });
+  }
+}
+
+/**
+ * Ask for a password reset code.
+ *
+ * The response never says whether the account exists.
+ */
+export const requestPasswordReset = mutation({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = passwordResetRequestSchema.parse(args.input);
+    const identifier = input.identifier.trim();
+
+    const response: CodeResponse = { sent: true };
+
+    const user = await resolveAccount(ctx, identifier);
+
+    if (!user) {
+      await recordAuthEvent(ctx, {
+        event: 'password-reset-requested',
+        identifier,
+        success: true,
+      });
+      return response;
+    }
+
+    const channel = identifier.includes('@') ? 'email' : 'sms';
+    const code = createOtpCode();
+
+    await ctx.db.insert('authOtpCodes', {
+      userId: user._id,
+      purpose: 'password-reset',
+      channel,
+      destination: channel === 'email' ? user.email : user.phone,
+      codeHash: await hashSecret(code),
+      attempts: 0,
+      expiresAt: now() + OTP_TTL_MS,
+      createdAt: now(),
+    });
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'password-reset-requested',
+      identifier,
+      channel,
+      success: true,
+    });
+
+    response.destination = channel === 'email' ? maskEmail(user.email) : maskPhone(user.phone);
+    if (exposeCodes()) response.code = code;
+
+    return response;
+  },
+});
+
+/**
+ * Set a new password with a code that was sent to the account.
+ *
+ * Every session the account holds is revoked afterwards, so a stolen session
+ * does not survive the recovery.
+ */
+export const resetPassword = mutation({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = passwordResetCompleteSchema.parse(args.input);
+    const identifier = input.identifier.trim();
+
+    const user = await resolveAccount(ctx, identifier);
+
+    if (!user) {
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'That reset code is not correct or has expired.',
+      });
+    }
+
+    const codes = await ctx.db
+      .query('authOtpCodes')
+      .withIndex('by_user_purpose', (q) => q.eq('userId', user._id).eq('purpose', 'password-reset'))
+      .collect();
+
+    const usable = codes.filter((code) => !code.consumedAt && code.expiresAt > now());
+    const candidateHash = await hashSecret(input.code);
+    const match = usable.find((code) => code.codeHash === candidateHash);
+
+    if (!match) {
+      await recordAuthEvent(ctx, {
+        userId: user._id,
+        event: 'otp-failed',
+        identifier,
+        success: false,
+      });
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'That reset code is not correct or has expired.',
+      });
+    }
+
+    const weaknesses = passwordWeaknesses(input.newPassword, [
+      user.fullName,
+      user.email,
+      user.phone,
+    ]);
+    if (weaknesses.length > 0) {
+      throw new ConvexError({ code: 'invalid', message: weaknesses[0] });
+    }
+
+    await ctx.db.patch(match._id, { consumedAt: now() });
+
+    const salt = createSalt();
+    const passwordHash = await hashPassword(input.newPassword, salt);
+
+    await ctx.db.patch(user._id, {
+      passwordHash,
+      passwordChangedAt: now(),
+      failedLoginCount: 0,
+      lockedUntil: undefined,
+      updatedAt: now(),
+    });
+
+    await revokeAllSessionsFor(ctx, user._id, 'password-reset');
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'password-reset-completed',
+      identifier,
+      success: true,
+    });
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      action: 'account.password-reset',
+      entityType: 'user',
+      entityId: user._id,
+      outcome: 'success',
+      severity: 'notice',
+    });
+
+    return { reset: true };
+  },
+});
+
+/**
+ * Ask for a password reset link.
+ *
+ * The link carries a random token. Only the digest of the token is stored, so
+ * reading the table does not hand over a working link.
+ */
+export const requestPasswordResetLink = mutation({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = passwordResetRequestSchema.parse(args.input);
+    const identifier = input.identifier.trim();
+
+    const response: LinkResponse = { sent: true };
+
+    const user = await resolveAccount(ctx, identifier);
+
+    if (!user) {
+      await recordAuthEvent(ctx, {
+        event: 'password-reset-requested',
+        identifier,
+        success: true,
+      });
+      return response;
+    }
+
+    const token = createOpaqueToken();
+
+    await ctx.db.insert('passwordResetTokens', {
+      userId: user._id,
+      tokenHash: await hashSecret(token),
+      expiresAt: now() + RESET_TOKEN_TTL_MS,
+      createdAt: now(),
+    });
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'password-reset-requested',
+      identifier,
+      channel: 'email',
+      success: true,
+    });
+
+    response.destination = maskEmail(user.email);
+    if (exposeCodes()) response.token = token;
+
+    return response;
+  },
+});
+
+/**
+ * Set a new password with a token from a reset link.
+ */
+export const resetPasswordWithToken = mutation({
+  args: { token: v.string(), newPassword: v.string() },
+  handler: async (ctx, args) => {
+    const tokens = await ctx.db.query('passwordResetTokens').collect();
+
+    const candidateHash = await hashSecret(args.token);
+    const match = tokens.find(
+      (entry) => entry.tokenHash === candidateHash && !entry.usedAt && entry.expiresAt > now(),
+    );
+
+    if (!match) {
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'That reset link is not valid or has expired.',
+      });
+    }
+
+    const user = await ctx.db.get(match.userId);
+    if (!user) {
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'That reset link is not valid or has expired.',
+      });
+    }
+
+    const weaknesses = passwordWeaknesses(args.newPassword, [
+      user.fullName,
+      user.email,
+      user.phone,
+    ]);
+    if (weaknesses.length > 0) {
+      throw new ConvexError({ code: 'invalid', message: weaknesses[0] });
+    }
+
+    await ctx.db.patch(match._id, { usedAt: now() });
+
+    const salt = createSalt();
+    const passwordHash = await hashPassword(args.newPassword, salt);
+
+    await ctx.db.patch(user._id, {
+      passwordHash,
+      passwordChangedAt: now(),
+      failedLoginCount: 0,
+      lockedUntil: undefined,
+      updatedAt: now(),
+    });
+
+    await revokeAllSessionsFor(ctx, user._id, 'password-reset');
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'password-reset-completed',
+      success: true,
+    });
+
+    return { reset: true };
+  },
+});
+
+/**
+ * Change the password of the signed-in account.
+ *
+ * The current password is required, so a borrowed session cannot lock the
+ * owner out. The other sessions are revoked; the one in use is kept.
+ */
+export const changePassword = mutation({
+  args: {
+    token: v.optional(v.string()),
+    input: v.any(),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const input = changePasswordSchema.parse(args.input);
+
+    if (!user.passwordHash) {
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'This account does not use a password.',
+      });
+    }
+
+    const matches = await verifyPassword(input.currentPassword, user.passwordHash);
+    if (!matches) {
+      await recordAuthEvent(ctx, {
+        userId: user._id,
+        event: 'password-changed',
+        success: false,
+      });
+      throw new ConvexError({
+        code: 'invalid',
+        message: 'Your current password is not correct.',
+      });
+    }
+
+    const weaknesses = passwordWeaknesses(input.newPassword, [
+      user.fullName,
+      user.email,
+      user.phone,
+    ]);
+    if (weaknesses.length > 0) {
+      throw new ConvexError({ code: 'invalid', message: weaknesses[0] });
+    }
+
+    const salt = createSalt();
+    const passwordHash = await hashPassword(input.newPassword, salt);
+
+    await ctx.db.patch(user._id, {
+      passwordHash,
+      passwordChangedAt: now(),
+      updatedAt: now(),
+    });
+
+    await revokeAllSessionsFor(ctx, user._id, 'password-changed', args.token);
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'password-changed',
+      success: true,
+    });
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      action: 'account.password-changed',
+      entityType: 'user',
+      entityId: user._id,
+      severity: 'notice',
+    });
+
+    return { changed: true };
   },
 });
 
@@ -214,30 +980,155 @@ export const signOut = mutation({
 export const currentUser = query({
   args: { token: v.optional(v.string()) },
   handler: async (ctx, args) => {
-    const token = args.token;
-    if (!token) return null;
+    const user = await getOptionalUser(ctx, args.token);
+    if (!user) return null;
 
-    const session = await ctx.db
-      .query('sessions')
-      .withIndex('by_token', (q) => q.eq('token', token))
+    return toPublicUser(user);
+  },
+});
+
+/**
+ * The signed-in user's own profile.
+ */
+export const myAccount = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+
+    const profile = await ctx.db
+      .query('profiles')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
       .first();
 
-    if (!session) return null;
-    if (session.expiresAt < Date.now()) return null;
-
-    const user = await ctx.db.get(session.userId);
-    if (!user || user.isSuspended) return null;
+    const memberships = await ctx.db
+      .query('agencyMemberships')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
 
     return {
-      id: user._id,
-      email: user.email,
-      phone: user.phone,
-      fullName: user.fullName,
-      role: user.role,
-      isVerified: user.isVerified,
-      kycStatus: user.kycStatus,
-      avatarUrl: user.avatarUrl,
+      account: toPublicUser(user),
+      profile: profile ?? null,
+      memberships: memberships
+        .filter((membership) => membership.isActive)
+        .map((membership) => ({
+          agencyId: membership.agencyId,
+          agencyRole: membership.agencyRole,
+          scope: membership.scope,
+        })),
+      sessions: await describeSessions(ctx, user._id, args.token),
     };
+  },
+});
+
+/**
+ * The signed-in account's sessions.
+ *
+ * A user can see where their account is signed in and end any of the
+ * sessions they do not recognise.
+ */
+export const listSessions = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    return describeSessions(ctx, user._id, args.token);
+  },
+});
+
+/**
+ * End one of the signed-in account's sessions.
+ *
+ * The session is addressed by its document id, not by its token: the id is
+ * safe to show in the "signed in devices" list, while the token is the
+ * credential and never leaves the server. The session must also belong to the
+ * caller — ending another account's session is refused, not silently
+ * ignored.
+ */
+export const revokeSession = mutation({
+  args: {
+    token: v.optional(v.string()),
+    sessionId: v.id('sessions'),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+
+    const session = await ctx.db.get(args.sessionId);
+
+    if (!session || session.userId !== user._id) {
+      throw new ConvexError({
+        code: 'not-found',
+        message: 'That session does not exist.',
+      });
+    }
+
+    if (!session.revokedAt) {
+      await ctx.db.patch(session._id, { revokedAt: now(), revokedReason: 'revoked-by-user' });
+    }
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'session-revoked',
+      success: true,
+    });
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      action: 'session.revoke',
+      entityType: 'session',
+      entityId: session._id,
+    });
+
+    return { revoked: true };
+  },
+});
+
+/**
+ * End every session of the signed-in account.
+ *
+ * The session in use is ended as well, unless the caller asks to keep it —
+ * "sign out everywhere" means everywhere.
+ */
+export const revokeAllSessions = mutation({
+  args: {
+    token: v.optional(v.string()),
+    keepCurrent: v.optional(v.boolean()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const revoked = await revokeAllSessionsFor(
+      ctx,
+      user._id,
+      'revoked-by-user',
+      args.keepCurrent === true ? args.token : undefined,
+    );
+
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'session-revoked',
+      success: true,
+    });
+
+    return { revoked };
+  },
+});
+
+/**
+ * End a session.
+ */
+export const signOut = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const session = await findSession(ctx, args.token);
+
+    if (session && !session.revokedAt) {
+      await ctx.db.patch(session._id, { revokedAt: now(), revokedReason: 'signed-out' });
+
+      await recordAuthEvent(ctx, {
+        userId: session.userId,
+        event: 'sign-out',
+        success: true,
+      });
+    }
+
+    return true;
   },
 });
 
@@ -250,24 +1141,97 @@ export const currentUser = query({
 export const touchSession = mutation({
   args: { token: v.string() },
   handler: async (ctx, args) => {
-    const timestamp = Date.now();
+    const timestamp = now();
 
     const allSessions = await ctx.db.query('sessions').collect();
-    const expired = allSessions.filter((session) => session.expiresAt < timestamp);
+    const expired = allSessions.filter(
+      (session) => session.expiresAt < timestamp || session.revokedAt,
+    );
 
     for (const session of expired) {
       await ctx.db.delete(session._id);
     }
 
-    const session = await ctx.db
-      .query('sessions')
-      .withIndex('by_token', (q) => q.eq('token', args.token))
-      .first();
+    const session = await findSession(ctx, args.token);
 
-    if (session && session.expiresAt >= timestamp) {
+    if (session && session.expiresAt >= timestamp && !session.revokedAt) {
       await ctx.db.patch(session._id, { lastSeenAt: timestamp });
     }
 
     return true;
   },
 });
+
+/**
+ * Revoke every live session of an account.
+ *
+ * The session in use can be kept, which is what a password change wants: the
+ * person who changed the password stays signed in, everyone else is thrown
+ * out.
+ */
+async function revokeAllSessionsFor(
+  ctx: MutationCtx,
+  userId: Id<'users'>,
+  reason: string,
+  keepToken?: string,
+): Promise<number> {
+  const sessions = await ctx.db
+    .query('sessions')
+    .withIndex('by_user', (q) => q.eq('userId', userId))
+    .collect();
+
+  let revoked = 0;
+
+  for (const session of sessions) {
+    if (session.revokedAt) continue;
+    if (keepToken && session.token === keepToken) continue;
+
+    await ctx.db.patch(session._id, { revokedAt: now(), revokedReason: reason });
+    revoked += 1;
+  }
+
+  return revoked;
+}
+
+/**
+ * Describe the account's sessions for the "signed in devices" list.
+ *
+ * The token itself is never returned — only enough to tell one device from
+ * another.
+ */
+async function describeSessions(ctx: Ctx, userId: Id<'users'>, currentToken?: string) {
+  const sessions = await ctx.db
+    .query('sessions')
+    .withIndex('by_user', (q) => q.eq('userId', userId))
+    .collect();
+
+  const timestamp = now();
+
+  return sessions
+    .filter((session) => !session.revokedAt && session.expiresAt > timestamp)
+    .map((session) => ({
+      id: session._id,
+      createdAt: session.createdAt,
+      lastSeenAt: session.lastSeenAt,
+      expiresAt: session.expiresAt,
+      deviceLabel: session.deviceLabel ?? 'Unknown device',
+      ipAddress: session.ipAddress,
+      isCurrent: session.token === currentToken,
+    }))
+    .sort((a, b) => b.lastSeenAt - a.lastSeenAt);
+}
+
+/** Hide all but the first and last character of an email address. */
+function maskEmail(email: string): string {
+  const [name, domain] = email.split('@');
+  if (!name || !domain) return '••••';
+
+  const visible = name.slice(0, 1);
+  return `${visible}${'•'.repeat(Math.max(name.length - 1, 1))}@${domain}`;
+}
+
+/** Hide all but the last two digits of a phone number. */
+function maskPhone(phone: string): string {
+  const tail = phone.slice(-2);
+  return `${'•'.repeat(Math.max(phone.length - 2, 4))}${tail}`;
+}

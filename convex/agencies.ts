@@ -1,9 +1,11 @@
 import { v } from 'convex/values';
 
+import { isCustomerRole } from '@webinfo-net/shared';
 import { uniqueSlug } from '@webinfo-net/shared';
 import { createAgencySchema } from '@webinfo-net/validation';
 
-import { now, getOptionalUser, requireUser } from './lib/auth';
+import { now, getOptionalUser, listMemberships, requireUser } from './lib/auth';
+import { writeAudit } from './lib/audit';
 import { toAgentSummary, toAgencySummary, type AgentSummary } from './lib/public';
 import { mutation, query } from './lib/types';
 
@@ -132,15 +134,13 @@ export const getAgencyForUser = query({
     const user = await getOptionalUser(ctx, args.token);
     if (!user) return null;
 
-    const profiles = await ctx.db
-      .query('agentProfiles')
-      .withIndex('by_user', (q) => q.eq('userId', user._id))
-      .collect();
+    // The membership is what says the person belongs to an agency, so it is
+    // what the workspace is built around.
+    const memberships = await listMemberships(ctx, user._id);
+    const membership = memberships[0];
+    if (!membership) return null;
 
-    const profile = profiles.find((item) => item.isActive);
-    if (!profile) return null;
-
-    const agency = await ctx.db.get(profile.agencyId);
+    const agency = await ctx.db.get(membership.agencyId);
     if (!agency || !agency.isActive) return null;
 
     const properties = await ctx.db
@@ -151,9 +151,10 @@ export const getAgencyForUser = query({
     return {
       ...toAgencySummary(agency),
       listingCount: properties.filter((property) => property.status === 'published').length,
-      agentCount: profiles.length,
-      role: profile.roles[0] ?? 'agent',
-      canManageListings: profile.canManageListings,
+      agentCount: memberships.length,
+      role: membership.agencyRole,
+      scope: membership.scope,
+      canManageListings: membership.canManageListings,
     };
   },
 });
@@ -163,6 +164,9 @@ export const getAgencyForUser = query({
  *
  * The creator becomes its owner. New agencies start unverified, so a platform
  * administrator has to approve them before their listings go live.
+ *
+ * The creator is given an agency membership, which is what actually grants
+ * them authority inside the agency — the account role alone would not.
  */
 export const createAgency = mutation({
   args: {
@@ -190,6 +194,21 @@ export const createAgency = mutation({
       updatedAt: timestamp,
     });
 
+    await ctx.db.insert('agencyMemberships', {
+      userId: user._id,
+      agencyId,
+      agencyRole: 'agency-owner',
+      scope: 'agency',
+      canManageListings: true,
+      canManageTeam: true,
+      isActive: true,
+      invitedByUserId: user._id,
+      invitedAt: timestamp,
+      joinedAt: timestamp,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+
     await ctx.db.insert('agentProfiles', {
       userId: user._id,
       agencyId,
@@ -199,6 +218,28 @@ export const createAgency = mutation({
       isActive: true,
       createdAt: timestamp,
       updatedAt: timestamp,
+    });
+
+    // The account role records the person's standing across the platform. It
+    // is only raised for a person who was not already platform or agency
+    // staff — nobody's platform role is ever lowered by joining an agency.
+    if (isCustomerRole(user.role)) {
+      await ctx.db.patch(user._id, {
+        role: 'agency-owner',
+        defaultAgencyId: agencyId,
+        updatedAt: timestamp,
+      });
+    } else {
+      await ctx.db.patch(user._id, { defaultAgencyId: agencyId, updatedAt: timestamp });
+    }
+
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      agencyId,
+      action: 'agency.create',
+      entityType: 'agency',
+      entityId: agencyId,
+      metadata: { name: input.name },
     });
 
     return agencyId;

@@ -282,6 +282,22 @@ export const seedDemoData = mutation({
         updatedAt: agent.createdAt,
       });
 
+      // The membership is what grants authority inside the agency, so a
+      // seeded agent needs one — without it the profile would be public but
+      // the agent could not manage a single listing.
+      await ctx.db.insert('agencyMemberships', {
+        userId,
+        agencyId,
+        agencyRole: 'agent',
+        scope: 'agency',
+        canManageListings: true,
+        canManageTeam: false,
+        isActive: true,
+        joinedAt: agent.createdAt,
+        createdAt: agent.createdAt,
+        updatedAt: agent.createdAt,
+      });
+
       agentIds.set(agent.key, userId);
     }
 

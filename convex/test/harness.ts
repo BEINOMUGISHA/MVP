@@ -206,11 +206,24 @@ interface StoredDocument {
  * The in-memory database.
  *
  * One store per test file, so each test starts from an empty world.
+ *
+ * The store also keeps the bookkeeping a real database keeps: a version
+ * counter that advances on every committed write, and the version at which
+ * each document was last written. Together they let a transaction notice
+ * that the data it read has changed underneath it — which is how the test
+ * suite reproduces Convex's behaviour when two functions touch the same
+ * document at the same time.
  */
 export class ConvexTestStore {
   private readonly documents = new Map<string, StoredDocument>();
 
   private counter = 0;
+
+  /** Advances on every committed write. */
+  private version = 0;
+
+  /** The version at which each document was last written. */
+  private readonly writeVersion = new Map<string, number>();
 
   /** The signed-in identity, or null for an anonymous caller. */
   identity: { subject: string; email?: string } | null = null;
@@ -225,17 +238,31 @@ export class ConvexTestStore {
   /* Documents                                                              */
   /* ---------------------------------------------------------------------- */
 
+  /**
+   * Reserve an id for a new document.
+   *
+   * The id is reserved immediately, even if the transaction that asked for it
+   * is abandoned, because Convex never reuses an id either.
+   */
+  reserveId(table: string): { id: string; creationTime: number } {
+    this.counter += 1;
+    return {
+      id: `${table}|${String(this.counter).padStart(6, '0')}`,
+      creationTime: 1700000000000 + this.counter,
+    };
+  }
+
   insert<Table extends TableName>(table: Table, document: Record<string, unknown>): Id<Table> {
     validateDocument(table, document);
 
-    this.counter += 1;
-    const id = `${table}|${String(this.counter).padStart(6, '0')}`;
+    const { id, creationTime } = this.reserveId(table);
 
     this.documents.set(id, {
       _id: id,
-      _creationTime: 1700000000000 + this.counter,
+      _creationTime: creationTime,
       ...document,
     });
+    this.writeVersion.set(id, ++this.version);
 
     return id as Id<Table>;
   }
@@ -271,15 +298,60 @@ export class ConvexTestStore {
 
     validateDocument(existing._id.split('|')[0] as string, updated);
     this.documents.set(id, updated);
+    this.writeVersion.set(id, ++this.version);
   }
 
   remove(id: string): void {
     this.documents.delete(id);
+    this.writeVersion.set(id, ++this.version);
   }
 
   /** Every document in a table, in insertion order. */
   all(table: string): StoredDocument[] {
     return [...this.documents.values()].filter((document) => document._id.startsWith(`${table}|`));
+  }
+
+  /* ---------------------------------------------------------------------- */
+  /* Transactions                                                           */
+  /* ---------------------------------------------------------------------- */
+
+  /** The version the store is currently at. */
+  get currentVersion(): number {
+    return this.version;
+  }
+
+  /** The version at which a document was last written, if it has been. */
+  versionOf(id: string): number | undefined {
+    return this.writeVersion.get(id);
+  }
+
+  /** Whether any document in a table has been written since a version. */
+  tableWrittenSince(table: string, version: number): boolean {
+    const prefix = `${table}|`;
+
+    for (const [id, writtenAt] of this.writeVersion) {
+      if (writtenAt > version && id.startsWith(prefix)) return true;
+    }
+
+    return false;
+  }
+
+  /** Begin a transaction against the current state of the store. */
+  beginTransaction(): TestTransaction {
+    return new TestTransaction(this, this.version);
+  }
+
+  /** Apply a transaction's changes. */
+  commit(transaction: TestTransaction): void {
+    for (const [id, write] of transaction.pending) {
+      if (write.kind === 'delete') {
+        this.documents.delete(id);
+      } else {
+        this.documents.set(id, write.document!);
+      }
+
+      this.writeVersion.set(id, ++this.version);
+    }
   }
 
   /* ---------------------------------------------------------------------- */
@@ -314,6 +386,167 @@ export class ConvexTestStore {
   putFile(storageId: string, url: string): void {
     this.storage.set(storageId, url);
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Transactions                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/** A pending change to a document. */
+interface PendingWrite {
+  kind: 'put' | 'delete';
+  document?: StoredDocument;
+}
+
+/** A source of documents, so a query can be built over a store or a transaction. */
+interface DocumentSource {
+  all(table: string): StoredDocument[];
+}
+
+/**
+ * A transaction.
+ *
+ * This is the part of the harness that makes the concurrency rules testable.
+ *
+ * A Convex mutation is a serialisable transaction: the whole handler runs as
+ * one atomic step, and if two handlers touch the same documents one of them is
+ * re-run against the newer state. Without that, two customers booking the
+ * last credit at the same moment would both see it as available, and the pass
+ * would be over-allocated — the exact failure the credit engine exists to
+ * prevent.
+ *
+ * So the harness reproduces it:
+ *
+ *  - a transaction's writes are buffered and applied only when it commits, so
+ *    a handler that throws leaves nothing behind;
+ *  - a transaction records everything it reads;
+ *  - when it tries to commit, it checks whether anything it read has changed
+ *    since it started. If so, it is a conflict, and the caller runs it again.
+ */
+export class TestTransaction implements DocumentSource {
+  /** The changes this transaction wants to make. */
+  readonly pending = new Map<string, PendingWrite>();
+
+  /** The documents this transaction has read. */
+  private readonly reads = new Set<string>();
+
+  /** The tables this transaction has scanned. */
+  private readonly scannedTables = new Set<string>();
+
+  /** The store this transaction reads from. */
+  private readonly store: ConvexTestStore;
+
+  /** The store version this transaction started at. */
+  private readonly startVersion: number;
+
+  constructor(store: ConvexTestStore, startVersion: number) {
+    this.store = store;
+    this.startVersion = startVersion;
+  }
+
+  /**
+   * Read a document.
+   *
+   * A transaction sees its own writes, and never sees another transaction's
+   * uncommitted ones.
+   */
+  read(id: string): StoredDocument | null {
+    this.reads.add(id);
+
+    const pending = this.pending.get(id);
+    if (pending) {
+      return pending.kind === 'put' ? clone(pending.document!) : null;
+    }
+
+    const document = this.store.get(id);
+    return document ? clone(document) : null;
+  }
+
+  /** Every document in a table, as this transaction sees it. */
+  all(table: string): StoredDocument[] {
+    this.scannedTables.add(table);
+
+    const result: StoredDocument[] = [];
+
+    for (const document of this.store.all(table)) {
+      this.reads.add(document._id);
+
+      const pending = this.pending.get(document._id);
+
+      // A document this transaction deleted is already gone, so it does not
+      // appear in a scan — exactly as it would not in the database.
+      if (pending?.kind === 'delete') continue;
+
+      result.push(pending ? clone(pending.document!) : clone(document));
+    }
+
+    return result;
+  }
+
+  /** Insert a document. */
+  insert(table: string, document: Record<string, unknown>): string {
+    validateDocument(table, document);
+
+    const { id, creationTime } = this.store.reserveId(table);
+
+    this.pending.set(id, {
+      kind: 'put',
+      document: { _id: id, _creationTime: creationTime, ...document },
+    });
+
+    return id;
+  }
+
+  /** Change a document. */
+  patch(id: string, patch: Record<string, unknown>): void {
+    const existing = this.read(id);
+    if (!existing) throw new Error(`No document with id "${id}"`);
+
+    const updated = { ...existing };
+
+    for (const [key, value] of Object.entries(patch)) {
+      // Convex removes a field when it is patched with `undefined`.
+      if (value === undefined) {
+        delete updated[key];
+      } else {
+        updated[key] = value;
+      }
+    }
+
+    validateDocument(existing._id.split('|')[0] as string, updated);
+    this.pending.set(id, { kind: 'put', document: updated });
+  }
+
+  /** Remove a document. */
+  remove(id: string): void {
+    this.read(id);
+    this.pending.set(id, { kind: 'delete' });
+  }
+
+  /**
+   * Whether something this transaction read has changed since it started.
+   *
+   * A document that was written counts as changed, and so does a document that
+   * appeared in a table the transaction scanned — the same way a new row in a
+   * scanned range conflicts with a transaction that read that range.
+   */
+  hasConflict(): boolean {
+    for (const id of this.reads) {
+      const writtenAt = this.store.versionOf(id);
+      if (writtenAt !== undefined && writtenAt > this.startVersion) return true;
+    }
+
+    for (const table of this.scannedTables) {
+      if (this.store.tableWrittenSince(table, this.startVersion)) return true;
+    }
+
+    return false;
+  }
+}
+
+/** Copy a document, so a caller cannot change the store by accident. */
+function clone(document: StoredDocument): StoredDocument {
+  return structuredClone(document);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -364,14 +597,14 @@ class IndexRangeBuilder {
 
 /** The query builder handed to `ctx.db.query(...)`. */
 class TestQuery {
-  private readonly store: ConvexTestStore;
+  private readonly source: DocumentSource;
 
   private readonly table: string;
 
   private readonly documents: StoredDocument[];
 
-  constructor(store: ConvexTestStore, table: string, documents?: StoredDocument[]) {
-    this.store = store;
+  constructor(source: DocumentSource, table: string, documents?: StoredDocument[]) {
+    this.source = source;
     this.table = table;
     this.documents = documents ?? [];
   }
@@ -410,7 +643,7 @@ class TestQuery {
       prefix.push([field, range.equals.get(field)]);
     }
 
-    const documents = this.store.all(this.table).filter((document) => {
+    const documents = this.source.all(this.table).filter((document) => {
       for (const [field, value] of prefix) {
         if (document[field] !== value) return false;
       }
@@ -430,7 +663,7 @@ class TestQuery {
       return true;
     });
 
-    return new TestQuery(this.store, this.table, documents);
+    return new TestQuery(this.source, this.table, documents);
   }
 
   async collect(): Promise<StoredDocument[]> {
@@ -471,6 +704,8 @@ class TestQuery {
 
 /** The `ctx` a Convex function receives. */
 export interface TestContext {
+  /** The store the context reads from and writes to. */
+  store: ConvexTestStore;
   db: {
     query: (table: string) => TestQuery;
     get: (id: string) => Promise<StoredDocument | null>;
@@ -491,11 +726,20 @@ export interface TestContext {
  *
  * The returned context is the same object every call sees, so a test can
  * change the signed-in identity between calls.
+ *
+ * This context writes straight through to the store. It is the one a test
+ * uses to set the world up; the context a *function* sees is transactional
+ * and is built by `invoke`.
  */
 export function createTestContext(store: ConvexTestStore): TestContext {
   const context: TestContext = {
+    store,
     db: {
-      query: (table: string) => new TestQuery(store, table),
+      // A query with no index scan returns the whole table, exactly as it
+      // does against a real deployment. Getting this wrong would let a
+      // function hide a leak behind an empty result in the tests while
+      // returning real data in production.
+      query: (table: string) => new TestQuery(store, table, store.all(table)),
       get: async (id: string) => store.get(id),
       insert: async (table: string, document: Record<string, unknown>) =>
         store.insert(table as TableName, document),
@@ -516,6 +760,33 @@ export function createTestContext(store: ConvexTestStore): TestContext {
   };
 
   return context;
+}
+
+/**
+ * Build the context a function runs inside a transaction.
+ *
+ * The reads and writes go through the transaction rather than the store, so
+ * the function sees its own changes, never another transaction's, and leaves
+ * nothing behind if it throws.
+ */
+function createTransactionContext(ctx: TestContext, transaction: TestTransaction): TestContext {
+  return {
+    store: ctx.store,
+    db: {
+      query: (table: string) => new TestQuery(transaction, table, transaction.all(table)),
+      get: async (id: string) => transaction.read(id),
+      insert: async (table: string, document: Record<string, unknown>) =>
+        transaction.insert(table, document),
+      patch: async (id: string, patch: Record<string, unknown>) => {
+        transaction.patch(id, patch);
+      },
+      delete: async (id: string) => {
+        transaction.remove(id);
+      },
+    },
+    auth: ctx.auth,
+    storage: ctx.storage,
+  };
 }
 
 /** A fresh store, ready for a test. */
@@ -539,11 +810,26 @@ export interface RegisteredFunction<TArgs, TResult> {
 }
 
 /**
+ * How many times a transaction may be re-run because of a conflict.
+ *
+ * Convex re-runs a function that lost a race, and so does this harness. The
+ * limit stops a test from spinning forever when two transactions genuinely
+ * fight over the same document.
+ */
+const MAX_TRANSACTION_ATTEMPTS = 8;
+
+/**
  * Call a Convex function the way the runtime would.
  *
  * The arguments are validated against the function's own argument validator
  * first, so a call with a malformed argument fails in the test in the same
  * way it would against a deployment, before the handler ever runs.
+ *
+ * The handler then runs inside a transaction. If it throws, nothing it wrote
+ * is kept. If it succeeds but something it read changed while it was running,
+ * the transaction is abandoned and the handler runs again against the newer
+ * state — which is how two functions that touch the same document at the same
+ * time are kept consistent.
  */
 export async function invoke<TArgs, TResult>(
   fn: RegisteredFunction<TArgs, TResult>,
@@ -556,5 +842,28 @@ export async function invoke<TArgs, TResult>(
     checkValue(args, parsed, 'args');
   }
 
-  return (fn._handler as unknown as (ctx: TestContext, args: TArgs) => Promise<TResult>)(ctx, args);
+  const handler = fn._handler as unknown as (
+    ctx: TestContext,
+    args: TArgs,
+  ) => Promise<TResult>;
+
+  for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
+    const transaction = ctx.store.beginTransaction();
+    const transactionContext = createTransactionContext(ctx, transaction);
+
+    // A throw abandons the transaction: the handler's writes are discarded,
+    // exactly as Convex abandons a failed mutation.
+    const result = await handler(transactionContext, args);
+
+    if (transaction.hasConflict()) {
+      continue;
+    }
+
+    ctx.store.commit(transaction);
+    return result;
+  }
+
+  throw new Error(
+    'The function could not be committed: it kept conflicting with another transaction.',
+  );
 }
