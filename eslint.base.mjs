@@ -23,6 +23,10 @@ export const baseConfig = [
       '**/.turbo/**',
       '**/.expo/**',
       '**/coverage/**',
+      // The Expo web export writes its bundle here. It is generated output,
+      // and it is gitignored — linting it reports thousands of errors about
+      // code nobody wrote.
+      '**/dist-web/**',
       '**/*.config.js',
       '**/*.config.cjs',
       '**/postcss.config.mjs',

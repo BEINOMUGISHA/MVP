@@ -6,6 +6,28 @@ packages:
 # Convex functions are part of the workspace so the shared TypeScript
 # configuration and the lint rules apply to the backend as well.
 
+# Dependency overrides.
+#
+# These pin transitive dependencies to versions that carry the security fixes,
+# where the package that asks for them has not yet released a version that
+# does. Both were found by `pnpm audit` and both are recorded in
+# docs/security/audit-report.md.
+#
+#  - `ws` 8.23.1 fixes GHSA-37g9-w4hg-h9qr, a memory-exhaustion denial of
+#    service through unbounded automatic pong responses. Convex 1.51.0 pins
+#    `ws` to exactly 8.21.0, so an override is the only way to move it.
+#  - `minimatch` 11.0.10 fixes GHSA-fjxv-7rqg-78g4 (denial of service
+#    through globparts amplification) and GHSA-vh95-rmgr-6w4m (an escape
+#    that matched more or less than the literal input). It arrives through
+#    `@expo/fingerprint`, which uses only the `Minimatch` class and its
+#    `match` method — both of which are unchanged in 11.x.
+#
+# When the packages above release a version that includes the fix, these
+# overrides can be deleted.
+overrides:
+  ws: 8.23.1
+  minimatch: 11.0.10
+
 # pnpm 12 blocks dependency build scripts by default. Only esbuild needs one:
 # it downloads the platform-specific binary in its postinstall step.
 allowBuilds:
