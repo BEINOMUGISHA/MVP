@@ -259,6 +259,324 @@ export interface PropertyCategory {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Rental management                                                            */
+/* -------------------------------------------------------------------------- */
+
+/** Where a tenant stands in their tenancy. */
+export type TenantStatus = 'onboarding' | 'active' | 'notice-given' | 'moved-out';
+
+/** A tenant, as the agency sees them. */
+export interface TenantRecord {
+  id: string;
+  agencyId: string;
+  propertyId: string;
+  /** The tenant's platform account, when they have one. */
+  userId?: string;
+  fullName: string;
+  phone: string;
+  email?: string;
+  occupation?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  kycStatus: string;
+  status: TenantStatus;
+  notes?: string;
+  onboardedAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Where a lease stands in its term. */
+export type LeaseStatus = 'draft' | 'active' | 'expired' | 'terminated';
+
+/** A lease, as the agency sees it. */
+export interface LeaseRecord {
+  id: string;
+  agencyId: string;
+  propertyId: string;
+  tenantId: string;
+  rentAmount: number;
+  paymentPeriod: PaymentPeriod;
+  securityDeposit: number;
+  startDate: number;
+  endDate: number;
+  escalationPercent: number;
+  status: LeaseStatus;
+  renewedFromLeaseId?: string;
+  renewedToLeaseId?: string;
+  terminatedAt?: number;
+  terminationReason?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** The state a rent invoice is in. */
+export type RentInvoiceStatus = 'draft' | 'issued' | 'part-paid' | 'paid' | 'overdue' | 'void';
+
+/** An invoice — what a tenant has been billed. */
+export interface RentInvoiceRecord {
+  id: string;
+  agencyId: string;
+  leaseId: string;
+  tenantId: string;
+  invoiceNumber: string;
+  periodStart: number;
+  periodEnd: number;
+  amount: number;
+  amountPaid: number;
+  balance: number;
+  currency: Currency;
+  status: RentInvoiceStatus;
+  dueDate: number;
+  issuedAt?: number;
+  paidAt?: number;
+  /** The `YYYY-MM` period the invoice bills. */
+  periodKey?: string;
+  lateFee?: number;
+  daysLate?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** A payment — what a tenant actually paid. */
+export interface RentPaymentRecord {
+  id: string;
+  leaseId: string;
+  tenantId: string;
+  amount: number;
+  periodStart: number;
+  periodEnd: number;
+  method: string;
+  reference?: string;
+  status: string;
+  invoiceId?: string;
+  kind: string;
+  lateFee?: number;
+  daysLate?: number;
+  periodKey?: string;
+  createdAt: number;
+}
+
+/** A lease that is behind on its rent. */
+export interface ArrearsRecord {
+  leaseId: string;
+  propertyId: string;
+  tenantId: string;
+  /** The rent that is late, late fees included. */
+  arrears: number;
+  /** Everything unpaid, late or not. */
+  outstanding: number;
+  periodsInArrears: number;
+  oldestUnpaidPeriod: string | null;
+  /** How many days late the worst period is. */
+  daysLate: number;
+}
+
+/** The terms on which rent is charged. */
+export interface RentScheduleRecord {
+  amount: number;
+  currency: Currency;
+  frequency: PaymentPeriod;
+  dueDayOfMonth: number;
+  gracePeriodDays: number;
+  lateFeeType: 'none' | 'percent' | 'flat';
+  lateFeeValue: number;
+  startsOn: number;
+  endsOn?: number;
+  isActive: boolean;
+}
+
+/** A reminder the platform owes a tenant. */
+export interface RentReminderRecord {
+  id: string;
+  agencyId: string;
+  leaseId: string;
+  tenantId: string;
+  invoiceId?: string;
+  kind: 'due-soon' | 'due-today' | 'overdue' | 'escalation';
+  channel: string;
+  scheduledFor: number;
+  sentAt?: number;
+  status: 'scheduled' | 'sent' | 'cancelled' | 'failed';
+  message: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** How serious a maintenance job is. */
+export type MaintenancePriority = 'low' | 'medium' | 'high' | 'urgent';
+
+/** Where a maintenance job has got to. */
+export type MaintenanceStatus = 'open' | 'in-progress' | 'resolved' | 'cancelled';
+
+/** A fault reported against a managed property. */
+export interface MaintenanceRequestRecord {
+  id: string;
+  agencyId: string;
+  propertyId: string;
+  tenantId: string;
+  title: string;
+  description: string;
+  category: string;
+  priority: MaintenancePriority;
+  status: MaintenanceStatus;
+  estimatedCost?: number;
+  actualCost?: number;
+  resolvedAt?: number;
+  assignedToUserId?: string;
+  assignedAt?: number;
+  reportedByUserId?: string;
+  photoUrls: string[];
+  scheduledFor?: number;
+  resolutionNotes?: string;
+  completedByUserId?: number | string;
+  completedAt?: number;
+  landlordId?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** Who owns a property, and on what terms. */
+export interface PropertyOwnershipRecord {
+  id: string;
+  agencyId: string;
+  propertyId: string;
+  landlordId: string;
+  ownershipType: 'freehold' | 'leasehold' | 'rental' | 'other';
+  /** The owner's share of the property, as a percentage. */
+  sharePercent: number;
+  isPrimary: boolean;
+  acquiredOn?: number;
+  endedOn?: number;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** One property in a landlord's portfolio. */
+export interface PortfolioPropertyRecord {
+  propertyId: string;
+  title: string;
+  address: string;
+  area: string | null;
+  district: string | null;
+  sharePercent: number;
+  isPrimary: boolean;
+  isOccupied: boolean;
+  rentAmount: number;
+  /** The rent collected in the period the report covers. */
+  income: number;
+  leaseId: string | null;
+  leaseEndDate: number | null;
+  /** The agent the property is listed with. */
+  agentName: string | null;
+  /** The person looking after the property for the agency. */
+  managerName: string | null;
+}
+
+/**
+ * One property, with the people looking after it.
+ *
+ * The listing agent and the property manager are different people doing
+ * different jobs — the agent brings the tenant in, the manager looks after
+ * the property once they are in — and a landlord is entitled to know who to
+ * speak to about which.
+ */
+export interface PortfolioPropertyRow {
+  landlordId: string;
+  landlordName: string;
+  propertyId: string;
+  title: string;
+  address: string;
+  area: string | null;
+  district: string | null;
+  sharePercent: number;
+  isOccupied: boolean;
+  rentAmount: number;
+  /** The rent collected in the period the report covers. */
+  income: number;
+  agentName: string | null;
+  managerName: string | null;
+}
+
+/** A landlord's portfolio and what it earns. */
+export interface LandlordPortfolioRecord {
+  landlordId: string;
+  landlordName: string;
+  companyName?: string;
+  isVerified: boolean;
+  properties: PortfolioPropertyRecord[];
+  totalProperties: number;
+  occupiedProperties: number;
+  occupancyRate: number;
+  totalIncome: number;
+}
+
+/** A statement of what a landlord earned. */
+export interface LandlordStatementRecord {
+  id: string;
+  agencyId: string;
+  landlordId: string;
+  propertyId?: string;
+  periodStart: number;
+  periodEnd: number;
+  grossIncome: number;
+  totalExpenses: number;
+  netIncome: number;
+  managementFee: number;
+  currency: Currency;
+  status: 'draft' | 'finalised';
+  generatedAt: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** One period of the agency's income statement. */
+export interface IncomeStatementLine {
+  periodKey: string;
+  /** What was billed in the period. */
+  billed: number;
+  /** What was actually collected in the period. */
+  collected: number;
+  invoiceCount: number;
+  /** The difference between the two. */
+  outstanding: number;
+}
+
+/**
+ * The agency's income over a period.
+ *
+ * Billing and collection are reported apart, because they are different
+ * facts: an invoice says what was owed, a payment says what was received.
+ */
+export interface IncomeStatementRecord {
+  periodStart: number;
+  periodEnd: number;
+  lines: IncomeStatementLine[];
+  totalBilled: number;
+  totalCollected: number;
+  totalOutstanding: number;
+  invoiceCount: number;
+  paymentCount: number;
+}
+
+/** One category of the agency's spending. */
+export interface ExpenseReportLine {
+  category: string;
+  total: number;
+  count: number;
+}
+
+/** The agency's spending over a period. */
+export interface ExpenseReportRecord {
+  periodStart: number;
+  periodEnd: number;
+  lines: ExpenseReportLine[];
+  totalExpenses: number;
+  expenseCount: number;
+}
+
+/* -------------------------------------------------------------------------- */
 /* Viewing passes                                                               */
 /* -------------------------------------------------------------------------- */
 
@@ -375,13 +693,7 @@ export interface WalletBooking {
  * and the last three are the endings.
  */
 export type ViewingStatus =
-  | 'requested'
-  | 'confirmed'
-  | 'in-progress'
-  | 'completed'
-  | 'cancelled'
-  | 'no-show'
-  | 'rescheduled';
+  'requested' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'no-show' | 'rescheduled';
 
 /** A slot a customer may choose. */
 export interface ViewingSlotOption {
@@ -736,4 +1048,879 @@ export interface GatewayPendingRefund {
   kind: 'refund' | 'reversal';
   reason?: string;
   initiatedAt: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Agency management                                                            */
+/* -------------------------------------------------------------------------- */
+
+/** How a metric moved against the period before it. */
+export interface MetricTrend {
+  direction: 'up' | 'down' | 'flat';
+  percentage: number;
+}
+
+/** A conversion, expressed as a share of a whole. */
+export interface MetricConversion {
+  percentage: number;
+  numerator: number;
+  denominator: number;
+}
+
+/** The agency's portfolio. */
+export interface AgencyPropertySummary {
+  total: number;
+  available: number;
+  occupied: number;
+  occupancyRate: number;
+  availabilityRate: number;
+  published: number;
+  draft: number;
+  forSale: number;
+  forRent: number;
+}
+
+/** The agency's team. */
+export interface AgencyAgentSummary {
+  total: number;
+  inactive: number;
+  newThisMonth: number;
+  byRole: Record<string, number>;
+}
+
+/** The agency's pipeline. */
+export interface AgencyLeadSummary {
+  total: number;
+  newLast30Days: number;
+  newThisMonth: number;
+  newThisWeek: number;
+  active: number;
+  byType: Record<string, number>;
+  enquiries: number;
+  openEnquiries: number;
+  newEnquiriesThisMonth: number;
+}
+
+/** The agency's viewing diary. */
+export interface AgencyViewingSummary {
+  today: number;
+  thisWeek: number;
+  thisMonth: number;
+  completedThisMonth: number;
+  cancelledThisMonth: number;
+  noShowsThisMonth: number;
+  todayByStatus: Record<string, number>;
+}
+
+/** How the agency's viewing products are selling. */
+export interface AgencyPassSalesSummary {
+  total: number;
+  thisMonth: number;
+  revenueThisMonth: number;
+  revenueTotal: number;
+  passesThisMonth: number;
+}
+
+/** The agency's money. */
+export interface AgencyRevenueSummary {
+  total: number;
+  previousTotal: number;
+  trend: MetricTrend;
+  passSales: number;
+  rentCollected: number;
+  commissions: number;
+  outstanding: number;
+  overdueInvoices: number;
+  arrearsRate: number;
+}
+
+/** The agency's commission ledger. */
+export interface AgencyCommissionSummary {
+  pendingAmount: number;
+  pendingCount: number;
+  approvedAmount: number;
+  paidAmount: number;
+  projectedAmount: number;
+  totalAmount: number;
+  byStatus: Record<string, number>;
+}
+
+/** The agency's conversion funnel. */
+export interface AgencyConversionSummary {
+  enquiryToViewing: MetricConversion;
+  viewingToOffer: MetricConversion;
+  offerToAccepted: MetricConversion;
+  enquiryToCustomer: MetricConversion;
+  overall: MetricConversion;
+}
+
+/** Everything the agency dashboard shows. */
+export interface AgencyOverview {
+  agency: {
+    id: string;
+    name: string;
+    slug: string;
+    isVerified: boolean;
+    logoUrl?: string;
+    primaryColour?: string;
+    tagline?: string;
+  };
+  properties: AgencyPropertySummary;
+  agents: AgencyAgentSummary;
+  leads: AgencyLeadSummary;
+  viewings: AgencyViewingSummary;
+  passSales: AgencyPassSalesSummary;
+  revenue: AgencyRevenueSummary;
+  commissions: AgencyCommissionSummary;
+  conversion: AgencyConversionSummary;
+  period: {
+    monthKey: string;
+    conversionDays: number;
+    conversionStart: number;
+    conversionEnd: number;
+  };
+}
+
+/** One row of the agent performance table. */
+export interface AgentPerformanceRow {
+  userId: string;
+  fullName: string;
+  email?: string;
+  phone?: string;
+  avatarUrl?: string;
+  agencyRole: string;
+  scope: string;
+  isActive: boolean;
+  properties: number;
+  enquiries: number;
+  viewings: number;
+  completedViewings: number;
+  offers: number;
+  customers: number;
+  commissionEarned: number;
+  conversionRate: MetricConversion;
+}
+
+/** The agency's own record. */
+export interface AgencyProfile {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  logoUrl?: string;
+  coverUrl?: string;
+  contactEmail: string;
+  contactPhone: string;
+  address?: string;
+  district?: District;
+  isVerified: boolean;
+  isActive: boolean;
+  commissionRate: number;
+  primaryColour?: string;
+  secondaryColour?: string;
+  tagline?: string;
+  websiteUrl?: string;
+  yearEstablished?: number;
+  registrationNumber?: string;
+  verifiedAt?: number;
+  verification?: {
+    id: string;
+    status: 'pending' | 'approved' | 'rejected';
+    registrationNumber: string;
+    reviewNotes?: string;
+    submittedAt: number;
+    reviewedAt?: number;
+  } | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** The commission rules an agency works to. */
+export interface CommissionSettings {
+  agencyId: string;
+  agencyRate: number;
+  agentRate: number;
+  appliesToSale: boolean;
+  appliesToRent: boolean;
+  appliesToLease: boolean;
+  payoutDays: number;
+  referralEnabled: boolean;
+  referralRate: number;
+  updatedAt: number;
+}
+
+/** One line of the payment report. */
+export interface PaymentReportRow {
+  id: string;
+  reference: string;
+  paidAt: number;
+  category: 'rent' | 'viewing-package';
+  customerName: string;
+  propertyTitle?: string;
+  agentName?: string;
+  amount: number;
+  currency: Currency;
+  method: string;
+  status: string;
+}
+
+/** The totals that sit above the payment report. */
+export interface PaymentReportSummary {
+  count: number;
+  total: number;
+  rentTotal: number;
+  passTotal: number;
+  failedTotal: number;
+  pendingTotal: number;
+  monthKey: string;
+}
+
+/** The payment report and its totals. */
+export interface PaymentReport {
+  summary: PaymentReportSummary;
+  rows: PaymentReportRow[];
+}
+
+/** The filters a dashboard table may be narrowed by. */
+export interface DashboardFilters {
+  /** Free-text search across the row's searchable columns. */
+  search?: string;
+  /** The status or category the row is in. */
+  status?: string;
+  /** The agent the row belongs to. */
+  agentId?: string;
+  /** The month the row falls in, as `YYYY-MM`. */
+  month?: string;
+  /** The column the table is sorted by. */
+  sortBy?: string;
+  /** Which way the table is sorted. */
+  sortDirection?: 'asc' | 'desc';
+}
+
+/** One member of the agency's team. */
+export interface TeamMember {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  avatarUrl?: string;
+  agencyRole: string;
+  scope: string;
+  canManageListings: boolean;
+  canManageTeam: boolean;
+  isActive: boolean;
+  title?: string;
+  joinedAt: number;
+}
+
+/** A listing in the agency's inventory. */
+export interface InventoryProperty {
+  id: string;
+  title: string;
+  reference?: string;
+  status: string;
+  verificationStatus: string;
+  availabilityStatus: string;
+  transactionType: string;
+  propertyType: string;
+  district: string;
+  area?: string;
+  rentAmount?: number;
+  price?: number;
+  currency: Currency;
+  bedrooms: number;
+  agentName?: string;
+  imageUrl?: string;
+  inquiryCount: number;
+  viewCount: number;
+  createdAt: number;
+}
+
+/** A customer record. */
+export interface CustomerRecord {
+  id: string;
+  fullName: string;
+  email?: string;
+  phone: string;
+  type: string;
+  stage?: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  currency?: Currency;
+  kycStatus: string;
+  agentName?: string;
+  inquiryCount: number;
+  viewingCount: number;
+  offerCount: number;
+  lastActivityAt: number;
+  createdAt: number;
+}
+
+/** A landlord record. */
+export interface LandlordRecord {
+  id: string;
+  fullName: string;
+  email?: string;
+  phone: string;
+  district?: District;
+  nationalIdNumber?: string;
+  kycStatus: string;
+  propertyCount: number;
+  outstandingBalance: number;
+  createdAt: number;
+}
+
+/** A lead in the agency's pipeline. */
+export interface LeadRecord {
+  id: string;
+  fullName: string;
+  email?: string;
+  phone: string;
+  type: string;
+  stage?: string;
+  budgetMax?: number;
+  currency?: Currency;
+  kycStatus: string;
+  agentName?: string;
+  source: string;
+  propertyTitle?: string;
+  message?: string;
+  status: string;
+  /** Whether the lead became a customer record. */
+  converted: boolean;
+  createdAt: number;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Agent workspace                                                              */
+/* -------------------------------------------------------------------------- */
+
+/** A listing, as the agent sees it. */
+export interface AgentProperty {
+  id: string;
+  title: string;
+  status: string;
+  availabilityStatus: string;
+  transactionType: string;
+  district: string;
+  area?: string;
+  rentAmount?: number;
+  price?: number;
+  currency: Currency;
+  bedrooms: number;
+  imageUrl?: string;
+  inquiryCount: number;
+  viewCount: number;
+  publishedAt?: number;
+  createdAt: number;
+}
+
+/** A customer, as the agent sees them. */
+export interface AgentCustomer {
+  id: string;
+  fullName: string;
+  email?: string;
+  phone: string;
+  type: string;
+  stage?: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  currency?: Currency;
+  kycStatus: string;
+  inquiryCount: number;
+  viewingCount: number;
+  offerCount: number;
+  lastActivityAt: number;
+  createdAt: number;
+}
+
+/** An enquiry the agent has to answer. */
+export interface AgentEnquiry {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  guestName: string;
+  guestPhone: string;
+  guestEmail?: string;
+  message: string;
+  contactPreference: string;
+  isRead: boolean;
+  isResolved: boolean;
+  createdAt: number;
+}
+
+/** A viewing on the agent's diary. */
+export interface AgentViewing {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  guestName: string;
+  guestPhone: string;
+  scheduledFor: number;
+  slot: string;
+  status: string;
+  attended?: boolean;
+  notes?: string;
+  createdAt: number;
+}
+
+/** A follow-up task. */
+export interface AgentFollowUp {
+  id: string;
+  bookingId: string;
+  propertyTitle: string;
+  guestName: string;
+  note: string;
+  outcome?: string;
+  status: string;
+  dueAt?: number;
+  createdAt: number;
+}
+
+/** An offer being negotiated. */
+export interface AgentOffer {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  customerName?: string;
+  offeredBy: string;
+  amount: number;
+  currency: Currency;
+  paymentPeriod?: string;
+  status: string;
+  conditions?: string;
+  expiresAt?: number;
+  createdAt: number;
+}
+
+/** A commission the agent has earned. */
+export interface AgentCommission {
+  id: string;
+  propertyTitle?: string;
+  type: string;
+  basis: string;
+  amount: number;
+  currency: Currency;
+  rate: number;
+  status: string;
+  dueDate?: number;
+  paidAt?: number;
+  createdAt: number;
+}
+
+/** How the agent is doing. */
+export interface AgentPerformance {
+  properties: number;
+  enquiries: number;
+  openEnquiries: number;
+  viewingsThisMonth: number;
+  completedViewings: number;
+  offers: number;
+  customers: number;
+  commissionThisMonth: number;
+  commissionTotal: number;
+  commissionPending: number;
+  conversionRate: MetricConversion;
+  enquiryTrend: MetricTrend;
+  viewingTrend: MetricTrend;
+  agencyShare: number;
+}
+
+/** One agent's record, as their manager sees it. */
+export interface AgentDetail {
+  userId: string;
+  fullName: string;
+  email?: string;
+  phone?: string;
+  avatarUrl?: string;
+  agencyRole: string;
+  scope: string;
+  isActive: boolean;
+  joinedAt: number;
+  properties: number;
+  enquiries: number;
+  openEnquiries: number;
+  viewings: number;
+  viewingsThisMonth: number;
+  completedViewings: number;
+  customers: number;
+  commissions: {
+    id: string;
+    amount: number;
+    currency: Currency;
+    type: string;
+    basis: string;
+    rate: number;
+    status: string;
+    dueDate?: number;
+    createdAt: number;
+  }[];
+  commissionEarned: number;
+  commissionPending: number;
+  conversionRate: MetricConversion;
+}
+
+/** Everything the agent's workspace shows. */
+export interface AgentWorkspace {
+  profile: {
+    id: string;
+    fullName: string;
+    email: string;
+    phone: string;
+    avatarUrl?: string;
+    title?: string;
+    bio?: string;
+    specialisations: string[];
+    agencyId: string;
+    agencyName: string;
+    agencySlug: string;
+    agencyVerified: boolean;
+    agencyRole: string;
+    scope: string;
+    canManageListings: boolean;
+    canManageTeam: boolean;
+    isVerified: boolean;
+    joinedAt: number;
+  };
+  properties: AgentProperty[];
+  customers: AgentCustomer[];
+  enquiries: AgentEnquiry[];
+  viewings: AgentViewing[];
+  followUps: AgentFollowUp[];
+  offers: AgentOffer[];
+  commissions: AgentCommission[];
+  performance: AgentPerformance;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Transactions                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/** The kind of deal a transaction is on. */
+export type DealKind = 'rental' | 'purchase';
+
+/** How far a deal has got. */
+export type TransactionStage =
+  | 'negotiating'
+  | 'agreed'
+  | 'documenting'
+  | 'signing'
+  | 'awaiting-payment'
+  | 'completed'
+  | 'cancelled';
+
+/** One row of the agency's deal pipeline. */
+export interface TransactionRecord {
+  id: string;
+  propertyId?: string;
+  propertyTitle?: string;
+  kind: DealKind;
+  title: string;
+  reference?: string;
+  stage: TransactionStage;
+  dealValue: number;
+  currency: Currency;
+  periodRent?: number;
+  termMonths?: number;
+  leadAgentId?: string;
+  customerId?: string;
+  completedAt?: number;
+  cancelledAt?: number;
+  cancellationReason?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** An offer made on a listing. */
+export interface NegotiationOffer {
+  id: string;
+  amount: number;
+  currency: Currency;
+  paymentPeriod?: string;
+  termMonths?: number;
+  depositAmount?: number;
+  conditions?: string;
+  offeredBy: string;
+  status: string;
+  sequence?: number;
+  parentOfferId?: string;
+  respondedByUserId?: string;
+  respondedAt?: number;
+  acceptedAt?: number;
+  rejectionReason?: string;
+  expiresAt?: number;
+  createdAt: number;
+}
+
+/** One event in a negotiation's history. */
+export interface NegotiationEvent {
+  id: string;
+  offerId?: string;
+  type: string;
+  amount?: number;
+  currency?: Currency;
+  actorUserId: string;
+  actorName?: string;
+  note?: string;
+  createdAt: number;
+}
+
+/** The negotiation a deal came out of. */
+export interface NegotiationThread {
+  id: string;
+  propertyId: string;
+  customerId?: string;
+  kind: DealKind;
+  status: string;
+  currentOfferId?: string;
+  acceptedOfferId?: string;
+  leadAgentId?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** A document on an agreement. */
+export interface AgreementDocumentRecord {
+  id: string;
+  agreementId: string;
+  version: number;
+  name: string;
+  kind: string;
+  status: string;
+  fileName?: string;
+  documentUrl?: string;
+  content?: string;
+  createdAt: number;
+}
+
+/** One party's signature on an agreement. */
+export interface AgreementSignatureRecord {
+  id: string;
+  agreementId: string;
+  party: string;
+  order: number;
+  signerName: string;
+  signerEmail?: string;
+  status: string;
+  method: string;
+  signedAt?: number;
+  declinedAt?: number;
+  declineReason?: string;
+  createdAt: number;
+}
+
+/** The contract itself. */
+export interface AgreementRecord {
+  id: string;
+  propertyId?: string;
+  threadId?: string;
+  offerId?: string;
+  transactionId?: string;
+  type: string;
+  title: string;
+  status: string;
+  signatureStatus?: string;
+  terms?: { label: string; value: string }[];
+  version?: number;
+  propertyAmount?: number;
+  currency: Currency;
+  documentUrl?: string;
+  signedAt?: number;
+  expiresAt?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** A payment on a deal. */
+export interface TransactionPaymentRecord {
+  id: string;
+  transactionId: string;
+  agreementId?: string;
+  kind: string;
+  amount: number;
+  amountPaid: number;
+  currency: Currency;
+  status: string;
+  dueDate?: number;
+  paidAt?: number;
+  method?: string;
+  reference?: string;
+  notes?: string;
+  createdAt: number;
+}
+
+/** Everything the deal screen shows. */
+export interface TransactionDetail {
+  transaction: TransactionRecord;
+  thread?: NegotiationThread | null;
+  offers: NegotiationOffer[];
+  events: NegotiationEvent[];
+  agreement?: AgreementRecord | null;
+  documents: AgreementDocumentRecord[];
+  signatures: AgreementSignatureRecord[];
+  payments: TransactionPaymentRecord[];
+  commissions: CommissionLedgerRecord[];
+}
+
+/* -------------------------------------------------------------------------- */
+/* Commissions                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/** Who a share of a commission is for. */
+export type CommissionBeneficiaryType =
+  'platform' | 'agency' | 'lead-agent' | 'co-agent' | 'referral-partner';
+
+/** Where a commission is in its lifecycle. */
+export type CommissionStatus =
+  'calculated' | 'pending-approval' | 'approved' | 'payable' | 'settled' | 'reversed';
+
+/** One share of a commission. */
+export interface CommissionBeneficiaryRecord {
+  beneficiaryType: CommissionBeneficiaryType;
+  shareType: 'percentage' | 'fixed';
+  share: number;
+  userId?: string;
+  partnerId?: string;
+  label?: string;
+}
+
+/** A rule: how much a kind of deal is worth, and who gets it. */
+export interface CommissionRuleRecord {
+  id: string;
+  agencyId?: string;
+  scope: 'platform' | 'agency';
+  name: string;
+  transactionKind: DealKind;
+  basis: 'percentage-of-deal' | 'percentage-of-rent' | 'fixed';
+  rate: number;
+  fixedAmount?: number;
+  minAmount?: number;
+  maxAmount?: number;
+  payoutDays: number;
+  priority: number;
+  isActive: boolean;
+  effectiveFrom: number;
+  effectiveTo?: number;
+  beneficiaries: CommissionBeneficiaryRecord[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** One row of the commission ledger. */
+export interface CommissionLedgerRecord {
+  id: string;
+  agencyId: string;
+  propertyId?: string;
+  transactionId?: string;
+  agreementId?: string;
+  calculationId?: string;
+  ruleId?: string;
+  settlementId?: string;
+  agentId?: string;
+  partnerId?: string;
+  type: string;
+  beneficiaryType: CommissionBeneficiaryType;
+  beneficiaryLabel?: string;
+  agentName?: string;
+  partnerName?: string;
+  basis: string;
+  amount: number;
+  rate: number;
+  share?: number;
+  shareType?: 'percentage' | 'fixed';
+  currency: Currency;
+  status: CommissionStatus;
+  submittedAt?: number;
+  approvedAt?: number;
+  payableAt?: number;
+  settledAt?: number;
+  reversedAt?: number;
+  reversalReason?: string;
+  dueDate?: number;
+  notes?: string;
+  createdAt: number;
+}
+
+/** The totals a commission ledger adds up to. */
+export interface CommissionTotals {
+  count: number;
+  totalAmount: number;
+  byStatus: Record<CommissionStatus, number>;
+  byBeneficiaryType: Record<CommissionBeneficiaryType, number>;
+  outstandingAmount: number;
+  settledAmount: number;
+  reversedAmount: number;
+}
+
+/** The agency's commission dashboard. */
+export interface CommissionDashboardSummary {
+  totals: CommissionTotals;
+  awaitingApproval: { count: number; amount: number };
+  settlements: {
+    draft: number;
+    authorized: number;
+    paid: number;
+    outstandingAmount: number;
+  };
+}
+
+/** A settlement statement. */
+export interface SettlementRecord {
+  id: string;
+  agencyId: string;
+  beneficiaryType: CommissionBeneficiaryType;
+  agentId?: string;
+  partnerId?: string;
+  label?: string;
+  periodStart: number;
+  periodEnd: number;
+  status: 'draft' | 'authorized' | 'paid' | 'void';
+  lineItems: { commissionId: string; amount: number; propertyTitle?: string }[];
+  totalAmount: number;
+  currency: Currency;
+  authorizedByUserId?: string;
+  authorizedAt?: number;
+  paidAt?: number;
+  reference?: string;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** One line of a beneficiary's statement. */
+export interface SettlementStatementLine {
+  beneficiaryType: CommissionBeneficiaryType;
+  userId?: string;
+  partnerId?: string;
+  label: string;
+  count: number;
+  amount: number;
+  currency: Currency;
+}
+
+/** A beneficiary's own financial statement. */
+export interface BeneficiaryStatement {
+  statement: {
+    lines: SettlementStatementLine[];
+    totalAmount: number;
+    currency: Currency;
+  };
+  totals: CommissionTotals;
+  records: CommissionLedgerRecord[];
+}
+
+/** A referral partner the agency deals with. */
+export interface ReferralPartnerRecord {
+  id: string;
+  agencyId: string;
+  name: string;
+  contactName?: string;
+  email?: string;
+  phone?: string;
+  status: 'active' | 'paused' | 'ended';
+  defaultShare?: number;
+  notes?: string;
+  createdAt: number;
+  updatedAt: number;
 }

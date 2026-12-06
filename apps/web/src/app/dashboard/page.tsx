@@ -1,12 +1,19 @@
-import { AlertTriangle, Building2, Home, TrendingUp, Users, Wallet } from 'lucide-react';
+import { Building2, CalendarCheck, Handshake, Users } from 'lucide-react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
-import { DashboardCard, StatCard } from '@/components/dashboard/stat-card';
+import { formatDate } from '@webinfo-net/shared';
+
+import { AgencyGate } from '@/components/dashboard/agency-gate';
+import { AgencyWidgetGrid } from '@/components/dashboard/agency-widgets';
+import { DashboardCard } from '@/components/dashboard/stat-card';
 import { AppShell } from '@/components/layout/app-shell';
-import { PropertyCard } from '@/components/property/property-card';
+import { LapsedBanner } from '@/components/subscription/lapsed-banner';
+import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
+import { Card, CardContent } from '@/components/ui/card';
+import { EmptyState, ErrorState } from '@/components/ui/states';
 import {
   Table,
   TableBody,
@@ -15,242 +22,317 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { getAgentPerformanceRows, getAgencyOverview } from '@/lib/data/agency-repository';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
+import { getSubscriptionAccess } from '@/lib/data/subscription-repository';
+import {
+  formatCount,
+  formatPercent,
+  presentRole,
+  presentStatus,
+  statusBadgeVariant,
+} from '@/lib/dashboard';
+import { currentTime } from '@/lib/server/clock';
 
 export const metadata: Metadata = {
   title: 'Dashboard — WEB INFO-NET',
-  description: 'Agency workspace: rent roll, arrears, listings and occupancy.',
+  description:
+    'Your agency at a glance: properties, people, pipeline, viewings, revenue and conversion.',
 };
 
-const RENT_ROLL = [
-  { tenant: 'Sarah Nakimera', property: 'Ntinda house', amount: '1,200,000', status: 'Paid' },
-  { tenant: 'Daniel Okello', property: 'Kololo apartment', amount: '2,450,000', status: 'Paid' },
-  { tenant: 'Grace Nakato', property: 'Mengo shop', amount: '850,000', status: 'Due' },
-  { tenant: 'Brian Ssekandi', property: 'Nansana bungalow', amount: '700,000', status: 'Overdue' },
-  { tenant: 'Mariam Namisoga', property: 'Luwero land', amount: '1,950,000', status: 'Paid' },
-];
+/**
+ * The agency dashboard.
+ *
+ * Everything on this screen comes from one query, so the numbers cannot
+ * disagree with each other and the page loads in a single round trip.
+ */
+export default async function DashboardPage() {
+  const context = await getDashboardContext();
 
-const STATS = [
-  {
-    label: 'Rent collected',
-    value: 'UGX 48.2M',
-    delta: 12,
-    deltaLabel: 'vs last month',
-    icon: Wallet,
-    tone: 'emerald' as const,
-    footnote: '82% of the April roll collected',
-  },
-  {
-    label: 'Occupancy',
-    value: '91%',
-    delta: -3,
-    deltaLabel: 'vs last month',
-    icon: Home,
-    tone: 'green' as const,
-    footnote: '3 of 34 units vacant',
-  },
-  {
-    label: 'Active listings',
-    value: '28',
-    delta: 8,
-    deltaLabel: 'vs last month',
-    icon: Building2,
-    tone: 'gold' as const,
-    footnote: '4 awaiting review',
-  },
-  {
-    label: 'Active tenants',
-    value: '31',
-    delta: 4,
-    deltaLabel: 'vs last month',
-    icon: Users,
-    tone: 'ink' as const,
-  },
-];
+  return (
+    <AgencyGate
+      context={context}
+      title="Dashboard"
+      subtitle={context.agency?.name}
+      requirePermission="report:read"
+    >
+      <AgencyDashboard context={context} />
+    </AgencyGate>
+  );
+}
 
-export default function DashboardPage() {
+/** The dashboard body, once the gate has let somebody through. */
+async function AgencyDashboard({
+  context,
+}: {
+  context: Awaited<ReturnType<typeof getDashboardContext>>;
+}) {
+  const agency = context.agency;
+
+  if (!agency) return null;
+
+  const agencyId = agency.id;
+
+  // The access answer comes alongside the overview so that the dashboard can
+  // say up front when the agency is read-only, rather than letting a member
+  // discover it by having a save button do nothing.
+  const [overview, access] = await Promise.all([
+    getAgencyOverview(agencyId),
+    getSubscriptionAccess(agencyId),
+  ]);
+
+  if (!overview) {
+    return (
+      <AppShell
+        title="Dashboard"
+        subtitle={agency.name}
+        userName={context.userName}
+        agencyName={agency.name}
+        permissions={context.permissions}
+      >
+        <Card>
+          <CardContent className="py-4">
+            <ErrorState
+              layout="page"
+              title="The dashboard could not be loaded"
+              description="We could not read your agency's records. This is usually a temporary problem — try again in a moment."
+            />
+          </CardContent>
+        </Card>
+      </AppShell>
+    );
+  }
+
+  const performance = await getAgentPerformanceRows(agencyId);
+
   return (
     <AppShell
       title="Dashboard"
-      subtitle="Beinom Properties Ltd · April 2026"
-      actions={
-        <Button size="sm" variant="primary" className="hidden sm:inline-flex">
-          <Building2 aria-hidden />
-          Add property
-        </Button>
-      }
+      subtitle={`${agency.name} · ${overview.period.monthKey}`}
+      userName={context.userName}
+      agencyName={agency.name}
+      permissions={context.permissions}
     >
       <div className="flex flex-col gap-6">
-        {/* Headline numbers */}
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {STATS.map((stat) => (
-            <StatCard key={stat.label} {...stat} />
-          ))}
-        </div>
+        {/* A lapsed subscription takes agency work away, so it is said first —
+            before anything else on the screen. */}
+        {access && !access.canWrite ? (
+          <LapsedBanner
+            access={access}
+            canManage={context.permissions.includes('subscription:manage')}
+          />
+        ) : null}
 
-        <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
-          {/* Rent roll */}
+        {/* A banner when the agency is not verified — it changes what the
+            public can see, so it is worth saying out loud. */}
+        {!overview.agency.isVerified ? (
+          <div className="flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-display text-h6 font-bold text-ink-900">
+                Your agency is not verified yet
+              </p>
+              <p className="mt-1 text-[13px] text-ink-600">
+                Unverified agencies do not get the verified badge on their listings, and customers
+                see it on every page they appear on.
+              </p>
+            </div>
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/dashboard/settings">Start verification</Link>
+            </Button>
+          </div>
+        ) : null}
+
+        <AgencyWidgetGrid overview={overview} />
+
+        {/* Two tables: the team and the diary. */}
+        <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
           <DashboardCard
-            title="Rent roll"
-            description="April 2026 · 34 tenancies"
+            title="Your team"
+            eyebrow="People"
+            description="How each member of the agency is performing this month."
             action={
-              <Button size="sm" variant="outline">
-                Export
+              <Button size="sm" variant="ghost" asChild>
+                <Link href="/dashboard/agents">View all</Link>
               </Button>
             }
             flush
           >
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tenant</TableHead>
-                  <TableHead>Property</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {RENT_ROLL.map((row) => (
-                  <TableRow key={row.tenant}>
-                    <TableCell className="font-semibold text-ink-900">{row.tenant}</TableCell>
-                    <TableCell>{row.property}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          row.status === 'Paid'
-                            ? 'action'
-                            : row.status === 'Due'
-                              ? 'warning'
-                              : 'danger'
-                        }
-                        size="sm"
-                        dot
-                      >
-                        {row.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums text-ink-900">
-                      UGX {row.amount}
-                    </TableCell>
+            {performance.length === 0 ? (
+              <EmptyState
+                icon={Users}
+                title="No team members yet"
+                description="Invite your first agent to see their performance here."
+              />
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead>Name</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead className="text-right">Listings</TableHead>
+                    <TableHead className="text-right">Viewings</TableHead>
+                    <TableHead className="text-right">Conversion</TableHead>
+                    <TableHead className="text-right">Commission</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {performance.slice(0, 8).map((row) => (
+                    <TableRow key={row.userId}>
+                      <TableCell>
+                        <Link
+                          href={`/dashboard/agents/${row.userId}`}
+                          className="flex items-center gap-3 hover:underline"
+                        >
+                          <Avatar name={row.fullName} size="xs" />
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold text-ink-900">
+                              {row.fullName}
+                            </span>
+                            <span className="block truncate text-[12px] text-ink-500">
+                              {row.email}
+                            </span>
+                          </span>
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="neutral" size="sm">
+                          {presentRole(row.agencyRole)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{row.properties}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {row.completedViewings}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {formatPercent(row.conversionRate.percentage)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums font-semibold text-ink-900">
+                        {formatCount(row.commissionEarned)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </DashboardCard>
 
-          <div className="flex flex-col gap-6">
-            {/* Collection */}
-            <DashboardCard title="Collection" description="April 2026">
-              <div className="flex flex-col gap-5">
-                <Progress label="Rent collected" value={82} valueLabel="UGX 48.2M of 58.8M" />
-                <Progress
-                  label="Maintenance requests closed"
-                  value={64}
-                  valueLabel="9 of 14"
-                  tone="gold"
-                />
-                <Progress
-                  label="Lease renewals signed"
-                  value={91}
-                  valueLabel="21 of 23"
-                  tone="green"
-                />
-              </div>
-            </DashboardCard>
-
-            {/* Needs attention */}
-            <DashboardCard
-              title="Needs attention"
-              description="3 items require action"
-              eyebrow="Action"
-            >
-              <ul className="flex flex-col divide-y divide-ink-100">
-                {[
-                  {
-                    icon: AlertTriangle,
-                    title: 'Overdue rent — Brian Ssekandi',
-                    detail: 'Nansana bungalow · 12 days',
-                    tone: 'text-danger',
-                  },
-                  {
-                    icon: Building2,
-                    title: '4 listings awaiting review',
-                    detail: 'Oldest submitted 2 days ago',
-                    tone: 'text-warning-dark',
-                  },
-                  {
-                    icon: TrendingUp,
-                    title: 'Lease expiring in 30 days',
-                    detail: 'Ntinda house · Sarah Nakimera',
-                    tone: 'text-emerald-700',
-                  },
-                ].map((item) => (
-                  <li key={item.title} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                    <item.icon className={`mt-0.5 size-4 shrink-0 ${item.tone}`} aria-hidden />
-                    <span className="min-w-0">
-                      <span className="block text-[13px] font-semibold text-ink-900">
-                        {item.title}
-                      </span>
-                      <span className="block text-[12px] text-ink-500">{item.detail}</span>
+          <DashboardCard
+            title="Quick links"
+            eyebrow="Shortcuts"
+            description="The things an agency does every day."
+          >
+            <ul className="flex flex-col gap-2">
+              {[
+                {
+                  href: '/dashboard/properties',
+                  icon: Building2,
+                  title: 'Property inventory',
+                  detail: `${overview.properties.total} listings under management`,
+                },
+                {
+                  href: '/dashboard/viewings',
+                  icon: CalendarCheck,
+                  title: 'Viewings',
+                  detail: `${overview.viewings.today} booked for today`,
+                },
+                {
+                  href: '/dashboard/leads',
+                  icon: Handshake,
+                  title: 'Leads',
+                  detail: `${overview.leads.openEnquiries} enquiries still open`,
+                },
+                {
+                  href: '/dashboard/agents',
+                  icon: Users,
+                  title: 'Agents',
+                  detail: `${overview.agents.total} people in the agency`,
+                },
+              ].map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="flex items-center gap-3 rounded-xl border border-ink-200 p-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40"
+                  >
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                      <link.icon className="size-[18px]" aria-hidden />
                     </span>
-                  </li>
-                ))}
-              </ul>
-            </DashboardCard>
-          </div>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-semibold text-ink-900">
+                        {link.title}
+                      </span>
+                      <span className="block truncate text-[12px] text-ink-500">{link.detail}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </DashboardCard>
         </div>
 
-        {/* Recent listings */}
-        <DashboardCard
-          title="Recently published"
-          description="Your latest live listings"
-          action={
-            <Button size="sm" variant="ghost">
-              View all
-            </Button>
-          }
-        >
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            <PropertyCard
-              title="3 Bedroom House for Rent — Ntinda"
-              location="Ntinda, Kampala"
-              price="UGX 1,200,000"
-              priceSuffix="per month"
-              propertyType="House"
-              bedrooms={3}
-              bathrooms={2}
-              area={180}
-              amenities={['Fenced compound', 'Borehole']}
-              imageUrl="/placeholder/property-1.svg"
-              isVerified
-              listedAt="2 days ago"
-            />
-            <PropertyCard
-              title="Serviced Apartment — Kololo"
-              location="Kololo, Kampala"
-              price="UGX 2,450,000"
-              priceSuffix="per month"
-              propertyType="Serviced Apartment"
-              bedrooms={2}
-              bathrooms={2}
-              amenities={['Gym', 'Generator']}
-              imageUrl="/placeholder/property-2.svg"
-              isNew
-              listedAt="Listed today"
-            />
-            <PropertyCard
-              title="Commercial Shop — Kisementi"
-              location="Kisementi, Kampala"
-              price="UGX 85,000,000"
-              priceSuffix="for sale"
-              propertyType="Commercial Shop"
-              area={220}
-              amenities={['Main road', 'Parking']}
-              imageUrl="/placeholder/property-3.svg"
-              isVerified
-              listedAt="5 days ago"
-            />
-          </div>
-        </DashboardCard>
+        {/* The viewings and the status of the portfolio, as a short summary. */}
+        <div className="grid gap-6 sm:grid-cols-2">
+          <DashboardCard
+            title="Today's viewings"
+            eyebrow="Diary"
+            description={`${overview.viewings.today} booked for today, ${overview.viewings.thisWeek} this week.`}
+            action={
+              <Button size="sm" variant="ghost" asChild>
+                <Link href="/dashboard/viewings">Open diary</Link>
+              </Button>
+            }
+          >
+            {Object.keys(overview.viewings.todayByStatus).length === 0 ? (
+              <p className="text-[13px] text-ink-500">
+                Nothing is booked for today. The diary is clear.
+              </p>
+            ) : (
+              <ul className="flex flex-col divide-y divide-ink-100">
+                {Object.entries(overview.viewings.todayByStatus).map(([status, count]) => {
+                  const presentation = presentStatus(status);
+
+                  return (
+                    <li key={status} className="flex items-center justify-between py-2.5">
+                      <Badge variant={statusBadgeVariant(presentation.tone)} size="sm" dot>
+                        {presentation.label}
+                      </Badge>
+                      <span className="text-[13px] font-semibold tabular-nums text-ink-900">
+                        {count}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </DashboardCard>
+
+          <DashboardCard
+            title="Portfolio"
+            eyebrow="Properties"
+            description="What the agency is holding and what it is working on."
+          >
+            <ul className="flex flex-col divide-y divide-ink-100">
+              {[
+                { label: 'Available', value: overview.properties.available },
+                { label: 'Occupied', value: overview.properties.occupied },
+                { label: 'Published', value: overview.properties.published },
+                { label: 'In draft', value: overview.properties.draft },
+                { label: 'For sale', value: overview.properties.forSale },
+                { label: 'For rent', value: overview.properties.forRent },
+              ].map((row) => (
+                <li key={row.label} className="flex items-center justify-between py-2.5">
+                  <span className="text-[13px] text-ink-600">{row.label}</span>
+                  <span className="text-[13px] font-semibold tabular-nums text-ink-900">
+                    {row.value}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 border-t border-ink-100 pt-3 text-[12px] text-ink-400">
+              Read on {formatDate(currentTime())} · conversion measured over the last{' '}
+              {overview.period.conversionDays} days
+            </p>
+          </DashboardCard>
+        </div>
       </div>
     </AppShell>
   );

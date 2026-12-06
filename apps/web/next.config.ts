@@ -1,5 +1,60 @@
 import type { NextConfig } from 'next';
 
+/**
+ * The security headers every response carries.
+ *
+ * The platform handles identity documents, bank details and money, so the
+ * browser is told plainly what it may load and who may frame it. Without
+ * these the site inherits the browser's defaults, which are permissive:
+ * a page can be framed by anybody, a response can be sniffed for its
+ * content type, and a referrer header can leak the address of a page that
+ * carries an agency code in its URL.
+ *
+ * The content security policy is written as an allowlist. It names the
+ * Convex deployment the browser talks to and the object stores that serve
+ * agency photography, and it allows nothing else. `'unsafe-inline'` is
+ * present for styles because Next.js injects the critical CSS at runtime;
+ * a nonce-based policy is the next tightening, and it needs a middleware
+ * that rewrites the script tags.
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // Next.js ships its own bootstrap scripts inline. `'unsafe-eval'` is
+  // needed only by the development build and is left out of production.
+  "script-src 'self' 'unsafe-inline'" +
+    (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  // The Convex client and the realtime connection to it.
+  "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.r2.cloudflarestorage.com https://*.s3.amazonaws.com https://*.backblazeb2.com",
+  "media-src 'self' blob:",
+  "object-src 'none'",
+  // Nobody may frame the platform, and the platform may not frame anything.
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Permissions-Policy',
+    // The platform does not use the camera, the microphone or the
+    // geolocation in the browser, so it says so.
+    value: 'camera=(), microphone=(), geolocation=(), payment=()',
+  },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=31536000; includeSubDomains',
+  },
+];
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // The shared packages are published as compiled ESM, but their source maps
@@ -9,6 +64,14 @@ const nextConfig: NextConfig = {
   // The development overlay sits on top of the interface and would appear in
   // every design review screenshot.
   devIndicators: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: securityHeaders,
+      },
+    ];
+  },
   images: {
     /**
      * The allowlist of optimising qualities.

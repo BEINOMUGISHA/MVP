@@ -902,44 +902,12 @@ export async function getSavedSearches(): Promise<SavedSearchRecord[]> {
  * This is what an agent's workspace is built around: every listing they
  * create belongs to this agency, and the backend checks the membership before
  * it writes anything.
+ *
+ * The implementation lives in `agency-repository`, which the agency
+ * management screens read. It is re-exported here so that there is one
+ * answer to "which agency am I in" rather than two that can drift apart.
  */
-export async function getCurrentAgency(): Promise<{
-  id: string;
-  name: string;
-  slug: string;
-  role: string;
-  canManageListings: boolean;
-  listingCount: number;
-} | null> {
-  if (!isConvexConfigured()) return null;
-
-  const token = await getSessionToken();
-  if (!token) return null;
-
-  try {
-    const result = await convexQuery<{
-      _id: string;
-      name: string;
-      slug: string;
-      role: string;
-      canManageListings: boolean;
-      listingCount: number;
-    } | null>('agencies:getAgencyForUser', {}, token);
-
-    if (!result) return null;
-
-    return {
-      id: result._id,
-      name: result.name,
-      slug: result.slug,
-      role: result.role,
-      canManageListings: result.canManageListings,
-      listingCount: result.listingCount,
-    };
-  } catch {
-    return null;
-  }
-}
+export { getCurrentAgency, type CurrentAgency } from './agency-repository';
 
 /**
  * The agency's own portfolio — the listings it is managing.
@@ -1245,11 +1213,7 @@ export async function getMapLocation(
   const token = await getSessionToken();
 
   try {
-    return await convexQuery<MapLocation>(
-      'maps:getMapLocation',
-      { propertyId, bookingId },
-      token,
-    );
+    return await convexQuery<MapLocation>('maps:getMapLocation', { propertyId, bookingId }, token);
   } catch {
     return null;
   }

@@ -4,8 +4,10 @@ import { Bell, Search } from 'lucide-react';
 import Link from 'next/link';
 import * as React from 'react';
 
+import type { Permission } from '@webinfo-net/business-logic';
+
 import { Logo } from '@/components/brand/logo';
-import { DASHBOARD_NAV } from '@/components/layout/nav-config';
+import { DASHBOARD_NAV, visibleDashboardNav } from '@/components/layout/nav-config';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,11 +25,22 @@ export function Sidebar({
   className,
   userName = 'Innocent Beinomugisha',
   agencyName = 'Beinom Properties Ltd',
+  permissions,
 }: {
   className?: string;
   userName?: string;
   agencyName?: string;
+  /**
+   * What the signed-in person may do.
+   *
+   * When this is not given the whole navigation is shown, because a shell
+   * that hid everything would be worse than one that showed a link that is
+   * then refused.
+   */
+  permissions?: readonly Permission[];
 }) {
+  const groups = permissions ? visibleDashboardNav(permissions) : DASHBOARD_NAV;
+
   return (
     <aside
       className={cn(
@@ -45,7 +58,7 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3 py-5">
-        {DASHBOARD_NAV.map((group) => (
+        {groups.map((group) => (
           <div key={group.section} className="mb-6 last:mb-0">
             <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
               {group.section}
@@ -102,11 +115,14 @@ export function TopBar({
   title,
   subtitle,
   actions,
+  userName = 'Innocent Beinomugisha',
   className,
 }: {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  /** The signed-in person's name, shown on the account button. */
+  userName?: string;
   className?: string;
 }) {
   return (
@@ -153,7 +169,7 @@ export function TopBar({
             aria-label="Account menu"
             className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
           >
-            <Avatar name="Innocent Beinomugisha" size="sm" verified />
+            <Avatar name={userName} size="sm" verified />
           </button>
         </div>
       </div>
@@ -171,18 +187,27 @@ export function AppShell({
   title,
   subtitle,
   actions,
+  userName,
+  agencyName,
+  permissions,
   children,
 }: {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  /** The signed-in person's name. */
+  userName?: string;
+  /** The agency they belong to. */
+  agencyName?: string;
+  /** What they may do, used to decide which links to show. */
+  permissions?: readonly Permission[];
   children: React.ReactNode;
 }) {
   return (
     <div className="min-h-screen bg-surface-canvas">
-      <Sidebar />
+      <Sidebar userName={userName} agencyName={agencyName} permissions={permissions} />
       <div className="lg:pl-[17rem]">
-        <TopBar title={title} subtitle={subtitle} actions={actions} />
+        <TopBar title={title} subtitle={subtitle} actions={actions} userName={userName} />
         <main className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</main>
       </div>
       <MobileTabBar />

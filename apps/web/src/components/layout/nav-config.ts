@@ -1,25 +1,44 @@
 import {
+  BarChart3,
   Building2,
   CalendarDays,
+  Contact,
   FileText,
+  Handshake,
   Home,
   KeyRound,
   LayoutDashboard,
   LifeBuoy,
   type LucideIcon,
   Map,
+  Percent,
   Receipt,
   Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   TicketCheck,
+  TrendingUp,
+  UserRound,
   Users,
   Wallet,
+  Workflow,
+  Wrench,
 } from 'lucide-react';
+
+import type { Permission } from '@webinfo-net/business-logic';
 
 /**
  * Navigation model.
  *
  * One definition drives the public header, the dashboard sidebar and the
  * mobile tab bar, so a route never appears in one surface and not the other.
+ *
+ * The dashboard navigation is filtered by what the signed-in person may
+ * actually do. An agent does not get a link to the agency reports, and a
+ * property manager does not get a link to the team — not because the link
+ * would be refused, though it would, but because a menu full of doors that
+ * do not open is a worse menu than a shorter one.
  */
 
 export interface NavItem {
@@ -30,6 +49,12 @@ export interface NavItem {
   count?: number;
   /** Requires an authenticated agency role. */
   private?: boolean;
+  /**
+   * The permission this item needs.
+   *
+   * The item is hidden from somebody who does not hold it.
+   */
+  requires?: Permission;
 }
 
 /**
@@ -43,6 +68,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: 'Buy', href: '/listings?transactionType=sale', icon: Home },
   { label: 'Rent', href: '/listings?transactionType=rent', icon: KeyRound },
   { label: 'Land & commercial', href: '/listings?propertyType=land', icon: Map },
+  { label: 'Ask the assistant', href: '/assistant', icon: Sparkles },
   { label: 'Agencies', href: '/agencies', icon: Building2 },
   { label: 'Viewing passes', href: '/viewing-pass', icon: TicketCheck },
   { label: 'About us', href: '/about', icon: LifeBuoy },
@@ -53,6 +79,7 @@ export const SECONDARY_NAV: NavItem[] = [
   { label: 'Customer support', href: '/support', icon: LifeBuoy },
   { label: 'Contact us', href: '/contact', icon: FileText },
   { label: 'About us', href: '/about', icon: Building2 },
+  { label: 'Agency plans', href: '/pricing', icon: Wallet },
   { label: 'Viewing passes', href: '/viewing-pass', icon: TicketCheck },
   { label: 'Multi-property passes', href: '/passes', icon: TicketCheck },
   { label: 'My wallet', href: '/wallet', icon: Wallet },
@@ -63,31 +90,163 @@ export const SECONDARY_NAV: NavItem[] = [
 export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Overview',
-    items: [{ label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard }],
+    items: [
+      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'My workspace', href: '/dashboard/workspace', icon: UserRound },
+    ],
   },
   {
     section: 'Portfolio',
     items: [
-      { label: 'Properties', href: '/dashboard/properties', icon: Building2 },
-      { label: 'Tenants', href: '/dashboard/tenants', icon: Users },
-      { label: 'Rent roll', href: '/dashboard/rent-roll', icon: Wallet },
+      {
+        label: 'Properties',
+        href: '/dashboard/properties',
+        icon: Building2,
+        requires: 'report:read',
+      },
+      {
+        label: 'Customers',
+        href: '/dashboard/customers',
+        icon: Contact,
+        requires: 'customer:manage',
+      },
+      { label: 'Leads', href: '/dashboard/leads', icon: BarChart3, requires: 'report:read' },
+      {
+        label: 'Landlords',
+        href: '/dashboard/landlords',
+        icon: Users,
+        requires: 'landlord:manage',
+      },
+      {
+        label: 'Tenants',
+        href: '/dashboard/tenants',
+        icon: UserRound,
+        requires: 'tenant:manage',
+      },
+      {
+        label: 'Leases',
+        href: '/dashboard/leases',
+        icon: KeyRound,
+        requires: 'lease:manage',
+      },
     ],
   },
   {
     section: 'Operations',
     items: [
-      { label: 'Agreements', href: '/dashboard/agreements', icon: FileText },
-      { label: 'Viewing passes', href: '/dashboard/viewing-passes', icon: TicketCheck },
       { label: 'Viewings', href: '/dashboard/viewings', icon: CalendarDays },
-      { label: 'Settings', href: '/dashboard/settings', icon: Settings },
+      { label: 'Viewing passes', href: '/dashboard/viewing-passes', icon: TicketCheck },
+      {
+        label: 'Transactions',
+        href: '/dashboard/transactions',
+        icon: Handshake,
+        requires: 'offer:manage',
+      },
+      {
+        label: 'Maintenance',
+        href: '/dashboard/maintenance',
+        icon: Wrench,
+        requires: 'maintenance:manage',
+      },
+      { label: 'Agents', href: '/dashboard/agents', icon: BarChart3, requires: 'report:read' },
+      { label: 'Team', href: '/dashboard/team', icon: Users, requires: 'team:manage' },
+    ],
+  },
+  {
+    section: 'Money',
+    items: [
+      {
+        label: 'Rent',
+        href: '/dashboard/rent',
+        icon: Receipt,
+        requires: 'invoice:manage',
+      },
+      {
+        label: 'Financials',
+        href: '/dashboard/financials',
+        icon: TrendingUp,
+        requires: 'report:read',
+      },
+      {
+        label: 'Commissions',
+        href: '/dashboard/commissions',
+        icon: Percent,
+        requires: 'commission:manage',
+      },
+      {
+        label: 'Commission rules',
+        href: '/dashboard/commissions/rules',
+        icon: SlidersHorizontal,
+        requires: 'commission:manage',
+      },
+      {
+        label: 'Payment reports',
+        href: '/dashboard/reports',
+        icon: Receipt,
+        requires: 'report:read',
+      },
+      {
+        label: 'Subscription',
+        href: '/dashboard/subscription',
+        icon: Wallet,
+        requires: 'subscription:manage',
+      },
+      { label: 'Payments', href: '/dashboard/payments', icon: Receipt },
+    ],
+  },
+  {
+    section: 'Agency',
+    items: [
+      {
+        label: 'Profile & branding',
+        href: '/dashboard/settings',
+        icon: Settings,
+        requires: 'agency:update',
+      },
       { label: 'Help centre', href: '/help', icon: LifeBuoy },
     ],
   },
   {
-    section: 'Platform',
-    items: [{ label: 'Payments', href: '/dashboard/payments', icon: Receipt }],
+    section: 'Assistants',
+    items: [
+      {
+        label: 'Assistant',
+        href: '/dashboard/ai',
+        icon: Sparkles,
+        requires: 'ai:use',
+      },
+      {
+        label: 'Approvals',
+        href: '/dashboard/approvals',
+        icon: ShieldCheck,
+        requires: 'ai:approve',
+      },
+      {
+        label: 'Automation',
+        href: '/dashboard/automation',
+        icon: Workflow,
+        requires: 'automation:manage',
+      },
+    ],
   },
 ];
+
+/**
+ * The dashboard navigation, filtered to what somebody may actually reach.
+ *
+ * A section with nothing left in it is dropped rather than left as a heading
+ * with no links under it.
+ */
+export function visibleDashboardNav(
+  permissions: readonly Permission[],
+): { section: string; items: NavItem[] }[] {
+  const held = new Set(permissions);
+
+  return DASHBOARD_NAV.map((group) => ({
+    section: group.section,
+    items: group.items.filter((item) => !item.requires || held.has(item.requires)),
+  })).filter((group) => group.items.length > 0);
+}
 
 /** Mobile tab bar — the five things a user does most often. */
 export const MOBILE_TABS: NavItem[] = [
