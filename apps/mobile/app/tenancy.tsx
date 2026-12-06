@@ -1,0 +1,284 @@
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Text as MutedText } from '@/components/ui/text';
+import {
+  answerRenewal,
+  getMobileInvoices,
+  getMobileLeases,
+  getMobileMaintenanceRequests,
+  getMobileNotifications,
+  getMobilePayments,
+  getMobileRenewals,
+  type MobileInvoice,
+  type MobileLease,
+  type MobileMaintenanceRequest,
+  type MobileNotification,
+  type MobilePayment,
+  type MobileRenewal,
+} from '@/lib/tenancy';
+
+/**
+ * The tenant's tenancy.
+ *
+ * The screen answers the two questions a tenant actually has: where do I
+ * live, and what do I owe. Everything else — the invoices, the payments, the
+ * faults they reported and what the agency has told them — sits underneath
+ * those, in the order somebody would look for it.
+ */
+export default function TenancyScreen() {
+  const [leases, setLeases] = useState<MobileLease[]>([]);
+  const [invoices, setInvoices] = useState<MobileInvoice[]>([]);
+  const [payments, setPayments] = useState<MobilePayment[]>([]);
+  const [requests, setRequests] = useState<MobileMaintenanceRequest[]>([]);
+  const [notifications, setNotifications] = useState<MobileNotification[]>([]);
+  const [renewals, setRenewals] = useState<MobileRenewal[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  /**
+   * Load the tenancy whenever the screen comes back into focus.
+   *
+   * The split into what is coming and what has been is made here rather than
+   * during the render, so that the clock is read once per load.
+   */
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+
+      Promise.all([
+        getMobileLeases(),
+        getMobileInvoices(),
+        getMobilePayments(),
+        getMobileMaintenanceRequests(),
+        getMobileNotifications(),
+        getMobileRenewals(),
+      ])
+        .then(
+          ([
+            nextLeases,
+            nextInvoices,
+            nextPayments,
+            nextRequests,
+            nextNotifications,
+            nextRenewals,
+          ]) => {
+            if (cancelled) return;
+
+            setLeases(nextLeases);
+            setInvoices(nextInvoices);
+            setPayments(nextPayments);
+            setRequests(nextRequests);
+            setNotifications(nextNotifications);
+            setRenewals(nextRenewals);
+          },
+        )
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
+
+  const lease = leases[0];
+  const unread = notifications.filter((notification) => !notification.isRead);
+  const openRequests = requests.filter((request) => request.status !== 'resolved');
+  const liveRenewals = renewals.filter((renewal) => renewal.status === 'proposed');
+
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
+      <ScrollView className="flex-1" contentContainerClassName="gap-6 p-4 pb-10">
+        <View className="gap-1">
+          <Text className="text-2xl font-bold text-foreground">My tenancy</Text>
+          <MutedText className="text-sm">
+            Where you live, what you owe, and what has happened since.
+          </MutedText>
+        </View>
+
+        {loading ? <MutedText className="text-sm">Loading your tenancy…</MutedText> : null}
+
+        {/* The balance comes first: it is what a tenant opens the app for. */}
+        {lease ? (
+          <Card>
+            <CardContent className="gap-2">
+              <Text className="text-base font-semibold text-foreground">
+                {lease.propertyTitle ?? 'Your home'}
+              </Text>
+
+              {lease.propertyAddress ? (
+                <MutedText className="text-sm">{lease.propertyAddress}</MutedText>
+              ) : null}
+
+              <View className="mt-2 gap-1">
+                <Text className="text-3xl font-bold text-foreground">
+                  UGX {(lease.summary?.totalOutstanding ?? 0).toLocaleString('en-UG')}
+                </Text>
+                <MutedText className="text-sm">
+                  {lease.summary && lease.summary.periodsInArrears > 0
+                    ? `${lease.summary.periodsInArrears} period${lease.summary.periodsInArrears === 1 ? '' : 's'} behind`
+                    : 'You are up to date'}
+                </MutedText>
+              </View>
+
+              <View className="mt-3 gap-1">
+                <MutedText className="text-sm">
+                  Rent UGX {lease.rentAmount.toLocaleString('en-UG')} · due on the{' '}
+                  {lease.dueDayOfMonth}
+                  {lease.dueDayOfMonth === 1 ? 'st' : 'th'} of each month
+                </MutedText>
+                <MutedText className="text-xs">
+                  {new Date(lease.startDate).toLocaleDateString('en-GB')} to{' '}
+                  {new Date(lease.endDate).toLocaleDateString('en-GB')}
+                </MutedText>
+              </View>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {/* A renewal offer, if there is one waiting for an answer. */}
+        {liveRenewals.map((renewal) => (
+          <Card key={renewal.id}>
+            <CardContent className="gap-3">
+              <Text className="text-base font-semibold text-foreground">
+                Your lease can be renewed
+              </Text>
+              <MutedText className="text-sm">
+                It can run on to {new Date(renewal.proposedEndDate).toLocaleDateString('en-GB')} at
+                UGX {renewal.proposedRent.toLocaleString('en-UG')} a month.
+              </MutedText>
+
+              <View className="flex-row gap-3">
+                <Button
+                  className="flex-1"
+                  onPress={() => {
+                    void answerRenewal(renewal.id, 'accepted');
+                  }}
+                >
+                  <Text className="font-medium text-primary-foreground">Accept</Text>
+                </Button>
+
+                <Button
+                  className="flex-1"
+                  variant="outline"
+                  onPress={() => {
+                    void answerRenewal(renewal.id, 'declined');
+                  }}
+                >
+                  <Text className="font-medium text-foreground">Decline</Text>
+                </Button>
+              </View>
+            </CardContent>
+          </Card>
+        ))}
+
+        {unread.length > 0 ? (
+          <Card>
+            <CardContent className="gap-2">
+              <Text className="text-base font-semibold text-foreground">From your agency</Text>
+
+              {unread.slice(0, 3).map((notification) => (
+                <View key={notification.id} className="gap-0.5">
+                  <Text className="text-sm font-medium text-foreground">{notification.title}</Text>
+                  <MutedText className="text-xs">{notification.body}</MutedText>
+                </View>
+              ))}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {openRequests.length > 0 ? (
+          <View className="gap-3">
+            <Text className="text-lg font-semibold text-foreground">Your faults</Text>
+
+            {openRequests.map((request) => (
+              <Card key={request.id}>
+                <CardContent className="gap-1">
+                  <Text className="text-base font-semibold text-foreground">{request.title}</Text>
+                  <MutedText className="text-xs uppercase tracking-wide text-muted-foreground">
+                    {request.category} · {request.status}
+                  </MutedText>
+                  <MutedText className="text-xs">
+                    Reported{' '}
+                    {new Date(request.createdAt).toLocaleDateString('en-GB', {
+                      dateStyle: 'medium',
+                    })}
+                  </MutedText>
+                </CardContent>
+              </Card>
+            ))}
+          </View>
+        ) : null}
+
+        {invoices.length > 0 ? (
+          <View className="gap-3">
+            <Text className="text-lg font-semibold text-foreground">Your bills</Text>
+
+            {invoices.map((invoice) => (
+              <Card key={invoice.id}>
+                <CardContent className="gap-1">
+                  <View className="flex-row justify-between">
+                    <Text className="text-base font-semibold text-foreground">
+                      {invoice.periodKey ?? invoice.invoiceNumber}
+                    </Text>
+                    <Text className="text-base font-semibold text-foreground">
+                      UGX {invoice.amount.toLocaleString('en-UG')}
+                    </Text>
+                  </View>
+
+                  <MutedText className="text-xs uppercase tracking-wide text-muted-foreground">
+                    {invoice.status}
+                  </MutedText>
+
+                  {invoice.balance > 0 ? (
+                    <MutedText className="text-xs">
+                      UGX {invoice.balance.toLocaleString('en-UG')} still owing
+                    </MutedText>
+                  ) : null}
+                </CardContent>
+              </Card>
+            ))}
+          </View>
+        ) : null}
+
+        {payments.length > 0 ? (
+          <View className="gap-3">
+            <Text className="text-lg font-semibold text-foreground">Your payments</Text>
+
+            {payments.slice(0, 6).map((payment) => (
+              <Card key={payment.id}>
+                <CardContent className="gap-1">
+                  <View className="flex-row justify-between">
+                    <Text className="text-base font-medium text-foreground">
+                      UGX {payment.amount.toLocaleString('en-UG')}
+                    </Text>
+                    <Text className="text-xs uppercase tracking-wide text-muted-foreground">
+                      {payment.method}
+                    </Text>
+                  </View>
+                  <MutedText className="text-xs">
+                    {payment.periodKey ?? payment.kind} ·{' '}
+                    {new Date(payment.createdAt).toLocaleDateString('en-GB', {
+                      dateStyle: 'medium',
+                    })}
+                  </MutedText>
+                </CardContent>
+              </Card>
+            ))}
+          </View>
+        ) : null}
+
+        <Link href="/viewings" asChild>
+          <Button variant="outline">
+            <Text className="font-medium text-foreground">My viewings</Text>
+          </Button>
+        </Link>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
