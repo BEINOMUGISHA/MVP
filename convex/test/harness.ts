@@ -614,15 +614,19 @@ class TestQuery {
    *
    * The index must be declared by the schema — an unknown index is an error,
    * exactly as it would be against a real deployment.
+   *
+   * The build callback is optional, as it is in Convex: `withIndex('by_rank')`
+   * scans the whole index in order, and `withIndex('by_agency', (q) =>
+   * q.eq('agencyId', id))` narrows it.
    */
-  withIndex(name: string, build: (builder: IndexRangeBuilder) => unknown): TestQuery {
+  withIndex(name: string, build?: (builder: IndexRangeBuilder) => unknown): TestQuery {
     const fields = indexesOf(this.table)[name];
     if (!fields) {
       throw new Error(`Table "${this.table}" has no index named "${name}"`);
     }
 
     const range: IndexRange = { equals: new Map() };
-    build(new IndexRangeBuilder(range));
+    if (build) build(new IndexRangeBuilder(range));
 
     // Every equality must sit on an indexed field.
     for (const field of range.equals.keys()) {
@@ -842,10 +846,7 @@ export async function invoke<TArgs, TResult>(
     checkValue(args, parsed, 'args');
   }
 
-  const handler = fn._handler as unknown as (
-    ctx: TestContext,
-    args: TArgs,
-  ) => Promise<TResult>;
+  const handler = fn._handler as unknown as (ctx: TestContext, args: TArgs) => Promise<TResult>;
 
   for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
     const transaction = ctx.store.beginTransaction();

@@ -8,6 +8,7 @@ import {
 } from './lib/auth';
 import { writeAudit } from './lib/audit';
 import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { assertWithinLimit, requireCapability } from './lib/subscriptions';
 import { mutation, query, type Id } from './lib/types';
 
 /**
@@ -99,6 +100,11 @@ export const createLandlord = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
     await requireAgencyAccess(ctx, user, args.agencyId, 'landlord:manage');
+
+    // Landlord management is a capability the plan buys: a Starter agency
+    // keeps the landlords it has, but may not take on another one.
+    await requireCapability(ctx, args.agencyId, 'landlord-management', 'Landlord management');
+    await assertWithinLimit(ctx, args.agencyId, 'maxLandlords', 'landlord records');
 
     const input = args.input as {
       fullName: string;

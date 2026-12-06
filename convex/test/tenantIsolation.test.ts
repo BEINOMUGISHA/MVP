@@ -29,15 +29,13 @@ import {
   listAgreements,
   listOffers,
   listCommissions,
-  getSubscription,
-  updateSubscription,
 } from '../finance.js';
-import { acceptInvitation, inviteMember, listMembers, updateMember } from '../memberships.js';
 import {
-  createUploadUrl,
-  detachMedia,
-  listMedia,
-} from '../propertyMedia.js';
+  changePlan as changeSubscriptionPlan,
+  getSubscription as getAgencySubscription,
+} from '../subscriptions.js';
+import { acceptInvitation, inviteMember, listMembers, updateMember } from '../memberships.js';
+import { createUploadUrl, detachMedia, listMedia } from '../propertyMedia.js';
 import {
   archiveProperty,
   changePropertyStatus,
@@ -255,7 +253,7 @@ describe('reaching another agency’s customers and landlords', () => {
     as(SUBJECTS.agencyAOwner);
 
     await assert.rejects(
-      () =>invoke(listCustomers, world.ctx, { agencyId: world.agencyB }),
+      () => invoke(listCustomers, world.ctx, { agencyId: world.agencyB }),
       REFUSED,
     );
   });
@@ -403,10 +401,7 @@ describe('reaching another agency’s money', () => {
   test('an agent cannot list another agency’s offers', async () => {
     as(SUBJECTS.agencyAAgent);
 
-    await assert.rejects(
-      () => invoke(listOffers, world.ctx, { agencyId: world.agencyB }),
-      REFUSED,
-    );
+    await assert.rejects(() => invoke(listOffers, world.ctx, { agencyId: world.agencyB }), REFUSED);
   });
 
   test('the owner of one agency cannot list another agency’s commissions', async () => {
@@ -422,7 +417,7 @@ describe('reaching another agency’s money', () => {
     as(SUBJECTS.agencyAOwner);
 
     await assert.rejects(
-      () => invoke(getSubscription, world.ctx, { agencyId: world.agencyB }),
+      () => invoke(getAgencySubscription, world.ctx, { agencyId: world.agencyB }),
       REFUSED,
     );
   });
@@ -432,9 +427,8 @@ describe('reaching another agency’s money', () => {
 
     await assert.rejects(
       () =>
-        invoke(updateSubscription, world.ctx, {
-          agencyId: world.agencyB,
-          input: { plan: 'enterprise', amount: 0 },
+        invoke(changeSubscriptionPlan, world.ctx, {
+          input: { agencyId: world.agencyB, planCode: 'enterprise' },
         }),
       REFUSED,
     );
@@ -634,10 +628,7 @@ describe('a caller cannot talk their way past the boundary', () => {
   test('an account whose membership was ended loses access at once', async () => {
     const membership = world.store
       .all('agencyMemberships')
-      .find(
-        (entry) =>
-          entry.agencyId === world.agencyA && entry.userId === world.managerA,
-      )!;
+      .find((entry) => entry.agencyId === world.agencyA && entry.userId === world.managerA)!;
 
     world.store.patch(membership._id, { isActive: false });
 
@@ -668,10 +659,11 @@ describe('a membership scoped to assigned properties', () => {
     as(SUBJECTS.agencyAPropertyManager);
 
     await assert.rejects(
-      () => invoke(updateProperty, world.ctx, {
-        propertyId: world.propertyA2,
-        input: { title: 'Not mine to change' },
-      }),
+      () =>
+        invoke(updateProperty, world.ctx, {
+          propertyId: world.propertyA2,
+          input: { title: 'Not mine to change' },
+        }),
       REFUSED,
     );
   });
@@ -680,10 +672,11 @@ describe('a membership scoped to assigned properties', () => {
     as(SUBJECTS.agencyAPropertyManager);
 
     await assert.rejects(
-      () => invoke(updateProperty, world.ctx, {
-        propertyId: world.propertyB,
-        input: { title: 'Not mine to change' },
-      }),
+      () =>
+        invoke(updateProperty, world.ctx, {
+          propertyId: world.propertyB,
+          input: { title: 'Not mine to change' },
+        }),
       REFUSED,
     );
   });
@@ -725,9 +718,8 @@ describe('platform staff', () => {
 
     await assert.rejects(
       () =>
-        invoke(updateSubscription, world.ctx, {
-          agencyId: world.agencyA,
-          input: { plan: 'starter' },
+        invoke(changeSubscriptionPlan, world.ctx, {
+          input: { agencyId: world.agencyA, planCode: 'starter' },
         }),
       REFUSED,
     );

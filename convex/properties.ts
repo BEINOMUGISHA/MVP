@@ -35,6 +35,7 @@ import {
   resolveListingParties,
   type PropertyDoc,
 } from './lib/public';
+import { assertWithinLimit, requireWriteAccess } from './lib/subscriptions';
 import { mutation, query, asId, type QueryCtx } from './lib/types';
 
 /**
@@ -347,10 +348,7 @@ export const getPropertyBySlug = query({
       if (!viewer) return null;
 
       const access = await buildAccessContext(ctx, viewer, property.agencyId);
-      if (
-        access.membership?.agencyId !== property.agencyId &&
-        !isPlatformStaff(viewer.role)
-      ) {
+      if (access.membership?.agencyId !== property.agencyId && !isPlatformStaff(viewer.role)) {
         return null;
       }
     }
@@ -637,6 +635,12 @@ export const createProperty = mutation({
 
     await requireAgencyAccess(ctx, user, args.agencyId, 'property:create');
 
+    // The plan decides how many listings the agency may hold, and whether it
+    // may add to them at all. A lapsed agency keeps everything it has; it
+    // simply may not add another listing.
+    await requireWriteAccess(ctx, args.agencyId);
+    await assertWithinLimit(ctx, args.agencyId, 'maxProperties', 'properties');
+
     const timestamp = now();
 
     // The agency issues the reference when the agent leaves it blank.
@@ -804,6 +808,13 @@ export const changePropertyStatus = mutation({
     }
 
     await requirePropertyAccess(ctx, user, property, 'property:publish');
+
+    // Publishing is what counts against the agency's allowance of listings
+    // that are live at the same time.
+    if (args.status === 'published' && property.status !== 'published') {
+      await requireWriteAccess(ctx, property.agencyId);
+      await assertWithinLimit(ctx, property.agencyId, 'maxActiveListings', 'published listings');
+    }
 
     const timestamp = now();
     const patch: Record<string, unknown> = {

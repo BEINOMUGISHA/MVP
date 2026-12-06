@@ -6,6 +6,7 @@ import { isCustomerRole, type AgencyRole } from '@webinfo-net/shared';
 import { listMemberships, now, requireAgencyAccess, requireUser } from './lib/auth';
 import { writeAudit } from './lib/audit';
 import { createOpaqueToken, hashSecret, normalizeEmail } from './lib/crypto';
+import { assertWithinLimit, requireWriteAccess } from './lib/subscriptions';
 import { mutation, query, type Id, type MutationCtx } from './lib/types';
 
 /**
@@ -135,6 +136,12 @@ export const inviteMember = mutation({
     const user = await requireUser(ctx, args.token);
     const access = await requireAgencyAccess(ctx, user, args.agencyId, 'team:manage');
 
+    // Hiring is something the plan pays for: the agency may only grow its
+    // team as far as its allowance says, and not at all once the
+    // subscription has lapsed.
+    await requireWriteAccess(ctx, args.agencyId);
+    await assertWithinLimit(ctx, args.agencyId, 'maxTeamMembers', 'team members');
+
     const input = args.input as {
       email?: string;
       phone?: string;
@@ -180,8 +187,14 @@ export const inviteMember = mutation({
 
     // Find the account if it already exists.
     const existing = email
-      ? await ctx.db.query('users').withIndex('by_email', (q) => q.eq('email', email)).first()
-      : await ctx.db.query('users').withIndex('by_phone', (q) => q.eq('phone', phone!)).first();
+      ? await ctx.db
+          .query('users')
+          .withIndex('by_email', (q) => q.eq('email', email))
+          .first()
+      : await ctx.db
+          .query('users')
+          .withIndex('by_phone', (q) => q.eq('phone', phone!))
+          .first();
 
     if (existing) {
       const already = await ctx.db
@@ -290,8 +303,7 @@ export const acceptInvitation = mutation({
     const invitations = await ctx.db.query('agencyInvitations').collect();
     const candidateHash = await hashSecret(args.invitationToken);
     const invitation = invitations.find(
-      (entry) =>
-        entry.tokenHash === candidateHash && !entry.acceptedAt && entry.expiresAt > now(),
+      (entry) => entry.tokenHash === candidateHash && !entry.acceptedAt && entry.expiresAt > now(),
     );
 
     if (!invitation) {
@@ -418,10 +430,7 @@ export const updateMember = mutation({
 
     // The last owner of an agency cannot be demoted or removed — otherwise
     // the agency could be left with nobody able to administer it.
-    if (
-      (input.agencyRole && input.agencyRole !== 'agency-owner') ||
-      input.isActive === false
-    ) {
+    if ((input.agencyRole && input.agencyRole !== 'agency-owner') || input.isActive === false) {
       const owners = await ctx.db
         .query('agencyMemberships')
         .withIndex('by_agency_role', (q) =>
@@ -563,9 +572,7 @@ async function mirrorIntoAgentProfile(
 ): Promise<void> {
   const profiles = await ctx.db
     .query('agentProfiles')
-    .withIndex('by_agency_user', (q) =>
-      q.eq('agencyId', input.agencyId).eq('userId', input.userId),
-    )
+    .withIndex('by_agency_user', (q) => q.eq('agencyId', input.agencyId).eq('userId', input.userId))
     .collect();
 
   const existing = profiles[0];

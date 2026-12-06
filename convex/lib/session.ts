@@ -116,9 +116,29 @@ export async function requireAgency(ctx: Ctx, agencyId: Id<'agencies'>): Promise
   return agency;
 }
 
-/** The current time in milliseconds — centralised so it can be stubbed in tests. */
+/**
+ * The current time in milliseconds — centralised so it can be stubbed in tests.
+ *
+ * Rent collection turns on dates: a lease expires, a period falls late, a
+ * reminder goes out. Those rules cannot be tested honestly against a clock
+ * that moves while the test runs, so the clock is held here and the test
+ * suite sets it to a fixed moment.
+ */
+let clockOverride: number | null = null;
+
+/**
+ * Hold the clock at a fixed moment, or let it run again.
+ *
+ * This exists for the test suite. Production code never calls it: the clock
+ * is whatever the machine says it is.
+ */
+export function setTestClock(timestamp: number | null): void {
+  clockOverride = timestamp;
+}
+
+/** The current time in milliseconds. */
 export function now(): number {
-  return Date.now();
+  return clockOverride ?? Date.now();
 }
 
 /** Narrow a mutation context to the writable variant. */

@@ -226,7 +226,10 @@ export const markReconciled = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requirePlatformPermission(user, 'audit:read');
+    // Signing a payment off is a statement about the platform's books, not a
+    // reading of them. It takes the reconciliation authority rather than the
+    // authority to read the audit trail.
+    await requirePlatformPermission(user, 'platform:reconcile');
 
     const transaction = await findByReference(ctx, args.reference);
 
@@ -272,7 +275,9 @@ export const recordSettlement = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requirePlatformPermission(user, 'audit:read');
+    // Entering a settlement by hand adds money to the platform's record, so
+    // it takes the same authority as signing one off.
+    await requirePlatformPermission(user, 'platform:reconcile');
 
     const input = recordSettlementSchema.parse(args.input);
     const timestamp = now();

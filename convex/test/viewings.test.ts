@@ -94,20 +94,16 @@ describe('booking', () => {
 
     const slot = tomorrowSlot(9);
 
-    const result = await invoke(
-      bookViewings,
-      world.ctx,
-      {
-        input: {
-          propertyIds: [world.propertyId, world.secondPropertyId],
-          entitlementId: world.entitlementId,
-          scheduledFor: slot.start,
-          slotEnd: slot.end,
-          slot: 'morning',
-          requestId: 'request-multi-0001',
-        },
+    const result = await invoke(bookViewings, world.ctx, {
+      input: {
+        propertyIds: [world.propertyId, world.secondPropertyId],
+        entitlementId: world.entitlementId,
+        scheduledFor: slot.start,
+        slotEnd: slot.end,
+        slot: 'morning',
+        requestId: 'request-multi-0001',
       },
-    );
+    });
 
     assert.equal(result.bookings.length, 2, 'one booking per property');
 
@@ -306,7 +302,11 @@ describe('conflicts', () => {
       /slot has just been taken/,
     );
 
-    assert.equal(world.store.all('viewingBookings').length, 1, 'the second booking was not written');
+    assert.equal(
+      world.store.all('viewingBookings').length,
+      1,
+      'the second booking was not written',
+    );
   });
 
   test('a booking that overlaps the edge of another one is still a conflict', async () => {
@@ -943,7 +943,10 @@ describe('the slots', () => {
     assert.equal(taken!.available, false, 'and it is not available');
 
     const others = slots.slots.filter((entry) => entry.start !== slot.start);
-    assert.ok(others.every((entry) => entry.available), 'the rest of the day is open');
+    assert.ok(
+      others.every((entry) => entry.available),
+      'the rest of the day is open',
+    );
   });
 
   test('the agent’s own hours decide the shape of the day', async () => {
@@ -996,8 +999,13 @@ describe('the reminders', () => {
     world.store.signIn(VIEWING_SUBJECTS.agent);
     await invoke(confirmViewing, world.ctx, { bookingId: booked.bookings[0]!.id });
 
-    // Nothing is due yet.
-    const early = await invoke(runViewingReminders, world.ctx, { at: Date.now() });
+    // Nothing is due yet. The sweep is run at a moment that is always before
+    // the earliest reminder — the day-before one — rather than at the wall
+    // clock, which would otherwise make this assertion true only until
+    // the day-before reminder's time went past.
+    const early = await invoke(runViewingReminders, world.ctx, {
+      at: slot.start - 25 * 60 * 60_000,
+    });
     assert.equal(early.sent, 0, 'nothing has come due');
 
     // The evening before the viewing.

@@ -221,13 +221,16 @@ export async function isAssignedToProperty(
 ): Promise<boolean> {
   const assignments = await ctx.db
     .query('propertyAssignments')
-    .withIndex('by_property_user', (q) => q.eq('propertyId', propertyId).eq('assigneeUserId', userId))
+    .withIndex('by_property_user', (q) =>
+      q.eq('propertyId', propertyId).eq('assigneeUserId', userId),
+    )
     .collect();
 
   const timestamp = now();
 
   return assignments.some(
-    (assignment) => assignment.startsAt <= timestamp && (!assignment.endsAt || assignment.endsAt > timestamp),
+    (assignment) =>
+      assignment.startsAt <= timestamp && (!assignment.endsAt || assignment.endsAt > timestamp),
   );
 }
 
@@ -256,10 +259,7 @@ export async function requirePlatformPermission(
 /**
  * Require that the caller's platform role is one of the given roles.
  */
-export async function requireRole(
-  user: UserDoc,
-  roles: readonly UserRole[],
-): Promise<void> {
+export async function requireRole(user: UserDoc, roles: readonly UserRole[]): Promise<void> {
   if (roles.includes(user.role)) return;
 
   throw new ConvexError({
@@ -291,6 +291,35 @@ export async function requireAgencyRole(
     throw new ConvexError({
       code: 'forbidden',
       message: 'You do not have permission to perform this action.',
+    });
+  }
+
+  return membership;
+}
+
+/**
+ * Require that the caller is a live member of an agency.
+ *
+ * This is the weaker of the two agency gates. It says only that the person
+ * works there — not that they may change anything in particular.
+ *
+ * It exists for the questions every member has a right to ask about their own
+ * working conditions: is the agency still able to add a listing, and which
+ * features does the plan include? A member who cannot get that answer cannot
+ * work out why the screen has stopped accepting their changes, and a screen
+ * that refuses without explanation reads as a broken screen.
+ */
+export async function requireAgencyMembership(
+  ctx: Ctx,
+  user: UserDoc,
+  agencyId: Id<'agencies'>,
+): Promise<MembershipDoc> {
+  const membership = await getMembership(ctx, user._id, agencyId);
+
+  if (!membership) {
+    throw new ConvexError({
+      code: 'forbidden',
+      message: 'You are not authorised to access this agency.',
     });
   }
 

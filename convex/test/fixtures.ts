@@ -66,6 +66,10 @@ export function createWorld(): World {
     updatedAt: timestamp,
   });
 
+  // Every agency in the platform is on a plan; these worlds need one so that
+  // the tests are about listings and tenancy rather than about billing.
+  giveTestSubscription(store, [agencyId, rivalAgencyId]);
+
   const agentId = store.insert('users', {
     email: 'agent@nakaseroproperties.test',
     phone: '+256772100001',
@@ -372,6 +376,10 @@ export function createSecurityWorld(): SecurityWorld {
     updatedAt: timestamp,
   });
 
+  // Every agency in the platform is on a plan; these worlds need one so that
+  // the tests are about tenancy rather than about billing.
+  const testPlanId = insertTestPlan(store);
+
   /** Create an account and, optionally, a membership for it. */
   function makeUser(input: {
     subject: string;
@@ -658,6 +666,8 @@ export function createSecurityWorld(): SecurityWorld {
     fullName: 'Samuel Okello',
     phone: '+256772100041',
     nationalIdNumber: 'CMR-5555-4444-3333',
+    kycStatus: 'verified',
+    status: 'active',
     createdAt: timestamp,
     updatedAt: timestamp,
   });
@@ -668,11 +678,17 @@ export function createSecurityWorld(): SecurityWorld {
     fullName: 'Eve Nakato',
     phone: '+256772400001',
     nationalIdNumber: 'CMR-6666-5555-4444',
+    kycStatus: 'verified',
+    status: 'active',
     createdAt: timestamp,
     updatedAt: timestamp,
   });
 
-  function makeLease(agencyId: Id<'agencies'>, propertyId: Id<'properties'>, tenantId: Id<'tenants'>): Id<'leases'> {
+  function makeLease(
+    agencyId: Id<'agencies'>,
+    propertyId: Id<'properties'>,
+    tenantId: Id<'tenants'>,
+  ): Id<'leases'> {
     return store.insert('leases', {
       agencyId,
       propertyId,
@@ -692,7 +708,11 @@ export function createSecurityWorld(): SecurityWorld {
   const leaseA = makeLease(agencyA, propertyA, tenantARecord);
   const leaseB = makeLease(agencyB, propertyB, tenantBRecord);
 
-  function makeInvoice(agencyId: Id<'agencies'>, leaseId: Id<'leases'>, tenantId: Id<'tenants'>): Id<'rentInvoices'> {
+  function makeInvoice(
+    agencyId: Id<'agencies'>,
+    leaseId: Id<'leases'>,
+    tenantId: Id<'tenants'>,
+  ): Id<'rentInvoices'> {
     return store.insert('rentInvoices', {
       agencyId,
       leaseId,
@@ -707,6 +727,10 @@ export function createSecurityWorld(): SecurityWorld {
       status: 'issued',
       dueDate: timestamp + 7 * 24 * 60 * 60 * 1000,
       issuedAt: timestamp,
+      periodKey: '2023-11',
+      lateFee: 0,
+      daysLate: 0,
+      lineItems: [{ label: 'Rent 2023-11', amount: 1_500_000 }],
       createdAt: timestamp,
       updatedAt: timestamp,
     });
@@ -772,7 +796,10 @@ export function createSecurityWorld(): SecurityWorld {
   const offerA = makeOffer(agencyA, propertyA);
   const offerB = makeOffer(agencyB, propertyB);
 
-  function makeCommission(agencyId: Id<'agencies'>, propertyId: Id<'properties'>): Id<'commissions'> {
+  function makeCommission(
+    agencyId: Id<'agencies'>,
+    propertyId: Id<'properties'>,
+  ): Id<'commissions'> {
     return store.insert('commissions', {
       agencyId,
       propertyId,
@@ -793,13 +820,19 @@ export function createSecurityWorld(): SecurityWorld {
   function makeSubscription(agencyId: Id<'agencies'>): Id<'subscriptions'> {
     return store.insert('subscriptions', {
       agencyId,
-      plan: 'growth',
+      planId: testPlanId,
+      planCode: 'test',
+      planName: 'Test plan',
       status: 'active',
       billingCycle: 'monthly',
       amount: 450_000,
       currency: 'UGX',
-      currentPeriodStart: timestamp,
-      currentPeriodEnd: timestamp + 30 * 24 * 60 * 60 * 1000,
+      limits: TEST_LIMITS,
+      capabilities: TEST_CAPABILITIES,
+      currentPeriodStart: Date.now(),
+      currentPeriodEnd: Date.now() + 100 * 365 * 24 * 60 * 60 * 1000,
+      cancelAtPeriodEnd: false,
+      renewalCount: 0,
       createdAt: timestamp,
       updatedAt: timestamp,
     });
@@ -986,6 +1019,9 @@ export function createViewingWorld(): ViewingWorld {
     updatedAt: timestamp,
   });
 
+  // Every agency in the platform is on a plan.
+  giveTestSubscription(store, [agencyId]);
+
   const agentId = store.insert('users', {
     email: 'agent@nakaseroproperties.test',
     phone: '+256772000010',
@@ -1130,4 +1166,500 @@ export function createViewingWorld(): ViewingWorld {
     entitlementId,
     otherEntitlementId,
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* The subscription world                                                      */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The allowances of the test plan.
+ *
+ * Deliberately generous: these worlds exist to test listings, tenancy and
+ * payments, so the allowances must not get in the way.
+ */
+const TEST_LIMITS = {
+  maxProperties: 1000,
+  maxActiveListings: 1000,
+  maxTeamMembers: 1000,
+  maxBranches: 1000,
+  maxLandlords: 1000,
+  maxViewingsPerMonth: 100_000,
+  maxReportExportsPerMonth: 100_000,
+};
+
+/** Every capability, so that the tests are not gated by the plan. */
+const TEST_CAPABILITIES = [
+  'advanced-reports',
+  'viewing-management',
+  'landlord-management',
+  'branding',
+  'multiple-branches',
+  'advanced-permissions',
+  'advanced-analytics',
+  'priority-support',
+  'advanced-integrations',
+  'custom-limits',
+];
+
+/**
+ * Put an agency on a plan.
+ *
+ * Every agency in the platform has one — the platform provisions a trial when
+ * an agency is created — so the test worlds have to have one too. Without it
+ * the agency would be read-only, and every test that writes would be testing
+ * the subscription rather than what it means to test.
+ *
+ * The plan here is deliberately generous. These worlds exist to test
+ * listings, tenancy and payments; the allowances must not get in the way. The
+ * subscription tests build their own world with tight limits, where the
+ * allowances *are* the subject.
+ */
+export function insertTestPlan(store: ConvexTestStore): Id<'plans'> {
+  const timestamp = 1700000000000;
+
+  return store.insert('plans', {
+    code: 'test',
+    name: 'Test plan',
+    description: 'A generous plan, used only by the test suite.',
+    features: [],
+    rank: 1,
+    isActive: true,
+    isPublic: false,
+    monthlyPrice: 0,
+    annualPrice: 0,
+    currency: 'UGX',
+    trialDays: 0,
+    gracePeriodDays: 0,
+    limits: TEST_LIMITS,
+    capabilities: TEST_CAPABILITIES,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+}
+
+/**
+ * Put an agency on a plan.
+ *
+ * Every agency in the platform has one — the platform provisions a trial when
+ * an agency is created — so the test worlds have to have one too. Without it
+ * the agency would be read-only, and every test that writes would be testing
+ * the subscription rather than what it means to test.
+ *
+ * The plan here is deliberately generous. These worlds exist to test
+ * listings, tenancy and payments; the allowances must not get in the way. The
+ * subscription tests build their own world with tight limits, where the
+ * allowances *are* the subject.
+ */
+export function giveTestSubscription(
+  store: ConvexTestStore,
+  agencyIds: Id<'agencies'>[],
+): { planId: Id<'plans'>; subscriptionIds: Id<'subscriptions'>[] } {
+  const timestamp = 1700000000000;
+
+  const planId = insertTestPlan(store);
+
+  // The period is measured against the real clock, not the fixture's fixed
+  // timestamp: a subscription whose period has already ended would make the
+  // agency read-only, which is the opposite of what these worlds are for.
+  const periodStart = Date.now();
+  const periodEnd = periodStart + 100 * 365 * 24 * 60 * 60 * 1000;
+
+  const subscriptionIds: Id<'subscriptions'>[] = [];
+
+  for (const agencyId of agencyIds) {
+    subscriptionIds.push(
+      store.insert('subscriptions', {
+        agencyId,
+        planId,
+        planCode: 'test',
+        planName: 'Test plan',
+        status: 'active',
+        billingCycle: 'monthly',
+        amount: 0,
+        currency: 'UGX',
+        limits: TEST_LIMITS,
+        capabilities: TEST_CAPABILITIES,
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: false,
+        renewalCount: 0,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      }),
+    );
+  }
+
+  return { planId, subscriptionIds };
+}
+
+/**
+ * The identities used by the subscription tests.
+ *
+ * An agency owner, a colleague who cannot change the billing, and the
+ * platform's own administrator — who configures the catalogue but has no
+ * authority over an individual agency's plan.
+ */
+export const SUBSCRIPTION_SUBJECTS = {
+  /** The owner of the agency, who holds `subscription:manage`. */
+  owner: 'auth|sub-owner',
+  /** A colleague of the owner, who does not. */
+  colleague: 'auth|sub-colleague',
+  /** The platform's administrator. */
+  platformAdmin: 'auth|sub-platform-admin',
+} as const;
+
+/** Everything the subscription tests need. */
+export interface SubscriptionWorld {
+  store: ConvexTestStore;
+  ctx: TestContext;
+
+  agencyId: Id<'agencies'>;
+  ownerId: Id<'users'>;
+  colleagueId: Id<'users'>;
+  platformAdminId: Id<'users'>;
+
+  /** The three plans the platform ships with. */
+  starterPlanId: Id<'plans'>;
+  professionalPlanId: Id<'plans'>;
+  enterprisePlanId: Id<'plans'>;
+
+  /** A listing the agency already owns, so that expiry can be shown not to delete it. */
+  propertyId: Id<'properties'>;
+}
+
+/**
+ * The allowances of the Starter plan.
+ *
+ * They are small on purpose: a test that wants to hit a limit should hit it
+ * after one or two records, not after a hundred.
+ */
+const STARTER_LIMITS = {
+  maxProperties: 2,
+  maxActiveListings: 1,
+  maxTeamMembers: 2,
+  maxBranches: 1,
+  maxLandlords: 1,
+  maxViewingsPerMonth: 5,
+  maxReportExportsPerMonth: 5,
+};
+
+/** The allowances of the Professional plan. */
+const PROFESSIONAL_LIMITS = {
+  maxProperties: 50,
+  maxActiveListings: 25,
+  maxTeamMembers: 10,
+  maxBranches: 1,
+  maxLandlords: 100,
+  maxViewingsPerMonth: 100,
+  maxReportExportsPerMonth: 50,
+};
+
+/** The allowances of the Enterprise plan — none of them. */
+const ENTERPRISE_LIMITS = {
+  maxProperties: null,
+  maxActiveListings: null,
+  maxTeamMembers: null,
+  maxBranches: null,
+  maxLandlords: null,
+  maxViewingsPerMonth: null,
+  maxReportExportsPerMonth: null,
+};
+
+/**
+ * Build a world with an agency, its people and the three plans.
+ *
+ * The agency has no subscription yet — the tests subscribe it themselves, so
+ * that each one starts from the same place.
+ */
+export function createSubscriptionWorld(): SubscriptionWorld {
+  const store = createTestStore();
+  const ctx = createTestContext(store);
+
+  const timestamp = 1700000000000;
+
+  const agencyId = store.insert('agencies', {
+    name: 'Ntinda Property Partners',
+    slug: 'ntinda-property-partners',
+    contactEmail: 'hello@ntindapartners.test',
+    contactPhone: '+256772000009',
+    isVerified: true,
+    isActive: true,
+    commissionRate: 5,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const ownerId = store.insert('users', {
+    email: 'owner@ntindapartners.test',
+    phone: '+256772100009',
+    fullName: 'Sarah Namukasa',
+    role: 'agency-owner',
+    isVerified: true,
+    isSuspended: false,
+    kycStatus: 'verified',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const colleagueId = store.insert('users', {
+    email: 'colleague@ntindapartners.test',
+    phone: '+256772100010',
+    fullName: 'Daniel Okello',
+    role: 'agent',
+    isVerified: true,
+    isSuspended: false,
+    kycStatus: 'verified',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const platformAdminId = store.insert('users', {
+    email: 'admin@webinfo-net.test',
+    phone: '+256772100011',
+    fullName: 'Platform Administrator',
+    role: 'platform-super-admin',
+    isVerified: true,
+    isSuspended: false,
+    kycStatus: 'verified',
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  store.insert('agencyMemberships', {
+    userId: ownerId,
+    agencyId,
+    agencyRole: 'agency-owner',
+    scope: 'agency',
+    canManageListings: true,
+    canManageTeam: true,
+    isActive: true,
+    joinedAt: timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  store.insert('agencyMemberships', {
+    userId: colleagueId,
+    agencyId,
+    agencyRole: 'agent',
+    scope: 'agency',
+    canManageListings: false,
+    canManageTeam: false,
+    isActive: true,
+    joinedAt: timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  store.patch(ownerId, { authSubject: SUBSCRIPTION_SUBJECTS.owner });
+  store.patch(colleagueId, { authSubject: SUBSCRIPTION_SUBJECTS.colleague });
+  store.patch(platformAdminId, { authSubject: SUBSCRIPTION_SUBJECTS.platformAdmin });
+
+  const starterPlanId = store.insert('plans', {
+    code: 'starter',
+    name: 'Starter',
+    description: 'For a small agency taking on its first landlords.',
+    features: ['Basic property management', 'Standard listings', 'Basic reports'],
+    rank: 10,
+    isActive: true,
+    isPublic: true,
+    monthlyPrice: 150_000,
+    annualPrice: 1_500_000,
+    currency: 'UGX',
+    trialDays: 14,
+    gracePeriodDays: 7,
+    limits: STARTER_LIMITS,
+    capabilities: [],
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const professionalPlanId = store.insert('plans', {
+    code: 'professional',
+    name: 'Professional',
+    description: 'For a growing agency running viewings and landlords.',
+    features: ['Viewing management', 'Landlord management', 'Advanced reports'],
+    rank: 20,
+    isActive: true,
+    isPublic: true,
+    monthlyPrice: 450_000,
+    annualPrice: 4_500_000,
+    currency: 'UGX',
+    trialDays: 14,
+    gracePeriodDays: 14,
+    limits: PROFESSIONAL_LIMITS,
+    capabilities: ['viewing-management', 'landlord-management', 'advanced-reports'],
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const enterprisePlanId = store.insert('plans', {
+    code: 'enterprise',
+    name: 'Enterprise',
+    description: 'For an established agency with several branches.',
+    features: ['Custom limits', 'Multiple branches', 'Priority support'],
+    rank: 30,
+    isActive: true,
+    isPublic: true,
+    monthlyPrice: 1_200_000,
+    annualPrice: 12_000_000,
+    currency: 'UGX',
+    trialDays: 30,
+    gracePeriodDays: 30,
+    limits: ENTERPRISE_LIMITS,
+    capabilities: [
+      'viewing-management',
+      'landlord-management',
+      'advanced-reports',
+      'multiple-branches',
+      'advanced-permissions',
+      'advanced-analytics',
+      'priority-support',
+      'advanced-integrations',
+      'custom-limits',
+    ],
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const propertyId = store.insert('properties', {
+    agencyId,
+    agentId: ownerId,
+    title: 'Three bedroom bungalow in Ntinda',
+    description:
+      'A well kept bungalow on a quiet road in Ntinda, with a mature garden and secure parking.',
+    propertyType: 'house',
+    transactionType: 'rent',
+    status: 'published',
+    rentAmount: 1_500_000,
+    currency: 'UGX',
+    paymentPeriod: 'monthly',
+    negotiability: 'negotiable',
+    bedrooms: 3,
+    bathrooms: 2,
+    sizeSqm: 180,
+    parkingSpaces: 2,
+    furnishing: 'semi-furnished',
+    district: 'Kampala',
+    city: 'Kampala',
+    area: 'Ntinda',
+    availabilityStatus: 'available-now',
+    amenities: ['water', 'electricity'],
+    imageUrls: ['https://images.test/ntinda-1.jpg'],
+    videoUrls: [],
+    viewCount: 0,
+    inquiryCount: 0,
+    favoriteCount: 0,
+    isFeatured: false,
+    isVerified: true,
+    verificationStatus: 'verified',
+    isArchived: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  return {
+    store,
+    ctx,
+    agencyId,
+    ownerId,
+    colleagueId,
+    platformAdminId,
+    starterPlanId,
+    professionalPlanId,
+    enterprisePlanId,
+    propertyId,
+  };
+}
+
+/**
+ * Give the agency another listing.
+ *
+ * The subscription tests need an agency that is using more than a plan allows
+ * — a downgrade is refused when the agency is over its new allowance — so
+ * they need to be able to add listings without going through the mutation.
+ */
+export function insertProperty(world: SubscriptionWorld, title: string): Id<'properties'> {
+  const timestamp = 1700000000000;
+
+  return world.store.insert('properties', {
+    agencyId: world.agencyId,
+    agentId: world.ownerId,
+    title,
+    description: 'A neat property with water, electricity and a secure compound.',
+    propertyType: 'house',
+    transactionType: 'rent',
+    status: 'draft',
+    rentAmount: 1_000_000,
+    currency: 'UGX',
+    paymentPeriod: 'monthly',
+    negotiability: 'negotiable',
+    bedrooms: 3,
+    bathrooms: 2,
+    sizeSqm: 150,
+    parkingSpaces: 1,
+    furnishing: 'semi-furnished',
+    district: 'Kampala',
+    city: 'Kampala',
+    area: 'Ntinda',
+    availabilityStatus: 'available-now',
+    amenities: ['water'],
+    imageUrls: [],
+    videoUrls: [],
+    viewCount: 0,
+    inquiryCount: 0,
+    favoriteCount: 0,
+    isFeatured: false,
+    isVerified: false,
+    verificationStatus: 'unverified',
+    isArchived: false,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+}
+
+/**
+ * Put the agency on a plan, directly in the store.
+ *
+ * The tests that care about how a subscription is *made* use the mutation;
+ * the ones that care about what happens afterwards start from here, so that
+ * they are not all testing the same thing.
+ */
+export function giveSubscription(
+  world: SubscriptionWorld,
+  options: {
+    planId: Id<'plans'>;
+    planCode: string;
+    planName: string;
+    limits: Record<string, number | null>;
+    capabilities?: string[];
+    status?: 'trialing' | 'active' | 'past-due' | 'grace' | 'cancelled' | 'expired';
+    amount?: number;
+    currentPeriodStart?: number;
+    currentPeriodEnd?: number;
+    trialEndsAt?: number;
+  },
+): Id<'subscriptions'> {
+  const timestamp = 1700000000000;
+
+  return world.store.insert('subscriptions', {
+    agencyId: world.agencyId,
+    planId: options.planId,
+    planCode: options.planCode,
+    planName: options.planName,
+    status: options.status ?? 'active',
+    billingCycle: 'monthly',
+    amount: options.amount ?? 150_000,
+    currency: 'UGX',
+    limits: options.limits,
+    capabilities: options.capabilities ?? [],
+    currentPeriodStart: options.currentPeriodStart ?? timestamp,
+    currentPeriodEnd: options.currentPeriodEnd ?? timestamp + 30 * 24 * 60 * 60 * 1000,
+    trialEndsAt: options.trialEndsAt,
+    cancelAtPeriodEnd: false,
+    renewalCount: 0,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
 }

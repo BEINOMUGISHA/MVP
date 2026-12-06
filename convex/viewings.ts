@@ -38,6 +38,7 @@ import {
   slotWindow,
   type BookingDoc,
 } from './lib/viewingBookings';
+import { requireCapability } from './lib/subscriptions';
 import { mutation, query, asId, type Ctx, type Doc, type Id } from './lib/types';
 
 /**
@@ -158,7 +159,10 @@ async function assertAgentIsFree(
   const bookings = await ctx.db
     .query('viewingBookings')
     .withIndex('by_agent_scheduled', (q) =>
-      q.eq('agentId', agentId).gte('scheduledFor', start - 24 * 60 * 60_000).lte('scheduledFor', end),
+      q
+        .eq('agentId', agentId)
+        .gte('scheduledFor', start - 24 * 60 * 60_000)
+        .lte('scheduledFor', end),
     )
     .collect();
 
@@ -268,7 +272,8 @@ export const listAvailableSlots = query({
               isActive: true,
               createdAt: 0,
               updatedAt: 0,
-            }] as AvailabilityDoc[]);
+            },
+          ] as AvailabilityDoc[]);
 
     const taken = await occupiedSlots(ctx, agentId, dayStartMs, dayStartMs + 24 * 60 * 60_000);
 
@@ -315,17 +320,18 @@ export const listBookableProperties = query({
       .withIndex('by_user', (q) => q.eq('userId', user._id))
       .collect();
 
-    const usable = entitlements.filter((entitlement) =>
-      isEntitlementUsable(
-        {
-          status: entitlement.status,
-          expiresAt: entitlement.expiresAt,
-          creditsTotal: entitlement.creditsTotal,
-          creditsReserved: entitlement.creditsReserved,
-          creditsConsumed: entitlement.creditsConsumed,
-        },
-        timestamp,
-      ).allowed,
+    const usable = entitlements.filter(
+      (entitlement) =>
+        isEntitlementUsable(
+          {
+            status: entitlement.status,
+            expiresAt: entitlement.expiresAt,
+            creditsTotal: entitlement.creditsTotal,
+            creditsReserved: entitlement.creditsReserved,
+            creditsConsumed: entitlement.creditsConsumed,
+          },
+          timestamp,
+        ).allowed,
     );
 
     const packages: Doc<'viewingPackages'>[] = [];
@@ -343,21 +349,22 @@ export const listBookableProperties = query({
 
     return properties
       .filter((property) =>
-        packages.some((pkg) =>
-          isPropertyEligible(
-            {
-              agencyId: pkg.agencyId,
-              scope: pkg.scope,
-              participatingAgencyIds: pkg.participatingAgencyIds,
-              eligiblePropertyIds: pkg.eligiblePropertyIds,
-            },
-            {
-              _id: property._id as string,
-              agencyId: property.agencyId as string,
-              status: property.status,
-              isArchived: property.isArchived,
-            },
-          ).allowed,
+        packages.some(
+          (pkg) =>
+            isPropertyEligible(
+              {
+                agencyId: pkg.agencyId,
+                scope: pkg.scope,
+                participatingAgencyIds: pkg.participatingAgencyIds,
+                eligiblePropertyIds: pkg.eligiblePropertyIds,
+              },
+              {
+                _id: property._id as string,
+                agencyId: property.agencyId as string,
+                status: property.status,
+                isArchived: property.isArchived,
+              },
+            ).allowed,
         ),
       )
       .map((property) => ({
@@ -474,7 +481,8 @@ export const agentSchedule = query({
               isActive: true,
               createdAt: 0,
               updatedAt: 0,
-            }] as AvailabilityDoc[]);
+            },
+          ] as AvailabilityDoc[]);
 
     const followUps = await ctx.db
       .query('viewingFollowUps')
@@ -535,12 +543,7 @@ export const getViewingDetail = query({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    const booking = await loadBookingForActor(
-      ctx,
-      args.bookingId,
-      user,
-      'customer',
-    );
+    const booking = await loadBookingForActor(ctx, args.bookingId, user, 'customer');
 
     const property = await ctx.db.get(booking.propertyId);
     const agent = booking.agentId ? await ctx.db.get(booking.agentId) : null;
@@ -755,7 +758,10 @@ export const bookViewings = mutation({
     }
 
     // One credit per property.
-    if (entitlement.creditsTotal - entitlement.creditsReserved - entitlement.creditsConsumed < input.propertyIds.length) {
+    if (
+      entitlement.creditsTotal - entitlement.creditsReserved - entitlement.creditsConsumed <
+      input.propertyIds.length
+    ) {
       throw new ConvexError({
         code: 'insufficient-credits',
         message: `That pass has ${entitlement.creditsTotal - entitlement.creditsReserved - entitlement.creditsConsumed} credit(s) left, but ${input.propertyIds.length} are needed.`,
@@ -1195,13 +1201,7 @@ export const moveViewing = mutation({
     assertStatusTransition(booking, 'rescheduled');
 
     if (booking.agentId) {
-      await assertAgentIsFree(
-        ctx,
-        booking.agentId,
-        input.scheduledFor,
-        input.slotEnd,
-        booking._id,
-      );
+      await assertAgentIsFree(ctx, booking.agentId, input.scheduledFor, input.slotEnd, booking._id);
     }
 
     const timestamp = now();
@@ -1389,8 +1389,7 @@ export const submitViewingFeedback = mutation({
       });
     }
 
-    const sentiment =
-      input.rating >= 4 ? 'positive' : input.rating <= 2 ? 'negative' : 'neutral';
+    const sentiment = input.rating >= 4 ? 'positive' : input.rating <= 2 ? 'negative' : 'neutral';
 
     const feedbackId = await ctx.db.insert('viewingFeedback', {
       agencyId: booking.agencyId,
@@ -1548,13 +1547,20 @@ export const setViewingAvailability = mutation({
       'viewing:manage',
     );
 
+    // Setting the hours an agent offers viewings is the management side of
+    // the viewing function, and the plan says whether the agency has it.
+    await requireCapability(
+      ctx,
+      input.agencyId as Id<'agencies'>,
+      'viewing-management',
+      'Viewing management',
+    );
+
     const timestamp = now();
 
     const existing = await ctx.db
       .query('viewingAvailability')
-      .withIndex('by_agent_weekday', (q) =>
-        q.eq('agentId', user._id).eq('weekday', input.weekday),
-      )
+      .withIndex('by_agent_weekday', (q) => q.eq('agentId', user._id).eq('weekday', input.weekday))
       .collect();
 
     const covered = existing.filter((row) => row.isActive);
@@ -1619,6 +1625,10 @@ export const setViewingMeetingPoint = mutation({
     }
 
     await requireAgencyAccess(ctx, user, property.agencyId, 'viewing:manage');
+
+    // A meeting point is part of running the viewing function, so it needs
+    // the same capability the hours do.
+    await requireCapability(ctx, property.agencyId, 'viewing-management', 'Viewing management');
 
     const timestamp = now();
 
@@ -1697,7 +1707,10 @@ export const runViewingReminders = mutation({
         userId: reminder.userId,
         agencyId: reminder.agencyId,
         type: 'viewing',
-        title: reminder.kind === 'one-hour' ? 'Your viewing starts in an hour' : 'Your viewing is tomorrow',
+        title:
+          reminder.kind === 'one-hour'
+            ? 'Your viewing starts in an hour'
+            : 'Your viewing is tomorrow',
         body:
           reminder.kind === 'one-hour'
             ? 'Your viewing starts in an hour. Open the viewing for the address and directions.'

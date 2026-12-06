@@ -172,6 +172,96 @@ const furnishing = v.union(
 
 const negotiability = v.union(v.literal('negotiable'), v.literal('fixed'));
 
+/**
+ * The kind of deal a transaction is.
+ *
+ * A purchase is a sale of the property itself. A rental is a tenancy, priced
+ * by the period rather than by the whole. The two are worked on differently
+ * and they earn commission differently, so the distinction is made once, at
+ * the point the deal is recorded, and everything downstream reads it from
+ * there.
+ */
+const dealKind = v.union(v.literal('rental'), v.literal('purchase'));
+
+/**
+ * Who a share of a commission is for.
+ *
+ * The platform and the agency are named by their role alone. An agent is a
+ * user. A referral partner is a partner record.
+ */
+const commissionBeneficiaryType = v.union(
+  v.literal('platform'),
+  v.literal('agency'),
+  v.literal('lead-agent'),
+  v.literal('co-agent'),
+  v.literal('referral-partner'),
+);
+
+/** How a commission is measured against a deal. */
+const commissionBasis = v.union(
+  v.literal('percentage-of-deal'),
+  v.literal('percentage-of-rent'),
+  v.literal('fixed'),
+);
+
+/**
+ * The lifecycle of a commission.
+ *
+ * The order is the point: a commission is calculated, then approved, then
+ * payable, and only then settled — and settling needs an authorised
+ * settlement record, which is the only thing in the system that says money
+ * moved.
+ *
+ * The four older values are kept so the rows written before this lifecycle
+ * existed still validate. They are read through the normaliser in the
+ * commission module, which maps them onto the states above.
+ */
+const commissionStatus = v.union(
+  v.literal('calculated'),
+  v.literal('pending-approval'),
+  v.literal('approved'),
+  v.literal('payable'),
+  v.literal('settled'),
+  v.literal('reversed'),
+  v.literal('projected'),
+  v.literal('pending'),
+  v.literal('paid'),
+  v.literal('cancelled'),
+);
+
+/** How a share of a commission is expressed. */
+const commissionShareType = v.union(v.literal('percentage'), v.literal('fixed'));
+
+/**
+ * One share of a commission.
+ *
+ * A percentage share is a percentage of the gross commission; a fixed share
+ * is a sum of money taken off it. The two can be mixed, because they are both
+ * shares of one pot.
+ */
+const commissionBeneficiary = v.object({
+  beneficiaryType: commissionBeneficiaryType,
+  shareType: commissionShareType,
+  /** The percentage of the gross, or the amount in shillings. */
+  share: v.number(),
+  /** The agent who receives it, for a lead agent or a co-agent. */
+  userId: v.optional(v.id('users')),
+  /** The partner who receives it, for a referral partner. */
+  partnerId: v.optional(v.id('referralPartners')),
+  /** A label to show on a statement when the person is not named elsewhere. */
+  label: v.optional(v.string()),
+});
+
+/**
+ * One line of a settlement statement.
+ */
+const settlementLineItem = v.object({
+  commissionId: v.id('commissions'),
+  amount: v.number(),
+  transactionId: v.optional(v.id('transactions')),
+  propertyTitle: v.optional(v.string()),
+});
+
 const availabilityStatus = v.union(
   v.literal('available-now'),
   v.literal('available-from'),
@@ -192,6 +282,91 @@ const landlord = v.object({
   phone: v.string(),
   email: v.optional(v.string()),
 });
+
+/**
+ * The settings the platform administrator can change.
+ *
+ * The list is closed on purpose. A configuration system that accepts any key
+ * becomes a place to store things nobody reviews, so every key is named here
+ * and its meaning is fixed.
+ */
+const platformConfigKey = v.union(
+  v.literal('auto-approve-agencies'),
+  v.literal('auto-publish-listings'),
+  v.literal('viewing-passes-enabled'),
+  v.literal('payments-enabled'),
+  v.literal('platform-rental-commission-rate'),
+  v.literal('platform-sales-commission-rate'),
+  v.literal('max-active-viewing-credits'),
+  v.literal('refund-request-window-days'),
+  v.literal('dispute-response-window-days'),
+  v.literal('subscriptions-enabled'),
+);
+
+/** What a dispute is about. */
+const disputeKind = v.union(
+  v.literal('payment'),
+  v.literal('refund'),
+  v.literal('listing'),
+  v.literal('viewing'),
+  v.literal('tenancy'),
+  v.literal('commission'),
+  v.literal('account'),
+  v.literal('other'),
+);
+
+/**
+ * Where a dispute is in its life.
+ *
+ * The order matters: a case cannot be resolved before it has been reviewed,
+ * and it cannot be reviewed before it has been opened.
+ */
+const disputeStatus = v.union(
+  v.literal('open'),
+  v.literal('under-review'),
+  v.literal('awaiting-respondent'),
+  v.literal('resolved'),
+  v.literal('rejected'),
+);
+
+/** How a dispute ended. */
+const disputeResolution = v.union(
+  v.literal('refund-issued'),
+  v.literal('refund-declined'),
+  v.literal('listing-actioned'),
+  v.literal('listing-upheld'),
+  v.literal('payment-corrected'),
+  v.literal('no-action'),
+  v.literal('escalated'),
+);
+
+/** The kind of signal fraud monitoring raises. */
+const fraudSignalKind = v.union(
+  v.literal('failed-login-burst'),
+  v.literal('refund-concentration'),
+  v.literal('duplicate-payment'),
+  v.literal('unreconciled-settlement'),
+  v.literal('viewing-credit-abuse'),
+  v.literal('account-multiplicity'),
+  v.literal('suspicious-document-access'),
+);
+
+/** How much attention a signal deserves. */
+const fraudSignalSeverity = v.union(
+  v.literal('low'),
+  v.literal('medium'),
+  v.literal('high'),
+  v.literal('critical'),
+);
+
+/** Where a signal is in its triage. */
+const fraudSignalStatus = v.union(
+  v.literal('open'),
+  v.literal('investigating'),
+  v.literal('confirmed'),
+  v.literal('dismissed'),
+  v.literal('resolved'),
+);
 
 export default defineSchema({
   // -----------------------------------------------------------------------
@@ -265,12 +440,117 @@ export default defineSchema({
     isActive: v.boolean(),
     /** Agency commission on a completed transaction, as a percentage. */
     commissionRate: v.number(),
+    /* ------------------------------------------------------------------ */
+    /* Branding                                                           */
+    /* ------------------------------------------------------------------ */
+    /**
+     * The agency's primary brand colour, as six hex digits.
+     *
+     * Optional and free-form on purpose: a colour is presentation, and the
+     * platform must still render an agency that has not set one. The value is
+     * checked when it is written, not when it is read.
+     */
+    primaryColour: v.optional(v.string()),
+    /** The agency's secondary brand colour, as six hex digits. */
+    secondaryColour: v.optional(v.string()),
+    /** A short line shown under the agency's name, e.g. "Property since 2009". */
+    tagline: v.optional(v.string()),
+    /** The agency's own website. */
+    websiteUrl: v.optional(v.string()),
+    /** The year the agency was founded. */
+    yearEstablished: v.optional(v.number()),
+    /**
+     * The agency's registration number, as given by the registrar.
+     *
+     * Public — it is how a customer tells one agency from another that has
+     * copied its name.
+     */
+    registrationNumber: v.optional(v.string()),
+    /** When the agency was verified. */
+    verifiedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index('by_slug', ['slug'])
     .index('by_district', ['district'])
-    .index('by_active', ['isActive']),
+    .index('by_active', ['isActive'])
+    .index('by_verified', ['isVerified']),
+
+  /**
+   * An agency's own operating settings.
+   *
+   * One row per agency, created the first time the agency changes a setting.
+   *
+   * These live apart from the agency document on purpose. The agency document
+   * is what the public sees — the name, the logo, the colours — so it is read
+   * on every page view. The commission rules are private to the agency and
+   * are only read by the people who run it, so keeping them in their own table
+   * means a public page never has to load them.
+   */
+  agencySettings: defineTable({
+    agencyId: v.id('agencies'),
+    /* ------------------------------------------------------------------ */
+    /* Commission rules                                                    */
+    /* ------------------------------------------------------------------ */
+    /** The headline rate the agency charges, as a percentage. */
+    agencyRate: v.number(),
+    /**
+     * The share of the agency rate that goes to the agent.
+     *
+     * Kept as a separate number rather than a split of the agency rate, so an
+     * agency can raise its own rate without renegotiating every agent's cut.
+     */
+    agentRate: v.number(),
+    /** Whether the agent rate applies to sales. */
+    appliesToSale: v.boolean(),
+    /** Whether the agent rate applies to rent. */
+    appliesToRent: v.boolean(),
+    /** Whether the agent rate applies to leases. */
+    appliesToLease: v.boolean(),
+    /** How long a commission stays payable before it lapses, in days. */
+    payoutDays: v.number(),
+    /** Whether the agency pays a referral cut on its deals. */
+    referralEnabled: v.boolean(),
+    /** The referral cut, as a percentage of the agency rate. */
+    referralRate: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index('by_agency', ['agencyId']),
+
+  /**
+   * A request to be verified as an agency.
+   *
+   * Each request is a document, so the history of what was submitted and how
+   * it was decided is kept. The agency's current truth is `agencies.isVerified`
+   * — this table says how it got there.
+   */
+  agencyVerifications: defineTable({
+    agencyId: v.id('agencies'),
+    status: v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected')),
+    /** The registration number the agency gave. */
+    registrationNumber: v.string(),
+    /** The registration certificate the agency uploaded. */
+    registrationDocumentUrl: v.string(),
+    /** The tax certificate the agency uploaded. */
+    taxDocumentUrl: v.string(),
+    /** The identity document of the director who signed for the agency. */
+    idDocumentUrl: v.string(),
+    /** Anything the agency wanted to tell the reviewer. */
+    notes: v.optional(v.string()),
+    /** What the reviewer decided and why. */
+    reviewNotes: v.optional(v.string()),
+    /** The agency member who submitted the request. */
+    submittedByUserId: v.id('users'),
+    /** The platform staff member who reviewed it. */
+    reviewedByUserId: v.optional(v.id('users')),
+    /** When the review was decided. */
+    reviewedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_status', ['status'])
+    .index('by_agency_status', ['agencyId', 'status']),
 
   agentProfiles: defineTable({
     userId: v.id('users'),
@@ -476,6 +756,22 @@ export default defineSchema({
     /** How far the listing has been through verification. */
     verificationStatus,
     /**
+     * When the platform last decided on this listing.
+     *
+     * Absent for a listing the platform has not looked at. The moderator's
+     * queue and the agency both need to know whether this listing has been
+     * looked at and when.
+     */
+    moderatedAt: v.optional(v.number()),
+    /**
+     * Why the platform decided as it did.
+     *
+     * Shown to the agency when a listing is turned down. It is the only
+     * channel the agency has for finding out what to change, so a decision
+     * without a note is an incomplete decision.
+     */
+    moderationNotes: v.optional(v.string()),
+    /**
      * Whether the listing has been withdrawn by the agency.
      *
      * Archiving is not the same as changing the status: an archived listing
@@ -665,12 +961,29 @@ export default defineSchema({
     phone: v.string(),
     email: v.optional(v.string()),
     nationalIdNumber: v.optional(v.string()),
+    /** What the tenant does for a living. */
+    occupation: v.optional(v.string()),
+    emergencyContactName: v.optional(v.string()),
+    emergencyContactPhone: v.optional(v.string()),
+    /** How far the tenant's identity check has got. */
+    kycStatus: verificationStatus,
+    /** Where the tenant stands in the tenancy. */
+    status: v.union(
+      v.literal('onboarding'),
+      v.literal('active'),
+      v.literal('notice-given'),
+      v.literal('moved-out'),
+    ),
+    notes: v.optional(v.string()),
+    /** When the tenant signed their agreement. */
+    onboardedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index('by_agency', ['agencyId'])
     .index('by_property', ['propertyId'])
-    .index('by_user', ['userId']),
+    .index('by_user', ['userId'])
+    .index('by_agency_status', ['agencyId', 'status']),
 
   leases: defineTable({
     agencyId: v.id('agencies'),
@@ -688,6 +1001,13 @@ export default defineSchema({
       v.literal('expired'),
       v.literal('terminated'),
     ),
+    /** The lease this one continues, when it is a renewal. */
+    renewedFromLeaseId: v.optional(v.id('leases')),
+    /** The lease this one became, when it has been renewed. */
+    renewedToLeaseId: v.optional(v.id('leases')),
+    /** When the lease was ended early, and why. */
+    terminatedAt: v.optional(v.number()),
+    terminationReason: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -695,8 +1015,18 @@ export default defineSchema({
     .index('by_property', ['propertyId'])
     .index('by_tenant', ['tenantId'])
     .index('by_status', ['status'])
-    .index('by_agency_status', ['agencyId', 'status']),
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_end_date', ['endDate'])
+    .index('by_agency_end_date', ['agencyId', 'endDate']),
 
+  /**
+   * A payment recorded against a lease.
+   *
+   * This is the record of money that actually changed hands — the transaction.
+   * It is deliberately not the same thing as a rent invoice: an invoice says
+   * what is owed, a payment says what was paid against it, and the two are
+   * reconciled rather than merged.
+   */
   payments: defineTable({
     agencyId: v.id('agencies'),
     leaseId: v.id('leases'),
@@ -718,13 +1048,31 @@ export default defineSchema({
       v.literal('failed'),
       v.literal('reversed'),
     ),
+    /** The invoice this payment settles, when it settles one. */
+    invoiceId: v.optional(v.id('rentInvoices')),
+    /** What the money was for. */
+    kind: v.union(
+      v.literal('rent'),
+      v.literal('deposit'),
+      v.literal('late-fee'),
+      v.literal('utility'),
+      v.literal('other'),
+    ),
+    /** The late fee this payment carried, when it carried one. */
+    lateFee: v.optional(v.number()),
+    /** How late the payment was, in days, when it was late. */
+    daysLate: v.optional(v.number()),
+    /** The `YYYY-MM` period the payment settles. */
+    periodKey: v.optional(v.string()),
     recordedByUserId: v.id('users'),
     createdAt: v.number(),
   })
     .index('by_lease', ['leaseId'])
     .index('by_agency', ['agencyId'])
     .index('by_tenant', ['tenantId'])
-    .index('by_lease_period', ['leaseId', 'periodStart']),
+    .index('by_lease_period', ['leaseId', 'periodStart'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_agency_created', ['agencyId', 'createdAt']),
 
   maintenanceRequests: defineTable({
     agencyId: v.id('agencies'),
@@ -753,14 +1101,275 @@ export default defineSchema({
       v.literal('cancelled'),
     ),
     estimatedCost: v.optional(v.number()),
+    /**
+     * The cost the work actually cost.
+     *
+     * Held apart from the estimate so that the difference between the two can
+     * be reported — an agency that keeps underestimating repairs is a signal
+     * about how the estimates are being set.
+     */
+    actualCost: v.optional(v.number()),
     resolvedAt: v.optional(v.number()),
+    /** The member of staff the work was handed to. */
+    assignedToUserId: v.optional(v.id('users')),
+    assignedAt: v.optional(v.number()),
+    /** The account that raised the request — the tenant's own account. */
+    reportedByUserId: v.optional(v.id('users')),
+    /** Photographs of the fault and of the finished work. */
+    photoUrls: v.array(v.string()),
+    /** When the work is planned for. */
+    scheduledFor: v.optional(v.number()),
+    /** What was done to put it right. */
+    resolutionNotes: v.optional(v.string()),
+    /** Who signed the work off. */
+    completedByUserId: v.optional(v.id('users')),
+    completedAt: v.optional(v.number()),
+    /** The landlord to tell about the work, when it is on their property. */
+    landlordId: v.optional(v.id('landlords')),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index('by_agency', ['agencyId'])
     .index('by_property', ['propertyId'])
     .index('by_tenant', ['tenantId'])
-    .index('by_status', ['status']),
+    .index('by_status', ['status'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_assignee', ['assignedToUserId'])
+    .index('by_agency_priority', ['agencyId', 'priority']),
+
+  // -----------------------------------------------------------------------
+  // Rental management
+  //
+  // Everything here describes *how* rent is charged and collected on a lease,
+  // and what the landlord is told about it at the end of the period.
+  // -----------------------------------------------------------------------
+
+  /**
+   * Who owns a property, and on what terms.
+   *
+   * A landlord may own several properties and a property may be co-owned, so
+   * this is a link rather than a column on either side. The agency's own
+   * `landlords` record says who the landlord *is*; this says what they own.
+   */
+  propertyOwnerships: defineTable({
+    agencyId: v.id('agencies'),
+    propertyId: v.id('properties'),
+    landlordId: v.id('landlords'),
+    ownershipType: v.union(
+      v.literal('freehold'),
+      v.literal('leasehold'),
+      v.literal('rental'),
+      v.literal('other'),
+    ),
+    /** The owner's share of the property, as a percentage. */
+    sharePercent: v.number(),
+    /** The owner the statement and the rent are dealt with through. */
+    isPrimary: v.boolean(),
+    /** When the ownership began. */
+    acquiredOn: v.optional(v.number()),
+    /** When it ended, for an owner who has since sold. */
+    endedOn: v.optional(v.number()),
+    notes: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_landlord', ['landlordId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_landlord', ['agencyId', 'landlordId'])
+    .index('by_property_landlord', ['propertyId', 'landlordId']),
+
+  /**
+   * How rent is charged on a lease.
+   *
+   * The schedule is separate from the lease so that the terms of collection —
+   * the day rent falls due, the grace period, the late fee — are one record
+   * that can be read, changed and reported on, rather than a handful of
+   * columns spread across the lease.
+   */
+  rentSchedules: defineTable({
+    agencyId: v.id('agencies'),
+    leaseId: v.id('leases'),
+    /** The amount charged each period. */
+    amount: v.number(),
+    currency,
+    /** How often it is charged. */
+    frequency: paymentPeriod,
+    /** The day of the month it falls due, 1–31. */
+    dueDayOfMonth: v.number(),
+    /** How many days after the due date the rent is still accepted. */
+    gracePeriodDays: v.number(),
+    lateFeeType: v.union(v.literal('none'), v.literal('percent'), v.literal('flat')),
+    /** The late fee, as a percentage of rent or as a flat amount. */
+    lateFeeValue: v.number(),
+    /** When the schedule starts. */
+    startsOn: v.number(),
+    /** When it stops, for a schedule that has been superseded. */
+    endsOn: v.optional(v.number()),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_lease', ['leaseId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_active', ['agencyId', 'isActive']),
+
+  /**
+   * A proposed renewal of a lease.
+   *
+   * A renewal is agreed before it becomes a new lease, so the offer and the
+   * lease it turns into are separate records: the tenant can decline, and the
+   * old lease then expires on its own terms.
+   */
+  leaseRenewals: defineTable({
+    agencyId: v.id('agencies'),
+    leaseId: v.id('leases'),
+    tenantId: v.id('tenants'),
+    /** The end date the renewal would run to. */
+    proposedEndDate: v.number(),
+    /** The rent the renewal would charge. */
+    proposedRent: v.number(),
+    /** The escalation the renewal would apply. */
+    proposedEscalationPercent: v.number(),
+    status: v.union(
+      v.literal('proposed'),
+      v.literal('accepted'),
+      v.literal('declined'),
+      v.literal('withdrawn'),
+      v.literal('expired'),
+    ),
+    proposedByUserId: v.id('users'),
+    /** When the tenant answered. */
+    respondedAt: v.optional(v.number()),
+    /** The lease the renewal produced, when it was accepted. */
+    newLeaseId: v.optional(v.id('leases')),
+    notes: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_lease', ['leaseId'])
+    .index('by_tenant', ['tenantId'])
+    .index('by_agency_status', ['agencyId', 'status']),
+
+  /**
+   * The security deposit held against a lease.
+   *
+   * Held as its own record so that what was taken, what has been deducted for
+   * damage and what has gone back to the tenant are three separate numbers
+   * rather than one figure that has to be re-derived.
+   */
+  deposits: defineTable({
+    agencyId: v.id('agencies'),
+    leaseId: v.id('leases'),
+    tenantId: v.id('tenants'),
+    /** What the lease says the deposit is. */
+    amount: v.number(),
+    /** What is actually being held. */
+    amountHeld: v.number(),
+    /** What has been taken off for damage or unpaid rent. */
+    amountDeducted: v.number(),
+    /** What has gone back to the tenant. */
+    amountRefunded: v.number(),
+    currency,
+    status: v.union(
+      v.literal('owed'),
+      v.literal('held'),
+      v.literal('part-refunded'),
+      v.literal('refunded'),
+      v.literal('forfeited'),
+    ),
+    /** What each deduction was for, and how much was taken for it. */
+    deductions: v.array(v.any()),
+    /** When the money was received. */
+    receivedAt: v.optional(v.number()),
+    /** When it was given back. */
+    refundedAt: v.optional(v.number()),
+    notes: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_lease', ['leaseId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_tenant', ['tenantId'])
+    .index('by_agency_status', ['agencyId', 'status']),
+
+  /**
+   * A reminder the platform owes a tenant about rent.
+   *
+   * The row is written when the reminder is scheduled, so the platform always
+   * has a record of what it meant to tell somebody — a reminder that was
+   * never scheduled cannot be sent by accident, and one that was scheduled is
+   * never silently dropped.
+   */
+  rentReminders: defineTable({
+    agencyId: v.id('agencies'),
+    leaseId: v.id('leases'),
+    tenantId: v.id('tenants'),
+    /** The invoice the reminder is about. */
+    invoiceId: v.optional(v.id('rentInvoices')),
+    kind: v.union(
+      v.literal('due-soon'),
+      v.literal('due-today'),
+      v.literal('overdue'),
+      v.literal('escalation'),
+    ),
+    channel: v.union(v.literal('email'), v.literal('sms'), v.literal('in-app')),
+    /** When the reminder is due to go out. */
+    scheduledFor: v.number(),
+    /** When it actually went out. */
+    sentAt: v.optional(v.number()),
+    status: v.union(
+      v.literal('scheduled'),
+      v.literal('sent'),
+      v.literal('cancelled'),
+      v.literal('failed'),
+    ),
+    message: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_lease', ['leaseId'])
+    .index('by_tenant', ['tenantId'])
+    .index('by_agency_status', ['agencyId', 'status']),
+
+  /**
+   * A statement of what a landlord earned on their property.
+   *
+   * The totals are stored rather than recomputed, because a statement is a
+   * document the landlord is given: the figures it carries must stay as they
+   * were when it was issued, even if the underlying records are corrected
+   * afterwards.
+   */
+  landlordStatements: defineTable({
+    agencyId: v.id('agencies'),
+    landlordId: v.id('landlords'),
+    /** The property the statement covers, when it covers one. */
+    propertyId: v.optional(v.id('properties')),
+    periodStart: v.number(),
+    periodEnd: v.number(),
+    /** The rent collected in the period. */
+    grossIncome: v.number(),
+    /** The costs charged to the landlord in the period. */
+    totalExpenses: v.number(),
+    /** What is left over. */
+    netIncome: v.number(),
+    /** The agency's own fee on the rent. */
+    managementFee: v.number(),
+    currency,
+    status: v.union(v.literal('draft'), v.literal('finalised')),
+    /** The lines of the statement, kept as they were when it was issued. */
+    lines: v.array(v.any()),
+    generatedAt: v.number(),
+    generatedByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_landlord', ['landlordId'])
+    .index('by_agency_landlord', ['agencyId', 'landlordId'])
+    .index('by_landlord_period', ['landlordId', 'periodStart']),
 
   // -----------------------------------------------------------------------
   // Agency CRM
@@ -914,6 +1523,21 @@ export default defineSchema({
     dueDate: v.number(),
     issuedAt: v.optional(v.number()),
     paidAt: v.optional(v.number()),
+    /** The `YYYY-MM` period the invoice bills. */
+    periodKey: v.optional(v.string()),
+    /** The late fee added to the invoice, when one was added. */
+    lateFee: v.optional(v.number()),
+    /** How late the invoice is, in days, when a fee has been added. */
+    daysLate: v.optional(v.number()),
+    /**
+     * What the invoice bills for, broken down.
+     *
+     * Kept beside the total so the invoice can say what it is made of without
+     * having to be re-derived from the lease every time it is read.
+     */
+    lineItems: v.array(v.any()),
+    /** Who raised it. */
+    issuedByUserId: v.optional(v.id('users')),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -922,7 +1546,8 @@ export default defineSchema({
     .index('by_tenant', ['tenantId'])
     .index('by_agency_status', ['agencyId', 'status'])
     .index('by_agency_number', ['agencyId', 'invoiceNumber'])
-    .index('by_lease_period', ['leaseId', 'periodStart']),
+    .index('by_lease_period', ['leaseId', 'periodStart'])
+    .index('by_agency_due_date', ['agencyId', 'dueDate']),
 
   /**
    * Money the agency spent.
@@ -976,6 +1601,12 @@ export default defineSchema({
   agreements: defineTable({
     agencyId: v.id('agencies'),
     propertyId: v.optional(v.id('properties')),
+    /** The negotiation the agreement came out of. */
+    threadId: v.optional(v.id('offerThreads')),
+    /** The offer that was accepted. */
+    offerId: v.optional(v.id('offers')),
+    /** The transaction the agreement belongs to. */
+    transactionId: v.optional(v.id('transactions')),
     type: v.union(
       v.literal('purchase'),
       v.literal('sale'),
@@ -995,6 +1626,31 @@ export default defineSchema({
       v.literal('void'),
       v.literal('expired'),
     ),
+    /**
+     * Where the agreement is in the signature workflow.
+     *
+     * Separate from `status`, which says whether the agreement is a draft or
+     * has been executed. The signature workflow says how many of the parties
+     * have actually signed.
+     */
+    signatureStatus: v.optional(
+      v.union(
+        v.literal('not-required'),
+        v.literal('awaiting-signatures'),
+        v.literal('partially-signed'),
+        v.literal('signed'),
+        v.literal('declined'),
+      ),
+    ),
+    /**
+     * The terms the agreement was generated from.
+     *
+     * Stored as the document that was actually produced, so a later change to
+     * the parties or the price never rewrites what was agreed.
+     */
+    terms: v.optional(v.array(v.object({ label: v.string(), value: v.string() }))),
+    /** Which version of the document this is. */
+    version: v.optional(v.number()),
     landlordId: v.optional(v.id('landlords')),
     tenantId: v.optional(v.id('tenants')),
     customerId: v.optional(v.id('customers')),
@@ -1014,7 +1670,84 @@ export default defineSchema({
     .index('by_agency_status', ['agencyId', 'status'])
     .index('by_customer', ['customerId'])
     .index('by_landlord', ['landlordId'])
-    .index('by_tenant', ['tenantId']),
+    .index('by_tenant', ['tenantId'])
+    .index('by_thread', ['threadId'])
+    .index('by_offer', ['offerId'])
+    .index('by_transaction', ['transactionId']),
+
+  /**
+   * A negotiation on one listing.
+   *
+   * A thread is the conversation: the offers made, the counter-offers, and
+   * the offer that was finally accepted. It holds the chain together without
+   * nesting documents, so the history of a negotiation can be read in one
+   * query and a new offer never has to be written into its parent.
+   */
+  offerThreads: defineTable({
+    agencyId: v.id('agencies'),
+    propertyId: v.id('properties'),
+    customerId: v.optional(v.id('customers')),
+    /** The kind of deal being negotiated. */
+    kind: dealKind,
+    status: v.union(
+      v.literal('negotiating'),
+      v.literal('accepted'),
+      v.literal('rejected'),
+      v.literal('withdrawn'),
+      v.literal('expired'),
+      v.literal('completed'),
+    ),
+    /** The most recent offer in the thread. */
+    currentOfferId: v.optional(v.id('offers')),
+    /** The offer that was accepted, when one was. */
+    acceptedOfferId: v.optional(v.id('offers')),
+    /** The agent running the negotiation. */
+    leadAgentId: v.optional(v.id('users')),
+    createdByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_customer', ['customerId']),
+
+  /**
+   * One event in the history of a negotiation.
+   *
+   * The rows are append-only: an event says what happened and when, and
+   * nothing ever rewrites one. That is what makes the negotiation history
+   * evidence rather than commentary.
+   */
+  offerEvents: defineTable({
+    agencyId: v.id('agencies'),
+    /** The negotiation the event belongs to. */
+    threadId: v.id('offerThreads'),
+    /** The offer the event is about. */
+    offerId: v.optional(v.id('offers')),
+    type: v.union(
+      v.literal('created'),
+      v.literal('submitted'),
+      v.literal('countered'),
+      v.literal('revised'),
+      v.literal('accepted'),
+      v.literal('rejected'),
+      v.literal('withdrawn'),
+      v.literal('expired'),
+      v.literal('comment'),
+    ),
+    /** The amount the event was about, when it was about an amount. */
+    amount: v.optional(v.number()),
+    currency: v.optional(currency),
+    /** Who caused the event. */
+    actorUserId: v.id('users'),
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_thread', ['threadId'])
+    .index('by_offer', ['offerId'])
+    .index('by_created', ['createdAt']),
 
   /**
    * An offer made on a listing.
@@ -1028,10 +1761,20 @@ export default defineSchema({
     customerId: v.optional(v.id('customers')),
     /** The account that made the offer, when the buyer had one. */
     userId: v.optional(v.id('users')),
+    /** The negotiation the offer belongs to. */
+    threadId: v.optional(v.id('offerThreads')),
+    /** The kind of deal being offered on. */
+    kind: v.optional(dealKind),
     offeredBy: v.union(v.literal('buyer'), v.literal('agent'), v.literal('landlord')),
     amount: v.number(),
     currency,
     paymentPeriod: v.optional(paymentPeriod),
+    /**
+     * How many months the tenancy runs for, for a rental offer.
+     *
+     * This is what turns a monthly rent into the value of the deal.
+     */
+    termMonths: v.optional(v.number()),
     depositAmount: v.optional(v.number()),
     conditions: v.optional(v.string()),
     status: v.union(
@@ -1043,11 +1786,17 @@ export default defineSchema({
       v.literal('withdrawn'),
       v.literal('expired'),
     ),
+    /** Where the offer sits in the negotiation, counting from one. */
+    sequence: v.optional(v.number()),
+    /** Why the offer was refused, when it was. */
+    rejectionReason: v.optional(v.string()),
+    notes: v.optional(v.string()),
     expiresAt: v.optional(v.number()),
     /** The offer this one counters. */
     parentOfferId: v.optional(v.id('offers')),
     respondedByUserId: v.optional(v.id('users')),
     respondedAt: v.optional(v.number()),
+    acceptedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -1056,10 +1805,16 @@ export default defineSchema({
     .index('by_agency_status', ['agencyId', 'status'])
     .index('by_customer', ['customerId'])
     .index('by_user', ['userId'])
-    .index('by_parent', ['parentOfferId']),
+    .index('by_parent', ['parentOfferId'])
+    .index('by_thread', ['threadId']),
 
   /**
    * A commission earned, owed or paid.
+   *
+   * One row is one beneficiary's share of one calculation. The agency is a
+   * beneficiary like any other, and so is the platform — so the same table
+   * carries what the agency owes its agents and what the agency owes the
+   * people who referred the deal.
    *
    * A commission is the agency's money, so it is readable by the agency and
    * by the platform staff who administer it — and by nobody else.
@@ -1068,8 +1823,23 @@ export default defineSchema({
     agencyId: v.id('agencies'),
     propertyId: v.optional(v.id('properties')),
     agreementId: v.optional(v.id('agreements')),
-    /** The agent whose commission this is. */
+    /** The transaction the commission was earned on. */
+    transactionId: v.optional(v.id('transactions')),
+    /** The calculation that produced this row. */
+    calculationId: v.optional(v.id('commissionCalculations')),
+    /** The rule the calculation used. */
+    ruleId: v.optional(v.id('commissionRules')),
+    /** The settlement that paid it. */
+    settlementId: v.optional(v.id('commissionSettlements')),
+    /**
+     * The agent whose commission this is.
+     *
+     * This is also the beneficiary for a lead agent or a co-agent: the share
+     * is identified by the person who receives it.
+     */
     agentId: v.optional(v.id('users')),
+    /** The referral partner who receives the share. */
+    partnerId: v.optional(v.id('referralPartners')),
     landlordId: v.optional(v.id('landlords')),
     type: v.union(
       v.literal('agency'),
@@ -1077,19 +1847,45 @@ export default defineSchema({
       v.literal('referral'),
       v.literal('landlord'),
       v.literal('deduction'),
+      v.literal('platform'),
+      v.literal('lead-agent'),
+      v.literal('co-agent'),
     ),
-    basis: v.union(v.literal('sale'), v.literal('rent'), v.literal('lease'), v.literal('service')),
+    /** The beneficiary type the calculation used. */
+    beneficiaryType: v.optional(commissionBeneficiaryType),
+    /** A label to show on a statement when the person is not named elsewhere. */
+    beneficiaryLabel: v.optional(v.string()),
+    basis: v.union(
+      v.literal('sale'),
+      v.literal('rent'),
+      v.literal('lease'),
+      v.literal('service'),
+      v.literal('purchase'),
+      v.literal('rental'),
+      v.literal('percentage-of-deal'),
+      v.literal('percentage-of-rent'),
+      v.literal('fixed'),
+    ),
     amount: v.number(),
     /** The percentage the amount was worked out from. */
     rate: v.number(),
+    /** The share as it was configured — a percentage or a fixed amount. */
+    share: v.optional(v.number()),
+    /** How the share was expressed. */
+    shareType: v.optional(commissionShareType),
     currency,
-    status: v.union(
-      v.literal('projected'),
-      v.literal('pending'),
-      v.literal('approved'),
-      v.literal('paid'),
-      v.literal('cancelled'),
-    ),
+    status: commissionStatus,
+    /** When the commission was submitted for approval. */
+    submittedAt: v.optional(v.number()),
+    approvedAt: v.optional(v.number()),
+    approvedByUserId: v.optional(v.id('users')),
+    /** When the commission became payable. */
+    payableAt: v.optional(v.number()),
+    /** When the commission was settled. */
+    settledAt: v.optional(v.number()),
+    reversedAt: v.optional(v.number()),
+    reversedByUserId: v.optional(v.id('users')),
+    reversalReason: v.optional(v.string()),
     dueDate: v.optional(v.number()),
     paidAt: v.optional(v.number()),
     notes: v.optional(v.string()),
@@ -1100,38 +1896,743 @@ export default defineSchema({
     .index('by_property', ['propertyId'])
     .index('by_agent', ['agentId'])
     .index('by_agreement', ['agreementId'])
-    .index('by_agency_status', ['agencyId', 'status']),
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_transaction', ['transactionId'])
+    .index('by_calculation', ['calculationId'])
+    .index('by_rule', ['ruleId'])
+    .index('by_settlement', ['settlementId'])
+    .index('by_partner', ['partnerId']),
 
   /**
-   * The agency's subscription to the platform.
-   *
-   * Only an agency owner may change it, and every change is audited.
+   * A partner the agency refers deals to, and who refers deals to it.
    */
-  subscriptions: defineTable({
+  referralPartners: defineTable({
     agencyId: v.id('agencies'),
-    plan: v.union(v.literal('starter'), v.literal('growth'), v.literal('enterprise')),
-    status: v.union(
-      v.literal('trialing'),
-      v.literal('active'),
-      v.literal('past-due'),
-      v.literal('cancelled'),
-      v.literal('expired'),
-    ),
-    billingCycle: v.union(v.literal('monthly'), v.literal('annual')),
-    amount: v.number(),
-    currency,
-    listingLimit: v.optional(v.number()),
-    teamLimit: v.optional(v.number()),
-    currentPeriodStart: v.number(),
-    currentPeriodEnd: v.number(),
-    providerCustomerId: v.optional(v.string()),
-    providerSubscriptionId: v.optional(v.string()),
-    cancelledAt: v.optional(v.number()),
+    name: v.string(),
+    contactName: v.optional(v.string()),
+    email: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    status: v.union(v.literal('active'), v.literal('paused'), v.literal('ended')),
+    /** The share they are usually given, as a percentage of the commission. */
+    defaultShare: v.optional(v.number()),
+    notes: v.optional(v.string()),
+    createdByUserId: v.id('users'),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
     .index('by_agency', ['agencyId'])
     .index('by_agency_status', ['agencyId', 'status']),
+
+  /**
+   * A rule: how much a kind of deal is worth, and who gets it.
+   *
+   * A rule with no agency is a platform rule — the default every agency works
+   * to. A rule with an agency is that agency's own, and it overrides the
+   * platform's.
+   */
+  commissionRules: defineTable({
+    agencyId: v.optional(v.id('agencies')),
+    scope: v.union(v.literal('platform'), v.literal('agency')),
+    name: v.string(),
+    /** The kind of deal the rule applies to. */
+    transactionKind: dealKind,
+    /** How the total is measured against the deal. */
+    basis: commissionBasis,
+    /** The rate, as a percentage, for a percentage basis. */
+    rate: v.number(),
+    /** The total, for a fixed basis. */
+    fixedAmount: v.optional(v.number()),
+    /** The least the rule can produce. */
+    minAmount: v.optional(v.number()),
+    /** The most the rule can produce. */
+    maxAmount: v.optional(v.number()),
+    /** How long after approval a commission stays payable. */
+    payoutDays: v.number(),
+    /** Which rule wins when more than one matches. Higher wins. */
+    priority: v.number(),
+    isActive: v.boolean(),
+    effectiveFrom: v.number(),
+    effectiveTo: v.optional(v.number()),
+    /** Who gets what, when the rule carries its own arrangement. */
+    beneficiaries: v.optional(v.array(commissionBeneficiary)),
+    createdByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_scope', ['scope'])
+    .index('by_kind', ['transactionKind']),
+
+  /**
+   * One calculation of a commission, and the record of how it was reached.
+   *
+   * The rule and the inputs are both kept as they were at the moment of the
+   * calculation, so the figure can be reproduced years later even after the
+   * rule has been changed. This is what makes the ledger auditable: every
+   * commission points at one of these, and this says exactly what it was
+   * worked out from.
+   */
+  commissionCalculations: defineTable({
+    agencyId: v.id('agencies'),
+    propertyId: v.optional(v.id('properties')),
+    transactionId: v.optional(v.id('transactions')),
+    agreementId: v.optional(v.id('agreements')),
+    ruleId: v.optional(v.id('commissionRules')),
+    /** The rule as it stood, as JSON. */
+    ruleSnapshot: v.string(),
+    /** The inputs as they were, as JSON. */
+    inputSnapshot: v.string(),
+    /** The total before it was split. */
+    grossAmount: v.number(),
+    /** What was left after every beneficiary had been paid. */
+    retainedAmount: v.number(),
+    currency,
+    /** Each beneficiary's share, as it was worked out. */
+    lines: v.array(
+      v.object({
+        beneficiaryType: commissionBeneficiaryType,
+        shareType: commissionShareType,
+        share: v.number(),
+        amount: v.number(),
+        userId: v.optional(v.id('users')),
+        partnerId: v.optional(v.id('referralPartners')),
+        label: v.optional(v.string()),
+      }),
+    ),
+    status: v.union(v.literal('recorded'), v.literal('reversed')),
+    reversedAt: v.optional(v.number()),
+    reversalReason: v.optional(v.string()),
+    calculatedByUserId: v.id('users'),
+    createdAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_transaction', ['transactionId'])
+    .index('by_rule', ['ruleId']),
+
+  /**
+   * A request for a commission to be approved.
+   */
+  commissionApprovals: defineTable({
+    agencyId: v.id('agencies'),
+    commissionId: v.id('commissions'),
+    calculationId: v.optional(v.id('commissionCalculations')),
+    requestedByUserId: v.id('users'),
+    requestedAt: v.number(),
+    decision: v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected')),
+    decidedByUserId: v.optional(v.id('users')),
+    decidedAt: v.optional(v.number()),
+    decisionNotes: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index('by_commission', ['commissionId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_decision', ['agencyId', 'decision']),
+
+  /**
+   * A settlement statement: the money that is about to move.
+   *
+   * A settlement is the only thing that can make a commission `settled`. It
+   * lists the commissions it covers, and it has to be authorised by somebody
+   * before any of them can be marked paid.
+   */
+  commissionSettlements: defineTable({
+    agencyId: v.id('agencies'),
+    beneficiaryType: commissionBeneficiaryType,
+    agentId: v.optional(v.id('users')),
+    partnerId: v.optional(v.id('referralPartners')),
+    label: v.optional(v.string()),
+    periodStart: v.number(),
+    periodEnd: v.number(),
+    status: v.union(
+      v.literal('draft'),
+      v.literal('authorized'),
+      v.literal('paid'),
+      v.literal('void'),
+    ),
+    /** The commissions this statement covers. */
+    lineItems: v.array(settlementLineItem),
+    totalAmount: v.number(),
+    currency,
+    authorizedByUserId: v.optional(v.id('users')),
+    authorizedAt: v.optional(v.number()),
+    paidAt: v.optional(v.number()),
+    paidByUserId: v.optional(v.id('users')),
+    reference: v.optional(v.string()),
+    notes: v.optional(v.string()),
+    createdByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_beneficiary', ['beneficiaryType'])
+    .index('by_agent', ['agentId'])
+    .index('by_partner', ['partnerId']),
+
+  /**
+   * A payment made against a settlement.
+   */
+  commissionPayments: defineTable({
+    agencyId: v.id('agencies'),
+    settlementId: v.id('commissionSettlements'),
+    commissionId: v.optional(v.id('commissions')),
+    beneficiaryType: commissionBeneficiaryType,
+    agentId: v.optional(v.id('users')),
+    partnerId: v.optional(v.id('referralPartners')),
+    label: v.optional(v.string()),
+    amount: v.number(),
+    currency,
+    status: v.union(
+      v.literal('scheduled'),
+      v.literal('sent'),
+      v.literal('received'),
+      v.literal('failed'),
+      v.literal('reversed'),
+    ),
+    method: v.optional(v.string()),
+    reference: v.optional(v.string()),
+    requestedByUserId: v.optional(v.id('users')),
+    paidAt: v.optional(v.number()),
+    receivedAt: v.optional(v.number()),
+    failureReason: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_settlement', ['settlementId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_commission', ['commissionId']),
+
+  /**
+   * A deal, from the first offer to the last payment.
+   *
+   * The transaction is the spine of the whole module: the negotiation, the
+   * agreement, the documents, the signatures, the payments and the
+   * commissions all hang off it.
+   */
+  transactions: defineTable({
+    agencyId: v.id('agencies'),
+    propertyId: v.optional(v.id('properties')),
+    threadId: v.optional(v.id('offerThreads')),
+    offerId: v.optional(v.id('offers')),
+    agreementId: v.optional(v.id('agreements')),
+    kind: dealKind,
+    title: v.string(),
+    /** The agency's own reference for the deal. */
+    reference: v.optional(v.string()),
+    stage: v.union(
+      v.literal('negotiating'),
+      v.literal('agreed'),
+      v.literal('documenting'),
+      v.literal('signing'),
+      v.literal('awaiting-payment'),
+      v.literal('completed'),
+      v.literal('cancelled'),
+    ),
+    /** What the deal is worth. */
+    dealValue: v.number(),
+    currency,
+    /** The rent for one period, for a rental. */
+    periodRent: v.optional(v.number()),
+    /** How many periods the term covers, for a rental. */
+    periodCount: v.optional(v.number()),
+    /** How many months the tenancy runs for, for a rental. */
+    termMonths: v.optional(v.number()),
+    paymentPeriod: v.optional(paymentPeriod),
+    /** The agent running the deal. */
+    leadAgentId: v.optional(v.id('users')),
+    /** The agents sharing the deal. */
+    coAgentIds: v.optional(v.array(v.id('users'))),
+    customerId: v.optional(v.id('customers')),
+    landlordId: v.optional(v.id('landlords')),
+    completedAt: v.optional(v.number()),
+    cancelledAt: v.optional(v.number()),
+    cancellationReason: v.optional(v.string()),
+    createdByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_property', ['propertyId'])
+    .index('by_agency_stage', ['agencyId', 'stage'])
+    .index('by_thread', ['threadId'])
+    .index('by_lead_agent', ['leadAgentId']),
+
+  /**
+   * A document belonging to an agreement.
+   *
+   * Every version of a document is kept, so the version that was signed is
+   * still there after a newer draft is generated.
+   */
+  agreementDocuments: defineTable({
+    agencyId: v.id('agencies'),
+    agreementId: v.id('agreements'),
+    transactionId: v.optional(v.id('transactions')),
+    /** Which version this is, counting from one. */
+    version: v.number(),
+    name: v.string(),
+    kind: v.union(
+      v.literal('agreement'),
+      v.literal('addendum'),
+      v.literal('receipt'),
+      v.literal('identity'),
+      v.literal('valuation'),
+      v.literal('receipt-of-payment'),
+      v.literal('other'),
+    ),
+    status: v.union(
+      v.literal('draft'),
+      v.literal('awaiting-signature'),
+      v.literal('signed'),
+      v.literal('superseded'),
+      v.literal('void'),
+    ),
+    fileName: v.optional(v.string()),
+    mimeType: v.optional(v.string()),
+    sizeBytes: v.optional(v.number()),
+    documentUrl: v.optional(v.string()),
+    storageId: v.optional(v.string()),
+    /** The document as it was generated, kept as text. */
+    content: v.optional(v.string()),
+    uploadedByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agreement', ['agreementId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_agreement_version', ['agreementId', 'version'])
+    .index('by_status', ['status']),
+
+  /**
+   * One party's signature on an agreement.
+   */
+  agreementSignatures: defineTable({
+    agencyId: v.id('agencies'),
+    agreementId: v.id('agreements'),
+    documentId: v.optional(v.id('agreementDocuments')),
+    /** Who is being asked to sign. */
+    party: v.union(
+      v.literal('buyer'),
+      v.literal('seller'),
+      v.literal('landlord'),
+      v.literal('tenant'),
+      v.literal('agent'),
+      v.literal('agency'),
+      v.literal('referral-partner'),
+      v.literal('platform'),
+    ),
+    /** The order the signatures are collected in. */
+    order: v.number(),
+    signerUserId: v.optional(v.id('users')),
+    signerName: v.string(),
+    signerEmail: v.optional(v.string()),
+    signerRole: v.optional(v.string()),
+    status: v.union(
+      v.literal('pending'),
+      v.literal('signed'),
+      v.literal('declined'),
+      v.literal('expired'),
+      v.literal('void'),
+    ),
+    method: v.union(v.literal('electronic'), v.literal('wet-ink'), v.literal('one-time-code')),
+    signedAt: v.optional(v.number()),
+    declinedAt: v.optional(v.number()),
+    declineReason: v.optional(v.string()),
+    ipAddress: v.optional(v.string()),
+    userAgent: v.optional(v.string()),
+    requestedByUserId: v.id('users'),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agreement', ['agreementId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_status', ['status'])
+    .index('by_signer', ['signerUserId']),
+
+  /**
+   * A payment made on a deal.
+   *
+   * The deposit, the instalments and the final payment are all tracked here,
+   * so the last one can be waited for rather than assumed.
+   */
+  transactionPayments: defineTable({
+    agencyId: v.id('agencies'),
+    transactionId: v.id('transactions'),
+    agreementId: v.optional(v.id('agreements')),
+    kind: v.union(
+      v.literal('deposit'),
+      v.literal('first-payment'),
+      v.literal('instalment'),
+      v.literal('final-payment'),
+      v.literal('balance'),
+      v.literal('commission'),
+      v.literal('other'),
+    ),
+    amount: v.number(),
+    currency,
+    status: v.union(
+      v.literal('scheduled'),
+      v.literal('due'),
+      v.literal('partially-paid'),
+      v.literal('paid'),
+      v.literal('overdue'),
+      v.literal('failed'),
+      v.literal('refunded'),
+    ),
+    dueDate: v.optional(v.number()),
+    /** How much has been received against this payment. */
+    amountPaid: v.number(),
+    paidAt: v.optional(v.number()),
+    method: v.optional(v.string()),
+    reference: v.optional(v.string()),
+    recordedByUserId: v.optional(v.id('users')),
+    notes: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_transaction', ['transactionId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_agreement', ['agreementId']),
+
+  /**
+   * A branch of an agency.
+   *
+   * An agency starts with one branch — its head office — and an Enterprise
+   * agency may run more. The branch is where an agency's people sit and which
+   * listings belong to, so it is a record rather than a setting.
+   */
+  agencyBranches: defineTable({
+    agencyId: v.id('agencies'),
+    name: v.string(),
+    /** The branch's own reference, e.g. "KLA-01". */
+    code: v.optional(v.string()),
+    address: v.optional(v.string()),
+    district: v.optional(district),
+    phone: v.optional(v.string()),
+    email: v.optional(v.string()),
+    /** Whether this is the agency's head office. */
+    isHeadOffice: v.boolean(),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_active', ['agencyId', 'isActive']),
+
+  /**
+   * A plan the platform sells.
+   *
+   * Plans are *configuration*, not code. The price, the allowances and the
+   * capabilities are all values in this table, so a platform administrator can
+   * change what is sold without a deployment — and can add a plan the platform
+   * has never heard of.
+   *
+   * The three plans the platform ships with (Starter, Professional, Enterprise)
+   * are rows in this table, not branches in the code.
+   */
+  plans: defineTable({
+    /** The stable identifier used in URLs and API calls, e.g. "professional". */
+    code: v.string(),
+    /** The name shown in the interface, e.g. "Professional". */
+    name: v.string(),
+    /** One line describing who the plan is for. */
+    description: v.string(),
+    /** The bullet points shown on the pricing page. */
+    features: v.array(v.string()),
+    /**
+     * The plan's position in the ladder.
+     *
+     * Upgrading means moving to a higher rank; downgrading means moving to a
+     * lower one. The rank decides what "upgrade" means, so the price may be
+     * set however the administrator likes.
+     */
+    rank: v.number(),
+    /** Whether the plan may be bought right now. */
+    isActive: v.boolean(),
+    /** Whether the plan appears on the public pricing page. */
+    isPublic: v.boolean(),
+    /** The price of one month on this plan. */
+    monthlyPrice: v.number(),
+    /** The price of one year on this plan. */
+    annualPrice: v.number(),
+    currency,
+    /** How long a trial on this plan lasts, in days. Zero means no trial. */
+    trialDays: v.number(),
+    /** How long a lapsed subscription stays read-only before it expires. */
+    gracePeriodDays: v.number(),
+    /** The countable allowances this plan sets. Null means unlimited. */
+    limits: v.object({
+      maxProperties: v.union(v.number(), v.null()),
+      maxActiveListings: v.union(v.number(), v.null()),
+      maxTeamMembers: v.union(v.number(), v.null()),
+      maxBranches: v.union(v.number(), v.null()),
+      maxLandlords: v.union(v.number(), v.null()),
+      maxViewingsPerMonth: v.union(v.number(), v.null()),
+      maxReportExportsPerMonth: v.union(v.number(), v.null()),
+    }),
+    /** The capabilities this plan unlocks. */
+    capabilities: v.array(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_code', ['code'])
+    .index('by_rank', ['rank'])
+    .index('by_active', ['isActive']),
+
+  /**
+   * The agency's subscription to the platform.
+   *
+   * Only an agency owner may change it, and every change is audited.
+   *
+   * The plan's price and allowances are *copied* onto the subscription when it
+   * is taken, so that a later change to the plan's catalogue cannot rewrite
+   * what an agency was sold. The copies are what the subscription is judged
+   * against; the plan is what the catalogue shows.
+   */
+  subscriptions: defineTable({
+    agencyId: v.id('agencies'),
+    /** The plan the agency is on. */
+    planId: v.id('plans'),
+    /** The plan's code, kept for readability and for reporting. */
+    planCode: v.string(),
+    /** The plan's name, kept so a renamed plan does not rewrite history. */
+    planName: v.string(),
+    status: v.union(
+      v.literal('trialing'),
+      v.literal('active'),
+      v.literal('past-due'),
+      v.literal('grace'),
+      v.literal('cancelled'),
+      v.literal('expired'),
+    ),
+    billingCycle: v.union(v.literal('monthly'), v.literal('annual')),
+    /** The price paid for the current period. */
+    amount: v.number(),
+    currency,
+    /** The allowances in force, copied from the plan when it was taken. */
+    limits: v.object({
+      maxProperties: v.union(v.number(), v.null()),
+      maxActiveListings: v.union(v.number(), v.null()),
+      maxTeamMembers: v.union(v.number(), v.null()),
+      maxBranches: v.union(v.number(), v.null()),
+      maxLandlords: v.union(v.number(), v.null()),
+      maxViewingsPerMonth: v.union(v.number(), v.null()),
+      maxReportExportsPerMonth: v.union(v.number(), v.null()),
+    }),
+    /** The capabilities in force, copied from the plan when it was taken. */
+    capabilities: v.array(v.string()),
+    currentPeriodStart: v.number(),
+    currentPeriodEnd: v.number(),
+    /** When the trial ends. Absent when the plan has no trial. */
+    trialEndsAt: v.optional(v.number()),
+    /** When the grace period ends. Absent while the subscription is healthy. */
+    gracePeriodEndsAt: v.optional(v.number()),
+    providerCustomerId: v.optional(v.string()),
+    providerSubscriptionId: v.optional(v.string()),
+    /** When the agency asked to cancel. */
+    cancelledAt: v.optional(v.number()),
+    /**
+     * Whether the cancellation waits for the end of the period.
+     *
+     * A cancellation that waits lets the agency use what it has paid for
+     * until the period ends; one that takes effect at once ends the period
+     * there and then.
+     */
+    cancelAtPeriodEnd: v.boolean(),
+    /** A plan change that takes effect when the current period ends. */
+    scheduledChange: v.optional(
+      v.object({
+        planId: v.id('plans'),
+        planCode: v.string(),
+        kind: v.union(v.literal('upgrade'), v.literal('downgrade')),
+        effectiveAt: v.number(),
+        amount: v.number(),
+        currency,
+        billingCycle: v.union(v.literal('monthly'), v.literal('annual')),
+      }),
+    ),
+    /** How many times the subscription has been renewed. */
+    renewalCount: v.number(),
+    /** When the last confirmed payment landed. */
+    lastPaymentAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_plan', ['planId'])
+    .index('by_status', ['status'])
+    .index('by_period_end', ['currentPeriodEnd']),
+
+  /**
+   * A bill for one period of a subscription.
+   *
+   * The invoice says what is owed. It is kept apart from the payment that
+   * settles it, the same way the rent invoices are kept apart from the rent
+   * payments: an invoice that has been paid is not the same record as the
+   * money that moved.
+   */
+  subscriptionInvoices: defineTable({
+    agencyId: v.id('agencies'),
+    subscriptionId: v.id('subscriptions'),
+    /** The platform's own reference, e.g. "SUB-2026-000042". */
+    invoiceNumber: v.string(),
+    planId: v.id('plans'),
+    planCode: v.string(),
+    planName: v.string(),
+    billingCycle: v.union(v.literal('monthly'), v.literal('annual')),
+    periodStart: v.number(),
+    periodEnd: v.number(),
+    amount: v.number(),
+    currency,
+    status: v.union(
+      v.literal('draft'),
+      v.literal('issued'),
+      v.literal('paid'),
+      v.literal('void'),
+      v.literal('uncollectible'),
+    ),
+    /** The individual charges that make up the amount. */
+    lineItems: v.array(
+      v.object({
+        description: v.string(),
+        amount: v.number(),
+        quantity: v.optional(v.number()),
+      }),
+    ),
+    issuedAt: v.optional(v.number()),
+    dueAt: v.optional(v.number()),
+    paidAt: v.optional(v.number()),
+    /** The payment that settled the invoice. */
+    paymentId: v.optional(v.id('subscriptionPayments')),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_subscription', ['subscriptionId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_number', ['invoiceNumber'])
+    .index('by_period_end', ['periodEnd']),
+
+  /**
+   * A payment made against a subscription invoice.
+   *
+   * The payment is the transaction that records money changing hands. It is
+   * verified against the provider's own confirmation before it settles an
+   * invoice, and the evidence is kept so an operator can prove a subscription
+   * was paid for without trusting the row that says it was.
+   */
+  subscriptionPayments: defineTable({
+    agencyId: v.id('agencies'),
+    subscriptionId: v.id('subscriptions'),
+    invoiceId: v.optional(v.id('subscriptionInvoices')),
+    amount: v.number(),
+    currency,
+    /** The provider that took the money, e.g. "mtn-momo". */
+    provider: v.string(),
+    /** The provider's own reference for the payment. */
+    providerReference: v.string(),
+    /** How the agency paid. */
+    method: v.union(
+      v.literal('mobile-money'),
+      v.literal('bank-transfer'),
+      v.literal('card'),
+      v.literal('manual'),
+    ),
+    status: v.union(
+      v.literal('pending'),
+      v.literal('verified'),
+      v.literal('failed'),
+      v.literal('refunded'),
+    ),
+    /** The evidence that the payment was real. */
+    verification: v.optional(
+      v.object({
+        provider: v.string(),
+        providerReference: v.string(),
+        digest: v.string(),
+        signatureValid: v.boolean(),
+        verifiedAt: v.number(),
+      }),
+    ),
+    /** The digest of the provider callback, for replay detection. */
+    callbackDigest: v.optional(v.string()),
+    paidAt: v.optional(v.number()),
+    verifiedAt: v.optional(v.number()),
+    failureReason: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_subscription', ['subscriptionId'])
+    .index('by_invoice', ['invoiceId'])
+    .index('by_provider_reference', ['provider', 'providerReference'])
+    .index('by_digest', ['callbackDigest'])
+    .index('by_status', ['status']),
+
+  /**
+   * What happened to a subscription.
+   *
+   * The subscription's own record says where it is now; this table says how it
+   * got there. It is append-only, and every entry names the plan and status
+   * on both sides of the change so that any step can be explained.
+   */
+  subscriptionEvents: defineTable({
+    agencyId: v.id('agencies'),
+    subscriptionId: v.id('subscriptions'),
+    type: v.union(
+      v.literal('registered'),
+      v.literal('trial-started'),
+      v.literal('trial-ended'),
+      v.literal('renewed'),
+      v.literal('upgraded'),
+      v.literal('downgraded'),
+      v.literal('change-scheduled'),
+      v.literal('change-applied'),
+      v.literal('cancelled'),
+      v.literal('resumed'),
+      v.literal('payment-recorded'),
+      v.literal('payment-verified'),
+      v.literal('payment-failed'),
+      v.literal('entered-grace'),
+      v.literal('expired'),
+      v.literal('invoice-issued'),
+    ),
+    fromPlanCode: v.optional(v.string()),
+    toPlanCode: v.optional(v.string()),
+    fromStatus: v.optional(
+      v.union(
+        v.literal('trialing'),
+        v.literal('active'),
+        v.literal('past-due'),
+        v.literal('grace'),
+        v.literal('cancelled'),
+        v.literal('expired'),
+      ),
+    ),
+    toStatus: v.optional(
+      v.union(
+        v.literal('trialing'),
+        v.literal('active'),
+        v.literal('past-due'),
+        v.literal('grace'),
+        v.literal('cancelled'),
+        v.literal('expired'),
+      ),
+    ),
+    amount: v.optional(v.number()),
+    currency: v.optional(currency),
+    /** The account that caused the event, when a person did. */
+    actorUserId: v.optional(v.id('users')),
+    /** Any detail worth keeping, free of secrets. */
+    metadata: v.optional(v.any()),
+    createdAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_subscription', ['subscriptionId'])
+    .index('by_agency_created', ['agencyId', 'createdAt'])
+    .index('by_type', ['type']),
 
   /**
    * A signed-in session.
@@ -2112,4 +3613,373 @@ export default defineSchema({
     .index('by_actor_created', ['actorUserId', 'createdAt'])
     .index('by_outcome', ['outcome'])
     .index('by_target_user', ['targetUserId']),
+
+  /* ---------------------------------------------------------------------- */
+  /* AI assistants and automation                                            */
+  /* ---------------------------------------------------------------------- */
+
+  /**
+   * A conversation with one of the assistants.
+   *
+   * The customer assistant and the agency assistant share the table because
+   * they share the same shape: a thread of messages, the records the thread
+   * was about, and the person who started it.
+   */
+  aiConversations: defineTable({
+    /** Which assistant the conversation is with. */
+    surface: v.union(v.literal('customer'), v.literal('agency')),
+    /** The agency the conversation belongs to, for agency conversations. */
+    agencyId: v.optional(v.id('agencies')),
+    /** The signed-in person, when there is one. */
+    userId: v.optional(v.id('users')),
+    /** A short label for the thread, written from the first question. */
+    title: v.string(),
+    /** The records the conversation was about, when it was about records. */
+    recordIds: v.optional(v.array(v.string())),
+    /** What the assistant is configured to do, e.g. "search" or "analytics". */
+    task: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_user', ['userId'])
+    .index('by_surface', ['surface']),
+
+  /**
+   * One turn in a conversation.
+   *
+   * The assistant's turns keep the facts they were built on, so an answer can
+   * be checked later against the records it claimed to describe.
+   */
+  aiMessages: defineTable({
+    conversationId: v.id('aiConversations'),
+    /** Who wrote this turn. */
+    role: v.union(v.literal('user'), v.literal('assistant')),
+    /** What was said. */
+    content: v.string(),
+    /**
+     * What the assistant understood, for a customer turn.
+     *
+     * Held as free-form JSON so the shape of an interpretation can change
+     * without a schema migration.
+     */
+    interpretation: v.optional(v.any()),
+    /** The records the answer was built from. */
+    recordIds: v.optional(v.array(v.string())),
+    /** Whether a model wrote this turn, or the platform composed it. */
+    wasGenerated: v.optional(v.boolean()),
+    /**
+     * Whether the answer was checked against the records.
+     *
+     * A generated turn that failed the check is kept, with the failure
+     * recorded, because a silent correction hides a problem that an operator
+     * needs to see.
+     */
+    wasGrounded: v.optional(v.boolean()),
+    /** What the grounding check found, when it found something. */
+    groundingIssues: v.optional(v.array(v.string())),
+    createdAt: v.number(),
+  })
+    .index('by_conversation', ['conversationId'])
+    .index('by_created_at', ['createdAt']),
+
+  /**
+   * What a model call cost.
+   *
+   * One row per call. The table is append-only, because a cost report that
+   * can be edited is not a cost report.
+   */
+  aiUsage: defineTable({
+    /** The agency the call was billed to, for agency features. */
+    agencyId: v.optional(v.id('agencies')),
+    /** The person who made the call. */
+    userId: v.optional(v.id('users')),
+    /** Which job the call did. */
+    feature: v.string(),
+    /** Which provider answered. */
+    provider: v.string(),
+    /** Which model answered. */
+    model: v.string(),
+    /** The prompt tokens the call used. */
+    inputTokens: v.number(),
+    /** The completion tokens the call produced. */
+    outputTokens: v.number(),
+    /** What the call cost, in US dollars. */
+    costUsd: v.number(),
+    /** Whether a model was called at all. */
+    wasLive: v.optional(v.boolean()),
+    /** Whether the answer was checked against the records. */
+    wasGrounded: v.optional(v.boolean()),
+    createdAt: v.number(),
+  })
+    .index('by_agency_created', ['agencyId', 'createdAt'])
+    .index('by_feature_created', ['feature', 'createdAt'])
+    .index('by_created_at', ['createdAt']),
+
+  /**
+   * The limits on what may be spent on models.
+   *
+   * One row for the deployment, and one per agency that has set its own
+   * budget. The deployment row is the one without an agency.
+   */
+  aiCostControls: defineTable({
+    /** The agency this budget belongs to. Absent for the deployment budget. */
+    agencyId: v.optional(v.id('agencies')),
+    /** The most that may be spent in a day, in US dollars. */
+    dailyLimitUsd: v.number(),
+    /** The most that may be spent in a month, in US dollars. */
+    monthlyLimitUsd: v.number(),
+    /** The most one call may cost, in US dollars. */
+    perCallLimitUsd: v.number(),
+    /** The most tokens one call may produce. */
+    maxOutputTokens: v.number(),
+    /** Whether model use is switched off. */
+    isPaused: v.optional(v.boolean()),
+    /** Which provider the deployment talks to. */
+    providerId: v.optional(v.string()),
+    /** Which model it talks to. */
+    model: v.optional(v.string()),
+    /** The price of a million input tokens, in US dollars. */
+    inputPricePerMillionUsd: v.optional(v.number()),
+    /** The price of a million output tokens, in US dollars. */
+    outputPricePerMillionUsd: v.optional(v.number()),
+    updatedAt: v.number(),
+  }).index('by_agency', ['agencyId']),
+
+  /**
+   * An action the assistant proposed that a person has to sign off.
+   *
+   * Anything that moves money or says something binding has to pass through
+   * here first. The assistant may draft it; it may not commit it.
+   */
+  aiApprovals: defineTable({
+    agencyId: v.id('agencies'),
+    /** What kind of decision this is. */
+    kind: v.union(
+      v.literal('financial'),
+      v.literal('legal'),
+      v.literal('customer-message'),
+      v.literal('listing-change'),
+    ),
+    /** What the assistant wants done, in words. */
+    title: v.string(),
+    /** The detail behind the request. */
+    detail: v.string(),
+    /** The machine-readable proposal. */
+    payload: v.optional(v.any()),
+    /** The records the proposal touches. */
+    recordIds: v.optional(v.array(v.string())),
+    /** Where the proposal came from. */
+    source: v.union(v.literal('assistant'), v.literal('automation'), v.literal('agency')),
+    /** The assistant run that produced it. */
+    runId: v.optional(v.id('automationRuns')),
+    /** The person who raised it. */
+    requestedByUserId: v.optional(v.id('users')),
+    /** How far it has got. */
+    status: v.union(
+      v.literal('pending'),
+      v.literal('approved'),
+      v.literal('rejected'),
+      v.literal('expired'),
+    ),
+    /** The person who decided. */
+    decidedByUserId: v.optional(v.id('users')),
+    /** When the decision was taken. */
+    decidedAt: v.optional(v.number()),
+    /** Why the decision went the way it did. */
+    decisionNote: v.optional(v.string()),
+    /** When the request was raised. */
+    createdAt: v.number(),
+  })
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_agency_created', ['agencyId', 'createdAt'])
+    .index('by_status', ['status']),
+
+  /**
+   * A configurable workflow.
+   *
+   * The kind says what wakes the workflow up; the configuration says what it
+   * does when it wakes.
+   */
+  automationWorkflows: defineTable({
+    agencyId: v.id('agencies'),
+    /** What wakes this workflow up. */
+    kind: v.union(
+      v.literal('new-enquiry'),
+      v.literal('viewing-reminder'),
+      v.literal('payment-confirmation'),
+      v.literal('rent-reminder'),
+      v.literal('lease-expiry'),
+      v.literal('follow-up'),
+      v.literal('subscription-renewal'),
+    ),
+    /** Whether the workflow is running. */
+    isEnabled: v.boolean(),
+    /** What the workflow does, as free-form JSON. */
+    config: v.optional(v.any()),
+    /** How long to wait before acting, in minutes. */
+    delayMinutes: v.optional(v.number()),
+    /** The last time the workflow ran. */
+    lastRunAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_kind', ['agencyId', 'kind']),
+
+  /**
+   * One run of a workflow.
+   *
+   * Every run is recorded, including the ones that did nothing, because a
+   * workflow that quietly stopped running is the kind of thing nobody notices
+   * until a customer complains.
+   */
+  automationRuns: defineTable({
+    workflowId: v.id('automationWorkflows'),
+    agencyId: v.id('agencies'),
+    /** The records the run looked at. */
+    recordIds: v.optional(v.array(v.string())),
+    /** How far it got. */
+    status: v.union(
+      v.literal('running'),
+      v.literal('completed'),
+      v.literal('skipped'),
+      v.literal('failed'),
+    ),
+    /** What the run did. */
+    actionsTaken: v.optional(v.array(v.string())),
+    /** The approvals the run raised. */
+    approvalIds: v.optional(v.array(v.id('aiApprovals'))),
+    /** The notifications the run wrote. */
+    notificationIds: v.optional(v.array(v.id('notifications'))),
+    /** Why it stopped, when it stopped early. */
+    error: v.optional(v.string()),
+    startedAt: v.number(),
+    finishedAt: v.optional(v.number()),
+  })
+    .index('by_workflow', ['workflowId'])
+    .index('by_agency_started', ['agencyId', 'startedAt'])
+    .index('by_status', ['status']),
+
+  // -----------------------------------------------------------------------
+  // Platform administration
+  //
+  // These three tables belong to WEB INFO-NET itself rather than to any one
+  // agency. They are the platform's own record of what it has decided, what
+  // it has noticed and how it has been configured.
+  // -----------------------------------------------------------------------
+
+  /**
+   * A case the platform is adjudicating between two parties.
+   *
+   * A dispute is the platform's own record, not a copy of somebody else's.
+   * That is why it carries its own copy of the complainant's account rather
+   * than a pointer into an agency's tables: the case must still make sense
+   * when the agency has moved on, and it must be readable by the people
+   * deciding it.
+   */
+  disputes: defineTable({
+    /** The agency whose record the dispute touches. */
+    agencyId: v.id('agencies'),
+    kind: disputeKind,
+    status: disputeStatus,
+    /** The headline the complainant gave the case. */
+    subject: v.string(),
+    /** The complainant's account of what happened. */
+    description: v.string(),
+    /** What the complainant is asking for. */
+    requestedOutcome: v.string(),
+    /** The platform's own account of what happened. */
+    resolutionNote: v.optional(v.string()),
+    /** How the case ended, once it has. */
+    resolution: v.optional(disputeResolution),
+    /** The kind of record the dispute is about, e.g. "paymentTransaction". */
+    relatedType: v.optional(v.string()),
+    /** The record the dispute is about. */
+    relatedId: v.optional(v.string()),
+    /** The user who raised the dispute. */
+    raisedByUserId: v.optional(v.id('users')),
+    /** The platform staff member who owns the case. */
+    assignedToUserId: v.optional(v.id('users')),
+    /** The amount at stake, in the smallest unit of the currency. */
+    amountAtStake: v.optional(v.number()),
+    currency: v.optional(v.string()),
+    /** The respondent's chance of being heard before a deadline. */
+    respondentResponseDueAt: v.optional(v.number()),
+    /** When the platform staff member last touched the case. */
+    lastActivityAt: v.number(),
+    resolvedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_agency', ['agencyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status', ['status'])
+    .index('by_kind_status', ['kind', 'status'])
+    .index('by_assignee', ['assignedToUserId'])
+    .index('by_raised_by', ['raisedByUserId'])
+    .index('by_created', ['createdAt']),
+
+  /**
+   * A pattern that fraud monitoring noticed.
+   *
+   * The record is kept after the pattern stops, because the question "did we
+   * already look at this?" is one that has to be answerable. The signal
+   * carries its own evidence so that the person triaging it does not have to
+   * go and find the numbers again.
+   */
+  fraudSignals: defineTable({
+    kind: fraudSignalKind,
+    severity: fraudSignalSeverity,
+    status: fraudSignalStatus,
+    /** The one-line description shown in the queue. */
+    summary: v.string(),
+    /** The detail: what the rule saw and where it saw it. */
+    evidence: v.string(),
+    /** The agency the signal concerns. */
+    agencyId: v.optional(v.id('agencies')),
+    /** The user the signal concerns. */
+    subjectUserId: v.optional(v.id('users')),
+    /** The record the signal concerns. */
+    relatedType: v.optional(v.string()),
+    relatedId: v.optional(v.string()),
+    /** How many times the pattern has been seen. */
+    occurrences: v.number(),
+    /** The platform staff member handling the signal. */
+    assignedToUserId: v.optional(v.id('users')),
+    /** What was done about it. */
+    resolutionNote: v.optional(v.string()),
+    firstSeenAt: v.number(),
+    lastSeenAt: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_status', ['status'])
+    .index('by_severity_status', ['severity', 'status'])
+    .index('by_kind', ['kind'])
+    .index('by_agency', ['agencyId'])
+    .index('by_subject', ['subjectUserId'])
+    .index('by_assignee', ['assignedToUserId'])
+    .index('by_last_seen', ['lastSeenAt']),
+
+  /**
+   * One of the platform's settings.
+   *
+   * The key is one of a fixed list, so the platform cannot grow a settings
+   * table full of things nobody chose to put there. Every change is written
+   * to the audit trail, so the record of who changed what survives the change
+   * itself.
+   */
+  platformConfig: defineTable({
+    key: platformConfigKey,
+    /** The value, kept as JSON so a boolean and a number share one column. */
+    value: v.union(v.boolean(), v.number(), v.string()),
+    /** What the setting does, shown beside it in the administration screen. */
+    description: v.string(),
+    /** The kind of value the setting holds, for validation. */
+    valueType: v.union(v.literal('boolean'), v.literal('number'), v.literal('string')),
+    /** Where the setting came from, for the audit trail. */
+    updatedByUserId: v.optional(v.id('users')),
+    updatedAt: v.number(),
+  }).index('by_key', ['key']),
 });

@@ -7,6 +7,7 @@ import { createAgencySchema } from '@webinfo-net/validation';
 import { now, getOptionalUser, listMemberships, requireUser } from './lib/auth';
 import { writeAudit } from './lib/audit';
 import { toAgentSummary, toAgencySummary, type AgentSummary } from './lib/public';
+import { provisionTrialSubscription } from './lib/subscriptions';
 import { mutation, query } from './lib/types';
 
 /**
@@ -155,6 +156,7 @@ export const getAgencyForUser = query({
       role: membership.agencyRole,
       scope: membership.scope,
       canManageListings: membership.canManageListings,
+      canManageTeam: membership.canManageTeam,
     };
   },
 });
@@ -219,6 +221,12 @@ export const createAgency = mutation({
       createdAt: timestamp,
       updatedAt: timestamp,
     });
+
+    // A new agency starts on the platform's default plan, on its trial when it
+    // has one. It is not left without a subscription, because an agency with
+    // no plan can read its own data but not add to it — which is a confusing
+    // way to arrive on a product.
+    await provisionTrialSubscription(ctx, agencyId, user._id);
 
     // The account role records the person's standing across the platform. It
     // is only raised for a person who was not already platform or agency

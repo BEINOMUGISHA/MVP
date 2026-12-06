@@ -423,7 +423,7 @@ async function quotePayment(
         agencyId: subscription.agencyId,
         relatedType: 'subscription',
         relatedId: subscription._id,
-        narration: `WEB INFO-NET ${subscription.plan} subscription`,
+        narration: `WEB INFO-NET ${subscription.planName} subscription`,
       };
     }
 

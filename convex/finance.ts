@@ -1,7 +1,13 @@
 import { ConvexError, v } from 'convex/values';
 
 import { writeAudit } from './lib/audit';
-import { isAssignedToProperty, getMembership, now, requireAgencyAccess, requireUser } from './lib/auth';
+import {
+  isAssignedToProperty,
+  getMembership,
+  now,
+  requireAgencyAccess,
+  requireUser,
+} from './lib/auth';
 import { mutation, query, type Id } from './lib/types';
 
 /**
@@ -12,187 +18,28 @@ import { mutation, query, type Id } from './lib/types';
  * All of it is the agency's private business. Every function here is scoped
  * to one agency, and the only person who may change a subscription is the
  * agency owner.
- */
-
-/* -------------------------------------------------------------------------- */
-/* Rent invoices                                                               */
-/* -------------------------------------------------------------------------- */
-
-/**
- * The invoices the agency has raised.
- */
-export const listRentInvoices = query({
-  args: {
-    agencyId: v.id('agencies'),
-    leaseId: v.optional(v.id('leases')),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'invoice:manage');
-
-    const invoices = args.leaseId
-      ? await ctx.db
-          .query('rentInvoices')
-          .withIndex('by_lease', (q) => q.eq('leaseId', args.leaseId!))
-          .collect()
-      : await ctx.db
-          .query('rentInvoices')
-          .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId))
-          .collect();
-
-    // The index is scoped by lease, but the agency is checked anyway: a lease
-    // id from another agency must not leak this agency's invoices.
-    return invoices
-      .filter((invoice) => invoice.agencyId === args.agencyId)
-      .sort((a, b) => b.periodStart - a.periodStart);
-  },
-});
-
-/**
- * The invoices on one lease, as its tenant may see them.
  *
- * A tenant sees the invoices on their own lease and nobody else's.
+ * The rent invoice and payment functions live in `./rent.ts`, which owns the
+ * rules about what is owed and what has been paid. They are re-exported here
+ * so that the agency's money stays reachable from one place.
  */
-export const listMyInvoices = query({
-  args: { token: v.optional(v.string()) },
-  handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-
-    const tenants = await ctx.db
-      .query('tenants')
-      .withIndex('by_user', (q) => q.eq('userId', user._id))
-      .collect();
-
-    const tenantIds = new Set(tenants.map((tenant) => tenant._id as string));
-
-    const invoices = await ctx.db.query('rentInvoices').collect();
-
-    return invoices
-      .filter((invoice) => tenantIds.has(invoice.tenantId as string))
-      .sort((a, b) => b.periodStart - a.periodStart);
-  },
-});
-
-/**
- * Raise an invoice against a lease.
- */
-export const issueRentInvoice = mutation({
-  args: {
-    leaseId: v.id('leases'),
-    periodStart: v.number(),
-    periodEnd: v.number(),
-    amount: v.number(),
-    dueDate: v.number(),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const lease = await ctx.db.get(args.leaseId);
-    if (!lease) {
-      throw new ConvexError({ code: 'not-found', message: 'That lease does not exist.' });
-    }
-
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, lease.agencyId, 'invoice:manage');
-
-    const timestamp = now();
-
-    // The invoice number is the agency's own reference and must be unique
-    // inside that agency.
-    const existing = await ctx.db
-      .query('rentInvoices')
-      .withIndex('by_agency', (q) => q.eq('agencyId', lease.agencyId))
-      .collect();
-
-    const sequence = existing.length + 1;
-    const invoiceNumber = `INV-${String(sequence).padStart(5, '0')}`;
-
-    const invoiceId = await ctx.db.insert('rentInvoices', {
-      agencyId: lease.agencyId,
-      leaseId: lease._id,
-      tenantId: lease.tenantId,
-      invoiceNumber,
-      periodStart: args.periodStart,
-      periodEnd: args.periodEnd,
-      amount: args.amount,
-      amountPaid: 0,
-      balance: args.amount,
-      currency: 'UGX',
-      status: 'issued',
-      dueDate: args.dueDate,
-      issuedAt: timestamp,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: lease.agencyId,
-      action: 'rent-invoice.issue',
-      entityType: 'rentInvoice',
-      entityId: invoiceId,
-      metadata: { invoiceNumber, amount: args.amount },
-    });
-
-    return invoiceId;
-  },
-});
-
-/**
- * Apply a recorded payment to an invoice.
- */
-export const applyPaymentToInvoice = mutation({
-  args: {
-    invoiceId: v.id('rentInvoices'),
-    paymentId: v.id('payments'),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const invoice = await ctx.db.get(args.invoiceId);
-    if (!invoice) {
-      throw new ConvexError({ code: 'not-found', message: 'That invoice does not exist.' });
-    }
-
-    const payment = await ctx.db.get(args.paymentId);
-    if (!payment) {
-      throw new ConvexError({ code: 'not-found', message: 'That payment does not exist.' });
-    }
-
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, invoice.agencyId, 'invoice:manage');
-
-    // The payment has to belong to the same lease as the invoice, otherwise
-    // money could be counted against somebody else's bill.
-    if (payment.leaseId !== invoice.leaseId) {
-      throw new ConvexError({
-        code: 'forbidden',
-        message: 'That payment does not settle this invoice.',
-      });
-    }
-
-    const amountPaid = invoice.amountPaid + payment.amount;
-    const balance = Math.max(invoice.amount - amountPaid, 0);
-
-    await ctx.db.patch(invoice._id, {
-      amountPaid,
-      balance,
-      status: balance === 0 ? 'paid' : 'part-paid',
-      paidAt: balance === 0 ? now() : undefined,
-      updatedAt: now(),
-    });
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: invoice.agencyId,
-      action: 'rent-invoice.apply-payment',
-      entityType: 'rentInvoice',
-      entityId: invoice._id,
-      metadata: { paymentId: payment._id, amount: payment.amount, balance },
-    });
-
-    return { amountPaid, balance };
-  },
-});
+export {
+  applyPaymentToInvoice,
+  generateRentInvoices,
+  getArrearsReport,
+  getLeaseLedger,
+  issueRentInvoice,
+  listMyInvoices,
+  listRentInvoices,
+  listRentReminders,
+  recordDeposit,
+  recordRentPayment,
+  scheduleReminders,
+  sendReminder,
+  settleDeposit,
+  voidRentInvoice,
+  myRentSummary,
+} from './rent';
 
 /* -------------------------------------------------------------------------- */
 /* Expenses                                                                    */
@@ -699,94 +546,12 @@ export const recordCommission = mutation({
 /* -------------------------------------------------------------------------- */
 
 /**
- * The agency's subscription.
+ * The subscription lives in `subscriptions.ts`.
  *
- * Only the owner may read it, because it carries the agency's billing
- * details.
+ * It used to live here, as a row with a hard-coded plan name on it. It is now
+ * a lifecycle of its own — configurable plans, trials, grace periods,
+ * invoices and payment verification — and it has outgrown this module.
+ *
+ * The web app reads it through `subscriptions:getSubscription`, and the
+ * platform's own screens read it through `subscriptions:listAll`.
  */
-export const getSubscription = query({
-  args: {
-    agencyId: v.id('agencies'),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'subscription:manage');
-
-    const subscription = await ctx.db
-      .query('subscriptions')
-      .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId))
-      .first();
-
-    return subscription ?? null;
-  },
-});
-
-/**
- * Change the agency's subscription.
- */
-export const updateSubscription = mutation({
-  args: {
-    agencyId: v.id('agencies'),
-    input: v.any(),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'subscription:manage');
-
-    const input = args.input as Record<string, unknown>;
-
-    const existing = await ctx.db
-      .query('subscriptions')
-      .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId))
-      .first();
-
-    const timestamp = now();
-
-    const patch: Record<string, unknown> = { updatedAt: timestamp };
-    for (const field of [
-      'plan',
-      'status',
-      'billingCycle',
-      'amount',
-      'listingLimit',
-      'teamLimit',
-      'currentPeriodStart',
-      'currentPeriodEnd',
-    ]) {
-      if (input[field] !== undefined) patch[field] = input[field];
-    }
-
-    if (existing) {
-      await ctx.db.patch(existing._id, patch);
-    } else {
-      await ctx.db.insert('subscriptions', {
-        agencyId: args.agencyId,
-        plan: (input.plan ?? 'starter') as never,
-        status: (input.status ?? 'trialing') as never,
-        billingCycle: (input.billingCycle ?? 'monthly') as never,
-        amount: (input.amount ?? 0) as number,
-        currency: (input.currency ?? 'UGX') as never,
-        listingLimit: input.listingLimit as number | undefined,
-        teamLimit: input.teamLimit as number | undefined,
-        currentPeriodStart: (input.currentPeriodStart ?? timestamp) as number,
-        currentPeriodEnd: (input.currentPeriodEnd ?? timestamp + 30 * 24 * 60 * 60 * 1000) as number,
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      });
-    }
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: args.agencyId,
-      action: 'subscription.update',
-      entityType: 'subscription',
-      entityId: args.agencyId,
-      metadata: { plan: input.plan, status: input.status },
-      severity: 'notice',
-    });
-
-    return { updated: true };
-  },
-});

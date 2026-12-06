@@ -14,6 +14,8 @@ import type {
 } from '@webinfo-net/shared';
 
 import { now } from './lib/auth';
+import { installDefaultPlans } from './lib/planDefaults';
+import { provisionTrialSubscription } from './lib/subscriptions';
 import { mutation, type Id, type MutationCtx } from './lib/types';
 
 /**
@@ -127,6 +129,8 @@ interface SeedSummary {
   agents: number;
   properties: number;
   media: number;
+  /** How many platform commission rules were written. */
+  commissionRules: number;
 }
 
 /**
@@ -172,6 +176,81 @@ async function clearSeededTables(ctx: MutationCtx): Promise<void> {
 
   const agencies = await ctx.db.query('agencies').collect();
   for (const document of agencies) await ctx.db.delete(document._id);
+}
+
+/**
+ * The platform's default commission rules.
+ *
+ * These are what an agency works to when it has no rule of its own: five per
+ * cent of a purchase, and one month's rent on a tenancy. They are written
+ * without an agency, so they belong to the platform rather than to any one
+ * agency, and an agency's own rule always overrides them.
+ */
+const PLATFORM_COMMISSION_RULES = [
+  {
+    name: 'Standard purchase',
+    transactionKind: 'purchase' as const,
+    basis: 'percentage-of-deal' as const,
+    rate: 5,
+    payoutDays: 30,
+    priority: 0,
+  },
+  {
+    name: 'Standard tenancy',
+    transactionKind: 'rental' as const,
+    basis: 'percentage-of-rent' as const,
+    rate: 100,
+    payoutDays: 30,
+    priority: 0,
+  },
+];
+
+/**
+ * Write the platform's default commission rules.
+ *
+ * A platform rule is attributed to a platform administrator, because that is
+ * who decides the platform's terms. When the deployment has no administrator
+ * yet the rules are skipped and the seed says so — inventing an author for a
+ * platform-wide rule would put the wrong name on the record.
+ */
+async function seedPlatformCommissionRules(ctx: MutationCtx): Promise<number> {
+  const existing = await ctx.db
+    .query('commissionRules')
+    .withIndex('by_scope', (q) => q.eq('scope', 'platform'))
+    .collect();
+
+  if (existing.length > 0) return 0;
+
+  const admins = await ctx.db.query('users').collect();
+
+  const admin = admins.find(
+    (user) => user.role === 'platform-super-admin' || user.role === 'platform-admin',
+  );
+
+  if (!admin) return 0;
+
+  let written = 0;
+
+  for (const rule of PLATFORM_COMMISSION_RULES) {
+    await ctx.db.insert('commissionRules', {
+      scope: 'platform',
+      name: rule.name,
+      transactionKind: rule.transactionKind,
+      basis: rule.basis,
+      rate: rule.rate,
+      payoutDays: rule.payoutDays,
+      priority: rule.priority,
+      isActive: true,
+      effectiveFrom: now(),
+      createdByUserId: admin._id,
+      createdAt: now(),
+      updatedAt: now(),
+    });
+
+    written += 1;
+  }
+
+  return written;
 }
 
 /**
@@ -243,6 +322,16 @@ export const seedDemoData = mutation({
         updatedAt: agency.updatedAt,
       });
       agencyIds.set(agency.key, id);
+    }
+
+    // --- Plans and subscriptions --------------------------------------------
+    // The catalogue comes first, because an agency needs a plan to be on. The
+    // seeded agencies are put on the platform's default plan, on its trial,
+    // exactly as a newly registered agency would be.
+    await installDefaultPlans(ctx);
+
+    for (const agencyId of agencyIds.values()) {
+      await provisionTrialSubscription(ctx, agencyId);
     }
 
     // --- Agents -------------------------------------------------------------
@@ -410,6 +499,7 @@ export const seedDemoData = mutation({
       agents: payload.agents.length,
       properties: payload.properties.length,
       media: mediaCount,
+      commissionRules: await seedPlatformCommissionRules(ctx),
     };
   },
 });
