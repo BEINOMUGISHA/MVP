@@ -63,15 +63,47 @@ export const createMaintenanceRequestSchema = z.object({
   description: z.string().trim().min(10, 'Add a short description of the problem').max(2000),
   category: z.enum(['plumbing', 'electrical', 'structural', 'appliance', 'pest-control', 'other']),
   priority: z.enum(['low', 'medium', 'high', 'urgent']).default('medium'),
+  /** Photographs of the fault. */
+  photoUrls: z.array(z.string().trim().url('Enter a valid image address')).max(10).default([]),
 });
 
 export type CreateMaintenanceRequestInput = z.infer<typeof createMaintenanceRequestSchema>;
 
-/** Update the status of a maintenance request. */
+/**
+ * Update a maintenance request.
+ *
+ * The estimate and the actual cost are separate: the difference between them
+ * is what tells an agency whether its estimates are honest.
+ */
 export const updateMaintenanceRequestSchema = z.object({
   requestId: idSchema,
-  status: z.enum(['open', 'in-progress', 'resolved', 'cancelled']),
+  status: z.enum(['open', 'in-progress', 'resolved', 'cancelled']).optional(),
+  priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
   estimatedCost: ugxAmountSchema.optional(),
+  actualCost: ugxAmountSchema.optional(),
+  assignedToUserId: idSchema.optional(),
+  scheduledFor: timestampSchema.optional(),
+  photoUrls: z.array(z.string().trim().url('Enter a valid image address')).max(10).optional(),
 });
 
 export type UpdateMaintenanceRequestInput = z.infer<typeof updateMaintenanceRequestSchema>;
+
+/**
+ * Sign a maintenance job off.
+ *
+ * The work is only finished when somebody says so, and what it cost is
+ * recorded against the property so that the landlord's statement is right.
+ */
+export const completeMaintenanceSchema = z
+  .object({
+    requestId: idSchema,
+    actualCost: ugxAmountSchema.optional(),
+    resolutionNotes: z.string().trim().min(3, 'Say what was done').max(2000),
+    photoUrls: z.array(z.string().trim().url('Enter a valid image address')).max(10).default([]),
+  })
+  .refine((value) => value.actualCost === undefined || value.actualCost >= 0, {
+    message: 'The cost cannot be negative',
+    path: ['actualCost'],
+  });
+
+export type CompleteMaintenanceInput = z.infer<typeof completeMaintenanceSchema>;

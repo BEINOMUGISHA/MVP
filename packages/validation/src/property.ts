@@ -196,6 +196,23 @@ export const searchPropertiesSchema = z.object({
   maxPrice: ugxAmountSchema.optional(),
   minRent: ugxAmountSchema.optional(),
   maxRent: ugxAmountSchema.optional(),
+  /**
+   * A budget the customer expressed in their own words.
+   *
+   * The natural-language assistant produces this. It is kept apart from the
+   * price bounds because a budget carries the period it was quoted in.
+   */
+  budget: z
+    .object({
+      amount: ugxAmountSchema,
+      currency: z.enum(CURRENCIES).default('UGX'),
+      period: z.enum(PAYMENT_PERIODS).optional(),
+      bound: z.enum(['max', 'min', 'exact']),
+      floor: ugxAmountSchema.optional(),
+    })
+    .optional(),
+  /** The payment period the customer asked for, e.g. a monthly lease. */
+  paymentPeriod: z.enum(PAYMENT_PERIODS).optional(),
   bedrooms: z.number().int().min(0).max(20).optional(),
   bathrooms: z.number().int().min(0).max(20).optional(),
   amenities: z.array(amenitySchema).optional(),
