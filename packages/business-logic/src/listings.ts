@@ -6,9 +6,11 @@
  */
 import {
   FURNISHING_RANK,
+  PAYMENT_PERIOD_MONTHS,
   type Amenity,
   type MapBounds,
   type Property,
+  type PropertyBudget,
   type PropertyComparisonRow,
   type PropertyFilters,
   type PropertySort,
@@ -16,6 +18,8 @@ import {
 
 import type { AccessContext } from './permissions.js';
 import { can, isPlatformStaff } from './permissions.js';
+
+import { monthlyEquivalent } from './pricing.js';
 
 /** The number a search should compare against for a given property. */
 export function comparisonPrice(property: Property): number {
@@ -28,6 +32,76 @@ export function comparisonPrice(property: Property): number {
 /** Whether the price belongs to the sale side or the rent side of a filter. */
 function isRentSide(property: Property): boolean {
   return property.transactionType === 'rent' || property.transactionType === 'lease';
+}
+
+/**
+ * Does a listing fall inside a budget the customer expressed in their own words?
+ *
+ * A budget carries the period it was quoted in, and a listing carries the
+ * period it is collected in. Both sides are brought down to a month before
+ * they are compared, so "UGX 800,000 a month" and a listing that asks
+ * "UGX 9,600,000 a year" are recognised as the same money.
+ *
+ * A budget with no period is read as a monthly figure on the rent side,
+ * because that is how rents are quoted in this market, and as the asking
+ * price on the sale side. A listing quoted annually is still compared on its
+ * monthly equivalent, so a customer who says "below 800,000" is not shown
+ * down the rent of a yearly lease they can plainly afford.
+ *
+ * The floor of a range, such as "between 100 million and 200 million", is
+ * honoured on both sides.
+ */
+export function matchesBudget(property: Property, budget: PropertyBudget): boolean {
+  if (budget.currency !== 'UGX') return true;
+
+  const ceiling = budget.amount;
+  const floor = budget.floor;
+
+  if (property.transactionType === 'sale') {
+    const price = property.price ?? 0;
+    return withinBound(price, ceiling, budget.bound, floor);
+  }
+
+  const rent = property.rentAmount ?? 0;
+  if (rent <= 0) return false;
+
+  // The customer's figure, brought down to a month.
+  const customerMonthly = budget.period
+    ? monthlyEquivalent(budget.amount, PAYMENT_PERIOD_MONTHS[budget.period])
+    : budget.amount;
+
+  // The listing's figure, brought down to a month.
+  const listingMonthly = monthlyEquivalent(
+    rent,
+    PAYMENT_PERIOD_MONTHS[property.paymentPeriod ?? 'monthly'],
+  );
+
+  const customerFloor =
+    floor === undefined
+      ? undefined
+      : budget.period
+        ? monthlyEquivalent(floor, PAYMENT_PERIOD_MONTHS[budget.period])
+        : floor;
+
+  return withinBound(listingMonthly, customerMonthly, budget.bound, customerFloor);
+}
+
+/**
+ * Compare a figure against a budget bound.
+ *
+ * A range is checked on both sides; a single bound is checked on one.
+ */
+function withinBound(
+  value: number,
+  target: number,
+  bound: PropertyBudget['bound'],
+  floor: number | undefined,
+): boolean {
+  if (bound === 'max' && value > target) return false;
+  if (bound === 'min' && value < target) return false;
+  if (bound === 'exact' && value !== target) return false;
+  if (floor !== undefined && value < floor) return false;
+  return true;
 }
 
 /**
@@ -139,6 +213,18 @@ export function filterProperties<T extends Property>(
     if (rentSide) {
       if (filters.minRent !== undefined && price < filters.minRent) return false;
       if (filters.maxRent !== undefined && price > filters.maxRent) return false;
+    }
+
+    // A budget quoted in the customer's own words, with its period.
+    if (filters.budget && !matchesBudget(property, filters.budget)) return false;
+
+    // A payment period the customer asked for, e.g. a monthly lease.
+    if (
+      filters.paymentPeriod !== undefined &&
+      property.paymentPeriod !== undefined &&
+      property.paymentPeriod !== filters.paymentPeriod
+    ) {
+      return false;
     }
 
     if (search) {

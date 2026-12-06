@@ -97,7 +97,12 @@ export function isBookingTerminal(status: ViewingBookingStatus): boolean {
  * else can take it while the agent agrees it.
  */
 export function occupiesSlot(status: ViewingBookingStatus): boolean {
-  return status === 'requested' || status === 'confirmed' || status === 'in-progress' || status === 'rescheduled';
+  return (
+    status === 'requested' ||
+    status === 'confirmed' ||
+    status === 'in-progress' ||
+    status === 'rescheduled'
+  );
 }
 
 /**
@@ -314,9 +319,13 @@ export function hashSeed(seed: string): number {
  * A point near, but not at, a true location.
  *
  * The offset is drawn from a hash of the seed, so it is stable, and it is
- * pushed roughly `radiusMeters` away. The result is accurate enough to be
+ * pushed up to `radiusMeters` away. The result is accurate enough to be
  * useful — the visitor can tell roughly which part of the district the
  * listing is in — without naming the street.
+ *
+ * The displacement never exceeds `radiusMeters`, because that number is what
+ * the map draws the circle from: a point that moved further than the circle
+ * that is supposed to contain it would give the street away.
  */
 export function approximateCoordinate(
   latitude: number,
@@ -326,12 +335,14 @@ export function approximateCoordinate(
 ): { latitude: number; longitude: number; radiusMeters: number } {
   const hash = hashSeed(seed);
   const angle = ((hash % 3600) / 3600) * Math.PI * 2;
-  const spread = 0.6 + ((Math.floor(hash / 3600) % 1000) / 1000) * 0.8;
+  // The spread runs from 60% of the radius to the radius itself, so the point
+  // is close enough to be useful but never outside the circle that is drawn
+  // around it.
+  const spread = 0.6 + ((Math.floor(hash / 3600) % 1000) / 1000) * 0.4;
   const distance = radiusMeters * spread;
   const deltaLatitude = (distance / METRES_PER_DEGREE_LATITUDE) * Math.sin(angle);
   const cosine = Math.cos((latitude * Math.PI) / 180) || 1;
-  const deltaLongitude =
-    (distance / (METRES_PER_DEGREE_LATITUDE * cosine)) * Math.cos(angle);
+  const deltaLongitude = (distance / (METRES_PER_DEGREE_LATITUDE * cosine)) * Math.cos(angle);
   return {
     latitude: roundCoordinate(latitude + deltaLatitude),
     longitude: roundCoordinate(longitude + deltaLongitude),
