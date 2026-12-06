@@ -2,6 +2,7 @@ export * from './constants/property.js';
 export * from './constants/uganda.js';
 export * from './types/api.js';
 export * from './types/domain.js';
+export * from './types/platform.js';
 export * from './utils/base64.js';
 export * from './utils/currency.js';
 export * from './utils/cursor.js';

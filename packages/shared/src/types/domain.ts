@@ -780,13 +780,7 @@ export interface PassEntitlement {
 
 /** Why a credit moved. */
 export type ViewingCreditReason =
-  | 'issue'
-  | 'reserve'
-  | 'release'
-  | 'consume'
-  | 'refund'
-  | 'expire'
-  | 'adjustment';
+  'issue' | 'reserve' | 'release' | 'consume' | 'refund' | 'expire' | 'adjustment';
 
 /**
  * One movement on the viewing credit ledger.
@@ -849,13 +843,7 @@ export type ViewingCreditState = 'reserved' | 'consumed' | 'released' | 'none';
  * - `rescheduled` — the slot was moved and awaits re-agreement.
  */
 export type ViewingBookingStatus =
-  | 'requested'
-  | 'confirmed'
-  | 'in-progress'
-  | 'completed'
-  | 'cancelled'
-  | 'no-show'
-  | 'rescheduled';
+  'requested' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'no-show' | 'rescheduled';
 
 /** The part of the day a slot falls in. */
 export type ViewingSlotPeriod = 'morning' | 'afternoon' | 'evening';
@@ -1205,14 +1193,7 @@ export interface Offer {
   paymentPeriod?: PaymentPeriod;
   depositAmount?: number;
   conditions?: string;
-  status:
-    | 'draft'
-    | 'submitted'
-    | 'countered'
-    | 'accepted'
-    | 'rejected'
-    | 'withdrawn'
-    | 'expired';
+  status: 'draft' | 'submitted' | 'countered' | 'accepted' | 'rejected' | 'withdrawn' | 'expired';
   expiresAt?: number;
   /** The offer this one counters. */
   parentOfferId?: string;
@@ -1245,23 +1226,395 @@ export interface Commission {
   updatedAt: number;
 }
 
+/* -------------------------------------------------------------------------- */
+/* Subscriptions                                                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The capabilities a plan may unlock.
+ *
+ * These are the *product* capabilities — the things the business model says a
+ * plan buys. They are deliberately separate from the platform's permissions
+ * (`Permission`): a permission says who inside an agency may do something, and
+ * a capability says whether the agency's plan pays for it at all.
+ *
+ * The list is fixed because the product has a fixed shape, but *which* plan
+ * unlocks each one is configuration, not code.
+ */
+export const PLAN_CAPABILITIES = [
+  /** Basic property management — the core of the product. */
+  'property-management',
+  /** Standard listings and their media. */
+  'listings',
+  /** Basic reports. */
+  'reports',
+  /** Advanced reports and exports. */
+  'advanced-reports',
+  /** Viewing management — booking, rescheduling, feedback. */
+  'viewing-management',
+  /** Landlord management — records, statements, ownership. */
+  'landlord-management',
+  /** Per-agency branding on public pages. */
+  'branding',
+  /** More than one branch under the same agency. */
+  'multiple-branches',
+  /** Fine-grained permissions beyond the fixed roles. */
+  'advanced-permissions',
+  /** Advanced analytics. */
+  'advanced-analytics',
+  /** Priority support. */
+  'priority-support',
+  /** Integrations with third-party services. */
+  'advanced-integrations',
+  /** Custom limits negotiated with the platform. */
+  'custom-limits',
+] as const;
+
+export type PlanCapability = (typeof PLAN_CAPABILITIES)[number];
+
+/** A capability, with a human-readable name for the interface. */
+export interface PlanCapabilityDescriptor {
+  capability: PlanCapability;
+  label: string;
+  description: string;
+}
+
+/**
+ * The countable allowances a plan sets.
+ *
+ * A limit of `null` means "no limit", which is different from a limit of `0` —
+ * zero means the capability is not bought at all.
+ */
+export interface PlanLimits {
+  /** Listings the agency may hold in total. */
+  maxProperties: number | null;
+  /** Listings the agency may have published at the same time. */
+  maxActiveListings: number | null;
+  /** People the agency may employ, counting the owner. */
+  maxTeamMembers: number | null;
+  /** Branches the agency may operate. */
+  maxBranches: number | null;
+  /** Landlords the agency may hold records for. */
+  maxLandlords: number | null;
+  /** Viewings the agency may book in a calendar month. */
+  maxViewingsPerMonth: number | null;
+  /** Report exports the agency may run in a calendar month. */
+  maxReportExportsPerMonth: number | null;
+}
+
+/** The identifiers of the countable allowances. */
+export const PLAN_LIMIT_KEYS = [
+  'maxProperties',
+  'maxActiveListings',
+  'maxTeamMembers',
+  'maxBranches',
+  'maxLandlords',
+  'maxViewingsPerMonth',
+  'maxReportExportsPerMonth',
+] as const;
+
+export type PlanLimitKey = (typeof PLAN_LIMIT_KEYS)[number];
+
+/** A plan the platform sells. */
+export interface SubscriptionPlan {
+  _id: string;
+  _creationTime: number;
+  /** The stable identifier used in URLs and API calls, e.g. "professional". */
+  code: string;
+  /** The name shown in the interface, e.g. "Professional". */
+  name: string;
+  /** One line describing who the plan is for. */
+  description: string;
+  /** The bullet points shown on the pricing page. */
+  features: string[];
+  /**
+   * The plan's position in the ladder.
+   *
+   * Upgrading means moving to a higher rank; downgrading means moving to a
+   * lower one. A plan that is not sold is still ranked, so the ladder stays
+   * meaningful.
+   */
+  rank: number;
+  /** Whether the plan may be bought right now. */
+  isActive: boolean;
+  /** Whether the plan appears on the public pricing page. */
+  isPublic: boolean;
+  /** The price of one month on this plan. */
+  monthlyPrice: number;
+  /** The price of one year on this plan. */
+  annualPrice: number;
+  currency: Currency;
+  /** How long a trial on this plan lasts, in days. Zero means no trial. */
+  trialDays: number;
+  /** How long a lapsed subscription stays read-only before it expires. */
+  gracePeriodDays: number;
+  /** The countable allowances this plan sets. */
+  limits: PlanLimits;
+  /** The capabilities this plan unlocks. */
+  capabilities: PlanCapability[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+/**
+ * The state a subscription is in.
+ *
+ * The stored status says what was *done*; the derived status says what is
+ * *true now*. A subscription whose period has run out is still stored as
+ * `active` until the sweep says otherwise, because until then nobody has
+ * confirmed the lapse.
+ */
+export const SUBSCRIPTION_STATUSES = [
+  /** On a trial that has not ended yet. */
+  'trialing',
+  /** Paid up and inside its period. */
+  'active',
+  /** The period ended and payment has not been confirmed. */
+  'past-due',
+  /** Past due, but inside the grace period — read-only, not expired. */
+  'grace',
+  /** The agency asked to stop. It runs until the end of the period. */
+  'cancelled',
+  /** Over. The agency's data is kept, but the plan's allowances are withdrawn. */
+  'expired',
+] as const;
+
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+
+/** How a subscription is billed. */
+export type BillingCycle = 'monthly' | 'annual';
+
+/** A change to the plan that takes effect when the current period ends. */
+export interface ScheduledPlanChange {
+  planId: string;
+  planCode: string;
+  /** Whether the change raises or lowers the rank. */
+  kind: 'upgrade' | 'downgrade';
+  /** When the change takes effect. */
+  effectiveAt: number;
+  /** The amount that will be charged once it takes effect. */
+  amount: number;
+  currency: Currency;
+  billingCycle: BillingCycle;
+}
+
 /** The agency's subscription to the platform. */
 export interface Subscription {
   _id: string;
   _creationTime: number;
   agencyId: string;
-  plan: 'starter' | 'growth' | 'enterprise';
-  status: 'trialing' | 'active' | 'past-due' | 'cancelled' | 'expired';
-  billingCycle: 'monthly' | 'annual';
+  /** The plan the agency is on. */
+  planId: string;
+  /** The plan's code, kept for readability and for reporting. */
+  planCode: string;
+  /** The plan's name, kept so a renamed plan does not rewrite history. */
+  planName: string;
+  status: SubscriptionStatus;
+  billingCycle: BillingCycle;
+  /** The price paid for the current period, in shillings. */
   amount: number;
   currency: Currency;
-  listingLimit?: number;
-  teamLimit?: number;
+  /** The allowances in force, copied from the plan at the time of purchase. */
+  limits: PlanLimits;
+  /** The capabilities in force, copied from the plan at the time of purchase. */
+  capabilities: PlanCapability[];
   currentPeriodStart: number;
   currentPeriodEnd: number;
+  /** When the trial ends. Absent when the plan has no trial. */
+  trialEndsAt?: number;
+  /** When the grace period ends. Absent while the subscription is healthy. */
+  gracePeriodEndsAt?: number;
   providerCustomerId?: string;
   providerSubscriptionId?: string;
+  /** When the agency asked to cancel. */
   cancelledAt?: number;
+  /**
+   * Whether the cancellation waits for the end of the period.
+   *
+   * A cancellation that takes effect immediately ends the period; one that
+   * waits lets the agency use what it has paid for until the period ends.
+   */
+  cancelAtPeriodEnd: boolean;
+  /** A change that takes effect when the current period ends. */
+  scheduledChange?: ScheduledPlanChange;
+  /** How many times the subscription has been renewed. */
+  renewalCount: number;
+  /** When the last confirmed payment landed. */
+  lastPaymentAt?: number;
   createdAt: number;
   updatedAt: number;
+}
+
+/** A bill for one period of a subscription. */
+export interface SubscriptionInvoice {
+  _id: string;
+  _creationTime: number;
+  agencyId: string;
+  subscriptionId: string;
+  /** The agency's own reference, e.g. "SUB-2026-000042". */
+  invoiceNumber: string;
+  planId: string;
+  planCode: string;
+  planName: string;
+  billingCycle: BillingCycle;
+  periodStart: number;
+  periodEnd: number;
+  amount: number;
+  currency: Currency;
+  status: 'draft' | 'issued' | 'paid' | 'void' | 'uncollectible';
+  /** The individual charges that make up the amount. */
+  lineItems: SubscriptionInvoiceLine[];
+  issuedAt?: number;
+  dueAt?: number;
+  paidAt?: number;
+  /** The payment that settled the invoice. */
+  paymentId?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** One charge on a subscription invoice. */
+export interface SubscriptionInvoiceLine {
+  description: string;
+  amount: number;
+  /** The number of units billed, for a plan that is priced per unit. */
+  quantity?: number;
+}
+
+/** A payment made against a subscription invoice. */
+export interface SubscriptionPayment {
+  _id: string;
+  _creationTime: number;
+  agencyId: string;
+  subscriptionId: string;
+  invoiceId?: string;
+  amount: number;
+  currency: Currency;
+  /** The provider that took the money, e.g. "mtn-momo". */
+  provider: string;
+  /** The provider's own reference for the payment. */
+  providerReference: string;
+  /** How the agency paid. */
+  method: 'mobile-money' | 'bank-transfer' | 'card' | 'manual';
+  status: 'pending' | 'verified' | 'failed' | 'refunded';
+  /**
+   * The evidence that the payment was real.
+   *
+   * Kept so that an operator can prove a subscription was paid for without
+   * trusting the row that says it was.
+   */
+  verification?: SubscriptionPaymentVerification;
+  /** The digest of the provider callback, for replay detection. */
+  callbackDigest?: string;
+  paidAt?: number;
+  verifiedAt?: number;
+  failureReason?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** The evidence that a payment was verified. */
+export interface SubscriptionPaymentVerification {
+  /** The provider that confirmed the payment. */
+  provider: string;
+  /** The provider's reference for the confirmed payment. */
+  providerReference: string;
+  /** The digest of the callback that confirmed it. */
+  digest: string;
+  /** Whether the signature on the callback was valid. */
+  signatureValid: boolean;
+  verifiedAt: number;
+}
+
+/** What happened to a subscription. */
+export type SubscriptionEventType =
+  | 'registered'
+  | 'trial-started'
+  | 'trial-ended'
+  | 'renewed'
+  | 'upgraded'
+  | 'downgraded'
+  | 'change-scheduled'
+  | 'change-applied'
+  | 'cancelled'
+  | 'resumed'
+  | 'payment-recorded'
+  | 'payment-verified'
+  | 'payment-failed'
+  | 'entered-grace'
+  | 'expired'
+  | 'invoice-issued';
+
+/** An entry in the subscription's history. */
+export interface SubscriptionEvent {
+  _id: string;
+  _creationTime: number;
+  agencyId: string;
+  subscriptionId: string;
+  type: SubscriptionEventType;
+  fromPlanCode?: string;
+  toPlanCode?: string;
+  fromStatus?: SubscriptionStatus;
+  toStatus?: SubscriptionStatus;
+  amount?: number;
+  currency?: Currency;
+  /** The account that caused the event, when a person did. */
+  actorUserId?: string;
+  /** Any detail worth keeping, free of secrets. */
+  metadata?: Record<string, unknown>;
+  createdAt: number;
+}
+
+/**
+ * How much of the agency's plan is being used.
+ *
+ * The counters are computed on demand rather than kept in step, because a
+ * counter that drifts is worse than no counter at all.
+ */
+export interface SubscriptionUsage {
+  agencyId: string;
+  properties: number;
+  activeListings: number;
+  teamMembers: number;
+  branches: number;
+  landlords: number;
+  viewingsThisMonth: number;
+  reportExportsThisMonth: number;
+  /** What each allowance allows, or null when it is unlimited. */
+  limits: PlanLimits;
+  /** How close each allowance is to being reached, from 0 to 1. */
+  utilisation: Record<PlanLimitKey, number>;
+  /** The allowances that have been passed. */
+  exceeded: PlanLimitKey[];
+}
+
+/**
+ * What the agency may do right now, given its subscription.
+ *
+ * This is the single answer the interface and the backend both read.
+ */
+export interface SubscriptionAccess {
+  /** Whether the agency may write at all. */
+  canWrite: boolean;
+  /** Whether the agency may read. */
+  canRead: boolean;
+  /** The status in force right now, after the dates have been applied. */
+  status: SubscriptionStatus;
+  /** Whether the subscription is in good standing. */
+  isEntitled: boolean;
+  /** Why writing is refused, when it is. */
+  reason?:
+    'no-subscription' | 'trial-ended' | 'payment-due' | 'grace-period' | 'expired' | 'cancelled';
+  /** The capabilities the agency currently has. */
+  capabilities: PlanCapability[];
+  /** The allowances the agency currently has. */
+  limits: PlanLimits;
+  /** When the current period ends. */
+  currentPeriodEnd: number;
+  /** When the grace period ends, when there is one. */
+  gracePeriodEndsAt?: number;
+  /** When the trial ends, when there is one. */
+  trialEndsAt?: number;
+  /** When a scheduled plan change takes effect. */
+  scheduledChangeAt?: number;
 }

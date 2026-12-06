@@ -2,6 +2,8 @@
  * Transport-level contracts shared by the Convex backend and the clients.
  */
 
+import type { Currency, PaymentPeriod } from '../constants/property.js';
+
 /** Envelope returned by every backend call. */
 export interface ApiResult<T> {
   data: T | null;
@@ -55,6 +57,17 @@ export interface PropertyFilters {
   /** Rent range, applied to the rent side of a listing. */
   minRent?: number;
   maxRent?: number;
+  /**
+   * A budget expressed the way a customer expressed it.
+   *
+   * This is what the natural-language assistant produces. It is kept apart
+   * from `minPrice` and `maxPrice` because a budget carries the period it was
+   * quoted in: "UGX 800,000 per month" and "UGX 9,600,000 per year" are the
+   * same budget, and only the period tells you that.
+   */
+  budget?: PropertyBudget;
+  /** The payment period the customer asked for, e.g. a monthly lease. */
+  paymentPeriod?: PaymentPeriod;
   bedrooms?: number;
   bathrooms?: number;
   amenities?: string[];
@@ -72,6 +85,38 @@ export interface PropertyFilters {
   search?: string;
   /** Restrict results to a map viewport. */
   bounds?: MapBounds;
+}
+
+/**
+ * A budget the customer named in their own words.
+ *
+ * The amount is stored exactly as the customer said it, together with the
+ * currency and — when they gave one — the period the figure was quoted in.
+ * Nothing here is converted up front, because a conversion depends on which
+ * side of the market the number applies to: a monthly rent and a sale price
+ * are not the same thing.
+ */
+export interface PropertyBudget {
+  /** The figure the customer gave. */
+  amount: number;
+  /** The currency the customer used. */
+  currency: Currency;
+  /**
+   * The period the figure was quoted in.
+   *
+   * Left out when the customer did not say. A missing period is not the same
+   * as a monthly period, and the search treats it as "the amount as listed".
+   */
+  period?: PaymentPeriod;
+  /** Whether the customer named a ceiling, a floor, or an exact figure. */
+  bound: 'max' | 'min' | 'exact';
+  /**
+   * The lower end of a range, when the customer gave one.
+   *
+   * "Between 100 million and 200 million" is held here as an amount of
+   * 200,000,000 with a bound of "max" and this set to 100,000,000.
+   */
+  floor?: number;
 }
 
 export type TransactionTypeFilter = 'sale' | 'rent' | 'sale-or-rent' | 'lease';
