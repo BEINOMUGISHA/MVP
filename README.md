@@ -186,14 +186,16 @@ More detail: [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ## Documentation
 
-| Document                                         | Covers                                                      |
-| ------------------------------------------------ | ----------------------------------------------------------- |
-| [ARCHITECTURE.md](./ARCHITECTURE.md)             | Layers, boundaries, data flow, key decisions                |
-| [DATABASE.md](./DATABASE.md)                     | Every Convex table, indexes and relationships               |
-| [SECURITY.md](./SECURITY.md)                     | Auth model, tenancy, threat model, secure development rules |
-| [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md)     | Roadmap, milestones, working agreements                     |
-| [docs/design-system.md](./docs/design-system.md) | Brand, design tokens, component specifications              |
-| [`docs/`](./docs)                                | Extended notes per area                                     |
+| Document                                                                   | Covers                                                      |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [ARCHITECTURE.md](./ARCHITECTURE.md)                                       | Layers, boundaries, data flow, key decisions                |
+| [DATABASE.md](./DATABASE.md)                                               | Every Convex table, indexes and relationships               |
+| [SECURITY.md](./SECURITY.md)                                               | Auth model, tenancy, threat model, secure development rules |
+| [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md)                               | Roadmap, milestones, working agreements                     |
+| [docs/design-system.md](./docs/design-system.md)                           | Brand, design tokens, component specifications              |
+| [docs/security/audit-report.md](./docs/security/audit-report.md)           | The security audit: control areas, fixes, what is open      |
+| [docs/operations/backup-recovery.md](./docs/operations/backup-recovery.md) | Taking a backup, proving it, restoring it                   |
+| [`docs/`](./docs)                                                          | Extended notes per area                                     |
 
 ---
 
@@ -243,6 +245,14 @@ committed here: the deployment name lives in the git-ignored `.env.local` that
 The database is seeded with the demo marketplace — 6 agencies, 10 agents and 24
 published listings — through `pnpm seed:convex`. Re-run it with `--replace` to
 write the fixtures again from scratch.
+
+The property management half of the platform is built: tenants, leases, rent
+schedules, invoices, payments, arrears, deposits, reminders, maintenance,
+landlord ownership records and the statements that go to landlords. The rent
+rules live in
+[`packages/business-logic/src/rental.ts`](./packages/business-logic/src/rental.ts)
+and are covered by their own tests; see
+[ARCHITECTURE.md](./ARCHITECTURE.md#14-the-rental-management-module).
 
 Application features beyond the foundation (authentication screens, live
 listings, payments) are the next stage. See

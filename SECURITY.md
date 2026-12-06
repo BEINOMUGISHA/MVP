@@ -8,6 +8,14 @@ The full architecture — with the reasoning behind each control — is in
 [`docs/security/architecture.md`](./docs/security/architecture.md). This
 document is the working reference.
 
+The most recent audit — the eleven control areas, what was fixed and what
+is still open — is in
+[`docs/security/audit-report.md`](./docs/security/audit-report.md). It is
+not a document that goes stale: the rules it describes run against the live
+data and are shown at `/admin/security`, and the backup and recovery
+procedure it relies on is in
+[`docs/operations/backup-recovery.md`](./docs/operations/backup-recovery.md).
+
 Nothing in this repository contains credentials, keys or tokens.
 
 ---
@@ -152,6 +160,84 @@ remove themselves.
 
 The full matrix lives in `packages/business-logic/src/permissions.ts`.
 
+### A fourth axis: what the agency's plan buys
+
+Authority is not the only thing that decides whether a request is allowed.
+An agency's **subscription** decides what the agency may do at all.
+
+| Axis                  | Where it lives            | What it governs                               |
+| --------------------- | ------------------------- | --------------------------------------------- |
+| **Platform role**     | `users.role`              | Standing as platform staff                    |
+| **Agency membership** | `agencyMemberships`       | What the person may do **inside one agency**  |
+| **Scope**             | `agencyMemberships.scope` | Which resources inside that agency they reach |
+| **Subscription**      | `subscriptions`           | What the **agency** may do at all             |
+
+These are independent. A person with every permission in the agency cannot
+publish a listing for an agency whose plan has expired, because the plan
+answers a different question: not _who_ is asking but _whether the agency is
+paying for this_.
+
+The checks live in `convex/lib/subscriptions.ts` and are called by the
+mutations themselves:
+
+- `requireWriteAccess` — the agency may write at all.
+- `assertWithinLimit` — one more of something fits inside the allowance.
+- `requireCapability` — the agency's plan includes this feature.
+
+### A lapsed subscription withdraws service, never data
+
+This is the rule that matters most for a customer's trust, and it is enforced
+by what the code does **not** do: **no code path in the platform deletes an
+agency's data because a payment failed.**
+
+When a subscription lapses, the agency's listings, leases, tenants, landlords,
+customers and team records stay exactly where they are, and stay readable. The
+enforcement is a _write_ gate, not a _read_ gate. The agency's own subscription
+screen leads with a renewal rather than an apology, and says plainly that its
+data is safe.
+
+The behaviour is proved by
+[`convex/test/subscriptionEnforcement.test.ts`](./convex/test/subscriptionEnforcement.test.ts):
+an expired agency cannot add a listing, hire, record a landlord or change its
+branding — and every record it had is still there.
+
+### Who may change the billing
+
+Only the agency owner holds `subscription:manage`, so the billing of one
+agency can never be changed by another agency's staff. Platform staff
+configure the _catalogue_ — the plans, their prices and their allowances —
+but not an individual agency's plan. The support administrator holds neither
+`subscription:manage` nor `platform:configure` and can look into billing
+without being able to change it.
+
+### Who may read the billing
+
+The owner holds `subscription:manage`, so the full subscription — the plan, the
+price, the invoices and the payments — is theirs alone. No other member can
+see what the agency is paying.
+
+Every member _can_ see whether the agency may still write.
+`subscriptions:getAccess` answers that one question, and it is gated on a **live
+agency membership** rather than on a permission. That is deliberate: the people
+who need the answer are the ones whose work is being refused, and the plainest
+agent holds neither `report:read` nor `subscription:manage`. The answer
+carries the agency's capabilities and allowances — never its price, its
+invoices or its payments — and both of those are already named in the refusal
+messages the member would have seen anyway.
+
+### Payments are only settled by evidence
+
+A payment an agency records is a claim, not a fact: it starts life as
+`pending`. It settles an invoice only when the provider's own confirmation
+arrives, carrying the provider's reference and the digest of the callback.
+The evidence is kept on the payment, so an operator can prove a subscription
+was paid for without trusting the row that says it was.
+
+The **digest** is what makes a repeated callback safe: the same callback
+arriving again settles nothing new, and a digest already used against a
+different payment is refused outright. A confirmation whose signature did not
+check out is recorded as failed and settles nothing.
+
 ---
 
 ## 4. Input validation
@@ -200,6 +286,7 @@ risks — unbounded queries and unbounded input — are handled by:
 | ----------------- | -------- | ------------------------------------------------------------------------- |
 | `AUTH_PEPPER`     | **yes**  | The server-side secret mixed into every password digest                   |
 | `AUTH_EXPOSE_OTP` | no       | Makes one-time codes readable from the response. **Local and test only.** |
+| `AI_API_KEY`      | no       | The language model's credential. Read inside the backend action only.     |
 
 ```bash
 npx convex env set AUTH_PEPPER "$(openssl rand -base64 32)"
@@ -212,6 +299,25 @@ Rules:
    and `.env.*.example`.
 3. `convex/_generated/` is git-ignored; it contains deployment metadata.
 4. Never log an environment variable, a token or a full request body.
+
+### The language model's credential
+
+`AI_API_KEY` is read inside the backend action that makes the model call, and
+it is never:
+
+- written to the database;
+- returned to a client;
+- accepted as a request argument.
+
+A caller can ask the assistant for an answer. It cannot ask for a call
+somewhere else with the deployment's credentials, which is what makes it safe
+to expose the customer assistant to the public, where no account is needed to
+search for a property.
+
+The spending limits live in the database rather than in the environment, so
+that they can be changed without a redeployment. A limit is checked **before**
+a call is made, not reconciled afterwards — by the time the money has been
+spent there is nothing to refuse.
 
 ### Checking a commit
 
@@ -227,17 +333,17 @@ Run this before every push. It is a backstop, not a substitute for care.
 
 ### Sensitive fields
 
-| Data                           | Where                                 | Handling                                               |
-| ------------------------------ | ------------------------------------- | ------------------------------------------------------ |
-| Landlord bank details          | `landlords.bankAccountNumber`         | Returned to the owning agency only; redacted elsewhere |
-| Landlord tax / identity number | `landlords.tinNumber`                 | Returned to the owning agency only; redacted elsewhere |
-| Customer identity number       | `customers.nationalIdNumber`          | The owning agency, and the customer themselves         |
-| Tenant identity number         | `tenants.nationalIdNumber`            | The managing agency, and the tenant                    |
-| Agreement documents            | `agreements.documentUrl`              | The owning agency only                                 |
-| Password digests               | `users.passwordHash`                  | Never returned, never logged                           |
-| One-time codes and tokens      | `authOtpCodes`, `passwordResetTokens` | Only digests stored                                    |
-| Commission and ledger amounts  | `commissions`, `viewingCreditLedger`  | The owning agency only                                 |
-| **Listing address and map**    | `properties.address`, `latitude`, `longitude` | The agency, and a customer with a confirmed viewing |
+| Data                           | Where                                         | Handling                                               |
+| ------------------------------ | --------------------------------------------- | ------------------------------------------------------ |
+| Landlord bank details          | `landlords.bankAccountNumber`                 | Returned to the owning agency only; redacted elsewhere |
+| Landlord tax / identity number | `landlords.tinNumber`                         | Returned to the owning agency only; redacted elsewhere |
+| Customer identity number       | `customers.nationalIdNumber`                  | The owning agency, and the customer themselves         |
+| Tenant identity number         | `tenants.nationalIdNumber`                    | The managing agency, and the tenant                    |
+| Agreement documents            | `agreements.documentUrl`                      | The owning agency only                                 |
+| Password digests               | `users.passwordHash`                          | Never returned, never logged                           |
+| One-time codes and tokens      | `authOtpCodes`, `passwordResetTokens`         | Only digests stored                                    |
+| Commission and ledger amounts  | `commissions`, `viewingCreditLedger`          | The owning agency only                                 |
+| **Listing address and map**    | `properties.address`, `latitude`, `longitude` | The agency, and a customer with a confirmed viewing    |
 
 Redaction **removes** the sensitive fields rather than blanking them, so a
 caller cannot tell "no bank details on file" from "you may not see them".
@@ -268,7 +374,7 @@ Three things make this hold in practice:
   anybody who opens the page has it — so it may draw the map and put pins on
   it, but the route to a viewing is worked out on the server, with the
   secret key, only after the gate has passed.
-- **The reason travels with the answer.** The response says *why* the viewer
+- **The reason travels with the answer.** The response says _why_ the viewer
   is seeing an approximation, so the application can explain itself rather
   than showing a pin in the wrong place.
 
@@ -405,19 +511,20 @@ notably `typescript-eslint` (TypeScript `>=4.8.4 <6.1.0`), `eslint-config-next`
 
 These are honest, tracked items — not oversights:
 
-| Gap                                            | Impact                                                                                          | Planned fix                                                                                                     |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `nationalIdNumber` stored in plain text        | Sensitive data at rest                                                                          | Move to an encrypted `tenantVerifications` table                                                                |
-| No MFA                                         | A stolen password is enough to sign in                                                          | Add a TOTP second factor against the `login-2fa` purpose                                                        |
-| Rate limiting is per-application               | A distributed attack is throttled by the application, not at the edge                           | Convex rate limits on the public queries                                                                        |
-| Session tokens travel in the request body      | They must not be logged by a proxy                                                              | Move to `Authorization` headers                                                                                 |
-| No file-upload magic-byte validation           | A mislabelled file could be stored                                                              | Validate MIME type, size and magic bytes at the storage layer                                                   |
-| Security headers not set                       | Missing defence in depth                                                                        | First deployment milestone                                                                                      |
-| No CORS policy review                          | Over-broad origins would be accepted                                                            | Restrict to the deployed web origin                                                                             |
-| No dependency scanning in CI                   | Vulnerabilities found late                                                                      | Add `pnpm audit --audit-level high` to CI                                                                       |
-| Live provider paths never exercised            | The HTTP calls to MTN, Airtel and the card gateway have never run, because no credentials exist | Test end to end against each provider's own sandbox with real credentials, then set `PAYMENT_GATEWAY_MODE=live` |
-| The card gateway is a seam, not an integration | No card provider is wired up                                                                    | Implement the `POST {base}/sessions` call for the chosen gateway                                                |
-| Sandbox callbacks share one default secret     | Anyone who knows the default could forge a sandbox callback                                     | `PAYMENT_SANDBOX_SECRET` on every deployment that is not a developer's own machine                              |
+| Gap                                            | Impact                                                                                          | Planned fix                                                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `nationalIdNumber` stored in plain text        | Sensitive data at rest                                                                          | Move to an encrypted `tenantVerifications` table                                                                 |
+| No MFA                                         | A stolen password is enough to sign in                                                          | Add a TOTP second factor against the `login-2fa` purpose                                                         |
+| Rate limiting is per-application               | A distributed attack is throttled by the application, not at the edge                           | Convex rate limits on the public queries                                                                         |
+| Session tokens travel in the request body      | They must not be logged by a proxy                                                              | Move to `Authorization` headers                                                                                  |
+| No file-upload magic-byte validation           | A mislabelled file could be stored                                                              | Validate MIME type, size and magic bytes at the storage layer                                                    |
+| Security headers not set                       | Missing defence in depth                                                                        | First deployment milestone                                                                                       |
+| No CORS policy review                          | Over-broad origins would be accepted                                                            | Restrict to the deployed web origin                                                                              |
+| No dependency scanning in CI                   | Vulnerabilities found late                                                                      | Add `pnpm audit --audit-level high` to CI                                                                        |
+| Live provider paths never exercised            | The HTTP calls to MTN, Airtel and the card gateway have never run, because no credentials exist | Test end to end against each provider's own sandbox with real credentials, then set `PAYMENT_GATEWAY_MODE=live`  |
+| The card gateway is a seam, not an integration | No card provider is wired up                                                                    | Implement the `POST {base}/sessions` call for the chosen gateway                                                 |
+| Sandbox callbacks share one default secret     | Anyone who knows the default could forge a sandbox callback                                     | `PAYMENT_SANDBOX_SECRET` on every deployment that is not a developer's own machine                               |
+| The public assistant is not throttled          | An anonymous caller can open many conversations and have the platform answer each one           | Convex rate limits on the public queries; the assistant's answer costs nothing to compose, but the writes add up |
 
 ---
 

@@ -101,27 +101,55 @@ An agent publishes a listing on mobile and a customer finds it on the web.
 
 _Goal: an agency can run its rented portfolio._
 
-### Backend
+### Backend — **done**
 
-- `tenants` CRUD with KYC fields.
-- `leases.create`, `leases.renew`, `leases.terminate`.
-- `payments.record` with duplicate-payment protection.
-- Arrears calculation using `generateBillingPeriods` and `calculateArrears`.
-- `maintenanceRequests` with a status workflow.
-- A daily scheduled job that flags leases expiring within 60 days.
+- `tenants` CRUD with KYC fields, and a tenant's own view of their tenancy.
+  **Done** — `convex/tenants.ts`.
+- `leases.create`, `leases.renew`, `leases.terminate`, plus the rent schedule
+  that says when rent falls due and what the late fee is.
+  **Done** — `convex/leases.ts`.
+- Rent invoices and payments kept **apart**: an invoice says what was owed, a
+  payment is the transaction that records money changing hands, and a balance
+  is the difference between the two. **Done** — `convex/rent.ts`.
+- Arrears calculation, late fees, grace periods, deposits, reminders and the
+  lease expiry sweep. **Done** — the rules live in
+  `packages/business-logic/src/rental.ts`, which is pure and tested on its own.
+- `maintenanceRequests` with a status workflow: report, assign, prioritise,
+  cost, photograph, complete and notify. **Done** — `convex/maintenance.ts`.
+- Landlord registration, property ownership records and the landlord's own
+  portfolio. **Done** — `convex/portfolio.ts`.
+- Income statements, expense reports and landlord statements, with billing and
+  collection reported side by side. **Done** — `convex/financials.ts`.
+- A scheduled job that flags leases expiring within 60 days. **Not done** —
+  `leases:expireLeases` and `leases:listExpiringLeases` exist and work, but
+  nothing calls them on a schedule yet.
 
-### Web
+### Web — **done**
 
 - Portfolio dashboard: occupancy rate, rent collected, arrears.
-- Lease list with filters by status.
-- Payment recording form and a receipt.
-- Maintenance request board.
+  **Done** — `/dashboard/financials`.
+- Lease list with filters by status. **Done** — `/dashboard/leases`.
+- Tenant records with their KYC and tenancy status. **Done** —
+  `/dashboard/tenants`.
+- Rent screen: arrears, invoices and scheduled reminders side by side.
+  **Done** — `/dashboard/rent`.
+- Maintenance request board. **Done** — `/dashboard/maintenance`.
+- Payment recording form and a receipt. **Not done** — the backend records
+  payments; the form that does it is still to be built.
 
 ### Mobile
 
-- Tenant view: lease details, balance, payment history.
-- Raise a maintenance request with photos.
-- Pay rent through a mobile-money gateway.
+- Tenant view: lease details, balance, payment history. **Done** —
+  `/tenancy` on the phone, showing the balance, the bills, the payments, the
+  faults the tenant has reported and the agency's notifications.
+- Lease renewal from the phone: the tenant accepts or declines an offer.
+  **Done** — the renewal card on the tenancy screen.
+- Raise a maintenance request with photos. **Not done** — the tenant can see
+  their requests, but there is no form to raise one yet.
+- Pay rent through a mobile-money gateway. **Not done** — the gateway exists
+  for viewing passes; rent collection through one does not.
+- Mobile app sign-in. **Not done** — the app still has no sign-in screen, so
+  the tenancy screen falls back to development fixtures.
 
 ### Done when
 
@@ -175,6 +203,113 @@ _Goal: a customer without an account can browse and enquire._
 ### Done when
 
 A listing is shareable on WhatsApp and renders correctly when opened.
+
+---
+
+## Milestone 5.5 — Transactions and commissions
+
+_Goal: a deal can be run from the first offer to the last payment, and what
+it earns can be accounted for._
+
+### Backend — **done**
+
+- Rental and purchase offers, counter-offers, and a negotiation history that
+  is written down rather than inferred.
+- Offer acceptance opens a transaction; the deal waits for the agreement, the
+  signatures and the money before it can be completed.
+- Agreement generation with versioned document management and a signature
+  workflow across the parties.
+- Final payment tracking, and a completion that requires an executed
+  agreement and a paid final payment.
+- A commission engine with configurable rules, five kinds of beneficiary
+  (platform, agency, lead agent, co-agent, referral partner), approvals,
+  settlement statements and payment status.
+- Every calculation keeps the rule and the inputs as they were, so any figure
+  can be reproduced and explained.
+- A commission is settled only by an authorised settlement record.
+
+### Web — **done**
+
+- `/dashboard/transactions` — the deal pipeline, and each deal in full.
+- `/dashboard/commissions` — the ledger, the approvals and the settlements,
+  plus a statement for each beneficiary.
+- `/dashboard/commissions/rules` — the administrator's rule editor.
+
+### Done when
+
+A deal is completed, the commission it earned is on the ledger, and the
+settlement that pays it says who authorised it.
+
+---
+
+## Milestone 5.8 — Subscriptions and billing
+
+_Goal: independent property agencies can subscribe to the platform, and the
+platform can enforce what each subscription buys._
+
+### Backend — **done**
+
+- **Configurable plans.** A plan is a row, not a branch in the code: its
+  price, its allowances and the capabilities it unlocks are all
+  administrator-configured. The three plans the platform ships with —
+  Starter, Professional and Enterprise — are rows in the `plans` table, and
+  an administrator may add a plan the platform has never heard of. **Done** —
+  `convex/plans.ts`, `convex/lib/planDefaults.ts`.
+- **A subscription is a state machine.** Trial, active, grace, past-due,
+  cancelled, expired. The status in force is _derived_ from the dates on
+  every read, so a subscription cannot quietly keep working after its period
+  ended even before a sweep has run. **Done** —
+  `packages/business-logic/src/subscriptions.ts`.
+- **Registration, renewal, trials, upgrades, downgrades and cancellation.**
+  An upgrade applies at once and is charged the prorated difference; a
+  downgrade waits for the end of the period already paid for, and is refused
+  while the agency is over the smaller plan's allowance. **Done** —
+  `convex/subscriptions.ts`.
+- **Payment verification.** A payment is recorded as pending and settles an
+  invoice only when the provider's own confirmation arrives; the evidence is
+  kept, and the callback digest makes a repeated callback safe. **Done** —
+  `convex/subscriptions.ts`.
+- **Grace periods and expiry.** A lapsed agency keeps reading and loses
+  writing, for as long as its grace period lasts and no longer. **Done**.
+- **Usage tracking and invoice generation.** The allowances are measured from
+  the agency's own records at the moment they are asked for, and the invoices
+  and the payments that settle them are kept apart. **Done**.
+- **Subscription enforcement on the backend.** The checks live in the
+  mutations, not in the interface: a listing, a team member, a landlord, a
+  branch, a viewing arrangement and a set of branding are all refused when
+  the plan does not pay for them. **Done** —
+  `convex/lib/subscriptions.ts`.
+- **Expiry never deletes agency data.** There is no code path in the platform
+  that removes a record because a payment failed. **Done** — and proved by
+  `convex/test/subscriptionEnforcement.test.ts`.
+
+### Web — **done**
+
+- `/pricing` — the public plan comparison, read from the platform's own
+  catalogue so that what is advertised is what an agency is sold.
+- `/dashboard/subscription` — the agency's own billing: the plan, the dates,
+  what the plan allows, how much of it is being used, the invoices, the
+  payments and the history, plus upgrade, downgrade, cancel and renew.
+- The read-only and renewal experience for a lapsed agency: a banner that
+  says what happened and what to do about it, and that says plainly that the
+  agency's data is safe. The banner appears on the agency dashboard as well as
+  on the billing screen, and every member of the agency can ask whether it may
+  still write — `subscriptions:getAccess` is gated on the membership rather
+  than on a permission, because the people whose work is being refused are the
+  ones who need the answer.
+- `/admin` — the SaaS administrator's dashboard: recurring revenue, the plan
+  breakdown, the agencies that need attention, and the housekeeping actions.
+- `/admin/plans` — the plan editor: price, allowances, capabilities, trial
+  and grace.
+- `/admin/subscriptions` and `/admin/billing` — every subscription, invoice
+  and payment on the platform, with the button that confirms a pending
+  payment.
+
+### Done when
+
+An agency subscribes, uses its plan, upgrades when it outgrows it, and — when
+it stops paying — finds that its records are still there and that renewing
+brings it straight back.
 
 ---
 

@@ -479,13 +479,13 @@ place, so the rules around it are stricter than anywhere else.
 
 ### Where the rules live
 
-| Place                                        | Job                                                                                                                        |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `packages/business-logic/src/viewings.ts`     | The rules, as pure functions: the status machine, the slot arithmetic, the conflict check, the address gate. No database.     |
-| `packages/validation/src/viewing.ts`          | The shapes every input must have, shared by the apps and the backend so the two cannot disagree.                            |
-| `convex/viewings.ts`                          | The module: booking, confirming, moving, cancelling, attendance, feedback, follow-up, schedules and reminders.               |
-| `convex/maps.ts`                              | Google Maps Platform, and the decision about who may be told exactly where a listing is.                                     |
-| `convex/lib/viewingBookings.ts`               | The parts both booking flows share: the presenter, the actor check, the transition guard and the occupied window.             |
+| Place                                     | Job                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `packages/business-logic/src/viewings.ts` | The rules, as pure functions: the status machine, the slot arithmetic, the conflict check, the address gate. No database. |
+| `packages/validation/src/viewing.ts`      | The shapes every input must have, shared by the apps and the backend so the two cannot disagree.                          |
+| `convex/viewings.ts`                      | The module: booking, confirming, moving, cancelling, attendance, feedback, follow-up, schedules and reminders.            |
+| `convex/maps.ts`                          | Google Maps Platform, and the decision about who may be told exactly where a listing is.                                  |
+| `convex/lib/viewingBookings.ts`           | The parts both booking flows share: the presenter, the actor check, the transition guard and the occupied window.         |
 
 ### The lifecycle
 
@@ -538,10 +538,10 @@ secret, and it is only used once the gate has passed.
 
 ### Two Google Maps keys
 
-| Key                            | Where it lives | What it may do                                                             |
-| ------------------------------ | -------------- | -------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | The browser   | Draw the map, put the pins on it, show the route it was already given      |
-| `GOOGLE_MAPS_SERVER_KEY`      | The server     | Work out the route to a listing — only for a caller the gate has cleared    |
+| Key                               | Where it lives | What it may do                                                           |
+| --------------------------------- | -------------- | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | The browser    | Draw the map, put the pins on it, show the route it was already given    |
+| `GOOGLE_MAPS_SERVER_KEY`          | The server     | Work out the route to a listing — only for a caller the gate has cleared |
 
 Without the browser key the map is replaced by a link to Google Maps. Without
 the server key the address is still shown to a confirmed viewing, but the
@@ -563,5 +563,560 @@ A reminder is written when the booking is confirmed and fired later by
 `viewings:runViewingReminders`: one the evening before, one on the morning of
 the viewing. A viewing that was cancelled or moved is not worth reminding
 anybody about, and the sweep skips it.
+
+---
+
+## 14. The rental management module
+
+The property management half of the platform: tenants, leases, rent,
+maintenance and the statements that go to landlords.
+
+### Where the rules live
+
+The arithmetic of rent collection is in
+[`packages/business-logic/src/rental.ts`](./packages/business-logic/src/rental.ts),
+which is pure and knows nothing about Convex:
+
+| Rule                             | Function              |
+| -------------------------------- | --------------------- |
+| Which periods a lease bills for  | `buildRentPeriods`    |
+| When a period falls due          | `computeDueDate`      |
+| How late it is                   | `daysLate`            |
+| What the late fee is             | `computeLateFee`      |
+| What an invoice's status is      | `deriveInvoiceStatus` |
+| What the lease owes              | `computeArrears`      |
+| How close the lease is to ending | `leaseExpiryStatus`   |
+| What a renewal would run on      | `renewalTerms`        |
+| How a deposit is settled         | `settleDeposit`       |
+| What a landlord is left with     | `computeNetIncome`    |
+
+Every caller derives its answer from these, so the arrears report, the
+tenant's balance screen and the invoice generator cannot disagree with one
+another.
+
+The backend modules are `convex/tenants.ts`, `convex/leases.ts`,
+`convex/rent.ts`, `convex/maintenance.ts`, `convex/portfolio.ts` and
+`convex/financials.ts`.
+
+### An invoice is not a payment
+
+This is the distinction the whole module turns on. An **invoice** says what
+was owed for a period; a **payment** is the transaction that records money
+changing hands. They are separate records and are never merged — the balance
+on an invoice is the difference between the two.
+
+Only a `completed` payment reduces a balance. A `pending` payment is a
+promise, a `failed` one never happened and a `reversed` one has been taken
+back. A payment of `kind: 'deposit'` is money held against the lease and does
+not reduce the rent owed.
+
+The consequence is that an income statement always reports two figures — what
+was billed and what was collected — and never one figure that conflates them.
+An agency that reported money it had been billed for as though it had been
+paid would be wrong in the direction that matters.
+
+### When rent falls due
+
+A rent schedule says when rent is charged and what happens if it is late: the
+day of the month it falls due, how many days of grace there are, and the late
+fee.
+
+The due date is the `dueDayOfMonth` of the month the billing period begins.
+When a lease starts after that day — one starting on the 20th with rent due on
+the 15th — the due date moves to the same day in the following month, because
+the earlier date has already passed and charging rent before the tenancy
+began would be wrong.
+
+A period that ends part way through the lease is charged **pro rata**. A
+tenancy of fifteen days in its last month does not cost a whole month's rent,
+and billing it as though it did would be the sort of thing a tenant rightly
+complains about.
+
+### A late fee is charged once
+
+When a period is invoiced, the fee that applies at that moment is added to
+the invoice and recorded in `lateFee`. The arrears calculation then reads
+the invoice rather than working the fee out again — so a period that has
+been billed is never charged twice for the same lateness, and the invoice
+stays the authority on what is owed.
+
+### The schedule is separate from the lease
+
+The terms of _collection_ live on a `rentSchedules` row rather than on the
+lease itself. Changing them closes the old schedule off and opens a new one,
+so the terms that applied to each period are still on record, and a lease
+that was written before the schedule existed is still billed on the terms on
+the lease rather than going unbilled.
+
+### A renewal is agreed before it becomes a lease
+
+The offer and the lease it turns into are separate records. A tenant can
+decline a renewal, and the old lease then expires on its own terms; the
+renewed lease runs straight on from the old one, so there is no gap in which
+the tenant has no tenancy at all.
+
+### What a landlord sees
+
+A landlord with an account sees their own portfolio: the properties they own,
+whether they are let, and what those properties earned. They do **not** see
+the tenants' names, their phone numbers or their identity documents. The
+agency holds that; the landlord's interest is in the rent.
+
+A statement stores its totals rather than recomputing them, because a
+statement is a document the landlord is given: the figures it carries must
+stay as they were when it was issued, even if the underlying records are
+corrected afterwards.
+
+### The money is behind the strictest permissions
+
+Financial records are the most sensitive figures on the platform. Reading an
+income statement needs `report:read`; writing an invoice needs
+`invoice:manage`; recording a payment needs `payment:record`. An ordinary
+agent holds none of them, so the money is out of reach of the people who
+answer the phone.
+
+Every function that moves money writes to the audit trail, because a rent
+ledger that cannot be explained is a rent ledger nobody will trust.
+
+### The clock is held still for the tests
+
+Rent collection turns on dates: a lease expires, a period falls late, a
+reminder goes out. Those rules cannot be tested honestly against a clock that
+moves while the test runs, so `now()` is centralised in
+[`convex/lib/session.ts`](./convex/lib/session.ts) and the test suite holds
+it at a fixed moment.
+
+### Where each side of the platform sees it
+
+The agency's side is on the web: `/dashboard/tenants`, `/dashboard/leases`,
+`/dashboard/rent`, `/dashboard/maintenance` and `/dashboard/financials`.
+Each one is behind the permission that guards the data behind it, so a
+membership scoped to assigned properties sees only its own properties and an
+ordinary agent sees none of the money.
+
+The tenant's side is on the phone, on the `/tenancy` screen: the lease, the
+balance, the bills, the payments, the faults they reported, what the agency
+has told them, and the renewal offer waiting for an answer.
+
+A landlord's side is the portfolio: the properties they own, whether they are
+let, and what those properties earned.
+
+---
+
+## 15. The transaction and commission modules
+
+A deal on the platform is a pipeline, and two modules carry it:
+
+```
+offer → counter-offer → acceptance → agreement → document → signature →
+payment → completion → commission → approval → settlement
+```
+
+The first module is the transaction (`convex/transactions.ts` and
+`convex/agreements.ts`); the second is the commission engine
+(`convex/commissions.ts`).
+
+### Where the rules live
+
+The money side of the platform follows the same rule as the rent side: the
+rules live in one place and every side of the platform reads them from there.
+
+- **How much a deal is worth and how it is split** —
+  [`packages/business-logic/src/commission.ts`](../packages/business-logic/src/commission.ts).
+  Pure functions, no database, no clock. The gross, the split, the rounding,
+  the rule resolution and the lifecycle transitions all live here, so the
+  same figure comes out whichever way it is asked for.
+- **What the platform will let happen** — the Convex modules, which check
+  permissions, write the records and refuse the moves that are not allowed.
+- **What the reader sees** — the web pages, which show the figures the
+  backend produced and offer only the actions that apply.
+
+### The history is written down, not inferred
+
+Every step of a negotiation appends a row to `offerEvents`. Nothing rewrites
+an event and nothing is inferred from the current state of an offer, so a
+reader can see what was offered, what was countered and by whom, and when.
+That is what makes the negotiation history evidence rather than commentary.
+
+### A deal is only complete when the paperwork is done and the money has arrived
+
+Accepting an offer opens a transaction; it does not complete it. Completion
+requires three things:
+
+- the agreement has been executed — every requested signature given;
+- the final payment has been received;
+- nothing else on the deal is still outstanding.
+
+Until all three hold, the transaction stays in its current stage. The stage
+field is the single answer to "how far along is this deal?", and it is
+advanced by the thing that actually happened — a signature moves it to
+`signing`, a paid final payment moves it to `awaiting-payment`.
+
+### A commission is settled only by an authorised settlement
+
+The commission engine has one rule above all the others. A commission is
+`calculated` when the figures are worked out, `pending-approval` when
+somebody has been asked to look at it, `approved` when they have, `payable`
+when it has entered a settlement run, and `settled` when the money moved.
+
+Only the last of those needs a document behind it. A settlement statement
+lists the commissions it covers, and it has to be authorised by a person
+before any of them can be marked paid. The backend refuses to settle a
+commission that no authorised statement covers, and refuses to pay against a
+statement that has not been authorised. There is no path into the ledger
+that skips the check, because the check lives in the mutation rather than in
+the caller.
+
+### Every figure can be reproduced
+
+A commission record points at the calculation that produced it, and the
+calculation keeps the rule and the inputs exactly as they were. Change the
+rule tomorrow and last month's figures still say how they were reached — the
+snapshot is in the record, not in the rule.
+
+A rule is therefore never edited in place: changing one writes the new
+version and switches the old one off, so the figures calculated under it stay
+explainable. A rule is never deleted either, for the same reason.
+
+### The shares are shares of one pot
+
+An arrangement names up to five beneficiaries — the platform, the agency, the
+lead agent, a co-agent and a referral partner — and each of them takes a
+share of the same commission. Percentage shares are percentages of the gross
+and cannot add up to more than a hundred; fixed shares are amounts taken off
+it. Whatever is left over is the agency's own, and the engine states it
+rather than losing it.
+
+A rule is written once and applies to every deal, so it cannot know which
+agent will run it. An agent's share is therefore written without a name, and
+the name is filled in from the people on the deal: the lead agent first, then
+the co-agents. A share that cannot be bound to anybody is dropped rather than
+left nameless, because money with no recipient is not money that can be paid.
+
+### The dashboard is worked out, never stored
+
+Every total on the commission dashboard — what has been earned, what is still
+owed, what has been paid — is derived from the ledger records at the moment
+it is asked for. Nothing stores a running total, so the figures cannot drift
+away from the records they describe.
+
+### Where each side of the platform sees it
+
+The agency's side is on the web: `/dashboard/transactions` for the pipeline
+and the deal itself, `/dashboard/commissions` for the ledger, the approvals
+and the settlements, and `/dashboard/commissions/rules` for the rules the
+agency works to.
+
+The beneficiary's side is the statement in the same ledger: an agent, a
+co-agent or a referral partner sees what they have earned, what is waiting
+for approval and what has been settled.
+
+---
+
+## 16. The subscription and billing system
+
+Independent property agencies subscribe to WEB INFO-NET and operate through it.
+This section describes how that subscription is modelled, sold, enforced and
+settled.
+
+### A plan is configuration, not code
+
+A plan is a row in the `plans` table. It carries:
+
+- the **price**, monthly and annual;
+- the **allowances** — how many properties, published listings, team members,
+  branches, landlord records, viewings a month and report exports a month;
+- the **capabilities** it unlocks — viewing management, landlord management,
+  advanced reports, branding, multiple branches, advanced permissions, advanced
+  analytics, priority support, advanced integrations, custom limits;
+- the **trial length** and the **grace period**;
+- its **rank** in the ladder.
+
+Nothing in the enforcement code refers to a plan by name. The code reads the
+allowances and the capabilities off the plan the agency bought, so an
+administrator can change a price, raise an allowance, turn a capability on or
+off, or add a plan the platform has never heard of, without a deployment.
+
+The three plans the platform ships with — Starter, Professional and Enterprise
+— are rows in that table, installed by `plans.seedDefaultPlans` and editable
+from `/admin/plans`. The numbers in the seed are _starting values_, not rules.
+
+The **rank** is what makes "upgrade" mean something. It is deliberately
+separate from the price: an administrator may price a plan however they like,
+but the ladder decides which plan is bigger. When two plans sit at the same
+rank — which happens when an administrator prices a side-grade at the same
+level — the price breaks the tie.
+
+### A subscription is a state machine
+
+```
+                    ┌──────────► cancelled ──┐
+                    │                        │ period ends
+   register ──► trialing ──► active ──► grace ──► expired
+                    │            │  ▲         │
+                    │            │  └─────────┘ payment confirmed
+                    │            │
+                    └────────────┴────────► past-due
+```
+
+The stored status says what was _done_; the derived status says what is _true
+now_. The derivation lives in
+[`packages/business-logic/src/subscriptions.ts`](../packages/business-logic/src/subscriptions.ts)
+and is applied on every read, so a subscription cannot quietly keep working
+after its period ended even if no sweep has run.
+
+| Status      | What it means                                                  |
+| ----------- | -------------------------------------------------------------- |
+| `trialing`  | On a trial that has not ended.                                 |
+| `active`    | Paid up and inside its period.                                 |
+| `grace`     | The period ended and nobody was billed yet. Read-only.         |
+| `past-due`  | The period ended and an invoice is outstanding. Read-only.     |
+| `cancelled` | The agency asked to stop. It runs until the end of the period. |
+| `expired`   | Over. The plan's allowances are withdrawn; the data is not.    |
+
+`grace` and `past-due` are both read-only, and the difference is whether the
+platform knows money is owed — which it does when an invoice is outstanding.
+
+### Expiry withdraws service, never data
+
+This is the rule that shapes everything else.
+
+**No code path in the platform deletes an agency's data because a payment
+failed.** When a subscription lapses, the agency's listings, leases, tenants,
+landlords, customers and team records stay exactly where they are, and stay
+readable. What stops is the writing.
+
+That is why the enforcement is a _write_ gate rather than a _read_ gate. The
+backend refuses the mutation; the query still returns the data. The agency's
+own subscription screen is where it finds out, and it leads with a renewal
+rather than an apology.
+
+The test that matters most is in
+[`convex/test/subscriptionEnforcement.test.ts`](../convex/test/subscriptionEnforcement.test.ts):
+an expired agency cannot add a listing, cannot hire, cannot record a landlord
+and cannot change its branding — and every record it had is still there.
+
+### Where the enforcement lives
+
+| File                                           | What it does                                         |
+| ---------------------------------------------- | ---------------------------------------------------- |
+| `packages/business-logic/src/subscriptions.ts` | The rules. Pure, no database, no clock.              |
+| `convex/lib/subscriptions.ts`                  | The bridge: loads records, measures usage, refuses.  |
+| `convex/plans.ts`                              | The catalogue, and the administrator's editor.       |
+| `convex/subscriptions.ts`                      | The lifecycle: register, change, cancel, renew, pay. |
+| `convex/saas.ts`                               | The platform's own view of every subscription.       |
+
+The checks the backend applies:
+
+- `requireWriteAccess` — the agency may write at all. Refused in `grace`,
+  `past-due`, `expired`, and after a cancellation has taken effect.
+- `assertWithinLimit` — one more of something fits inside the allowance.
+- `requireCapability` — the agency's plan includes this feature.
+
+They are called by the mutations themselves — `properties.createProperty`,
+`memberships.inviteMember`, `crm.createLandlord`,
+`agencyAdmin.updateAgencyBranding`, `viewings.setViewingAvailability`,
+`branches.createBranch` — not by the interface. Hiding a button is a courtesy;
+refusing the mutation is the enforcement.
+
+### Usage is measured, never counted
+
+The allowance counters are worked out from the agency's own records at the
+moment they are asked for: the listings it holds, the ones that are published,
+the members who are active, its branches, its landlord records, the viewings
+it booked this month.
+
+Nothing stores a running total, because a counter that drifts is worse than no
+counter at all. A change to the agency's records is reflected the next time
+anybody asks, and the answer cannot disagree with the data it describes.
+
+### Moving between plans
+
+An **upgrade** takes effect at once. The agency gets the bigger allowances
+immediately and is charged the difference for the days left on the period it
+has already paid for. An upgrade during a trial starts the first paid period
+in full, because a trial has not been paid for and so there is nothing to
+credit against it.
+
+A **downgrade** waits until the end of the period already paid for, so the
+agency keeps what it bought. It is refused while the agency is using more than
+the smaller plan allows — moving down would silently put the agency over its
+new allowance. The agency must reduce its usage first, or a platform
+administrator can force the change.
+
+Which of the two it is comes from the two plans' ranks, worked out on the
+server. The screen does not get to say "upgrade" and mean something the
+backend disagrees with.
+
+### Money is kept in three places, on purpose
+
+- `subscriptionInvoices` — what is owed for a period.
+- `subscriptionPayments` — the transaction that records money changing hands.
+- `subscriptionEvents` — what happened to the subscription, and why.
+
+They are kept apart for the same reason the rent invoices and rent payments
+are: an invoice that has been paid is not the same record as the money that
+moved, and an operator chasing an overdue invoice needs to see both.
+
+A payment starts life as `pending`. It settles the invoice only when the
+provider's own confirmation arrives, and the evidence is kept — the provider's
+reference, the digest of the callback and whether the signature checked out —
+so that an operator can prove a subscription was paid for without trusting the
+row that says it was.
+
+The **digest** is what makes the callback safe to receive twice. The same
+callback arriving again settles nothing new; a digest already used against a
+different payment is refused outright.
+
+### The renewal experience
+
+A lapsed agency is not locked out of its own account. It sees:
+
+- a **read-only banner** that says what happened and what to do about it, and
+  that says plainly that its data is safe;
+- a **renewal button** that starts the next period and issues the invoice;
+- its **plan catalogue**, so it can see what it would cost to carry on or to
+  move up;
+- its **invoices, payments and history**, so it can see exactly where it
+  stands.
+
+The banner is not confined to the billing screen. `subscriptions:getAccess`
+answers "may my agency still write?" and is open to **every member of the
+agency** — gated on a live membership rather than on `report:read`, because the
+people who need the answer are the ones whose work is being refused, and the
+plainest agent does not hold that permission. The agency dashboard reads it and
+leads with the notice. A screen that stops accepting changes without saying
+why reads as a broken screen.
+
+The access answer deliberately says nothing about money. The price, the
+invoices and the payments stay behind `subscription:manage`, which only the
+owner holds; what every member gets is whether the agency may write and which
+features the plan includes — which the refusal messages already name.
+
+### The platform's own screens
+
+`/admin` is the SaaS administrator's area: recurring revenue, the number of
+agencies on each plan, the ones that need attention, and the housekeeping
+actions — sweep the subscriptions, put the agencies that have no plan onto
+one, install the starting catalogue.
+
+`/admin/plans` is the plan editor: the price, the allowances and the
+capabilities, all of it editable. `/admin/subscriptions` is every agency on a
+plan, sorted so the ones that need attention come first. `/admin/billing` is
+every invoice and every payment, with the button that confirms a pending
+payment.
+
+A change to a plan applies to **new subscriptions only**. The agencies already
+on it keep the allowances they were sold, because a plan's terms are a promise
+and rewriting them after the fact would be a lie.
+
+### The sweep
+
+The sweep is what turns the dates into facts: it expires the subscriptions
+that have run out, applies the plan changes that were waiting for the end of a
+period, and issues the invoices for the periods that are about to start.
+
+It is a platform-staff action rather than a scheduled job, so that a deployment
+without a cron can still be swept by hand — and so that the person who pressed
+the button knows that they did.
+
+It never deletes anything. An expired subscription keeps every record it had;
+it loses the right to add to them.
+
+---
+
+## 17. The assistants and the automation
+
+WEB INFO-NET has a customer assistant and an agency assistant, and a set of
+workflows that keep an agency's records from being forgotten.
+
+The rule they are all built around is one sentence: **the assistant never
+states a price, a location or an availability that is not on a real record.**
+
+That is not a guideline the model is asked to follow. It is a property of the
+system, and it holds whether or not a language model is installed.
+
+### Where the rules live
+
+| Piece                            | Path                                                |
+| -------------------------------- | --------------------------------------------------- |
+| The intent parser                | `packages/business-logic/src/ai/searchIntent.ts`    |
+| The grounding check              | `packages/business-logic/src/ai/grounding.ts`       |
+| The composed answers             | `packages/business-logic/src/ai/assistant.ts`       |
+| The provider interface and costs | `packages/business-logic/src/ai/provider.ts`        |
+| The questions about figures      | `packages/business-logic/src/ai/analyticsIntent.ts` |
+| The backend turns                | `convex/ai/assistant.ts`                            |
+| The providers and the limits     | `convex/ai/provider.ts`                             |
+| The approval queue               | `convex/ai/approvals.ts`                            |
+| The workflows                    | `convex/automation.ts`                              |
+
+### An answer is built in five steps
+
+The question is read into structured filters, the published listings are
+searched with those filters, and an answer is composed from the records that
+matched. A model is then asked to write the same answer in better words, and
+whatever it wrote is checked against the records before it is shown.
+
+The check is the last step, and it is the one that matters. A generated answer
+that mentions a price, a room count, a place or an availability the records do
+not support is thrown away, and the composed answer stands. The failure is
+recorded rather than quietly corrected, because a silent correction hides a
+problem that somebody needs to see.
+
+The turn is split across three calls so that a slow provider cannot hold a
+database transaction open: prepare in the database, generate on the backend,
+finish in the database.
+
+### A budget carries its period
+
+"UGX 800,000 a month" and "UGX 9,600,000 a year" are the same money, and only
+the period tells you that. A listing is compared with the customer's budget
+on a monthly equivalent, so a yearly listing somebody can plainly afford is
+not hidden from them. A budget with no period is read as a monthly figure on
+the rent side and as the asking price on the sale side, and the assistant says
+which reading it used.
+
+### The key never leaves the server
+
+`AI_API_KEY` is read inside the backend action that makes the call. It is
+never written to the database, never returned to a client and never accepted
+as a request argument. A caller can ask for an answer; it cannot ask for a
+call somewhere else with somebody else's credentials — which is what makes it
+safe to expose the customer assistant to the public, where no account is
+needed to search.
+
+### The spending limits are checked before the call
+
+The limits live in the database, so they can be changed without a redeployment.
+The deployment's budget applies to everyone, and where an agency has set its
+own the tighter of the two wins. A call that would take the spending past a
+limit is refused rather than made and reconciled afterwards, because by then
+the money has gone. Every call writes a row recording its tokens and its
+cost, successful or not.
+
+### A person signs off anything that binds
+
+The assistant may draft anything. It may not commit anything that moves
+money, says something binding, or speaks to a customer. Those proposals land
+in the approval queue, where somebody with the approval permission decides.
+
+What happens on approval depends on what it is. A price change is applied to
+the listing, because a price is a field on a record and it can be changed
+back. A message is cleared for the agent to send, because a sent message
+cannot be unsent. A lease is recorded and handed over, because words put into
+a contract bind two parties and the platform will not do that on the strength
+of a draft.
+
+### The workflows never speak to a customer on their own
+
+Seven triggers — new enquiries, viewing reminders, payment confirmations, rent
+reminders, lease expiry, follow-ups and subscription renewals — each read the
+agency's own records. The ones that would write to a customer draft the
+message and put it in the approval queue instead. Every run is recorded,
+including the ones that did nothing, because a workflow that quietly stopped
+running is the kind of thing nobody notices until a customer complains.
+
+See [`docs/architecture/ai-assistants.md`](./docs/architecture/ai-assistants.md)
+for the detail.
 
 ---

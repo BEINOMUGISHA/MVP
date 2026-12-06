@@ -14,13 +14,14 @@ root and are the ones to read first.
 
 ## Folders
 
-| Folder                            | Contents                                            |
-| --------------------------------- | --------------------------------------------------- |
-| [`architecture/`](./architecture) | Data flow, decision records, integration patterns   |
-| [`database/`](./database)         | Schema conventions, query patterns, migration notes |
-| [`development/`](./development)   | Local setup, day-to-day commands, troubleshooting   |
-| [`security/`](./security)         | Review checklists and incident response             |
-| [`api/`](./api)                   | Convex function reference                           |
+| Folder                            | Contents                                                             |
+| --------------------------------- | -------------------------------------------------------------------- |
+| [`architecture/`](./architecture) | Data flow, decision records, integration patterns, the AI assistants |
+| [`database/`](./database)         | Schema conventions, query patterns, migration notes                  |
+| [`development/`](./development)   | Local setup, day-to-day commands, troubleshooting                    |
+| [`operations/`](./operations)     | Backup and recovery: taking a backup, proving it, restoring it       |
+| [`security/`](./security)         | The security audit, review checklists and incident response          |
+| [`api/`](./api)                   | Convex function reference                                            |
 
 ## Conventions
 
