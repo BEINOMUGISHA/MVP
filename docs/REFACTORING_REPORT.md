@@ -95,8 +95,8 @@ anything out — the checkpoint and the live working tree never diverged.
 
 | Checkpoint  | Commit    | Contents                                  |
 | ----------- | --------- | ----------------------------------------- |
-| `stash@{0}` | `c951614` | the 41 uncommitted entries                |
-| `stash@{1}` | `d289769` | everything, including the untracked files |
+| `stash@{1}` | `c951614` | the 41 uncommitted entries                |
+| `stash@{0}` | `d289769` | everything, including the untracked files |
 
 At the end, every one of the developer's entries was checked against the
 full-fidelity checkpoint `d289769` — the one that includes the untracked
@@ -483,11 +483,13 @@ cmd /c "pnpm.cmd -C C:\Users\beino\Desktop\MVP --filter @webinfo-net/mobile buil
 cache hit is second-hand evidence. Every gate above was run with the cache
 bypassed.
 
-To confirm that the developer's in-flight work is intact:
+To confirm that the developer's in-flight work is intact — by its commit,
+not by its stash index, because an index is a position in a list and it
+moves when another checkpoint is stored:
 
 ```
-git stash apply stash@{0}   # the 41 uncommitted entries
-git stash apply stash@{1}   # everything, including the untracked files
+git stash apply c951614c8b005aea865ef128e98276381f0557db   # the 41 uncommitted entries
+git stash apply d28976960ca7b2463044037582f051249cf02a9e   # everything, including the untracked files
 ```
 
 ---

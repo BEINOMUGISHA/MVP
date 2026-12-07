@@ -41,11 +41,21 @@ git stash store  -m "pre-refactor checkpoint 20261206-220659" c951614
 |                   |                                                      |
 | ----------------- | ---------------------------------------------------- |
 | Checkpoint commit | `c951614c8b005aea865ef128e98276381f0557db`           |
-| Stored as         | `stash@{0}: pre-refactor checkpoint 20261206-220659` |
+| Stored as         | `stash@{1}: pre-refactor checkpoint 20261206-220659` |
 
 `git stash create` records the tree without checking anything out, so the
-checkpoint and the live working tree never diverged. Restoring it is
-`git stash apply stash@{0}`.
+checkpoint and the live working tree never diverged.
+
+**Restore it by its commit, not by its index.** A stash index is a position
+in a list, not a name: storing the second checkpoint moved this one from
+`stash@{0}` to `stash@{1}`. The commit is the durable identifier.
+
+```
+git stash apply c951614c8b005aea865ef128e98276381f0557db
+```
+
+The full-fidelity checkpoint, which also holds the 29 untracked files, is
+`d28976960ca7b2463044037582f051249cf02a9e` — currently `stash@{0}`.
 
 ### 1.3 Toolchain
 
