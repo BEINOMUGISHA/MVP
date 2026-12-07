@@ -1,0 +1,103 @@
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Link, useRouter } from 'expo-router';
+
+import { Button, FullWidthButton } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Screen } from '@/components/ui/screen';
+import { Caption, SectionTitle } from '@/components/ui/text';
+import { signIn } from '@/lib/auth';
+import { useSession } from '@/providers/session-provider';
+
+/**
+ * Signing in.
+ *
+ * The rules are the shared ones — the same schemas the website and the
+ * backend use — so a password the website accepts is a password the phone
+ * accepts, and the message a person gets is the same message.
+ */
+export default function SignInScreen() {
+  const router = useRouter();
+  const { refresh } = useSession();
+
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+
+    const result = await signIn(identifier, password);
+
+    setBusy(false);
+
+    if (!result.ok) {
+      setError(result.error ?? 'Those details were not accepted.');
+      return;
+    }
+
+    await refresh();
+    router.replace('/(tabs)');
+  };
+
+  return (
+    <Screen>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-10">
+          <View className="gap-1">
+            <SectionTitle>Sign in</SectionTitle>
+            <Caption>Use your email address or your phone number.</Caption>
+          </View>
+
+          <Input
+            label="Email address or phone number"
+            value={identifier}
+            onChangeText={setIdentifier}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="username"
+            placeholder="name@example.com"
+          />
+
+          <Input
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            textContentType="password"
+            placeholder="Your password"
+            error={error ?? undefined}
+          />
+
+          <FullWidthButton onPress={submit} disabled={busy}>
+            <Text className="font-medium text-primary-foreground">
+              {busy ? 'Signing in…' : 'Sign in'}
+            </Text>
+          </FullWidthButton>
+
+          <Link href="/forgot-password" asChild>
+            <Caption className="text-primary">Forgotten your password?</Caption>
+          </Link>
+
+          <Card>
+            <CardContent className="gap-2">
+              <Caption>New to WEB INFO-NET?</Caption>
+              <Link href="/sign-up" asChild>
+                <Button variant="outline">
+                  <Text className="font-medium text-foreground">Create an account</Text>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </Screen>
+  );
+}

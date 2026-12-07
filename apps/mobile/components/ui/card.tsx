@@ -14,3 +14,26 @@ export function Card({ className, ...props }: ViewProps) {
 export function CardContent({ className, ...props }: ViewProps) {
   return <View className={twMerge('p-4', className)} {...props} />;
 }
+
+export function CardHeader({ className, ...props }: ViewProps) {
+  return <View className={twMerge('gap-1 p-4 pb-0', className)} {...props} />;
+}
+
+export function CardFooter({ className, ...props }: ViewProps) {
+  return <View className={twMerge('flex-row items-center gap-3 p-4 pt-0', className)} {...props} />;
+}
+
+/**
+ * A row inside a card.
+ *
+ * The phone's lists are rows of facts — a label on the left, a value on the
+ * right — and this is the shape they all take.
+ */
+export function CardRow({ className, ...props }: ViewProps) {
+  return (
+    <View
+      className={twMerge('flex-row items-center justify-between gap-3 py-2.5', className)}
+      {...props}
+    />
+  );
+}

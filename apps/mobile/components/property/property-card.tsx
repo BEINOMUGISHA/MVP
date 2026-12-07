@@ -1,66 +1,81 @@
+import { Image } from 'expo-image';
 import { View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { twMerge } from 'tailwind-merge';
+import { Feather } from '@expo/vector-icons';
+import type { ListingSummary } from '@webinfo-net/shared/catalogue';
 
-import { Text as MutedText } from '@/components/ui/text';
+import { Badge } from '@/components/ui/badge';
+import { Text } from '@/components/ui/text';
+import { colors } from '@/lib/colors';
+import { listingFacts, listingLocation, listingPrice, propertyTypeName } from '@/lib/format';
+import { mediaUrl } from '@/lib/media';
 
-export interface PropertyCardProps extends ViewProps {
-  title: string;
-  location: string;
-  price: string;
-  propertyType: string;
-  bedrooms?: number;
-  bathrooms?: number;
-  amenities?: string[];
+export interface PropertyCardProps extends Omit<ViewProps, 'children'> {
+  /** The listing the card shows. */
+  listing: ListingSummary;
+  /** Whether the card is the one being compared. */
+  selected?: boolean;
 }
 
-/** A listing summary card for the mobile screens. */
+/**
+ * A listing, as it appears in a list.
+ *
+ * The card takes the same listing the website takes, and it is put together
+ * by the same mapping, so the phone cannot drift from the site: a listing
+ * whose title, price or photo is wrong on the phone is wrong on the site too.
+ */
 export function PropertyCard({
-  title,
-  location,
-  price,
-  propertyType,
-  bedrooms,
-  bathrooms,
-  amenities = [],
+  listing,
+  selected = false,
   className,
   ...props
 }: PropertyCardProps) {
+  const photo = mediaUrl(listing.imageUrls[0]);
+  const facts = listingFacts(listing);
+
   return (
     <View
-      className={twMerge('rounded-xl border border-border bg-card shadow-sm', className)}
+      className={twMerge(
+        'overflow-hidden rounded-xl border border-border bg-card shadow-sm',
+        selected ? 'border-primary' : undefined,
+        className,
+      )}
       {...props}
     >
-      <View className="aspect-[16/10] w-full items-center justify-center rounded-t-xl bg-muted">
-        <MutedText className="text-sm">No photo yet</MutedText>
+      <View className="aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
+        {photo ? (
+          <Image
+            source={{ uri: photo }}
+            style={{ width: '100%', height: '100%' }}
+            contentFit="cover"
+            transition={150}
+            accessibilityLabel={listing.title}
+          />
+        ) : (
+          <View className="flex-1 items-center justify-center gap-1">
+            <Feather name="image" size={20} color={colors.muted} />
+            <Text className="text-xs text-muted-foreground">No photo yet</Text>
+          </View>
+        )}
       </View>
 
       <View className="gap-2 p-4">
         <View className="flex-row items-start justify-between gap-2">
-          <MutedText className="flex-1 text-base font-semibold text-foreground">{title}</MutedText>
-          <View className="rounded-full bg-secondary px-2 py-0.5">
-            <MutedText className="text-xs text-secondary-foreground">{propertyType}</MutedText>
-          </View>
+          <Text className="flex-1 text-base font-semibold text-foreground">{listing.title}</Text>
+          {listing.isVerified ? (
+            <Feather name="check-circle" size={16} color={colors.success} />
+          ) : null}
         </View>
 
-        <MutedText className="text-sm">{location}</MutedText>
-        <MutedText className="text-base font-semibold text-primary">{price}</MutedText>
+        <Text className="text-sm text-muted-foreground">{listingLocation(listing)}</Text>
 
-        {bedrooms !== undefined || bathrooms !== undefined ? (
-          <MutedText className="text-sm">
-            {bedrooms ?? 0} bed · {bathrooms ?? 0} bath
-          </MutedText>
-        ) : null}
+        <View className="flex-row items-center gap-2">
+          <Text className="text-base font-semibold text-primary">{listingPrice(listing)}</Text>
+          <Badge>{propertyTypeName(listing.propertyType)}</Badge>
+        </View>
 
-        {amenities.length > 0 ? (
-          <View className="flex-row flex-wrap gap-1.5">
-            {amenities.map((amenity) => (
-              <View key={amenity} className="rounded-full border border-border px-2 py-0.5">
-                <MutedText className="text-xs">{amenity}</MutedText>
-              </View>
-            ))}
-          </View>
-        ) : null}
+        {facts ? <Text className="text-sm text-muted-foreground">{facts}</Text> : null}
       </View>
     </View>
   );

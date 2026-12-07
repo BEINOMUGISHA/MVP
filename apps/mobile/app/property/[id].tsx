@@ -1,24 +1,246 @@
-import { useLocalSearchParams } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { AMENITY_LABELS } from '@webinfo-net/shared';
 
+import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-list';
+import { PropertyGallery } from '@/components/property/property-gallery';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Text as MutedText } from '@/components/ui/text';
+import { Card, CardContent, CardRow } from '@/components/ui/card';
+import { Screen } from '@/components/ui/screen';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
+import { Caption, SectionTitle } from '@/components/ui/text';
+import { useAsync } from '@/hooks/use-async';
+import {
+  getListing,
+  getSimilarListings,
+  recordPropertyView,
+  toggleSavedListing,
+} from '@/lib/catalogue';
+import { colors } from '@/lib/colors';
+import {
+  formatCurrency,
+  listingFacts,
+  listingLocation,
+  listingPrice,
+  listingSize,
+  propertyTypeName,
+} from '@/lib/format';
 
+/**
+ * A listing, on its own screen.
+ *
+ * The details are the website's details: the same photographs, the same
+ * facts, the same description, the same agent and agency, and the same
+ * "you might also like" rail underneath.
+ */
 export default function PropertyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+
+  const detail = useAsync(async () => {
+    const listing = await getListing(String(id));
+
+    if (!listing) return null;
+
+    await recordPropertyView(listing.id).catch(() => undefined);
+
+    const similar = await getSimilarListings(listing.slug, 6).catch(() => []);
+
+    return { listing, similar };
+  }, [id]);
+
+  if (detail.loading) {
+    return (
+      <Screen>
+        <LoadingState label="Loading the listing…" />
+      </Screen>
+    );
+  }
+
+  if (detail.error) {
+    return (
+      <Screen>
+        <ErrorState message={detail.error} onRetry={detail.reload} />
+      </Screen>
+    );
+  }
+
+  if (!detail.data) {
+    return (
+      <Screen>
+        <EmptyState
+          title="That listing is no longer available"
+          description="It may have been rented, sold or withdrawn by the agency."
+          action={{ label: 'Browse the listings', onPress: () => router.replace('/listings') }}
+        />
+      </Screen>
+    );
+  }
+
+  const { listing, similar } = detail.data;
 
   return (
-    <ScrollView className="flex-1 bg-background" contentContainerClassName="gap-4 p-4">
-      <View className="aspect-[16/10] w-full items-center justify-center rounded-xl bg-muted">
-        <MutedText className="text-sm">No photo yet</MutedText>
-      </View>
+    <Screen>
+      <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-10">
+        <PropertyGallery urls={listing.imageUrls} title={listing.title} />
 
-      <Text className="text-xl font-semibold text-foreground">Property details</Text>
-      <MutedText className="text-sm">Listing id: {id ?? 'unknown'}</MutedText>
+        <View className="gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
+            <Badge tone="brand">{propertyTypeName(listing.propertyType)}</Badge>
+            {listing.isVerified ? <Badge tone="success">Verified</Badge> : null}
+            {listing.isFeatured ? <Badge tone="warning">Featured</Badge> : null}
+          </View>
 
-      <Button>
-        <Text className="font-medium text-primary-foreground">Contact agent</Text>
-      </Button>
-    </ScrollView>
+          <Text className="text-2xl font-bold text-foreground">{listing.title}</Text>
+          <Text className="text-sm text-muted-foreground">{listingLocation(listing)}</Text>
+          <Text className="text-xl font-bold text-primary">{listingPrice(listing)}</Text>
+
+          {listingFacts(listing) ? (
+            <Text className="text-sm text-muted-foreground">{listingFacts(listing)}</Text>
+          ) : null}
+        </View>
+
+        <View className="flex-row gap-3">
+          <Button
+            className="flex-1"
+            onPress={async () => {
+              await toggleSavedListing(listing.id).catch(() => undefined);
+              detail.reload();
+            }}
+          >
+            <Feather name="heart" size={15} color="#ffffff" />
+            <Text className="font-medium text-primary-foreground">Save</Text>
+          </Button>
+          <Button
+            variant="outline"
+            className="flex-1"
+            onPress={() => {
+              const address = listing.address ?? listingLocation(listing);
+
+              Linking.openURL(
+                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
+              ).catch(() => undefined);
+            }}
+          >
+            <Feather name="map-pin" size={15} color={colors.foreground} />
+            <Text className="font-medium text-foreground">Map</Text>
+          </Button>
+        </View>
+
+        <Card>
+          <CardContent className="gap-1">
+            <SectionTitle>The details</SectionTitle>
+            <CardRow>
+              <Caption>Bedrooms</Caption>
+              <Text className="text-sm text-foreground">{listing.bedrooms}</Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Bathrooms</Caption>
+              <Text className="text-sm text-foreground">{listing.bathrooms}</Text>
+            </CardRow>
+            {listingSize(listing) ? (
+              <CardRow>
+                <Caption>Size</Caption>
+                <Text className="text-sm text-foreground">{listingSize(listing)}</Text>
+              </CardRow>
+            ) : null}
+            <CardRow>
+              <Caption>Parking spaces</Caption>
+              <Text className="text-sm text-foreground">{listing.parkingSpaces}</Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Furnishing</Caption>
+              <Text className="text-sm text-foreground">{listing.furnishing}</Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Availability</Caption>
+              <Text className="text-sm text-foreground">{listing.availabilityStatus}</Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Price</Caption>
+              <Text className="text-sm text-foreground">{formatCurrency(listing.price)}</Text>
+            </CardRow>
+          </CardContent>
+        </Card>
+
+        {listing.description ? (
+          <View className="gap-2">
+            <SectionTitle>About this property</SectionTitle>
+            <Text className="text-sm leading-5 text-muted-foreground">{listing.description}</Text>
+          </View>
+        ) : null}
+
+        {listing.amenities.length > 0 ? (
+          <View className="gap-2">
+            <SectionTitle>What it offers</SectionTitle>
+            <View className="flex-row flex-wrap gap-2">
+              {listing.amenities.map((amenity) => (
+                <View key={amenity} className="rounded-full border border-border px-3 py-1">
+                  <Text className="text-xs text-foreground">
+                    {AMENITY_LABELS[amenity] ?? amenity}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {listing.agent ? (
+          <Card>
+            <CardContent className="gap-2">
+              <SectionTitle>{listing.agent.name}</SectionTitle>
+              <Caption>
+                {listing.agent.title ?? 'Agent'} · {listing.agent.agencyName}
+              </Caption>
+              {listing.agent.phone ? (
+                <Button
+                  variant="outline"
+                  onPress={() => {
+                    Linking.openURL(`tel:${listing.agent?.phone}`).catch(() => undefined);
+                  }}
+                >
+                  <Feather name="phone" size={15} color={colors.foreground} />
+                  <Text className="font-medium text-foreground">Call {listing.agent.name}</Text>
+                </Button>
+              ) : null}
+              <Pressable onPress={() => router.push(`/agent/${listing.agent?.id}`)}>
+                <Caption className="text-primary">See the agent&apos;s profile</Caption>
+              </Pressable>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {listing.agency ? (
+          <Card>
+            <CardContent className="gap-1">
+              <SectionTitle>{listing.agency.name}</SectionTitle>
+              <Caption>
+                {listing.agency.district} · {listing.agency.listingCount} listings
+              </Caption>
+              <Pressable onPress={() => router.push(`/agency/${listing.agency?.slug}`)}>
+                <Caption className="text-primary">See the agency</Caption>
+              </Pressable>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        <Button
+          onPress={() =>
+            router.push(`/viewings/book?propertyId=${listing.id}&slug=${listing.slug}`)
+          }
+        >
+          <Text className="font-medium text-primary-foreground">Book a viewing</Text>
+        </Button>
+
+        {similar.length > 0 ? (
+          <View className="gap-3">
+            <ListingSectionHeader title="You might also like" />
+            <ListingRail listings={similar} />
+          </View>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 }

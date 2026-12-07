@@ -1,0 +1,230 @@
+import {
+  identifierSignInSchema,
+  otpRequestSchema,
+  otpVerifySchema,
+  passwordResetRequestSchema,
+  registerSchema,
+} from '@webinfo-net/validation';
+import type { SessionUser } from '@webinfo-net/shared';
+
+import { clearSession, convexMutation, convexQuery, persistSession } from './session';
+
+/**
+ * Signing in and signing up on the phone.
+ *
+ * The rules are the shared ones — the same schemas the website and the
+ * backend use — so a password the website accepts is a password the phone
+ * accepts, and the message a visitor gets is the same message.
+ */
+
+/** The outcome of a sign-in attempt. */
+export interface SignInResult {
+  ok: boolean;
+  /** Why the attempt was refused. Empty when it succeeded. */
+  error?: string;
+  /** The account, when the attempt succeeded. */
+  user?: SessionUser | null;
+  /** Whether the account still has to verify an email address or a number. */
+  verificationRequired?: string[];
+}
+
+/** The outcome of a sign-up attempt. */
+export interface SignUpResult extends SignInResult {
+  token?: string;
+}
+
+/**
+ * Sign in with an email address or a phone number, and a password.
+ *
+ * A failed attempt is **returned**, not thrown: the backend answers a wrong
+ * password with a result rather than an error, so that the answer is the same
+ * whether the account exists or not.
+ */
+export async function signIn(identifier: string, password: string): Promise<SignInResult> {
+  const input = identifierSignInSchema.safeParse({ identifier, password });
+
+  if (!input.success) {
+    return { ok: false, error: input.error.issues[0]?.message ?? 'Check the details you entered.' };
+  }
+
+  try {
+    const result = await convexMutation<{
+      ok: boolean;
+      error?: string;
+      token?: string;
+      user?: SessionUser | null;
+      verificationRequired?: string[];
+    }>('auth:signInWithIdentifier', { input: input.data });
+
+    if (!result.ok) {
+      return { ok: false, error: result.error ?? 'Those details were not accepted.' };
+    }
+
+    if (result.token) await persistSession(result.token);
+
+    return {
+      ok: true,
+      user: result.user ?? null,
+      verificationRequired: result.verificationRequired,
+    };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
+}
+
+/**
+ * Create an account.
+ *
+ * The password rules are enforced on the server as well as here, and the
+ * server's message wins: it knows more about the account than the form does.
+ */
+export async function signUp(input: {
+  fullName: string;
+  email: string;
+  phone: string;
+  password: string;
+  role?: string;
+}): Promise<SignUpResult> {
+  const parsed = registerSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Check the details you entered.',
+    };
+  }
+
+  try {
+    const result = await convexMutation<{
+      token: string;
+      user?: SessionUser | null;
+      verificationRequired?: string[];
+    }>('auth:signUp', { input: parsed.data });
+
+    await persistSession(result.token);
+
+    return {
+      ok: true,
+      token: result.token,
+      user: result.user ?? null,
+      verificationRequired: result.verificationRequired,
+    };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
+}
+
+/** The signed-in account, or null when nobody is signed in. */
+export async function getAccount(): Promise<SessionUser | null> {
+  try {
+    return await convexQuery<SessionUser | null>('auth:myAccount');
+  } catch {
+    return null;
+  }
+}
+
+/** End this session. */
+export async function signOut(): Promise<void> {
+  try {
+    await convexMutation('auth:signOut');
+  } catch {
+    // The session is ended on the device either way.
+  }
+
+  await clearSession();
+}
+
+/** Ask for a one-time code. */
+export async function requestOtp(input: {
+  identifier: string;
+  purpose: 'sign-in' | 'sign-up' | 'verify-email' | 'verify-phone' | 'reset-password' | 'login-2fa';
+  channel?: 'email' | 'sms';
+}): Promise<{ ok: boolean; error?: string; destination?: string }> {
+  const parsed = otpRequestSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Check the details you entered.',
+    };
+  }
+
+  try {
+    const result = await convexMutation<{ sent: boolean; destination?: string }>(
+      'auth:requestOtp',
+      { input: parsed.data },
+    );
+
+    return { ok: result.sent, destination: result.destination };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
+}
+
+/** Enter a one-time code. */
+export async function verifyOtp(input: {
+  identifier: string;
+  code: string;
+  purpose: 'sign-in' | 'sign-up' | 'verify-email' | 'verify-phone' | 'reset-password' | 'login-2fa';
+}): Promise<SignInResult> {
+  const parsed = otpVerifySchema.safeParse(input);
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Check the details you entered.',
+    };
+  }
+
+  try {
+    const result = await convexMutation<{
+      ok: boolean;
+      error?: string;
+      token?: string;
+      user?: SessionUser | null;
+      verificationRequired?: string[];
+    }>('auth:verifyOtp', { input: parsed.data });
+
+    if (!result.ok) {
+      return { ok: false, error: result.error ?? 'That code was not accepted.' };
+    }
+
+    if (result.token) await persistSession(result.token);
+
+    return {
+      ok: true,
+      user: result.user ?? null,
+      verificationRequired: result.verificationRequired,
+    };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
+}
+
+/**
+ * Ask for a password reset.
+ *
+ * The answer never says whether the account exists, and neither does the
+ * phone: telling a stranger that an address is registered is a way of
+ * enumerating the platform's users.
+ */
+export async function requestPasswordReset(identifier: string): Promise<{ ok: boolean }> {
+  const parsed = passwordResetRequestSchema.safeParse({ identifier });
+
+  if (!parsed.success) return { ok: false };
+
+  try {
+    await convexMutation('auth:requestPasswordReset', { input: parsed.data });
+  } catch {
+    // The reset is requested either way; the answer is the same answer.
+  }
+
+  return { ok: true };
+}
+
+/** The message an error carries, in a form a person can read. */
+function messageOf(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+
+  return 'Something went wrong. Try again in a moment.';
+}

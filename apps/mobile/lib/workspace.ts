@@ -1,0 +1,648 @@
+import { convexMutation, convexQuery } from './session';
+
+/**
+ * The agency's workspace, on the phone.
+ *
+ * The workspace is the agent's own view of their agency: their listings,
+ * their enquiries, their diary, their customers, their commission and the
+ * numbers that say how the month is going. The backend assembles it in one
+ * call, so the phone shows the same figures the website's dashboard shows
+ * and they cannot disagree.
+ */
+
+/** The agent's own record and their agency's identity. */
+export interface WorkspaceProfile {
+  id: string;
+  fullName: string;
+  email?: string;
+  phone?: string;
+  avatarUrl?: string;
+  title?: string;
+  bio?: string;
+  specialisations?: string[];
+  agencyId: string;
+  agencyName: string;
+  agencySlug: string;
+  agencyVerified: boolean;
+  agencyRole: string;
+  scope?: string;
+  canManageListings?: boolean;
+  canManageTeam?: boolean;
+  isVerified: boolean;
+  joinedAt: number;
+}
+
+/** The figures on the dashboard. */
+export interface WorkspacePerformance {
+  properties: number;
+  enquiries: number;
+  openEnquiries: number;
+  viewingsThisMonth: number;
+  completedViewings: number;
+  offers: number;
+  customers: number;
+  commissionThisMonth: number;
+  commissionTotal: number;
+  commissionPending: number;
+  conversionRate: number;
+  enquiryTrend: number;
+  viewingTrend: number;
+  agencyShare: number;
+}
+
+/** The whole workspace. */
+export interface Workspace {
+  profile: WorkspaceProfile;
+  properties: WorkspaceProperty[];
+  customers: WorkspaceCustomer[];
+  enquiries: WorkspaceEnquiry[];
+  viewings: WorkspaceViewing[];
+  followUps: WorkspaceFollowUp[];
+  offers: WorkspaceOffer[];
+  commissions: WorkspaceCommission[];
+  performance: WorkspacePerformance;
+  /**
+   * The moment the workspace was read.
+   *
+   * The screens compare dates against it — a viewing is upcoming or it is
+   * not — and reading the clock during a render would give a different answer
+   * on every frame. One reading, taken when the data arrived, keeps them all
+   * saying the same thing.
+   */
+  fetchedAt: number;
+}
+
+/** A listing in the agent's portfolio. */
+export interface WorkspaceProperty {
+  id: string;
+  title: string;
+  slug?: string;
+  status?: string;
+  propertyType?: string;
+  transactionType?: string;
+  price?: number;
+  rentAmount?: number;
+  currency?: string;
+  district?: string;
+  area?: string;
+  bedrooms?: number;
+  bathrooms?: number;
+  imageUrl?: string | null;
+  isFeatured?: boolean;
+  createdAt?: number;
+}
+
+/** A customer in the agent's book. */
+export interface WorkspaceCustomer {
+  id: string;
+  fullName: string;
+  email?: string;
+  phone?: string;
+  type?: string;
+  stage?: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  currency?: string;
+  kycStatus?: string;
+  inquiryCount: number;
+  viewingCount: number;
+  offerCount: number;
+  lastActivityAt: number;
+  createdAt: number;
+}
+
+/** An enquiry. */
+export interface WorkspaceEnquiry {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  guestName: string;
+  guestPhone: string;
+  guestEmail?: string;
+  message?: string;
+  contactPreference?: string;
+  isRead: boolean;
+  isResolved: boolean;
+  createdAt: number;
+}
+
+/** A viewing on the agent's diary. */
+export interface WorkspaceViewing {
+  id: string;
+  propertyId: string;
+  propertyTitle: string;
+  guestName?: string;
+  guestPhone?: string;
+  scheduledFor: number;
+  slot?: string;
+  status: string;
+  attended?: boolean;
+  notes?: string;
+  createdAt: number;
+}
+
+/** A follow-up task. */
+export interface WorkspaceFollowUp {
+  id: string;
+  bookingId: string;
+  propertyTitle: string;
+  guestName: string;
+  note?: string;
+  outcome?: string;
+  status: string;
+  dueAt?: number;
+  createdAt: number;
+}
+
+/** An offer. */
+export interface WorkspaceOffer {
+  id: string;
+  propertyId: string;
+  propertyTitle?: string;
+  customerName?: string;
+  amount?: number;
+  currency?: string;
+  status: string;
+  createdAt: number;
+}
+
+/** A commission. */
+export interface WorkspaceCommission {
+  id: string;
+  amount: number;
+  currency: string;
+  type: string;
+  basis?: string;
+  rate?: number;
+  status: string;
+  dueDate?: number;
+  createdAt: number;
+}
+
+/**
+ * The agent's workspace.
+ *
+ * The backend decides what the agent is allowed to see, so the phone asks for
+ * the workspace and shows what it is given.
+ */
+export async function getWorkspace(): Promise<Workspace> {
+  const workspace = await convexQuery<Omit<Workspace, 'fetchedAt'>>(
+    'agentWorkspace:agentWorkspace',
+  );
+
+  return { ...workspace, fetchedAt: Date.now() };
+}
+
+/**
+ * The agency's identity, read from the workspace.
+ *
+ * Most of the agency's screens need the agency's id, and the workspace is
+ * already the call that carries it — so the id is read from there rather than
+ * being asked for twice.
+ */
+export async function getAgencyId(): Promise<string> {
+  const workspace = await getWorkspace();
+
+  return workspace.profile.agencyId;
+}
+
+/** The agency's own overview, which is what a manager sees. */
+export async function getAgencyOverview(agencyId: string): Promise<{
+  agencyId: string;
+  name?: string;
+  totalProperties: number;
+  activeProperties: number;
+  totalEnquiries: number;
+  openEnquiries: number;
+  totalViewings: number;
+  viewingsThisMonth: number;
+  totalTenants: number;
+  totalRevenue: number;
+  outstandingRent: number;
+  arrears: number;
+  commissionEarned: number;
+  commissionPending: number;
+  pipelineValue: number;
+  conversionRate: number;
+}> {
+  return convexQuery('agencyDashboard:agencyOverview', { agencyId });
+}
+
+/** The agency's inventory, including the drafts. */
+export async function listInventory(agencyId: string): Promise<WorkspaceProperty[]> {
+  return convexQuery<WorkspaceProperty[]>('agencyRecords:listInventory', {
+    agencyId,
+    includeArchived: false,
+  });
+}
+
+/** The agency's leads. */
+export async function listLeads(agencyId: string): Promise<WorkspaceCustomer[]> {
+  return convexQuery<WorkspaceCustomer[]>('agencyRecords:listLeads', { agencyId });
+}
+
+/** The tenants on the agency's leases. */
+export async function listTenants(agencyId: string): Promise<
+  Array<{
+    id: string;
+    fullName: string;
+    email?: string;
+    phone?: string;
+    propertyTitle?: string;
+    leaseId?: string;
+    leaseStatus?: string;
+    rentAmount?: number;
+    currency?: string;
+    balance?: number;
+    startDate?: number;
+    endDate?: number;
+  }>
+> {
+  return convexQuery('tenants:listTenants', { agencyId });
+}
+
+/** The agency's leases. */
+export async function listLeases(agencyId: string): Promise<
+  Array<{
+    id: string;
+    status: string;
+    rentAmount: number;
+    paymentPeriod?: string;
+    securityDeposit?: number;
+    startDate: number;
+    endDate: number;
+    propertyTitle?: string;
+    tenantName?: string;
+    propertyId?: string;
+  }>
+> {
+  return convexQuery('leases:listLeases', { agencyId });
+}
+
+/**
+ * The leases that end within a number of days.
+ *
+ * The backend does the comparison, so the phone and the website agree on
+ * which leases are close to their end.
+ */
+export async function listExpiringLeases(
+  agencyId: string,
+  withinDays: number,
+): Promise<
+  Array<{
+    id: string;
+    status: string;
+    rentAmount: number;
+    paymentPeriod?: string;
+    securityDeposit?: number;
+    startDate: number;
+    endDate: number;
+    propertyTitle?: string;
+    tenantName?: string;
+    propertyId?: string;
+  }>
+> {
+  return convexQuery('leases:listExpiringLeases', { agencyId, withinDays });
+}
+
+/** The agency's maintenance requests. */
+export async function listMaintenanceRequests(
+  agencyId: string,
+  status?: string,
+): Promise<
+  Array<{
+    id: string;
+    title: string;
+    description?: string;
+    status: string;
+    priority?: string;
+    propertyTitle?: string;
+    tenantName?: string;
+    estimatedCost?: number;
+    createdAt: number;
+    dueAt?: number;
+  }>
+> {
+  return convexQuery('maintenance:listMaintenanceRequests', { agencyId, status });
+}
+
+/** The agency's rent invoices. */
+export async function listRentInvoices(agencyId: string): Promise<
+  Array<{
+    id: string;
+    period: string;
+    amount: number;
+    currency: string;
+    status: string;
+    dueDate: number;
+    paidAt?: number;
+    tenantName?: string;
+    propertyTitle?: string;
+    leaseId?: string;
+  }>
+> {
+  return convexQuery('rent:listRentInvoices', { agencyId });
+}
+
+/** The agency's transactions. */
+export async function listTransactions(
+  agencyId: string,
+  stage?: string,
+): Promise<
+  Array<{
+    id: string;
+    reference?: string;
+    kind: string;
+    stage: string;
+    amount: number;
+    currency: string;
+    counterpartyName?: string;
+    propertyTitle?: string;
+    createdAt: number;
+    settledAt?: number;
+  }>
+> {
+  return convexQuery('transactions:listTransactions', { agencyId, stage });
+}
+
+/** The agency's commissions. */
+export async function listCommissions(agencyId: string): Promise<WorkspaceCommission[]> {
+  return convexQuery<WorkspaceCommission[]>('commissions:listCommissions', { agencyId });
+}
+
+/** The agency's approval queue. */
+export async function listApprovals(agencyId: string): Promise<
+  Array<{
+    _id: string;
+    kind: string;
+    title: string;
+    detail?: string;
+    source?: string;
+    status: string;
+    createdAt: number;
+  }>
+> {
+  return convexQuery('ai/approvals:listApprovals', { agencyId, status: 'pending' });
+}
+
+/** The agency's members. */
+export async function listMembers(agencyId: string): Promise<
+  Array<{
+    id: string;
+    userId: string;
+    fullName: string;
+    email?: string;
+    phone?: string;
+    agencyRole: string;
+    scope?: string;
+    isActive: boolean;
+    joinedAt: number;
+    properties: number;
+    enquiries: number;
+    openEnquiries: number;
+    viewings: number;
+    viewingsThisMonth: number;
+    completedViewings: number;
+    customers: number;
+    commissions: number;
+    commissionEarned: number;
+    commissionPending: number;
+  }>
+> {
+  return convexQuery('memberships:listMembers', { agencyId });
+}
+
+/** The agency's customers. */
+export async function listCustomers(agencyId: string): Promise<WorkspaceCustomer[]> {
+  return convexQuery<WorkspaceCustomer[]>('crm:listCustomers', { agencyId });
+}
+
+/** The agency's landlords. */
+export async function listLandlords(agencyId: string): Promise<
+  Array<{
+    id: string;
+    fullName: string;
+    email?: string;
+    phone?: string;
+    propertyCount?: number;
+    activeLeaseCount?: number;
+    isVerified?: boolean;
+    createdAt: number;
+  }>
+> {
+  return convexQuery('crm:listLandlords', { agencyId });
+}
+
+/** The agency's income statement, over a period. */
+export async function getIncomeStatement(
+  agencyId: string,
+  period?: { periodStart: number; periodEnd: number },
+): Promise<{
+  periodStart: number;
+  periodEnd: number;
+  lines: Array<{ label: string; amount: number; currency?: string }>;
+  totals: { income: number; expenses: number; net: number; currency?: string };
+}> {
+  const window = period ?? currentMonthWindow();
+
+  return convexQuery('financials:getIncomeStatement', { agencyId, ...window });
+}
+
+/** The agency's expense report, over a period. */
+export async function getExpenseReport(
+  agencyId: string,
+  period?: { periodStart: number; periodEnd: number },
+): Promise<{
+  periodStart: number;
+  periodEnd: number;
+  lines: Array<{ label: string; amount: number; currency?: string; category?: string }>;
+  totals: { expenses: number; currency?: string };
+}> {
+  const window = period ?? currentMonthWindow();
+
+  return convexQuery('financials:getExpenseReport', { agencyId, ...window });
+}
+
+/** The agency's automated workflows. */
+export async function listWorkflows(agencyId: string): Promise<
+  Array<{
+    _id: string;
+    kind: string;
+    isEnabled: boolean;
+    delayMinutes?: number;
+    lastRunAt?: number;
+    createdAt: number;
+  }>
+> {
+  return convexQuery('automation:listWorkflows', { agencyId });
+}
+
+/** The agency's subscription. */
+export async function getSubscription(agencyId: string): Promise<{
+  planName: string;
+  status: string;
+  renewsAt?: number;
+  listingAllowance?: number;
+  usedListings?: number;
+  price?: number;
+  currency?: string;
+}> {
+  return convexQuery('subscriptions:getSubscription', { agencyId });
+}
+
+/** The agency's usage against its plan. */
+export async function getUsage(agencyId: string): Promise<{
+  listings: number;
+  listingAllowance: number;
+  agents: number;
+  agentAllowance: number;
+  storageMb: number;
+  storageAllowanceMb: number;
+}> {
+  return convexQuery('subscriptions:getUsage', { agencyId });
+}
+
+/* -------------------------------------------------------------------------- */
+/* The things an agent does                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** Mark an enquiry as read. */
+export async function markEnquiryRead(inquiryId: string): Promise<void> {
+  await convexMutation('inquiries:markInquiryRead', { inquiryId });
+}
+
+/** Record what happened at a viewing. */
+export async function recordViewingOutcome(input: {
+  bookingId: string;
+  attended: boolean;
+  notes?: string;
+}): Promise<void> {
+  await convexMutation('viewings:recordAttendance', { input });
+}
+
+/** Close a follow-up task. */
+export async function completeFollowUp(input: {
+  followUpId: string;
+  outcome: string;
+}): Promise<void> {
+  await convexMutation('viewings:completeViewingFollowUp', { input });
+}
+
+/** Publish a listing, or take it off the market. */
+export async function setListingStatus(propertyId: string, status: string): Promise<void> {
+  await convexMutation('properties:changePropertyStatus', { propertyId, status });
+}
+
+/** Withdraw a listing. */
+export async function withdrawListing(propertyId: string): Promise<void> {
+  await convexMutation('properties:archiveProperty', { propertyId });
+}
+
+/** Bring a lease into force. */
+export async function activateLease(leaseId: string): Promise<void> {
+  await convexMutation('leases:activateLease', { leaseId });
+}
+
+/** End a lease. */
+export async function terminateLease(leaseId: string, reason: string): Promise<void> {
+  await convexMutation('leases:terminateLease', { leaseId, reason });
+}
+
+/** Move a maintenance request on. */
+export async function updateMaintenanceRequest(
+  requestId: string,
+  patch: { status?: string; priority?: string; estimatedCost?: number; scheduledFor?: number },
+): Promise<void> {
+  await convexMutation('maintenance:updateMaintenanceRequest', { requestId, ...patch });
+}
+
+/** Complete a maintenance request. */
+export async function completeMaintenance(
+  requestId: string,
+  resolutionNotes: string,
+  actualCost?: number,
+): Promise<void> {
+  await convexMutation('maintenance:completeMaintenance', {
+    requestId,
+    resolutionNotes,
+    actualCost,
+  });
+}
+
+/** Invite somebody to join the agency. */
+export async function inviteMember(
+  agencyId: string,
+  input: { email: string; fullName?: string; agencyRole: string; scope?: string },
+): Promise<void> {
+  await convexMutation('memberships:inviteMember', { agencyId, input });
+}
+
+/** Take a member off the agency. */
+export async function deactivateMember(membershipId: string): Promise<void> {
+  await convexMutation('memberships:deactivateMember', { membershipId });
+}
+
+/** Turn a workflow on or off. */
+export async function setWorkflowActive(
+  agencyId: string,
+  workflowId: string,
+  kind: string,
+  isEnabled: boolean,
+): Promise<void> {
+  await convexMutation('automation:upsertWorkflow', {
+    agencyId,
+    workflowId,
+    kind,
+    isEnabled,
+  });
+}
+
+/** Decide on a commission that is waiting for approval. */
+export async function decideCommission(
+  agencyId: string,
+  commissionId: string,
+  decision: 'approved' | 'rejected',
+  notes?: string,
+): Promise<void> {
+  await convexMutation('commissions:decideApproval', { agencyId, commissionId, decision, notes });
+}
+
+/** Put a commission forward for approval. */
+export async function submitCommissionForApproval(
+  agencyId: string,
+  commissionId: string,
+  note?: string,
+): Promise<void> {
+  await convexMutation('commissions:submitForApproval', { agencyId, commissionId, note });
+}
+
+/** Record a rent payment. */
+export async function recordRentPayment(input: {
+  leaseId: string;
+  amount: number;
+  method: string;
+  invoiceId?: string;
+  periodKey?: string;
+  reference?: string;
+}): Promise<void> {
+  await convexMutation('rent:recordRentPayment', { input });
+}
+
+/**
+ * The month the agency is in.
+ *
+ * Uganda's month runs to the last day of the month, and the statements are
+ * read over that window — so the phone and the website's statements cover
+ * the same days.
+ */
+export function currentMonthWindow(at = Date.now()): { periodStart: number; periodEnd: number } {
+  const start = new Date(at);
+  start.setDate(1);
+  start.setHours(0, 0, 0, 0);
+
+  const end = new Date(at);
+  end.setMonth(end.getMonth() + 1, 1);
+  end.setHours(0, 0, 0, 0);
+
+  return { periodStart: start.getTime(), periodEnd: end.getTime() };
+}

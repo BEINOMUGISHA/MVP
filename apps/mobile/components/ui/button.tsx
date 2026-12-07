@@ -5,7 +5,8 @@ import { twMerge } from 'tailwind-merge';
 type Variant = 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive';
 type Size = 'default' | 'sm' | 'lg';
 
-const base = 'items-center justify-center rounded-md flex-row gap-2 active:opacity-80';
+const base =
+  'items-center justify-center rounded-md flex-row gap-2 active:opacity-80 disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
   default: 'bg-primary',
@@ -48,5 +49,25 @@ export function Button({
     >
       {children}
     </Pressable>
+  );
+}
+
+/**
+ * A button that fills the width of its row.
+ *
+ * The sign-in and sign-up forms both need one, and the full width is what
+ * makes them feel like a form rather than a list of controls.
+ */
+export function FullWidthButton({
+  variant = 'default',
+  size = 'lg',
+  className,
+  children,
+  ...props
+}: ButtonProps) {
+  return (
+    <Button variant={variant} size={size} className={twMerge('w-full', className)} {...props}>
+      {children}
+    </Button>
   );
 }

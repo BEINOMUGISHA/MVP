@@ -1,17 +1,111 @@
-import { Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from 'expo-router';
+import { ScrollView, Text, View } from 'react-native';
 
-import { Text as MutedText } from '@/components/ui/text';
+import { ListingList } from '@/components/listing/listing-list';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Screen } from '@/components/ui/screen';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
+import { Caption, SectionTitle } from '@/components/ui/text';
+import { useAsync } from '@/hooks/use-async';
+import { getRecentlyViewed, getSavedListings } from '@/lib/catalogue';
+import { useSession } from '@/providers/session-provider';
 
+/**
+ * The saved listings.
+ *
+ * The saved list belongs to an account, so the screen says what is needed
+ * when there is no account rather than showing an empty list that looks like
+ * a fault.
+ */
 export default function SavedScreen() {
+  const { signedIn, restoring } = useSession();
+
+  const saved = useAsync(async () => {
+    if (!signedIn) return null;
+
+    return getSavedListings();
+  }, [signedIn]);
+
+  const recent = useAsync(async () => {
+    if (!signedIn) return null;
+
+    return getRecentlyViewed();
+  }, [signedIn]);
+
+  if (restoring) {
+    return (
+      <Screen>
+        <LoadingState label="Checking your account…" />
+      </Screen>
+    );
+  }
+
+  if (!signedIn) {
+    return (
+      <Screen>
+        <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4">
+          <Text className="text-2xl font-bold text-foreground">Saved</Text>
+          <Card>
+            <CardContent className="gap-3">
+              <SectionTitle>Sign in to save properties</SectionTitle>
+              <Caption>
+                The saved list belongs to your account, so it is there on every device you sign in
+                on — and you can compare the properties you have saved.
+              </Caption>
+              <Link href="/sign-in" asChild>
+                <Button>
+                  <Text className="font-medium text-primary-foreground">Sign in</Text>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </ScrollView>
+      </Screen>
+    );
+  }
+
+  if (saved.loading) {
+    return (
+      <Screen>
+        <LoadingState label="Loading your saved properties…" />
+      </Screen>
+    );
+  }
+
+  if (saved.error) {
+    return (
+      <Screen>
+        <ErrorState message={saved.error} onRetry={saved.reload} />
+      </Screen>
+    );
+  }
+
+  const listings = (saved.data ?? []).map((item) => item.property);
+  const recentlyViewed = (recent.data ?? []).map((item) => item.property);
+
   return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <View className="flex-1 gap-2 p-4">
+    <Screen>
+      <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
         <Text className="text-2xl font-bold text-foreground">Saved</Text>
-        <MutedText className="text-sm">
-          Properties you save appear here so you can compare them later.
-        </MutedText>
-      </View>
-    </SafeAreaView>
+
+        {listings.length > 0 ? (
+          <ListingList listings={listings} />
+        ) : (
+          <EmptyState
+            title="Nothing saved yet"
+            description="Tap Save on a property and it will appear here."
+            action={{ label: 'Browse the listings', onPress: () => undefined }}
+          />
+        )}
+
+        {recentlyViewed.length > 0 ? (
+          <View className="gap-2">
+            <SectionTitle>Recently viewed</SectionTitle>
+            <ListingList listings={recentlyViewed} />
+          </View>
+        ) : null}
+      </ScrollView>
+    </Screen>
   );
 }

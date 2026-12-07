@@ -1,36 +1,149 @@
-import { Link } from 'expo-router';
-import { ScrollView, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link, useRouter } from 'expo-router';
+import { ScrollView, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Text as MutedText } from '@/components/ui/text';
+import { Screen } from '@/components/ui/screen';
+import { Caption, SectionTitle } from '@/components/ui/text';
+import { colors } from '@/lib/colors';
+import { useSession } from '@/providers/session-provider';
 
+/**
+ * The account menu.
+ *
+ * It holds the same places the website holds: the customer's account on one
+ * side and the agency's workspace on the other. Which of the two somebody
+ * sees depends on what they are — a customer, an agent, or a visitor who has
+ * not signed in at all.
+ */
 export default function ProfileScreen() {
-  return (
-    <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4">
-        <Text className="text-2xl font-bold text-foreground">Profile</Text>
-        <MutedText className="text-sm">
-          Sign in to manage your saved properties, inquiries and agency listings.
-        </MutedText>
+  const { user, signedIn, restoring, signOut } = useSession();
+  const router = useRouter();
 
-        {/* A tenant's tenancy is the reason to sign in on a phone. */}
-        <Link href="/tenancy" asChild>
+  const isAgencyStaff =
+    user?.role === 'agent' ||
+    user?.role === 'agency-admin' ||
+    user?.role === 'agency_owner' ||
+    user?.role === 'platform-admin';
+
+  return (
+    <Screen>
+      <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
+        <Text className="text-2xl font-bold text-foreground">Profile</Text>
+
+        {restoring ? null : signedIn && user ? (
           <Card>
             <CardContent className="gap-1">
-              <Text className="text-base font-semibold text-foreground">My tenancy</Text>
-              <MutedText className="text-sm">
-                Your lease, your balance, your bills and the faults you have reported.
-              </MutedText>
+              <SectionTitle>{user.fullName}</SectionTitle>
+              <Caption>{user.email ?? user.phone}</Caption>
+              {user.role ? <Caption className="capitalize">{user.role}</Caption> : null}
             </CardContent>
           </Card>
-        </Link>
+        ) : (
+          <Card>
+            <CardContent className="gap-3">
+              <SectionTitle>Sign in to manage your account</SectionTitle>
+              <Caption>
+                Sign in to see your saved properties, your viewings, your tenancy and your
+                agency&apos;s listings.
+              </Caption>
+              <Link href="/sign-in" asChild>
+                <Button>
+                  <Text className="font-medium text-primary-foreground">Sign in</Text>
+                </Button>
+              </Link>
+              <Link href="/sign-up" asChild>
+                <Button variant="outline">
+                  <Text className="font-medium text-foreground">Create an account</Text>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        )}
 
-        <Button>
-          <Text className="font-medium text-primary-foreground">Sign in</Text>
-        </Button>
+        {signedIn ? (
+          <View className="gap-2">
+            <SectionTitle>Your account</SectionTitle>
+            <MenuLink href="/viewings" label="Your viewings" icon="calendar" />
+            <MenuLink href="/tenancy" label="Your tenancy" icon="home" />
+            <MenuLink href="/wallet" label="Your wallet" icon="credit-card" />
+            <MenuLink href="/notifications" label="Notifications" icon="bell" />
+            <MenuLink href="/saved" label="Saved properties" icon="heart" />
+            <MenuLink href="/compare" label="Compare properties" icon="bar-chart-2" />
+            <MenuLink href="/settings" label="Account settings" icon="settings" />
+          </View>
+        ) : null}
+
+        {signedIn && isAgencyStaff ? (
+          <View className="gap-2">
+            <SectionTitle>Your agency</SectionTitle>
+            <MenuLink href="/workspace" label="Dashboard" icon="home" />
+            <MenuLink href="/workspace/properties" label="Properties" icon="layers" />
+            <MenuLink href="/workspace/diary" label="Diary" icon="calendar" />
+            <MenuLink href="/workspace/leads" label="Leads" icon="user-plus" />
+            <MenuLink href="/workspace/tenants" label="Tenants" icon="users" />
+            <MenuLink href="/workspace/leases" label="Leases" icon="file-text" />
+            <MenuLink href="/workspace/maintenance" label="Maintenance" icon="tool" />
+            <MenuLink href="/workspace/payments" label="Payments" icon="credit-card" />
+            <MenuLink href="/workspace/transactions" label="Transactions" icon="repeat" />
+            <MenuLink href="/workspace/commissions" label="Commissions" icon="percent" />
+            <MenuLink href="/workspace/financials" label="Financials" icon="trending-up" />
+            <MenuLink href="/workspace/reports" label="Reports" icon="bar-chart-2" />
+            <MenuLink href="/workspace/team" label="Team" icon="users" />
+            <MenuLink href="/workspace/subscription" label="Subscription" icon="award" />
+            <MenuLink href="/workspace/settings" label="Settings" icon="settings" />
+          </View>
+        ) : null}
+
+        <View className="gap-2">
+          <SectionTitle>The platform</SectionTitle>
+          <MenuLink href="/agencies" label="Agencies" icon="briefcase" />
+          <MenuLink href="/map" label="Map" icon="map" />
+          <MenuLink href="/pricing" label="Pricing" icon="tag" />
+          <MenuLink href="/passes" label="Viewing passes" icon="award" />
+          <MenuLink href="/support" label="Support" icon="help-circle" />
+          <MenuLink href="/contact" label="Contact us" icon="mail" />
+          <MenuLink href="/about" label="About" icon="info" />
+        </View>
+
+        {signedIn ? (
+          <Button
+            variant="outline"
+            onPress={async () => {
+              await signOut();
+              router.replace('/(tabs)');
+            }}
+          >
+            <Text className="font-medium text-foreground">Sign out</Text>
+          </Button>
+        ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
+  );
+}
+
+/**
+ * One entry in the menu.
+ */
+function MenuLink({
+  href,
+  label,
+  icon,
+}: {
+  href: string;
+  label: string;
+  icon: keyof typeof Feather.glyphMap;
+}) {
+  return (
+    <Link href={href} asChild>
+      <Card>
+        <CardContent className="flex-row items-center gap-3 py-3">
+          <Feather name={icon} size={16} color={colors.brand} />
+          <Text className="flex-1 text-sm font-medium text-foreground">{label}</Text>
+          <Feather name="chevron-right" size={16} color={colors.muted} />
+        </CardContent>
+      </Card>
+    </Link>
   );
 }

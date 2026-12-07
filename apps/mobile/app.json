@@ -7,7 +7,9 @@
     "scheme": "webinfonet",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
@@ -62,24 +64,39 @@
               "intent": [
                 {
                   "action": "VIEW",
-                  "data": { "scheme": "google.navigation" },
-                  "category": ["DEFAULT"]
+                  "data": {
+                    "scheme": "google.navigation"
+                  },
+                  "category": [
+                    "DEFAULT"
+                  ]
                 },
                 {
                   "action": "VIEW",
-                  "data": { "scheme": "https" },
-                  "category": ["DEFAULT"]
+                  "data": {
+                    "scheme": "https"
+                  },
+                  "category": [
+                    "DEFAULT"
+                  ]
                 },
                 {
                   "action": "DIAL",
-                  "data": { "scheme": "tel" },
-                  "category": ["DEFAULT"]
+                  "data": {
+                    "scheme": "tel"
+                  },
+                  "category": [
+                    "DEFAULT"
+                  ]
                 }
               ]
             }
           }
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-image",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true
