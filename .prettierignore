@@ -14,3 +14,8 @@ pnpm-lock.yaml
 # in the repository so the editor knows the types, but its contents are the
 # framework's, not ours — checking its formatting only fails the build.
 apps/web/next-env.d.ts
+
+# The Expo CLI writes this file itself, on every `expo start`. It is
+# git-ignored, and it fails the format check for the same reason: the
+# contents are the framework's, not ours.
+apps/mobile/expo-env.d.ts
