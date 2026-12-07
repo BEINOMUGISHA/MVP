@@ -54,8 +54,14 @@ _Goal: a real user can sign in and see their own data on web and mobile._
 ### Mobile
 
 - Sign-in and sign-up screens with secure token storage (`expo-secure-store`).
-- An auth context provider that restores the session on launch.
-- A protected-route group in `app/(app)/`.
+  **Done** — `app/(auth)/`, with the token in the device's keychain rather
+  than in a cookie.
+- An auth context provider that restores the session on launch. **Done** —
+  `providers/session-provider.tsx`, which reads the token back on start and
+  then fetches the account.
+- A protected-route group in `app/(app)/`. **Done** — the account screens
+  live in `app/(app)/` and say what is needed when nobody is signed in,
+  rather than showing an empty screen that looks like a fault.
 
 ### Done when
 
@@ -87,9 +93,13 @@ _Goal: an agency can publish a listing and a customer can find it._
 
 ### Mobile
 
-- Listing detail with photo gallery.
-- Saved listings backed by `favorites`.
-- Push-style local notification on a new enquiry.
+- Listing detail with photo gallery. **Done** — `app/property/[id].tsx`, with
+  the photographs taken from the listing and shown as a gallery.
+- Saved listings backed by `favorites`. **Done** — the Saved tab, and the
+  saved button on the listing itself.
+- Push-style local notification on a new enquiry. **Not done** — a local
+  notification needs a development build, and the phone is being run in
+  Expo Go, which cannot carry one.
 
 ### Done when
 
@@ -144,12 +154,14 @@ _Goal: an agency can run its rented portfolio._
   faults the tenant has reported and the agency's notifications.
 - Lease renewal from the phone: the tenant accepts or declines an offer.
   **Done** — the renewal card on the tenancy screen.
-- Raise a maintenance request with photos. **Not done** — the tenant can see
-  their requests, but there is no form to raise one yet.
+- Raise a maintenance request with photos. **Done** — the fault form on the
+  tenancy screen, with photographs taken on the phone
+  (`expo-image-picker`) and sent with the report.
 - Pay rent through a mobile-money gateway. **Not done** — the gateway exists
   for viewing passes; rent collection through one does not.
-- Mobile app sign-in. **Not done** — the app still has no sign-in screen, so
-  the tenancy screen falls back to development fixtures.
+- Mobile app sign-in. **Done** — the sign-in screen, with the session in the
+  device's keychain, and the tenancy screen reading the backend rather than
+  the development fixtures.
 
 ### Done when
 
@@ -196,9 +208,12 @@ _Goal: a customer without an account can browse and enquire._
 
 ### Mobile
 
-- Onboarding for anonymous browsing.
-- Map view of listings.
-- Offline cache of the last viewed listings.
+- Onboarding for anonymous browsing. **Done** — the app browses without an
+  account, and the Saved tab explains what signing in would add.
+- Map view of listings. **Done** — `app/map.tsx`, with the pins the backend
+  releases and the note that they are approximate.
+- Offline cache of the last viewed listings. **Not done** — the cache would
+  have to be written to the device, and nothing writes to it yet.
 
 ### Done when
 

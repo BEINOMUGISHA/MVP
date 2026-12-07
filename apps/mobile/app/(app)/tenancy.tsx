@@ -1,11 +1,12 @@
 import { Link, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Modal, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Text as MutedText } from '@/components/ui/text';
+import { FaultForm } from '@/features/tenancy/fault-form';
 import {
   answerRenewal,
   getMobileInvoices,
@@ -14,6 +15,7 @@ import {
   getMobileNotifications,
   getMobilePayments,
   getMobileRenewals,
+  reportMobileFault,
   type MobileInvoice,
   type MobileLease,
   type MobileMaintenanceRequest,
@@ -38,6 +40,7 @@ export default function TenancyScreen() {
   const [notifications, setNotifications] = useState<MobileNotification[]>([]);
   const [renewals, setRenewals] = useState<MobileRenewal[]>([]);
   const [loading, setLoading] = useState(true);
+  const [faultSheet, setFaultSheet] = useState(false);
 
   /**
    * Load the tenancy whenever the screen comes back into focus.
@@ -215,6 +218,12 @@ export default function TenancyScreen() {
           </View>
         ) : null}
 
+        {lease ? (
+          <Button variant="outline" onPress={() => setFaultSheet(true)}>
+            <Text className="font-medium text-foreground">Report a fault</Text>
+          </Button>
+        ) : null}
+
         {invoices.length > 0 ? (
           <View className="gap-3">
             <Text className="text-lg font-semibold text-foreground">Your bills</Text>
@@ -279,6 +288,39 @@ export default function TenancyScreen() {
           </Button>
         </Link>
       </ScrollView>
+
+      {lease ? (
+        <Modal
+          visible={faultSheet}
+          animationType="slide"
+          transparent
+          onRequestClose={() => setFaultSheet(false)}
+        >
+          <View className="flex-1 justify-end bg-black/40">
+            <View className="max-h-[90%] rounded-t-2xl bg-background">
+              <FaultForm
+                lease={lease}
+                onDismiss={() => setFaultSheet(false)}
+                onReport={async (input) => {
+                  if (!lease.agencyId || !lease.propertyId || !lease.tenantId) {
+                    throw new Error('Your tenancy could not be read, so the report was not sent.');
+                  }
+
+                  await reportMobileFault({
+                    agencyId: lease.agencyId,
+                    propertyId: lease.propertyId,
+                    tenantId: lease.tenantId,
+                    ...input,
+                  });
+
+                  setFaultSheet(false);
+                  setRequests(await getMobileMaintenanceRequests());
+                }}
+              />
+            </View>
+          </View>
+        </Modal>
+      ) : null}
     </SafeAreaView>
   );
 }

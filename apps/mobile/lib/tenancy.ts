@@ -62,6 +62,12 @@ export interface MobileLease {
   propertyTitle?: string;
   propertyAddress?: string;
   propertyDistrict?: string;
+  /** The property's id, which a fault report needs. */
+  propertyId?: string;
+  /** The tenant's own record, which a fault report needs. */
+  tenantId?: string;
+  /** The agency that manages the property. */
+  agencyId?: string;
   /** The rent position. */
   summary?: MobileRentSummary;
 }
@@ -132,7 +138,8 @@ export async function getMobileLeases(): Promise<MobileLease[]> {
         startDate: number;
         endDate: number;
       } | null;
-      property: { title: string; address?: string; district?: string } | null;
+      property: { _id: string; title: string; address?: string; district?: string } | null;
+      tenant: { _id: string; agencyId: string } | null;
       schedule: { dueDayOfMonth: number } | null;
     }>
   >('tenants:myTenancy');
@@ -166,10 +173,37 @@ export async function getMobileLeases(): Promise<MobileLease[]> {
       propertyTitle: tenancy.property?.title,
       propertyAddress: tenancy.property?.address,
       propertyDistrict: tenancy.property?.district,
+      propertyId: tenancy.property?._id,
+      tenantId: tenancy.tenant?._id,
+      agencyId: tenancy.tenant?.agencyId,
       summary: byLease.get(tenancy.lease!._id),
     }));
 
   return leases;
+}
+
+/** The kind of fault a tenant can report. */
+export type MaintenanceCategory =
+  'plumbing' | 'electrical' | 'structural' | 'appliance' | 'pest-control' | 'other';
+
+/**
+ * Report a fault.
+ *
+ * The photographs are taken on the phone and sent as addresses — the phone
+ * uploads them and the backend keeps the list, exactly as it does for the
+ * website's form.
+ */
+export async function reportMobileFault(input: {
+  agencyId: string;
+  propertyId: string;
+  tenantId: string;
+  title: string;
+  description: string;
+  category: MaintenanceCategory;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+  photoUrls?: string[];
+}): Promise<string> {
+  return convexMutation<string>('maintenance:reportMaintenanceIssue', input);
 }
 
 /** The invoices on the tenant's leases. */

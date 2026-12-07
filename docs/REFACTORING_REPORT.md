@@ -565,7 +565,85 @@ re-seed is what puts the `.webp` paths into the database.
 
 ---
 
-## 14. Where to go next
+## 14. The phone
+
+The brief was that the mobile app should emulate every feature of the web app.
+The administrator's back office was left on the web, on purpose: it is a desk
+tool, it is used all day, and it earns nothing by being on a phone. The public
+site, the customer's account and the agency's workspace all moved.
+
+### Making the parity structural
+
+The two applications describe a listing in the same way because they now use
+the same description. The listing types and the mapping that turns a Convex
+document into a listing moved into `@webinfo-net/shared/catalogue`; the
+website's own types file became a list of re-exports, so its thirty-five
+consumers were untouched and the phone could not drift from the site.
+
+The search went the same way. The lists of districts, property types,
+amenities, budget bands and sort orders, and the parser that reads them out of
+a query string, moved into the shared package. A link written on one platform
+opens the same results on the other, and the sentence under the results reads
+the same on both.
+
+### The generated function registry
+
+The list of public Convex functions is now generated from the backend source
+by `tools/generate-convex-registry.mjs`, and it is the type of a function name
+in both applications. That last part turned out to matter more than expected.
+
+Writing the list of names out by hand had let them drift. The AI functions
+live in `convex/ai/`, so Convex addresses them as `ai/assistant:...` and
+`ai/approvals:...` — but the website was calling them as `ai:...`, and every
+AI route on the live site was failing with a server error. The generated type
+made those names a compile error, and the fix is in the same commit that
+introduced the registry.
+
+The registry also records what each function accepts, which lets a client
+attach the session token only to the functions that take one. The backend
+refuses a call carrying an argument it did not ask for, so a token sent to a
+public query fails the whole call — a mistake that is easy to make by hand
+across two hundred functions, and impossible once the list is generated.
+
+A test now reads the backend source and the registry and says when they
+disagree, so a backend change without a regeneration is a build failure rather
+than a call that fails on a phone in front of a customer.
+
+### The session on a phone
+
+The website keeps its session token in an httpOnly cookie, where the
+browser's own code cannot reach it. A phone has no such thing, so the token
+lives in the platform's secure store — the keychain, which is encrypted and
+which the operating system keeps out of ordinary backups — and it travels with
+every call that depends on who is asking.
+
+The screens that used to show development fixtures — the viewings and the
+tenancy — read the backend instead, and say plainly when there is nothing
+there rather than inventing something. The address of a viewing is released
+only to the customer who holds it, and that decision is made on the server;
+the phone asks for the map view and gets back either the true address or an
+approximate point.
+
+### What is on the phone
+
+| Part      | Screens                                                                                                                                                                                                                                                                                                                            |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public    | Home, search and filters, listing detail, agencies, agents, the map, the comparison, the passes, the pricing, the support and about pages, the contact form                                                                                                                                                                        |
+| Account   | Viewings, booking a viewing, the tenancy, the wallet, the notifications, the account settings                                                                                                                                                                                                                                      |
+| Workspace | The dashboard, the listings and the form that publishes one, the diary, the leads, the customers, the landlords, the tenants, the leases, the maintenance, the payments, the rent roll, the transactions, the commissions, the financials, the reports, the team, the approvals, the automation, the subscription and the settings |
+
+### What is not on the phone
+
+Push notifications and the barcode reader need a development build, so they
+wait for one: the phone is being run in Expo Go, which cannot carry either.
+An offline cache of the last viewed listings is not written to the device
+yet. Rent collected through a mobile-money gateway does not exist — the
+gateway is there for the viewing passes, and rent collection through one is
+not built.
+
+---
+
+## 15. Where to go next
 
 In the order they would cost the least to do and buy the most:
 

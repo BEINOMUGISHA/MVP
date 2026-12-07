@@ -27,6 +27,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(app)" />
           <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
           <Stack.Screen name="listings" options={{ headerShown: true }} />
           <Stack.Screen name="agencies" options={{ headerShown: true }} />
@@ -36,16 +37,9 @@ export default function RootLayout() {
           <Stack.Screen name="compare" options={{ headerShown: true }} />
           <Stack.Screen name="pricing" options={{ headerShown: true }} />
           <Stack.Screen name="passes" options={{ headerShown: true }} />
-          <Stack.Screen name="wallet" options={{ headerShown: true }} />
           <Stack.Screen name="support" options={{ headerShown: true }} />
           <Stack.Screen name="about" options={{ headerShown: true }} />
           <Stack.Screen name="contact" options={{ headerShown: true }} />
-          <Stack.Screen name="notifications" options={{ headerShown: true }} />
-          <Stack.Screen name="settings" options={{ headerShown: true }} />
-          <Stack.Screen name="viewings" options={{ headerShown: true }} />
-          <Stack.Screen name="viewings/[id]" options={{ headerShown: true }} />
-          <Stack.Screen name="viewings/book" options={{ headerShown: true }} />
-          <Stack.Screen name="tenancy" options={{ headerShown: true }} />
           <Stack.Screen name="workspace" options={{ headerShown: false }} />
         </Stack>
       </SessionProvider>
