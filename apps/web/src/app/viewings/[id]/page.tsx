@@ -1,4 +1,12 @@
-import { CalendarDays, Clock, MapPin, Phone, ShieldQuestion, TicketCheck, User } from 'lucide-react';
+import {
+  CalendarDays,
+  Clock,
+  MapPin,
+  Phone,
+  ShieldQuestion,
+  TicketCheck,
+  User,
+} from 'lucide-react';
 import { formatDateTime } from '@webinfo-net/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -26,11 +34,7 @@ export const metadata: Metadata = {
  * viewer whose appointment is not yet confirmed is shown the same page with
  * the address withheld and an explanation of why.
  */
-export default async function ViewingDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ViewingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   const user = await getCurrentUser();
@@ -40,7 +44,10 @@ export default async function ViewingDetailPage({
         <Card>
           <CardContent className="py-4">
             <p className="text-[13px] text-ink-600">
-              <Link href="/sign-in" className="font-semibold text-emerald-700 underline-offset-2 hover:underline">
+              <Link
+                href="/login"
+                className="font-semibold text-emerald-700 underline-offset-2 hover:underline"
+              >
                 Sign in
               </Link>{' '}
               to see the address and the directions for your viewing.
@@ -178,7 +185,9 @@ export default async function ViewingDetailPage({
               <p className="flex items-start gap-2 text-[13px] text-ink-700">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
                 <span>
-                  <span className="font-semibold text-ink-900">{map?.address ?? 'Address on the day'}</span>
+                  <span className="font-semibold text-ink-900">
+                    {map?.address ?? 'Address on the day'}
+                  </span>
                   {map?.district ? <span className="text-ink-500"> · {map.district}</span> : null}
                 </span>
               </p>

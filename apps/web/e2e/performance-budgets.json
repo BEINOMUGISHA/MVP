@@ -1,0 +1,23 @@
+{
+  "$comment": "The budgets the public pages are held to. They are measured against a production build served by `next start`, on the machine the tests run on, so they are generous enough to survive a busy laptop and tight enough to catch a regression that doubles the weight of a page.",
+  "routes": {
+    "/": {
+      "timeToFirstByteMs": 2000,
+      "domContentLoadedMs": 4000,
+      "loadMs": 6000,
+      "transferBytes": 3145728
+    },
+    "/listings": {
+      "timeToFirstByteMs": 2000,
+      "domContentLoadedMs": 4000,
+      "loadMs": 6000,
+      "transferBytes": 3145728
+    },
+    "/listings/3-bedroom-house-for-rent-ntinda-kampala": {
+      "timeToFirstByteMs": 2000,
+      "domContentLoadedMs": 4000,
+      "loadMs": 6000,
+      "transferBytes": 4194304
+    }
+  }
+}

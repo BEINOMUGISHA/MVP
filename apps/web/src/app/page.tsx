@@ -13,7 +13,7 @@ import Link from 'next/link';
 import { AgencyCard } from '@/components/agency/agency-card';
 import { FaqList } from '@/components/marketing/faq-list';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { Testimonials } from '@/components/marketing/testimonials';
 import { ViewingPassSteps } from '@/components/marketing/viewing-pass-steps';
 import { ListingCard } from '@/components/property/listing-card';
@@ -61,7 +61,7 @@ export default async function HomePage() {
         {/* Photograph */}
         <div className="absolute inset-0 -z-10">
           <Image
-            src="/images/hero/hero-01.jpg"
+            src="/images/hero/hero-01.webp"
             alt=""
             fill
             preload
@@ -267,25 +267,25 @@ export default async function HomePage() {
               {
                 title: 'Homes for rent',
                 description: 'Bedrooms, bungalows and townhouses with the rent stated per month.',
-                imageUrl: '/images/categories/category-01.jpg',
+                imageUrl: '/images/categories/category-01.webp',
                 href: '/listings?propertyType=house&transactionType=rent',
               },
               {
                 title: 'Apartments & flats',
                 description: 'Managed blocks with security, parking and water already sorted.',
-                imageUrl: '/images/categories/category-02.jpg',
+                imageUrl: '/images/categories/category-02.webp',
                 href: '/listings?propertyType=apartment',
               },
               {
                 title: 'Commercial',
                 description: 'Shops, offices, warehouses and industrial space.',
-                imageUrl: '/images/categories/category-03.jpg',
+                imageUrl: '/images/categories/category-03.webp',
                 href: '/listings?propertyType=commercial-shop',
               },
               {
                 title: 'Land & plots',
                 description: 'Acreage and building plots with the title search done.',
-                imageUrl: '/images/categories/category-04.jpg',
+                imageUrl: '/images/categories/category-04.webp',
                 href: '/listings?propertyType=land',
               },
             ].map((category) => (

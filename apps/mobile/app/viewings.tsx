@@ -65,9 +65,7 @@ export default function ViewingsScreen() {
           </Button>
         </Link>
 
-        {loading ? (
-          <MutedText className="text-sm">Loading your viewings…</MutedText>
-        ) : null}
+        {loading ? <MutedText className="text-sm">Loading your viewings…</MutedText> : null}
 
         {upcoming.length > 0 ? (
           <View className="gap-3">

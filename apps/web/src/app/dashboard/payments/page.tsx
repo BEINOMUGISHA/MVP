@@ -60,7 +60,7 @@ export default async function PaymentsPage() {
               icon={Receipt}
               title="Sign in to reconcile payments"
               description="The reconciliation dashboard is for platform staff, so it lives behind your account."
-              action={{ label: 'Sign in', href: '/sign-in' }}
+              action={{ label: 'Sign in', href: '/login' }}
             />
           </CardContent>
         </Card>

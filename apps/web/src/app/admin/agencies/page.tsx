@@ -23,7 +23,7 @@ import {
 import { setAgencyActiveAction } from '../actions';
 
 export const metadata: Metadata = {
-  title: 'Agencies â€” Platform administration',
+  title: 'Agencies — Platform administration',
   description: 'Every agency on the platform, where it stands and what it is subscribed to.',
 };
 
@@ -97,7 +97,7 @@ export default async function AdminAgenciesPage({
       render: (row) =>
         row.subscriptionStatus ? (
           <div>
-            <p>{row.subscriptionPlan ?? 'â€”'}</p>
+            <p>{row.subscriptionPlan ?? '—'}</p>
             <StatusPill
               className="mt-1"
               label={row.subscriptionStatus}
@@ -141,6 +141,7 @@ export default async function AdminAgenciesPage({
             type="text"
             name="reason"
             placeholder="Reason (optional)"
+            aria-label="Reason for changing the agency's status"
             className="h-8 w-32 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
           />
           <button
@@ -208,7 +209,7 @@ export default async function AdminAgenciesPage({
 
         <AdminFilterBar
           search={search}
-          searchPlaceholder="Search an agencyâ€¦"
+          searchPlaceholder="Search an agency…"
           filters={[
             {
               name: 'status',

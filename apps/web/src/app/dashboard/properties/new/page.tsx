@@ -33,7 +33,7 @@ export default async function NewPropertyPage() {
             agency that manages it.
           </p>
           <Link
-            href="/sign-in"
+            href="/login"
             className="rounded-lg bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-900"
           >
             Sign in

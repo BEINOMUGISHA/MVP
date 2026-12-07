@@ -31,6 +31,7 @@ import {
   trialEndFor,
   type PlanChangeAssessment,
 } from '@webinfo-net/business-logic';
+import { startOfMonth } from '@webinfo-net/shared';
 import type {
   PlanCapability,
   PlanLimitKey,
@@ -195,14 +196,6 @@ export async function measureUsage(
     },
     limits,
   );
-}
-
-/** The start of the month the given moment falls in. */
-function startOfMonth(timestamp: number): number {
-  const date = new Date(timestamp);
-  date.setDate(1);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
 }
 
 /* -------------------------------------------------------------------------- */

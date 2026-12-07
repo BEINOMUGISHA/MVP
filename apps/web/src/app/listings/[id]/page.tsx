@@ -20,7 +20,7 @@ import { AgentCard } from '@/components/agency/agent-card';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
 import { ViewingPassForm } from '@/components/forms/viewing-pass-form';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { ListingCard } from '@/components/property/listing-card';
 import { ListingActions } from '@/components/property/listing-actions';
 import { PropertyGallery } from '@/components/property/property-gallery';

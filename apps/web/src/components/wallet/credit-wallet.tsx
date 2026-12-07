@@ -136,9 +136,7 @@ function CreditBlock({ wallet }: { wallet: PassWallet }) {
               >
                 Viewing credits
               </h2>
-              <p className="text-[12px] text-white/50">
-                One credit authorises one viewing.
-              </p>
+              <p className="text-[12px] text-white/50">One credit authorises one viewing.</p>
             </div>
           </div>
 
@@ -191,18 +189,9 @@ function CreditBlock({ wallet }: { wallet: PassWallet }) {
             role="img"
             aria-label={`${wallet.availableCredits} available, ${wallet.reservedCredits} reserved and ${wallet.consumedCredits} consumed`}
           >
-            <span
-              className="block h-full bg-gold-400"
-              style={{ width: `${availableShare}%` }}
-            />
-            <span
-              className="block h-full bg-emerald-400"
-              style={{ width: `${reservedShare}%` }}
-            />
-            <span
-              className="block h-full bg-white/25"
-              style={{ width: `${consumedShare}%` }}
-            />
+            <span className="block h-full bg-gold-400" style={{ width: `${availableShare}%` }} />
+            <span className="block h-full bg-emerald-400" style={{ width: `${reservedShare}%` }} />
+            <span className="block h-full bg-white/25" style={{ width: `${consumedShare}%` }} />
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-white/60">
@@ -241,9 +230,7 @@ function PassCard({ pass }: { pass: WalletPass }) {
     <Card className="h-full">
       <CardHeader
         eyebrow={
-          pass.promoLabel ? (
-            <span className="text-gold-600">{pass.promoLabel}</span>
-          ) : undefined
+          pass.promoLabel ? <span className="text-gold-600">{pass.promoLabel}</span> : undefined
         }
       >
         <div className="flex items-start justify-between gap-3">
@@ -279,9 +266,7 @@ function PassCard({ pass }: { pass: WalletPass }) {
             </dd>
           </div>
           <div>
-            <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-400">
-              Used
-            </dt>
+            <dt className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-400">Used</dt>
             <dd className="font-display text-lg font-bold tabular-nums text-ink-900">
               {pass.creditsConsumed}
             </dd>
@@ -351,9 +336,7 @@ export function CreditWallet({ wallet }: { wallet: PassWallet }) {
         ) : (
           <Card>
             <CardContent className="py-8 text-center">
-              <p className="text-body-sm text-ink-500">
-                You have not bought a viewing pass yet.
-              </p>
+              <p className="text-body-sm text-ink-500">You have not bought a viewing pass yet.</p>
             </CardContent>
           </Card>
         )}
@@ -416,15 +399,10 @@ export function CreditWallet({ wallet }: { wallet: PassWallet }) {
       <section aria-labelledby="wallet-transactions" className="flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <History className="size-4 text-emerald-700" aria-hidden />
-          <h2
-            id="wallet-transactions"
-            className="font-display text-h5 font-bold text-ink-900"
-          >
+          <h2 id="wallet-transactions" className="font-display text-h5 font-bold text-ink-900">
             Transaction history
           </h2>
-          <span className="text-[12px] text-ink-400">
-            Every movement of every credit
-          </span>
+          <span className="text-[12px] text-ink-400">Every movement of every credit</span>
         </div>
 
         {wallet.transactions.length > 0 ? (
@@ -464,9 +442,7 @@ export function CreditWallet({ wallet }: { wallet: PassWallet }) {
         ) : (
           <Card>
             <CardContent className="py-8 text-center">
-              <p className="text-body-sm text-ink-500">
-                No credits have moved yet.
-              </p>
+              <p className="text-body-sm text-ink-500">No credits have moved yet.</p>
             </CardContent>
           </Card>
         )}

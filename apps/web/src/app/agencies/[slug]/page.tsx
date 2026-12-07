@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { AgentCard } from '@/components/agency/agent-card';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { ListingCard } from '@/components/property/listing-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

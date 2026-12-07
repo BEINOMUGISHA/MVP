@@ -24,6 +24,17 @@ import {
   ugxAmountSchema,
 } from './common.js';
 
+/**
+ * A note on defaults in this module.
+ *
+ * A request schema never supplies a default for a field the backend works out
+ * for itself. The backend falls back to the listing's currency, to the offer's
+ * kind, to the parent transaction's method — and a default here would turn
+ * "not mentioned" into an explicit value and quietly override it. A field
+ * that has a fallback in the backend is therefore optional here, and the
+ * fallback belongs to the backend.
+ */
+
 /** The kind of deal an offer or a transaction is on. */
 export const dealKindSchema = z.enum(['rental', 'purchase']);
 
@@ -48,7 +59,12 @@ export const createOfferSchema = z.object({
   kind: dealKindSchema.optional(),
   offeredBy: offeredBySchema.default('buyer'),
   amount: positiveUgxAmountSchema,
-  currency: z.enum(CURRENCIES).default('UGX'),
+  /**
+   * The currency of the offer.
+   *
+   * Left out, the backend uses the listing's own currency.
+   */
+  currency: z.enum(CURRENCIES).optional(),
   /** How often the rent is paid, for a rental offer. */
   paymentPeriod: z.enum(PAYMENT_PERIODS).optional(),
   /** How many months the tenancy runs for, for a rental offer. */
@@ -76,7 +92,12 @@ export const counterOfferSchema = z.object({
   /** The offer being countered. */
   offerId: idSchema,
   amount: positiveUgxAmountSchema,
-  currency: z.enum(CURRENCIES).default('UGX'),
+  /**
+   * The currency of the counter-offer.
+   *
+   * Left out, the backend keeps the currency of the offer being countered.
+   */
+  currency: z.enum(CURRENCIES).optional(),
   paymentPeriod: z.enum(PAYMENT_PERIODS).optional(),
   /** How many months the tenancy runs for, for a rental counter-offer. */
   termMonths: z.number().int().min(1).max(600).optional(),
@@ -132,16 +153,27 @@ export type CommentOnOfferInput = z.infer<typeof commentOnOfferSchema>;
 export const generateAgreementSchema = z.object({
   /** The accepted offer the agreement comes from. */
   offerId: idSchema,
+  /**
+   * The kind of agreement.
+   *
+   * Left out, the backend works it out from the offer — a rental offer gets a
+   * lease, a purchase offer gets a purchase agreement.
+   */
   type: z
     .enum(['purchase', 'sale', 'rent', 'lease', 'management', 'mandate', 'viewing', 'other'])
-    .default('purchase'),
+    .optional(),
   title: shortTextSchema,
   landlordId: idSchema.optional(),
   tenantId: idSchema.optional(),
   customerId: idSchema.optional(),
   /** The value of the deal the agreement records. */
   propertyAmount: ugxAmountSchema.optional(),
-  currency: z.enum(CURRENCIES).default('UGX'),
+  /**
+   * The currency of the agreement.
+   *
+   * Left out, the backend uses the currency of the offer it came from.
+   */
+  currency: z.enum(CURRENCIES).optional(),
   /** When the agreement stops being open. */
   expiresAt: timestampSchema.optional(),
 });
@@ -154,6 +186,12 @@ export type GenerateAgreementInput = z.infer<typeof generateAgreementSchema>;
 export const addAgreementDocumentSchema = z.object({
   agreementId: idSchema,
   name: shortTextSchema,
+  /**
+   * The kind of document.
+   *
+   * Left out, the backend records it as `other` rather than assuming it is
+   * the agreement itself.
+   */
   kind: z
     .enum([
       'agreement',
@@ -164,7 +202,7 @@ export const addAgreementDocumentSchema = z.object({
       'receipt-of-payment',
       'other',
     ])
-    .default('agreement'),
+    .optional(),
   fileName: shortTextSchema.optional(),
   mimeType: z.string().trim().max(120).optional(),
   sizeBytes: z.number().int().nonnegative().optional(),
@@ -210,7 +248,12 @@ export const signAgreementSchema = z.object({
   signatureId: idSchema.optional(),
   /** The signer's name, as they write it. */
   signerName: shortTextSchema,
-  method: z.enum(['electronic', 'wet-ink', 'one-time-code']).default('electronic'),
+  /**
+   * How the signature is given.
+   *
+   * Left out, the backend keeps the method of the signature already on file.
+   */
+  method: z.enum(['electronic', 'wet-ink', 'one-time-code']).optional(),
 });
 
 export type SignAgreementInput = z.infer<typeof signAgreementSchema>;
@@ -243,8 +286,15 @@ export const scheduleTransactionPaymentSchema = z.object({
     ])
     .default('final-payment'),
   amount: positiveUgxAmountSchema,
-  currency: z.enum(CURRENCIES).default('UGX'),
+  /**
+   * The currency of the payment.
+   *
+   * Left out, the backend uses the currency of the deal it is scheduled on.
+   */
+  currency: z.enum(CURRENCIES).optional(),
   dueDate: timestampSchema.optional(),
+  /** A note about the payment, kept with it. */
+  notes: longTextSchema.optional(),
 });
 
 export type ScheduleTransactionPaymentInput = z.infer<typeof scheduleTransactionPaymentSchema>;

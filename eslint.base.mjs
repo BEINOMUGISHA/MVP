@@ -27,6 +27,10 @@ export const baseConfig = [
       // and it is gitignored — linting it reports thousands of errors about
       // code nobody wrote.
       '**/dist-web/**',
+      // The Convex CLI writes the generated API surface here. It is gitignored
+      // and rewritten on every `convex dev`, so linting it reports problems
+      // with code nobody wrote.
+      '**/_generated/**',
       '**/*.config.js',
       '**/*.config.cjs',
       '**/postcss.config.mjs',

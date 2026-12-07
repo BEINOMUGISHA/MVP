@@ -15,7 +15,14 @@ import { cn } from '@/lib/utils';
  */
 export interface ViewingActionsProps {
   bookingId: string;
-  status: 'requested' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'no-show' | 'rescheduled';
+  status:
+    | 'requested'
+    | 'confirmed'
+    | 'in-progress'
+    | 'completed'
+    | 'cancelled'
+    | 'no-show'
+    | 'rescheduled';
   /** Whether the customer has acknowledged the appointment. */
   hasAcknowledged: boolean;
   /** Whether the customer has already left feedback. */
@@ -51,7 +58,9 @@ export function ViewingActions({
   const [rating, setRating] = React.useState(5);
   const [comment, setComment] = React.useState('');
   const [busy, setBusy] = React.useState(false);
-  const [message, setMessage] = React.useState<{ tone: 'error' | 'success'; text: string } | null>(null);
+  const [message, setMessage] = React.useState<{ tone: 'error' | 'success'; text: string } | null>(
+    null,
+  );
 
   /** The next three weeks, as local dates. */
   const dates = React.useMemo(() => {
@@ -182,20 +191,27 @@ export function ViewingActions({
             loading={busy}
             onClick={() => send({ action: 'acknowledge' }, 'Thank you — the agent has been told.')}
           >
-            <CheckCheck aria-hidden />
-            I will be there
+            <CheckCheck aria-hidden />I will be there
           </Button>
         ) : null}
 
         {canMove ? (
-          <Button size="sm" variant="outline" onClick={() => setPanel(panel === 'reschedule' ? 'none' : 'reschedule')}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setPanel(panel === 'reschedule' ? 'none' : 'reschedule')}
+          >
             <CalendarClock aria-hidden />
             Move the time
           </Button>
         ) : null}
 
         {canRate ? (
-          <Button size="sm" variant="outline" onClick={() => setPanel(panel === 'feedback' ? 'none' : 'feedback')}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setPanel(panel === 'feedback' ? 'none' : 'feedback')}
+          >
             <MessageSquarePlus aria-hidden />
             Leave feedback
           </Button>

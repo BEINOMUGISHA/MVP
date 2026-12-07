@@ -29,9 +29,9 @@ function today(): string {
 /**
  * Load the agent's day, without letting a failure escape into the render.
  */
-async function loadSchedule(date: string): Promise<
-  { ok: true; schedule: AgentSchedule | null } | { ok: false }
-> {
+async function loadSchedule(
+  date: string,
+): Promise<{ ok: true; schedule: AgentSchedule | null } | { ok: false }> {
   try {
     return { ok: true, schedule: await getAgentSchedule(date) };
   } catch {
@@ -66,7 +66,7 @@ export default async function AgentViewingsPage({
               icon={CalendarDays}
               title="Sign in to see your viewings"
               description="Viewings are assigned to agency staff, so your day lives behind your account."
-              action={{ label: 'Sign in', href: '/sign-in' }}
+              action={{ label: 'Sign in', href: '/login' }}
             />
           </CardContent>
         </Card>
@@ -152,7 +152,9 @@ export default async function AgentViewingsPage({
                   }
                 >
                   {slot.label}
-                  {slot.taken ? <span className="block text-[10px] uppercase tracking-wide">Booked</span> : null}
+                  {slot.taken ? (
+                    <span className="block text-[10px] uppercase tracking-wide">Booked</span>
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -205,9 +207,7 @@ export default async function AgentViewingsPage({
               <h2 id="follow-ups" className="font-display text-h5 font-bold text-ink-900">
                 Still to do
               </h2>
-              <p className="text-[13px] text-ink-500">
-                The tasks you have raised after a viewing.
-              </p>
+              <p className="text-[13px] text-ink-500">The tasks you have raised after a viewing.</p>
             </div>
 
             <ul className="flex flex-col gap-2">

@@ -9,11 +9,16 @@
     "start": "next start --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:performance": "playwright test e2e/performance.spec.ts",
     "clean": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\"",
     "convex": "convex"
   },
   "dependencies": {
     "@radix-ui/react-slot": "1.5.0",
+    "@sentry/nextjs": "11.23.0",
+    "@vercel/analytics": "2.0.1",
     "@webinfo-net/business-logic": "workspace:*",
     "@webinfo-net/design-tokens": "workspace:*",
     "@webinfo-net/shared": "workspace:*",
@@ -29,6 +34,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/google.maps": "3.58.1",
     "@types/node": "22.20.7",

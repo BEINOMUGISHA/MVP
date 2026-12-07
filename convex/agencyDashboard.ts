@@ -17,6 +17,8 @@
  */
 import { v } from 'convex/values';
 
+import { monthKey } from '@webinfo-net/shared';
+
 import {
   conversionRate,
   isWithin,
@@ -252,13 +254,6 @@ export interface AgentPerformanceRow {
 /* -------------------------------------------------------------------------- */
 /* Helpers                                                                     */
 /* -------------------------------------------------------------------------- */
-
-/** The month a timestamp falls in, as `YYYY-MM`. */
-function monthKeyOf(timestamp: number): string {
-  const shifted = new Date(timestamp + 180 * 60_000);
-
-  return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}`;
-}
 
 /** Count the items in each state, keyed by state. */
 function countByStatus<T extends { status: string }>(items: readonly T[]): Record<string, number> {
@@ -612,7 +607,7 @@ export const agencyOverview = query({
       commissions: commissionSummary,
       conversion: conversionSummary,
       period: {
-        monthKey: monthKeyOf(timestamp),
+        monthKey: monthKey(timestamp),
         conversionDays,
         conversionStart: conversion.start,
         conversionEnd: conversion.end,

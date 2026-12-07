@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 
+import { uploadMediaSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
@@ -10,30 +13,18 @@ import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
  * short-lived URL, sends the file straight to Convex storage, and then
  * registers the uploaded file against the listing. That keeps a six-megabyte
  * photograph off the function path.
+ *
+ * The listing is named by the URL, so the client cannot ask for an upload
+ * against a different listing by putting a different id in the body.
  */
+const uploadBodySchema = uploadMediaSchema.omit({ propertyId: true });
+
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
 
-  let raw: unknown;
+  const body = await readJsonBody(request, uploadBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as {
-    kind?: 'image' | 'video';
-    contentType?: string;
-    sizeBytes?: number;
-    fileName?: string;
-    width?: number;
-    height?: number;
-  };
-
-  if (body.kind !== 'image' && body.kind !== 'video') {
-    return NextResponse.json({ error: 'A media kind is required.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
   if (!isConvexConfigured()) {
     return NextResponse.json(
@@ -53,12 +44,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       'propertyMedia:createUploadUrl',
       {
         propertyId: id,
-        kind: body.kind,
-        contentType: body.contentType ?? 'application/octet-stream',
-        sizeBytes: body.sizeBytes ?? 0,
-        fileName: body.fileName,
-        width: body.width,
-        height: body.height,
+        kind: body.data.kind,
+        contentType: body.data.contentType,
+        sizeBytes: body.data.sizeBytes,
+        fileName: body.data.fileName,
+        width: body.data.width,
+        height: body.data.height,
       },
       token,
     );

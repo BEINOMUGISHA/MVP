@@ -36,7 +36,9 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         error:
-          error instanceof Error ? error.message : 'The slots could not be loaded. Please try again.',
+          error instanceof Error
+            ? error.message
+            : 'The slots could not be loaded. Please try again.',
       },
       { status: 400 },
     );

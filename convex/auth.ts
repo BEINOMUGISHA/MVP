@@ -138,7 +138,10 @@ async function resolveAccount(ctx: Ctx, identifier: string): Promise<UserDoc | n
   const phone = normalizeUgandanPhone(trimmed);
   if (!phone) return null;
 
-  return ctx.db.query('users').withIndex('by_phone', (q) => q.eq('phone', phone)).first();
+  return ctx.db
+    .query('users')
+    .withIndex('by_phone', (q) => q.eq('phone', phone))
+    .first();
 }
 
 /** Open a session for an account and return its token. */
@@ -568,9 +571,7 @@ export const verifyOtp = mutation({
 
     const codes = await ctx.db
       .query('authOtpCodes')
-      .withIndex('by_user_purpose', (q) =>
-        q.eq('userId', user._id).eq('purpose', input.purpose),
-      )
+      .withIndex('by_user_purpose', (q) => q.eq('userId', user._id).eq('purpose', input.purpose))
       .collect();
 
     const usable = codes.filter((code) => !code.consumedAt && code.expiresAt > now());

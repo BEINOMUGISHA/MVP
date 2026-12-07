@@ -42,6 +42,30 @@ export const uploadMediaSchema = z.object({
 export type UploadMediaInput = z.infer<typeof uploadMediaSchema>;
 
 /**
+ * Register a file that has already been uploaded.
+ *
+ * The bytes go straight to Convex storage through the short-lived URL the
+ * upload route hands out; this is the second half — the call that says the
+ * file has arrived and which listing it belongs to.
+ *
+ * The listing itself is named by the caller of the route, so it is not part
+ * of this schema.
+ */
+export const registerMediaSchema = z.object({
+  /** The storage id the upload was given. */
+  storageId: z.string().trim().min(1, 'The uploaded file is missing.').max(200),
+  kind: z.enum(['image', 'video']),
+  contentType: z.string().trim().max(120).optional(),
+  sizeBytes: z.number().int().nonnegative().optional(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+  /** The caption shown under the picture. */
+  caption: z.string().trim().max(200).optional(),
+});
+
+export type RegisterMediaInput = z.infer<typeof registerMediaSchema>;
+
+/**
  * The limits a single upload has to respect.
  *
  * Kept as a function so the client and the server agree on the numbers

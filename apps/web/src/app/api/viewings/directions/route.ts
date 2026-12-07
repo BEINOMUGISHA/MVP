@@ -35,11 +35,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const route = await convexMutation<RouteSummary & { navigation: { deepLink: string; webUrl: string } }>(
-      'maps:getDirections',
-      { propertyId, bookingId, ...body.data },
-      token,
-    );
+    const route = await convexMutation<
+      RouteSummary & { navigation: { deepLink: string; webUrl: string } }
+    >('maps:getDirections', { propertyId, bookingId, ...body.data }, token);
 
     return NextResponse.json({ ok: true, route });
   } catch (error) {

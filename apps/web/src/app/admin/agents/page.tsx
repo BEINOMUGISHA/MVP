@@ -124,6 +124,7 @@ export default async function AdminAgentsPage({
             <input type="hidden" name="back" value="/admin/agents" />
             <textarea
               name="notes"
+              aria-label="What you checked"
               rows={2}
               placeholder="What you checked."
               className="w-56 rounded-lg border border-ink-200 px-2 py-1.5 text-[12px] outline-none focus:border-emerald-600"

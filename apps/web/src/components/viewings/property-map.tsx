@@ -4,7 +4,11 @@ import { ExternalLink, MapPin } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { drawUncertaintyCircle, googleMapsBrowserKey, loadGoogleMaps } from '@/lib/maps/google-maps';
+import {
+  drawUncertaintyCircle,
+  googleMapsBrowserKey,
+  loadGoogleMaps,
+} from '@/lib/maps/google-maps';
 import type { MapPoint, RouteSummary } from '@/lib/data/types';
 import { cn } from '@/lib/utils';
 
@@ -194,7 +198,11 @@ export function PropertyMap({
 
   return (
     <div className={cn('overflow-hidden rounded-2xl border border-ink-200/80', className)}>
-      <div ref={container} className="h-[380px] w-full bg-surface-canvas" aria-label="Map of the viewing" />
+      <div
+        ref={container}
+        className="h-[380px] w-full bg-surface-canvas"
+        aria-label="Map of the viewing"
+      />
     </div>
   );
 }

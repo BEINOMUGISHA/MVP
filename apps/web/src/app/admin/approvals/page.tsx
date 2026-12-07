@@ -150,6 +150,7 @@ export default async function AdminApprovalsPage({
             <input type="hidden" name="back" value="/admin/approvals" />
             <textarea
               name="reviewNotes"
+              aria-label="Your review notes"
               rows={2}
               required
               placeholder="What you found, and what to change if you are turning it down."

@@ -16,15 +16,19 @@ import {
   positiveUgxAmountSchema,
   shortTextSchema,
   timestampSchema,
+  ugandanPhoneSchema,
   ugxAmountSchema,
 } from './common.js';
 
-/** A Ugandan phone number, normalised to +256XXXXXXXXX. */
-const phoneSchema = z
-  .string()
-  .trim()
-  .min(1, 'Phone number is required')
-  .regex(/^[+\d\s()-]{9,20}$/, 'Enter a valid phone number');
+/**
+ * A Ugandan phone number.
+ *
+ * This is the shared schema, so a tenant's number is normalised to
+ * `+256XXXXXXXXX` here exactly as it is everywhere else. A local copy that
+ * left the number as it was typed meant the same tenant could be reached on
+ * two different numbers depending on which form they filled in.
+ */
+const phoneSchema = ugandanPhoneSchema;
 
 /**
  * Register a tenant.
@@ -184,8 +188,12 @@ export type DepositDeductionInput = z.infer<typeof depositDeductionSchema>;
 /**
  * Settle a deposit at the end of a tenancy.
  *
- * The deductions and the refund together cannot come to more than the
- * deposit that is being held.
+ * What to give back and what to take off are both amounts of money, and
+ * together they cannot come to more than a number the platform can add up
+ * without losing a shilling. That is the most this schema can know: how much
+ * of the deposit is actually held is a fact about the lease, not about this
+ * form, and the rule that a refund may not exceed it is enforced where the
+ * deposit is known — in the domain layer, when the ledger is settled.
  */
 export const settleDepositSchema = z
   .object({
@@ -220,9 +228,17 @@ export const proposeRenewalSchema = z
     proposedEscalationPercent: percentageSchema.default(0),
     /** The length of the renewed term, in months. */
     termMonths: z.number().int().min(1).max(120).default(12),
+    /**
+     * The moment the proposal is measured from.
+     *
+     * A rule that reads the clock cannot be tested — it passes on one call
+     * and fails on the next — so the moment is passed in instead. The caller
+     * that has one (the backend always does) says which moment it means.
+     */
+    now: timestampSchema.optional(),
     notes: z.string().trim().max(1000).optional(),
   })
-  .refine((value) => value.proposedEndDate > Date.now(), {
+  .refine((value) => value.proposedEndDate > (value.now ?? Date.now()), {
     message: 'The renewed lease must end in the future',
     path: ['proposedEndDate'],
   });

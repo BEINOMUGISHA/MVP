@@ -1,28 +1,30 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { idSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscription-mutations';
 
 /**
  * Start the next period and bill for it.
+ *
+ * Only the agency is named: the plan, the cycle and the price are worked out
+ * by the backend from the subscription that already exists, so the client
+ * cannot bill itself a different price.
  */
+const renewBodySchema = z.object({
+  agencyId: idSchema,
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, renewBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { agencyId?: string };
-
-  if (!body.agencyId) {
-    return NextResponse.json({ error: 'An agency is required.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
   try {
     const invoiceId = await mutateSubscription<string>('subscriptions:renew', {
-      agencyId: body.agencyId,
+      agencyId: body.data.agencyId,
     });
 
     return NextResponse.json({ ok: true, invoiceId });

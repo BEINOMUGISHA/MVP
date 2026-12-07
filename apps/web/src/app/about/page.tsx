@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { Testimonials } from '@/components/marketing/testimonials';
 import { Button } from '@/components/ui/button';
 import { COMPANY_FACTS, COMPANY_TIMELINE, TESTIMONIALS, VALUE_PROPOSITIONS } from '@/lib/content';
@@ -49,7 +49,7 @@ export default function AboutPage() {
       <section className="relative isolate overflow-hidden bg-emerald-950">
         <div className="absolute inset-0 -z-10">
           <Image
-            src="/images/hero/hero-02.jpg"
+            src="/images/hero/hero-02.webp"
             alt=""
             fill
             preload

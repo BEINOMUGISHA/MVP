@@ -18,21 +18,27 @@
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint -- --fix",
     "typecheck": "turbo run typecheck",
-    "test": "pnpm run test:build && node --experimental-strip-types --import ./tools/register-ts-resolver.mjs --test convex/test/*.test.ts",
-    "test:build": "pnpm --filter @webinfo-net/shared build && pnpm --filter @webinfo-net/validation build && pnpm --filter @webinfo-net/business-logic build && pnpm --filter @webinfo-net/payments build",
+    "test": "pnpm run test:build && node --experimental-strip-types --import ./tools/register-ts-resolver.mjs --test convex/test/*.test.ts apps/web/test/*.test.ts",
+    "test:build": "pnpm --filter @webinfo-net/design-tokens build && pnpm --filter @webinfo-net/shared build && pnpm --filter @webinfo-net/validation build && pnpm --filter @webinfo-net/business-logic build && pnpm --filter @webinfo-net/payments build",
+    "test:e2e": "pnpm --filter @webinfo-net/web test:e2e",
+    "test:performance": "pnpm --filter @webinfo-net/web test:performance",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,css,yml,yaml}\"",
     "clean": "turbo run clean",
     "convex:dev": "convex dev",
     "convex:deploy": "convex deploy",
     "convex:codegen": "convex codegen",
-    "seed:convex": "node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/seed-convex.ts"
+    "seed:convex": "node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/seed-convex.ts",
+    "deploy:check": "node tools/deploy/production.mjs --check",
+    "deploy:production": "node tools/deploy/production.mjs",
+    "assets:mobile": "python tools/generate-app-assets.py"
   },
   "dependencies": {
     "convex": "1.51.0"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.65.2",
     "eslint": "9.39.5",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-react": "7.37.5",

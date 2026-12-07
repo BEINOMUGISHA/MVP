@@ -14,7 +14,7 @@ import { getPlatformContext } from '@/lib/data/platform-context';
 import { getPlatformMetrics, getPlatformOverview } from '@/lib/data/platform-admin-repository';
 
 export const metadata: Metadata = {
-  title: 'Platform overview â€” WEB INFO-NET',
+  title: 'Platform overview — WEB INFO-NET',
   description: 'How the platform is doing, and which queues need a person to work on them.',
 };
 

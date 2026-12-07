@@ -1,0 +1,93 @@
+# The checks that run on every change.
+#
+# The same gates the production checklist names, run automatically so that a
+# broken commit is caught before it reaches the deployment branch rather than
+# after.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck, lint and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install the dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check the formatting
+        run: pnpm run format:check
+
+      - name: Check the types
+        run: pnpm run typecheck
+
+      - name: Check the linting
+        run: pnpm run lint
+
+      - name: Run the tests
+        run: pnpm run test
+
+      - name: Build everything
+        run: pnpm run build
+
+  browser:
+    name: The browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install the dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the browser
+        run: pnpm --filter @webinfo-net/web exec playwright install --with-deps chromium
+
+      - name: Run the browser tests
+        run: pnpm run test:e2e
+
+      - name: Keep the report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+          if-no-files-found: ignore

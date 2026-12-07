@@ -146,6 +146,7 @@ export default async function AdminUsersPage({
           <input
             type="text"
             name="reason"
+            aria-label="Reason for changing this person's access"
             placeholder="Reason (optional)"
             className="h-8 w-32 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
           />
@@ -167,6 +168,7 @@ export default async function AdminUsersPage({
           <input type="hidden" name="back" value="/admin/users" />
           <select
             name="role"
+            aria-label="Role"
             defaultValue={row.role}
             className="h-8 rounded-lg border border-ink-200 bg-white px-2 text-[12px] outline-none focus:border-emerald-600"
           >
@@ -179,6 +181,7 @@ export default async function AdminUsersPage({
           <input
             type="text"
             name="reason"
+            aria-label="Reason for the role change"
             placeholder="Reason"
             className="h-8 w-28 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
           />

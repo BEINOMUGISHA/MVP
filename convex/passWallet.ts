@@ -248,9 +248,7 @@ export const myWallet = query({
 
     const passes = await Promise.all(
       entitlements.map(async (entitlement) => {
-        const pkg = entitlement.packageId
-          ? await ctx.db.get(entitlement.packageId)
-          : null;
+        const pkg = entitlement.packageId ? await ctx.db.get(entitlement.packageId) : null;
         return presentPass(entitlement, pkg, timestamp);
       }),
     );
@@ -399,9 +397,7 @@ export const listLedger = query({
       .withIndex('by_entitlement', (q) => q.eq('entitlementId', entitlement._id))
       .collect();
 
-    return entries
-      .sort((a, b) => a.createdAt - b.createdAt)
-      .map(presentEntry);
+    return entries.sort((a, b) => a.createdAt - b.createdAt).map(presentEntry);
   },
 });
 

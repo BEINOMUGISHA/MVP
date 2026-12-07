@@ -124,6 +124,7 @@ export default async function AdminViewingPassesPage({
             type="text"
             name="reason"
             placeholder="Reason (optional)"
+            aria-label="Reason for changing the package's status"
             className="h-8 w-32 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
           />
           <button

@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
+import { toggleFavoriteSchema } from '@webinfo-net/validation';
 
 import { getSessionToken } from '@/lib/auth/session';
+import { readJsonBody } from '@/lib/api/body';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
 /**
@@ -9,21 +13,20 @@ import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
  * The listing id is checked before the request reaches the backend, because
  * an id that is not a Convex id is a malformed request rather than a
  * permission problem.
+ *
+ * The `action` the client sends is accepted for the sake of the caller but
+ * does not decide anything: the backend toggles, so saving a listing that is
+ * already saved takes it off the list. The client is told which happened in
+ * the answer.
  */
+const favoriteBodySchema = toggleFavoriteSchema.extend({
+  action: z.enum(['save', 'remove']).optional(),
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, favoriteBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { propertyId?: string; action?: string };
-
-  if (!body.propertyId || typeof body.propertyId !== 'string') {
-    return NextResponse.json({ error: 'A listing is required.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
   if (!isConvexConfigured()) {
     return NextResponse.json(
@@ -41,7 +44,7 @@ export async function POST(request: Request) {
   try {
     const result = await convexMutation<{ isFavorite: boolean; favoriteCount: number }>(
       'favorites:toggleFavorite',
-      { propertyId: body.propertyId },
+      { propertyId: body.data.propertyId },
       token,
     );
 

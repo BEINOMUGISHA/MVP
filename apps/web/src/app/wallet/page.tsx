@@ -23,9 +23,7 @@ export const metadata: Metadata = {
  * The result is data *or* a reason, so the JSX below never has to be built
  * inside a `try`.
  */
-async function loadWallet(): Promise<
-  { ok: true; wallet: PassWallet | null } | { ok: false }
-> {
+async function loadWallet(): Promise<{ ok: true; wallet: PassWallet | null } | { ok: false }> {
   try {
     return { ok: true, wallet: await getPassWallet() };
   } catch {
@@ -48,7 +46,7 @@ export default async function WalletPage() {
               icon={TicketCheck}
               title="Sign in to see your wallet"
               description="Your viewing credits live in your account, so you can see what is left, when your pass runs out and every credit you have used."
-              action={{ label: 'Sign in', href: '/sign-in' }}
+              action={{ label: 'Sign in', href: '/login' }}
               secondaryAction={{ label: 'Browse viewing passes', href: '/passes' }}
             />
           </CardContent>

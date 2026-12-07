@@ -92,21 +92,26 @@ pnpm dev:mobile       # scan the QR code with Expo Go
 
 ### Everyday commands
 
-| Command              | What it does                                           |
-| -------------------- | ------------------------------------------------------ |
-| `pnpm dev`           | Runs every dev task through Turborepo                  |
-| `pnpm dev:web`       | Next.js dev server on port 3000                        |
-| `pnpm dev:mobile`    | Expo dev server                                        |
-| `pnpm build`         | Builds all packages, then the web and mobile apps      |
-| `pnpm lint`          | ESLint across every workspace                          |
-| `pnpm typecheck`     | TypeScript across every workspace                      |
-| `pnpm test`          | The backend test suite                                 |
-| `pnpm format`        | Prettier write                                         |
-| `pnpm format:check`  | Prettier check (used in CI)                            |
-| `pnpm clean`         | Removes build output                                   |
-| `pnpm convex:dev`    | Pushes the backend to the Convex dev deployment        |
-| `pnpm convex:deploy` | Pushes the backend to the Convex production deployment |
-| `pnpm seed:convex`   | Writes the demo marketplace into a deployment          |
+| Command                  | What it does                                           |
+| ------------------------ | ------------------------------------------------------ |
+| `pnpm dev`               | Runs every dev task through Turborepo                  |
+| `pnpm dev:web`           | Next.js dev server on port 3000                        |
+| `pnpm dev:mobile`        | Expo dev server                                        |
+| `pnpm build`             | Builds all packages, then the web and mobile apps      |
+| `pnpm lint`              | ESLint across every workspace                          |
+| `pnpm typecheck`         | TypeScript across every workspace                      |
+| `pnpm test`              | The backend test suite                                 |
+| `pnpm test:e2e`          | The browser tests — the public site, on a phone too    |
+| `pnpm test:performance`  | The page budgets                                       |
+| `pnpm format`            | Prettier write                                         |
+| `pnpm format:check`      | Prettier check (used in CI)                            |
+| `pnpm clean`             | Removes build output                                   |
+| `pnpm convex:dev`        | Pushes the backend to the Convex dev deployment        |
+| `pnpm convex:deploy`     | Pushes the backend to the Convex production deployment |
+| `pnpm seed:convex`       | Writes the demo marketplace into a deployment          |
+| `pnpm deploy:check`      | Checks the production environment is complete          |
+| `pnpm deploy:production` | Puts the backend into production                       |
+| `pnpm assets:mobile`     | Regenerates the app icon, the splash and the favicon   |
 
 ### Tests
 
@@ -254,6 +259,26 @@ rules live in
 and are covered by their own tests; see
 [ARCHITECTURE.md](./ARCHITECTURE.md#14-the-rental-management-module).
 
-Application features beyond the foundation (authentication screens, live
-listings, payments) are the next stage. See
-[DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md).
+The platform is built and shipping. The web application has 113 routes —
+the public marketplace, the customer account, and the agency, admin and platform
+areas — and the backend behind them holds the whole domain: agencies and their
+memberships, listings and media, viewings, viewing passes and the credit wallet
+behind them, deals, commissions, tenants, leases, rent schedules, invoices,
+arrears, deposits, maintenance, landlord ownership records, landlord
+statements, subscriptions and plans, the CRM, the AI assistant and the
+platform's own administration.
+
+Authentication, live listings and payments are **not** the next stage — they
+are in the product. The sign-in and registration screens, the published
+listings, the payment methods (MTN Mobile Money, Airtel Money, bank transfer
+and card), the viewing-pass wallet and the rent collection all exist and are
+described in [ARCHITECTURE.md](./ARCHITECTURE.md). The mobile application
+covers browsing, the saved list, viewing a property, booking a viewing and the
+tenant's rent.
+
+The state of the work, the findings from the last review and the numbers the
+project is measured against are in
+[docs/CODEBASE_AUDIT.md](./docs/CODEBASE_AUDIT.md),
+[docs/BASELINE_REPORT.md](./docs/BASELINE_REPORT.md) and
+[docs/REFACTORING_REPORT.md](./docs/REFACTORING_REPORT.md). What is still to
+come is in [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md).

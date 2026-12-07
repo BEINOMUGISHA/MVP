@@ -13,12 +13,7 @@
  */
 import { z } from 'zod';
 
-import {
-  idSchema,
-  positiveUgxAmountSchema,
-  shortTextSchema,
-  timestampSchema,
-} from './common.js';
+import { idSchema, positiveUgxAmountSchema, shortTextSchema, timestampSchema } from './common.js';
 
 /* -------------------------------------------------------------------------- */
 /* Packages                                                                     */
@@ -160,12 +155,7 @@ export type ViewingPackagePatch = z.infer<typeof viewingPackagePatchSchema>;
 /**
  * How a customer paid for a pass.
  */
-export const PASS_PAYMENT_METHODS = [
-  'mobile-money',
-  'card',
-  'bank-transfer',
-  'cash',
-] as const;
+export const PASS_PAYMENT_METHODS = ['mobile-money', 'card', 'bank-transfer', 'cash'] as const;
 
 export const passPaymentMethodSchema = z.enum(PASS_PAYMENT_METHODS);
 

@@ -897,7 +897,23 @@ export const recordDeposit = mutation({
 export const settleDeposit = mutation({
   args: {
     depositId: v.id('deposits'),
-    deductions: v.optional(v.array(v.any())),
+    /**
+     * What is being kept, and why.
+     *
+     * The shape is stated rather than left as `v.any()`, because the ledger
+     * writes these straight onto the deposit record. The amounts are still
+     * capped by the ledger itself — this only says what a deduction is.
+     */
+    deductions: v.optional(
+      v.array(
+        v.object({
+          /** Why the money was taken. */
+          reason: v.string(),
+          /** How much was taken, in shillings. */
+          amount: v.number(),
+        }),
+      ),
+    ),
     refundAmount: v.optional(v.number()),
     notes: v.optional(v.string()),
     token: v.optional(v.string()),
@@ -924,7 +940,7 @@ export const settleDeposit = mutation({
       });
     }
 
-    const deductions = (args.deductions ?? []) as { reason: string; amount: number }[];
+    const deductions = args.deductions ?? [];
     const timestamp = now();
 
     const claimed = deductions.reduce((total, deduction) => total + (deduction?.amount ?? 0), 0);

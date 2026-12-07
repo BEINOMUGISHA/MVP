@@ -38,6 +38,17 @@ convex/.env.local
 .env.*
 !.env.example
 !.env.*.example
+# The production environment for the Convex deployment. It holds the payment
+# provider's keys and the seed token. The template beside it is committed;
+# this file never is.
+tools/deploy/convex.production.env
+
+# --- The browser tests -------------------------------------------------------
+# The reports and the artefacts of a failed run.
+playwright-report/
+test-results/
+blob-report/
+.playwright/
 
 # --- Logs & diagnostics -----------------------------------------------------
 *.log

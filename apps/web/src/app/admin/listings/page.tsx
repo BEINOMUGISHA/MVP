@@ -157,6 +157,7 @@ export default async function AdminListingsPage({
             <input type="hidden" name="back" value="/admin/listings" />
             <textarea
               name="reason"
+              aria-label="What you checked, or what to change"
               rows={2}
               required
               placeholder="What you checked, or what to change."

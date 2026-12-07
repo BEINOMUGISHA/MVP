@@ -14,12 +14,7 @@
  */
 import { z } from 'zod';
 
-import {
-  idSchema,
-  longTextSchema,
-  shortTextSchema,
-  timestampSchema,
-} from './common.js';
+import { idSchema, longTextSchema, shortTextSchema, timestampSchema } from './common.js';
 
 /* -------------------------------------------------------------------------- */
 /* Slots                                                                       */
@@ -169,9 +164,17 @@ export const viewingAvailabilitySchema = z
     /** 0 is Sunday and 6 is Saturday. */
     weekday: z.number().int().min(0).max(6),
     /** Minutes after local midnight the agent starts working. */
-    startMinute: z.number().int().min(0).max(24 * 60),
+    startMinute: z
+      .number()
+      .int()
+      .min(0)
+      .max(24 * 60),
     /** Minutes after local midnight the agent stops working. */
-    endMinute: z.number().int().min(0).max(24 * 60),
+    endMinute: z
+      .number()
+      .int()
+      .min(0)
+      .max(24 * 60),
     /** How long one slot runs, in minutes. */
     slotMinutes: z.number().int().min(15).max(240),
     /** The listings this availability covers. */
@@ -224,9 +227,7 @@ export const viewingFeedbackSchema = z.object({
     .max(5, 'Give the viewing at most five stars'),
   comment: longTextSchema.optional(),
   /** What the customer wants to happen next. */
-  nextStep: z
-    .enum(['interested', 'more-info', 'offer', 'declined'])
-    .optional(),
+  nextStep: z.enum(['interested', 'more-info', 'offer', 'declined']).optional(),
 });
 
 export type ViewingFeedbackInput = z.infer<typeof viewingFeedbackSchema>;

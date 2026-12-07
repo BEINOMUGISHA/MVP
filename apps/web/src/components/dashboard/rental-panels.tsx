@@ -3,6 +3,7 @@
 import { formatDate, formatRelativeTime } from '@webinfo-net/shared';
 
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
+import { StatusBadge } from '@/components/dashboard/status-badge';
 import { Badge } from '@/components/ui/badge';
 import type {
   ArrearsRecord,
@@ -17,7 +18,7 @@ import type {
   RentReminderRecord,
   TenantRecord,
 } from '@/lib/data/types';
-import { formatCount, formatPercent, presentStatus, statusBadgeVariant } from '@/lib/dashboard';
+import { formatCount, formatPercent } from '@/lib/dashboard';
 
 /**
  * The rental management tables.
@@ -27,17 +28,6 @@ import { formatCount, formatPercent, presentStatus, statusBadgeVariant } from '@
  * scoped to the agency, so the filters here only ever narrow what the caller
  * was already allowed to see.
  */
-
-/** A status badge, so every panel words a status the same way. */
-function StatusBadge({ status }: { status: string }) {
-  const presentation = presentStatus(status);
-
-  return (
-    <Badge variant={statusBadgeVariant(presentation.tone)} size="sm" dot>
-      {presentation.label}
-    </Badge>
-  );
-}
 
 /**
  * A priority badge.

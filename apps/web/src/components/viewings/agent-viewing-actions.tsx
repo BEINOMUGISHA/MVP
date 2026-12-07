@@ -30,7 +30,9 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
   const [panel, setPanel] = React.useState<'none' | 'follow-up'>('none');
   const [note, setNote] = React.useState('');
   const [busy, setBusy] = React.useState(false);
-  const [message, setMessage] = React.useState<{ tone: 'error' | 'success'; text: string } | null>(null);
+  const [message, setMessage] = React.useState<{ tone: 'error' | 'success'; text: string } | null>(
+    null,
+  );
 
   /** Send an action to the backend. */
   async function send(body: Record<string, unknown>, successText: string) {
@@ -77,7 +79,9 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
             size="sm"
             variant="action"
             loading={busy}
-            onClick={() => send({ action: 'confirm' }, 'The customer has been told it is confirmed.')}
+            onClick={() =>
+              send({ action: 'confirm' }, 'The customer has been told it is confirmed.')
+            }
           >
             <CheckCheck aria-hidden />
             Confirm the viewing
@@ -103,7 +107,10 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
               variant="outline"
               loading={busy}
               onClick={() =>
-                send({ action: 'attendance', attended: true }, 'The viewing is marked as completed.')
+                send(
+                  { action: 'attendance', attended: true },
+                  'The viewing is marked as completed.',
+                )
               }
             >
               <UserCheck aria-hidden />
@@ -115,7 +122,10 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
               className="text-danger"
               loading={busy}
               onClick={() =>
-                send({ action: 'attendance', attended: false }, 'The viewing is marked as a no-show.')
+                send(
+                  { action: 'attendance', attended: false },
+                  'The viewing is marked as a no-show.',
+                )
               }
             >
               <UserX aria-hidden />
@@ -165,7 +175,9 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
             variant="action"
             disabled={note.trim().length === 0}
             loading={busy}
-            onClick={() => send({ action: 'follow-up', note }, 'The task has been added to your list.')}
+            onClick={() =>
+              send({ action: 'follow-up', note }, 'The task has been added to your list.')
+            }
           >
             Add the task
           </Button>

@@ -226,7 +226,7 @@ export const CATEGORY_HIGHLIGHTS = [
     title: 'Homes for rent',
     description:
       'Bedrooms, bungalows, townhouses and serviced apartments — with the rent stated per month and the compound rules spelled out.',
-    imageUrl: '/images/categories/category-01.jpg',
+    imageUrl: '/images/categories/category-01.webp',
     href: '/listings?propertyType=house&transactionType=rent',
     count: 6,
   },
@@ -234,7 +234,7 @@ export const CATEGORY_HIGHLIGHTS = [
     title: 'Apartments & flats',
     description:
       'Managed blocks with security, parking and water already sorted. Move in with a bag rather than a truck.',
-    imageUrl: '/images/categories/category-02.jpg',
+    imageUrl: '/images/categories/category-02.webp',
     href: '/listings?propertyType=apartment',
     count: 4,
   },
@@ -242,7 +242,7 @@ export const CATEGORY_HIGHLIGHTS = [
     title: 'Commercial & industrial',
     description:
       'Shops on main trading streets, offices with fibre, and warehouses on the ring road with room for the trucks.',
-    imageUrl: '/images/categories/category-03.jpg',
+    imageUrl: '/images/categories/category-03.webp',
     href: '/listings?propertyType=commercial-shop',
     count: 5,
   },
@@ -250,7 +250,7 @@ export const CATEGORY_HIGHLIGHTS = [
     title: 'Land & plots',
     description:
       'Acreage and building plots with the title search already done at the Lands Commission, ready to inspect.',
-    imageUrl: '/images/categories/category-04.jpg',
+    imageUrl: '/images/categories/category-04.webp',
     href: '/listings?propertyType=land',
     count: 3,
   },

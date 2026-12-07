@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { FaqList } from '@/components/marketing/faq-list';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { ViewingPassSteps } from '@/components/marketing/viewing-pass-steps';
 import { Button } from '@/components/ui/button';
 
@@ -82,7 +82,7 @@ export default function ViewingPassPage() {
       <section className="relative isolate overflow-hidden bg-emerald-950">
         <div className="absolute inset-0 -z-10">
           <Image
-            src="/images/hero/hero-01.jpg"
+            src="/images/hero/hero-01.webp"
             alt=""
             fill
             preload

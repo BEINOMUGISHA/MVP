@@ -176,7 +176,10 @@ export function DirectionsPanel({
           {route.steps.length > 0 ? (
             <ol className="mt-4 flex flex-col gap-2">
               {route.steps.slice(0, 8).map((step, index) => (
-                <li key={`${step.instruction}-${index}`} className="flex gap-3 text-[12px] text-ink-700">
+                <li
+                  key={`${step.instruction}-${index}`}
+                  className="flex gap-3 text-[12px] text-ink-700"
+                >
                   <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink-100 text-[10px] font-bold text-ink-600">
                     {index + 1}
                   </span>

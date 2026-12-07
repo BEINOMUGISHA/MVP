@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertOctagon } from 'lucide-react';
+import * as Sentry from '@sentry/nextjs';
 import Link from 'next/link';
 import * as React from 'react';
 
@@ -23,6 +24,13 @@ export default function Error({
     // Keep the detail in the server log rather than in the page, so the
     // visitor sees something calm and the engineers keep the trace.
     console.error(error);
+
+    // The same error also goes to the error monitoring, tagged with the
+    // reference the visitor is shown, so a report from a customer can be
+    // matched to a stack trace.
+    Sentry.captureException(error, {
+      tags: { digest: error.digest ?? 'none' },
+    });
   }, [error]);
 
   return (

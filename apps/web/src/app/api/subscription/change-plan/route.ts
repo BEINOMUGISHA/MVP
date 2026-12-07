@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 
+import { changePlanSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscription-mutations';
 
 /**
@@ -8,37 +11,26 @@ import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscri
  * One route serves every plan change — subscribing for the first time,
  * upgrading, downgrading — because the backend works out which it is from the
  * two plans' ranks. The client does not get to say.
+ *
+ * The body is checked against the schema the backend checks it with, so the
+ * plan code is known to be a plan code before anything is written.
  */
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, changePlanSchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
-  const body = raw as {
-    agencyId?: string;
-    planCode?: string;
-    billingCycle?: 'monthly' | 'annual';
-    startTrial?: boolean;
-    force?: boolean;
-  };
-
-  if (!body.agencyId || !body.planCode) {
-    return NextResponse.json({ error: 'An agency and a plan are required.' }, { status: 400 });
-  }
+  const { agencyId, planCode, billingCycle, force } = body.data;
 
   try {
     const result = await mutateSubscription<{ kind: string; effective: string }>(
       'subscriptions:changePlan',
       {
         input: {
-          agencyId: body.agencyId,
-          planCode: body.planCode,
-          billingCycle: body.billingCycle,
-          force: body.force,
+          agencyId,
+          planCode,
+          billingCycle,
+          force,
         },
       },
     );

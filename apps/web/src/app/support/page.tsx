@@ -15,7 +15,7 @@ import Link from 'next/link';
 
 import { ContactForm } from '@/components/forms/contact-form';
 import { FaqList } from '@/components/marketing/faq-list';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 
 export const metadata: Metadata = {
   title: 'Customer support',

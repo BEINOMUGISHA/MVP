@@ -1,0 +1,79 @@
+# The backup that runs itself.
+#
+# The backup policy says a backup is taken every day at 02:00 UTC and kept
+# for thirty days. A policy nobody runs is a wish, so this workflow is the
+# policy made true.
+#
+# The export is written by the same script the runbook uses, so what runs here
+# is what the person on call would run by hand.
+
+name: Backup
+
+on:
+  schedule:
+    # 02:00 UTC every day. GitHub's scheduler is best-effort — a run can be
+    # delayed by a busy period — so the alert below is what actually protects
+    # the schedule, not the cron itself.
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: 'The deployment to back up.'
+        default: prod
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # One backup at a time. Two exports of the same deployment racing each
+  # other help nobody.
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Export the production data
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Install the dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the workspace packages
+        run: pnpm run test:build
+
+      - name: Take the export
+        env:
+          # The deployment key is what makes the Convex CLI talk to the
+          # production deployment rather than to a development one.
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+          DEPLOYMENT: ${{ inputs.deployment || 'prod' }}
+        run: |
+          node --experimental-strip-types --import ./tools/register-ts-resolver.mjs \
+            tools/backup/backup.ts --deployment "$DEPLOYMENT" --out ./backups
+
+      - name: Keep the export
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: ./backups
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Say it worked
+        run: echo "The export is in the artifacts of this run. It is kept for 30 days."

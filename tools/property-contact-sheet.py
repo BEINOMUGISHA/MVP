@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 source = ROOT / "apps" / "web" / "public" / "images" / "properties"
 out = ROOT / ".tmp" / "property-contact-sheet.png"
 
-files = sorted(source.glob("*.jpg"))
+files = sorted(source.glob("*.webp"))
 cols, tw, th = 6, 260, 175
 rows = (len(files) + cols - 1) // cols
 

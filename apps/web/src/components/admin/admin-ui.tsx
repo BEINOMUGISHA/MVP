@@ -4,6 +4,7 @@ import Link from 'next/link';
 import * as React from 'react';
 
 import { Badge } from '@/components/ui/badge';
+import { SectionHeading as SectionHeadingBase } from '@/components/ui/section-heading';
 import {
   Table,
   TableBody,
@@ -533,7 +534,14 @@ export function DateCell({ value }: { value?: number }) {
   return <span className="whitespace-nowrap">{formatDate(value)}</span>;
 }
 
-/** A section heading inside a screen. */
+/**
+ * A heading inside an administrator's screen.
+ *
+ * The heading itself is defined once, in `@/components/ui/section-heading`.
+ * This is the smaller of its two scales — the one that sits above a table
+ * rather than above a page of copy — and it keeps the `actions` prop the
+ * administrator's screens have always used.
+ */
 export function SectionHeading({
   title,
   description,
@@ -544,12 +552,6 @@ export function SectionHeading({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h2 className="font-display text-h4 font-bold text-ink-900">{title}</h2>
-        {description ? <p className="mt-1 text-body-sm text-ink-500">{description}</p> : null}
-      </div>
-      {actions}
-    </div>
+    <SectionHeadingBase title={title} description={description} action={actions} size="panel" />
   );
 }

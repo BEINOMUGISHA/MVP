@@ -1,0 +1,190 @@
+# Environment
+
+Every variable the platform reads, what it is for, and whether it is safe to
+put in a browser bundle.
+
+The authoritative list — with the reasoning behind each one — is the root
+[`.env.example`](../.env.example). This document says which are required, which
+are optional, which are safe to expose, and which ones the example file is
+still missing.
+
+---
+
+## The rule that matters
+
+> Anything prefixed with `NEXT_PUBLIC_` or `EXPO_PUBLIC_` is shipped to the
+> client bundle and must only ever contain public values.
+
+A `NEXT_PUBLIC_` variable is readable by anyone who opens the developer tools.
+The deployment URL, the public map key and the Sentry DSN are public by
+design. A secret behind that prefix is a secret that has been published.
+
+The backend variables — everything with no prefix, plus every
+`NEXT_PUBLIC_`-looking name that the backend reads — live in the Convex
+deployment's environment, not in the repository:
+
+```
+npx convex env set NAME value
+npx convex env set NAME value --prod
+```
+
+The repository's `.env.local` files are gitignored (`.env.*` is ignored, with
+`!.env.example` and `!.env.*.example` kept), so a secret put there is never
+committed — but it is still on the developer's disk, and the root `.env.local`
+is what the Convex CLI reads when it pushes.
+
+---
+
+## Convex — the backend
+
+| Variable                | Required            | Safe to expose | What it is                                                                                                              |
+| ----------------------- | ------------------- | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `CONVEX_DEPLOYMENT`     | yes                 | no             | The deployment name, e.g. `dev-elephant-42`. The CLI writes it for you.                                                 |
+| `CONVEX_DEPLOYMENT_KEY` | yes                 | **no**         | The admin key. Grants full control of the deployment.                                                                   |
+| `SEED_TOKEN`            | for seeding         | **no**         | Closes the seed mutation to callers who know it. Set it on the deployment with `npx convex env set SEED_TOKEN <value>`. |
+| `AUTH_PEPPER`           | strongly advised    | **no**         | A second secret mixed into every password hash. Without it the hashes depend on the database alone.                     |
+| `AUTH_EXPOSE_OTP`       | no                  | no             | Whether one-time codes are returned in the response. Off outside development.                                           |
+| `CRON_SECRET`           | for cron routes     | **no**         | The bearer token the scheduled routes require.                                                                          |
+| `NODE_ENV`              | set by the platform | no             | Standard. The Convex runtime is UTC.                                                                                    |
+
+## Convex — the clients
+
+| Variable                 | Required | Safe to expose | What it is                                                     |
+| ------------------------ | -------- | -------------- | -------------------------------------------------------------- |
+| `NEXT_PUBLIC_CONVEX_URL` | yes      | **yes**        | The public deployment URL. The whole point of it being public. |
+| `EXPO_PUBLIC_CONVEX_URL` | yes      | **yes**        | The same URL for the mobile app.                               |
+
+## Web application
+
+| Variable                          | Required | Safe to expose | What it is                                                                                               |
+| --------------------------------- | -------- | -------------- | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`             | yes      | **yes**        | The public site URL, used for canonical links and Open Graph metadata.                                   |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | yes      | **yes**        | The browser's map key. Restricted by HTTP referrer in Google Cloud.                                      |
+| `GOOGLE_MAPS_SERVER_KEY`          | yes      | **no**         | The server's map key. It has quota that the browser key does not, and it is metered against the account. |
+| `NEXT_PUBLIC_SENTRY_DSN`          | no       | **yes**        | Where the browser reports errors to. A DSN is a public identifier, not a key.                            |
+| `SENTRY_DSN`                      | no       | **no**         | The server's DSN, for errors that only the server sees.                                                  |
+| `SENTRY_ENVIRONMENT`              | no       | no             | `development`, `preview` or `production`.                                                                |
+| `SENTRY_RELEASE`                  | no       | no             | The release the error belongs to.                                                                        |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT`  | no       | **yes**        | The same, for the browser.                                                                               |
+| `NEXT_PUBLIC_SENTRY_RELEASE`      | no       | **yes**        | The same, for the browser.                                                                               |
+| `VERCEL_GIT_COMMIT_SHA`           | no       | no             | Written by the deployment; used to label a release.                                                      |
+
+## Mobile application
+
+| Variable               | Required | Safe to expose | What it is                           |
+| ---------------------- | -------- | -------------- | ------------------------------------ |
+| `EXPO_PUBLIC_APP_NAME` | yes      | **yes**        | The name the app is installed under. |
+
+## Google Maps Platform
+
+Two keys, because there are two jobs. The browser key is restricted to the
+sites the app runs on, so a copy of it is worth nothing to anyone else. The
+server key is not restricted and is metered against the account, so it never
+leaves the server.
+
+## Payments
+
+The mode is decided in one place, `convex/lib/payments/config.ts`:
+
+| `PAYMENT_GATEWAY_MODE` | What happens                                                            |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `auto` (the default)   | A provider with credentials runs live; one without runs in the sandbox. |
+| `live`                 | A provider without credentials is **refused**, never downgraded.        |
+| `sandbox`              | Everything is simulated. No money moves.                                |
+| `disabled`             | Nothing is refused; no provider can be used.                            |
+
+**A deployment taking real money must set `live`.** Under `auto`, a provider
+whose credentials are missing falls back to the sandbox instead of refusing —
+which is the right default for development and the wrong one for production.
+The `live` mode exists precisely so that "no credentials" cannot quietly mean
+"pretend".
+
+### The providers
+
+Every one of these is a secret except the ones marked public.
+
+| Variable                       | Public? | Used for                                                              |
+| ------------------------------ | ------- | --------------------------------------------------------------------- |
+| `MTN_MOMO_API_KEY`             | no      | Calling MTN Mobile Money                                              |
+| `MTN_MOMO_API_SECRET`          | no      | Calling MTN Mobile Money                                              |
+| `MTN_MOMO_SUBSCRIPTION_ID`     | no      | The MTN collection subscription                                       |
+| `MTN_MOMO_CALLBACK_SECRET`     | no      | Verifying MTN's callbacks                                             |
+| `MTN_MOMO_BASE_URL`            | yes     | MTN's API host                                                        |
+| `MTN_MOMO_TARGET_ENVIRONMENT`  | yes     | Which MTN environment to call                                         |
+| `AIRTEL_MONEY_CLIENT_ID`       | no      | Calling Airtel Money                                                  |
+| `AIRTEL_MONEY_CLIENT_SECRET`   | no      | Calling Airtel Money — and verifying callbacks, which fall back to it |
+| `AIRTEL_MONEY_CALLBACK_SECRET` | no      | Verifying Airtel's callbacks                                          |
+| `AIRTEL_MONEY_BASE_URL`        | yes     | Airtel's API host                                                     |
+| `AIRTEL_MONEY_ENVIRONMENT`     | yes     | Which Airtel environment to call                                      |
+| `BANK_PAYMENT_CALLBACK_SECRET` | no      | Verifying bank-transfer callbacks                                     |
+| `BANK_PAYMENT_BANK_NAME`       | yes     | Shown on the instructions                                             |
+| `BANK_PAYMENT_ACCOUNT_NAME`    | yes     | Shown on the instructions                                             |
+| `BANK_PAYMENT_ACCOUNT_NUMBER`  | yes     | Shown on the instructions                                             |
+| `BANK_PAYMENT_SWIFT`           | yes     | Shown on the instructions                                             |
+| `CARD_GATEWAY_SECRET_KEY`      | no      | Calling the card gateway                                              |
+| `CARD_GATEWAY_CALLBACK_SECRET` | no      | Verifying the card gateway's callbacks                                |
+| `CARD_GATEWAY_BASE_URL`        | yes     | The card gateway's host                                               |
+| `PAYMENT_CARD_RETURN_URL`      | no      | Where the card gateway sends the customer back to                     |
+| `PAYMENT_SANDBOX_SECRET`       | **no**  | What the sandbox signs its callbacks with                             |
+
+> **`PAYMENT_SANDBOX_SECRET` has a default.** If it is not set, the sandbox
+> signs with `webinfo-net-sandbox-secret`, which is written in the source. That
+> is safe only while a sandbox payment moves no money — and a sandbox payment
+> never does — but it is a published secret, so a deployment that runs the
+> sandbox in production should set its own. See
+> [`SECURITY_AUDIT.md`](./SECURITY_AUDIT.md).
+
+## Storage, email and the model
+
+| Variable                    | Required          | Public? | What it is                                                                  |
+| --------------------------- | ----------------- | ------- | --------------------------------------------------------------------------- |
+| `STORAGE_BUCKET`            | for uploads       | yes     | The bucket the photographs go in                                            |
+| `STORAGE_ACCESS_KEY_ID`     | for uploads       | **no**  | The key that writes to it                                                   |
+| `STORAGE_SECRET_ACCESS_KEY` | for uploads       | **no**  | The key that writes to it                                                   |
+| `EMAIL_API_KEY`             | for email         | **no**  | The mail provider's key                                                     |
+| `EMAIL_FROM`                | for email         | yes     | The address the mail comes from                                             |
+| `AI_PROVIDER`               | for the assistant | yes     | `anthropic`, `openai-compatible`, `local` or `none`                         |
+| `AI_BASE_URL`               | for the assistant | yes     | Where the model is called                                                   |
+| `AI_MODEL`                  | for the assistant | yes     | Which model is called                                                       |
+| `AI_API_KEY`                | for the assistant | **no**  | The model's key. It is read on the server and never travels in an argument. |
+
+## The tests
+
+| Variable                   | Required              | What it is                                                           |
+| -------------------------- | --------------------- | -------------------------------------------------------------------- |
+| `E2E_BASE_URL`             | for the browser tests | The site the browser suite runs against.                             |
+| `PLAYWRIGHT_CHROMIUM_PATH` | sometimes             | Where the Chromium build is, when the default location is not right. |
+
+---
+
+## What the example file is missing
+
+These are read by the code and are **not** in the root `.env.example`. Each
+one should be added to it, with the same style as the rest.
+
+| Variable                                                                                 | Why it matters                                                                                                                        |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `AUTH_PEPPER`                                                                            | The password hash has a second secret mixed into it. A deployment that does not set one has hashes that depend on the database alone. |
+| `AUTH_EXPOSE_OTP`                                                                        | Whether one-time codes are handed back in the response. It must be off outside development.                                           |
+| `CRON_SECRET`                                                                            | The scheduled routes are closed by a bearer token; without it they are open.                                                          |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`, `SENTRY_RELEASE`                                     | The server's error reporting.                                                                                                         |
+| `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_ENVIRONMENT`, `NEXT_PUBLIC_SENTRY_RELEASE` | The browser's error reporting.                                                                                                        |
+| `E2E_BASE_URL`                                                                           | The browser suite's target.                                                                                                           |
+| `PLAYWRIGHT_CHROMIUM_PATH`                                                               | Where the browser binary is, when the default is not right.                                                                           |
+| `VERCEL_GIT_COMMIT_SHA`                                                                  | Labels a release with the commit it came from.                                                                                        |
+
+---
+
+## Adding a variable
+
+Three places, and all three:
+
+1. **`.env.example`** at the repository root, in the right section, with the
+   same comment style — what it is, and whether it is a secret.
+2. **The code that reads it.** `convex/env.d.ts` documents the backend's
+   variables; `apps/web` reads them through `process.env` with the
+   `NEXT_PUBLIC_` prefix where they may be exposed.
+3. **This document.**
+
+A variable that is read in code but not in `.env.example` is a variable
+somebody will get wrong on their first day.

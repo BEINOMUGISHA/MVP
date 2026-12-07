@@ -17,6 +17,8 @@
  */
 import { v } from 'convex/values';
 
+import { monthKey } from '@webinfo-net/shared';
+
 import { sumBy } from '@webinfo-net/business-logic';
 
 import { now, requireAgencyAccess, requireUser } from './lib/auth';
@@ -84,15 +86,6 @@ export interface PaymentReportFilters {
 export interface PaymentReport {
   summary: PaymentReportSummary;
   rows: PaymentReportRow[];
-}
-
-/**
- * The `YYYY-MM` a timestamp falls in, in Uganda time.
- */
-function monthKeyOf(timestamp: number): string {
-  const shifted = new Date(timestamp + 180 * 60_000);
-
-  return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
 /**
@@ -195,7 +188,7 @@ export const agencyPaymentReport = query({
 
       rows.push({
         id: `rent:${payment._id}`,
-        reference: payment.reference ?? `Rent · ${monthKeyOf(payment.createdAt)}`,
+        reference: payment.reference ?? `Rent · ${monthKey(payment.createdAt)}`,
         paidAt: payment.createdAt,
         category: 'rent',
         customerName: tenantNames.get(payment.tenantId as string) ?? 'Unknown tenant',
@@ -231,7 +224,7 @@ export const agencyPaymentReport = query({
     /* ------------------------------------------------------------------ */
 
     const search = filters.month
-      ? (paidAt: number) => monthKeyOf(paidAt) === filters.month
+      ? (paidAt: number) => monthKey(paidAt) === filters.month
       : () => true;
 
     const filtered = rows
@@ -264,7 +257,7 @@ export const agencyPaymentReport = query({
         filtered.filter((row) => row.status === 'pending' || row.status === 'issued'),
         (row) => row.amount,
       ),
-      monthKey: monthKeyOf(timestamp),
+      monthKey: monthKey(timestamp),
     };
 
     return { summary, rows: filtered };

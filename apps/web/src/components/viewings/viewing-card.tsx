@@ -82,9 +82,7 @@ export function ViewingCard({ viewing, href, showAgent = true }: ViewingCardProp
   );
 
   if (!href) {
-    return (
-      <div className="rounded-xl border border-ink-200 bg-white p-4">{detail}</div>
-    );
+    return <div className="rounded-xl border border-ink-200 bg-white p-4">{detail}</div>;
   }
 
   return (

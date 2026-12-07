@@ -16,7 +16,7 @@
  *    rent that is *late*; the rent balance is everything that is unpaid,
  *    late or not.
  */
-import { PAYMENT_PERIOD_MONTHS } from '@webinfo-net/shared';
+import { PAYMENT_PERIOD_MONTHS, formatCurrency } from '@webinfo-net/shared';
 import type { Currency, PaymentPeriod } from '@webinfo-net/shared';
 
 import { addMonths, periodKey, type BillingPeriod } from './tenancy.js';
@@ -585,8 +585,8 @@ export function planReminders(
         dueDate,
         scheduledFor: now,
         message: escalating
-          ? `Rent for ${period.key} is ${lateBy} days overdue. Please settle UGX ${balance.toLocaleString('en-UG')}.`
-          : `Rent for ${period.key} is overdue. Please settle UGX ${balance.toLocaleString('en-UG')}.`,
+          ? `Rent for ${period.key} is ${lateBy} days overdue. Please settle ${formatCurrency(balance)}.`
+          : `Rent for ${period.key} is overdue. Please settle ${formatCurrency(balance)}.`,
         amount: balance,
         daysLate: lateBy,
       });
@@ -599,7 +599,7 @@ export function planReminders(
         periodKey: period.key,
         dueDate,
         scheduledFor: now,
-        message: `Rent for ${period.key} is due today. Amount payable: UGX ${balance.toLocaleString('en-UG')}.`,
+        message: `Rent for ${period.key} is due today. Amount payable: ${formatCurrency(balance)}.`,
         amount: balance,
         daysLate: 0,
       });
@@ -612,7 +612,7 @@ export function planReminders(
         periodKey: period.key,
         dueDate,
         scheduledFor: dueDate - leadDays * DAY_MS,
-        message: `Rent for ${period.key} falls due in ${daysUntilDue} day${daysUntilDue === 1 ? '' : 's'}. Amount payable: UGX ${balance.toLocaleString('en-UG')}.`,
+        message: `Rent for ${period.key} falls due in ${daysUntilDue} day${daysUntilDue === 1 ? '' : 's'}. Amount payable: ${formatCurrency(balance)}.`,
         amount: balance,
         daysLate: 0,
       });

@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
-import { unavailable } from '@/lib/api/body';
+import { addViewingFollowUpSchema, viewingAttendanceSchema } from '@webinfo-net/validation';
+
+import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 import type { ViewingBooking } from '@/lib/data/types';
@@ -12,19 +15,30 @@ import type { ViewingBooking } from '@/lib/data/types';
  * the customer may be given the exact location of the listing and the
  * directions to it. Recording the attendance is the moment the credit is
  * spent.
+ *
+ * The body is checked against the action it names. The booking itself is in
+ * the URL, so the client cannot record the attendance against one viewing
+ * and ask about another.
  */
+const viewingActionSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('confirm') }),
+  z.object({ action: z.literal('start') }),
+  z.object({
+    action: z.literal('attendance'),
+    ...viewingAttendanceSchema.omit({ bookingId: true }).shape,
+  }),
+  z.object({
+    action: z.literal('follow-up'),
+    ...addViewingFollowUpSchema.omit({ bookingId: true }).shape,
+  }),
+]);
+
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
 
-  let raw: unknown;
+  const body = await readJsonBody(request, viewingActionSchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { action?: string; attended?: boolean; note?: string };
+  if (!body.ok) return body.response;
 
   if (!isConvexConfigured()) {
     return unavailable('Viewings cannot be changed on this deployment yet.');
@@ -36,7 +50,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   try {
-    if (body.action === 'confirm') {
+    if (body.data.action === 'confirm') {
       const booking = await convexMutation<ViewingBooking>(
         'viewings:confirmViewing',
         { bookingId: id },
@@ -45,7 +59,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ ok: true, booking });
     }
 
-    if (body.action === 'start') {
+    if (body.data.action === 'start') {
       const booking = await convexMutation<ViewingBooking>(
         'viewings:startViewing',
         { bookingId: id },
@@ -54,25 +68,21 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ ok: true, booking });
     }
 
-    if (body.action === 'attendance') {
+    if (body.data.action === 'attendance') {
       const booking = await convexMutation<ViewingBooking>(
         'viewings:recordAttendance',
-        { input: { bookingId: id, attended: body.attended ?? true, note: body.note } },
+        { input: { bookingId: id, attended: body.data.attended, note: body.data.note } },
         token,
       );
       return NextResponse.json({ ok: true, booking });
     }
 
-    if (body.action === 'follow-up') {
-      const followUp = await convexMutation<{ id: string; note: string }>(
-        'viewings:addViewingFollowUp',
-        { input: { bookingId: id, note: body.note ?? '' } },
-        token,
-      );
-      return NextResponse.json({ ok: true, followUp });
-    }
-
-    return NextResponse.json({ error: 'That action is not supported.' }, { status: 400 });
+    const followUp = await convexMutation<{ id: string; note: string }>(
+      'viewings:addViewingFollowUp',
+      { input: { bookingId: id, note: body.data.note, dueAt: body.data.dueAt } },
+      token,
+    );
+    return NextResponse.json({ ok: true, followUp });
   } catch (error) {
     return NextResponse.json(
       {

@@ -39,15 +39,12 @@ export async function POST(request: Request) {
   });
 
   if (!parsed.success) {
-    const message =
-      parsed.error.issues[0]?.message ?? 'Please check the package and try again.';
+    const message = parsed.error.issues[0]?.message ?? 'Please check the package and try again.';
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
   if (!isConvexConfigured()) {
-    return unavailable(
-      'Viewing pass packages cannot be configured on this deployment yet.',
-    );
+    return unavailable('Viewing pass packages cannot be configured on this deployment yet.');
   }
 
   const token = await getSessionToken();

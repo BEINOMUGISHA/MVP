@@ -26,7 +26,13 @@ import type {
   ReturnValueForOptionalValidator,
   TableNamesInDataModel,
 } from 'convex/server';
-import { actionGeneric, mutationGeneric, queryGeneric } from 'convex/server';
+import {
+  actionGeneric,
+  internalMutationGeneric,
+  internalQueryGeneric,
+  mutationGeneric,
+  queryGeneric,
+} from 'convex/server';
 import type { PropertyValidators, Validator } from 'convex/values';
 
 import type schema from '../schema.js';
@@ -178,6 +184,17 @@ export interface TypedActionBuilder {
 export const query = queryGeneric as unknown as TypedQueryBuilder;
 export const mutation = mutationGeneric as unknown as TypedMutationBuilder;
 export const action = actionGeneric as unknown as TypedActionBuilder;
+
+/**
+ * Internal function builders, narrowed to this project's data model.
+ *
+ * An internal function cannot be called from a browser. It exists for the
+ * functions that are: an action cannot read or write the database, so the parts
+ * of it that need the database live in an internal function and are reached
+ * through `ctx.runQuery` and `ctx.runMutation`.
+ */
+export const internalQuery = internalQueryGeneric as unknown as TypedQueryBuilder;
+export const internalMutation = internalMutationGeneric as unknown as TypedMutationBuilder;
 
 // The original builders are kept for the cases where the generated types are
 // needed — a function that is only ever called by the runtime.

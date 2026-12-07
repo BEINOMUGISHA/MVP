@@ -169,7 +169,11 @@ export function applyTransition(
   transition: CreditTransition,
 ): CreditBuckets {
   const next: CreditBuckets = {
-    total: buckets.total + transition.availableDelta + transition.reservedDelta + transition.consumedDelta,
+    total:
+      buckets.total +
+      transition.availableDelta +
+      transition.reservedDelta +
+      transition.consumedDelta,
     reserved: buckets.reserved + transition.reservedDelta,
     consumed: buckets.consumed + transition.consumedDelta,
   };
@@ -354,11 +358,13 @@ export function isEntitlementUsable(
     return { allowed: false, reason: 'pass-inactive' };
   }
 
-  if (availableCredits({
-    total: entitlement.creditsTotal,
-    reserved: entitlement.creditsReserved,
-    consumed: entitlement.creditsConsumed,
-  }) < 1) {
+  if (
+    availableCredits({
+      total: entitlement.creditsTotal,
+      reserved: entitlement.creditsReserved,
+      consumed: entitlement.creditsConsumed,
+    }) < 1
+  ) {
     return { allowed: false, reason: 'no-credits' };
   }
 

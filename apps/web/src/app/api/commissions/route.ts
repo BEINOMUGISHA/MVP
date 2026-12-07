@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { readJsonBody } from '@/lib/api/body';
 import { DealWriteError, mutateDeal } from '@/lib/server/deal-mutations';
 
 /**
@@ -12,28 +14,31 @@ import { DealWriteError, mutateDeal } from '@/lib/server/deal-mutations';
  * function to call — the rules about what a commission may do live in one
  * place, and that place is the backend.
  */
+
+/**
+ * What the caller may ask for.
+ *
+ * The four actions are the whole vocabulary. An action outside it is refused
+ * here rather than reaching the dispatch below, where anything that is not a
+ * submit, an approval or a rejection is a reversal.
+ */
+const commissionActionSchema = z
+  .object({
+    agencyId: z.string().trim().min(1, 'An agency is required.'),
+    commissionId: z.string().trim().min(1, 'A commission is required.'),
+    action: z.enum(['submit', 'approve', 'reject', 'reverse'], {
+      message: 'Choose what to do with the commission.',
+    }),
+    notes: z.string().trim().max(2000).optional(),
+  })
+  .strict();
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, commissionActionSchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
-  const body = raw as {
-    agencyId?: string;
-    commissionId?: string;
-    action?: 'submit' | 'approve' | 'reject' | 'reverse';
-    notes?: string;
-  };
-
-  if (!body.agencyId || !body.commissionId || !body.action) {
-    return NextResponse.json(
-      { error: 'An agency, a commission and an action are required.' },
-      { status: 400 },
-    );
-  }
+  const { agencyId, commissionId, action, notes } = body.data;
 
   const functions = {
     submit: 'commissions:submitForApproval',
@@ -42,27 +47,27 @@ export async function POST(request: Request) {
     reverse: 'commissions:reverseCommission',
   } as const;
 
-  const name = functions[body.action];
+  const name = functions[action];
 
   try {
-    if (body.action === 'submit') {
+    if (action === 'submit') {
       await mutateDeal(name, {
-        agencyId: body.agencyId,
-        commissionId: body.commissionId,
-        note: body.notes,
+        agencyId,
+        commissionId,
+        note: notes,
       });
-    } else if (body.action === 'approve' || body.action === 'reject') {
+    } else if (action === 'approve' || action === 'reject') {
       await mutateDeal(name, {
-        agencyId: body.agencyId,
-        commissionId: body.commissionId,
-        decision: body.action === 'approve' ? 'approved' : 'rejected',
-        notes: body.notes,
+        agencyId,
+        commissionId,
+        decision: action === 'approve' ? 'approved' : 'rejected',
+        notes,
       });
     } else {
       await mutateDeal(name, {
-        agencyId: body.agencyId,
-        commissionId: body.commissionId,
-        reason: body.notes ?? 'Reversed from the ledger.',
+        agencyId,
+        commissionId,
+        reason: notes ?? 'Reversed from the ledger.',
       });
     }
 

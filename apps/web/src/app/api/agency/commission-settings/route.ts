@@ -1,32 +1,33 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { commissionSettingsSchema, idSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { AgencyWriteError, mutateAgency } from '@/lib/server/agency-mutations';
 
 /**
  * Save the agency's commission rules.
+ *
+ * The agent's share may not be larger than the agency's own rate, and a
+ * referral cut may not be enabled without a rate for it. Both rules are the
+ * platform's, and both are checked here so the agency is told which one it
+ * broke rather than being refused by the backend with a colder message.
  */
+const commissionSettingsBodySchema = z.object({
+  agencyId: idSchema,
+  input: commissionSettingsSchema,
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, commissionSettingsBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { agencyId?: string; input?: Record<string, unknown> };
-
-  if (!body.agencyId || !body.input) {
-    return NextResponse.json(
-      { error: 'An agency and a set of rules are required.' },
-      { status: 400 },
-    );
-  }
+  if (!body.ok) return body.response;
 
   try {
     await mutateAgency('agencyAdmin:updateCommissionSettings', {
-      agencyId: body.agencyId,
-      input: body.input,
+      agencyId: body.data.agencyId,
+      input: body.data.input,
     });
 
     return NextResponse.json({ ok: true });

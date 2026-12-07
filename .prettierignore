@@ -9,3 +9,8 @@ out
 *.tsbuildinfo
 package-lock.json
 pnpm-lock.yaml
+
+# Next.js writes this file itself, on every build and every `next dev`. It is
+# in the repository so the editor knows the types, but its contents are the
+# framework's, not ours — checking its formatting only fails the build.
+apps/web/next-env.d.ts

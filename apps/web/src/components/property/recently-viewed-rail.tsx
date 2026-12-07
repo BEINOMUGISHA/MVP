@@ -2,7 +2,7 @@ import { History } from 'lucide-react';
 import Link from 'next/link';
 
 import { ListingCard } from '@/components/property/listing-card';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { getRecentlyViewed } from '@/lib/data/repository';
 
 /**

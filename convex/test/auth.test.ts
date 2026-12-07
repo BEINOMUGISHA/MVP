@@ -617,10 +617,7 @@ describe('managing sessions', () => {
 
     // Signing out everywhere includes the session in use, so the token no
     // longer works.
-    await assert.rejects(
-      () => invoke(listSessions, ctx, { token: first.token }),
-      /sign in/i,
-    );
+    await assert.rejects(() => invoke(listSessions, ctx, { token: first.token }), /sign in/i);
   });
 
   test('can keep the session in use while ending the others', async () => {

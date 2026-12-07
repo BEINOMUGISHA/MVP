@@ -550,8 +550,7 @@ export const getMeetingPoint = query({
         ? {
             ...resolved,
             label: meetingPoint.label,
-            instructions:
-              access.precision === 'exact' ? (meetingPoint.instructions ?? null) : null,
+            instructions: access.precision === 'exact' ? (meetingPoint.instructions ?? null) : null,
           }
         : null,
     };

@@ -15,44 +15,44 @@ strip — so the set reads like a specification sheet.
 
 ## Public site
 
-| File                         | Width    | Shows                        |
-| ---------------------------- | -------- | ---------------------------- |
-| `01-home-desktop.png`        | 1440px   | Home page, desktop           |
-| `18-home-tablet.png`         | 834px    | Home page, tablet            |
-| `21-home-mobile.png`         | 390px    | Home page, mobile            |
+| File                  | Width  | Shows              |
+| --------------------- | ------ | ------------------ |
+| `01-home-desktop.png` | 1440px | Home page, desktop |
+| `18-home-tablet.png`  | 834px  | Home page, tablet  |
+| `21-home-mobile.png`  | 390px  | Home page, mobile  |
 
 ## Design system
 
-| File                              | Width  | Section                        |
-| --------------------------------- | ------ | ------------------------------ |
-| `02-design-system-brand.png`      | 1440px | Brand identity and lockups     |
-| `03-design-system-colour.png`     | 1440px | Palette, surfaces, semantics   |
-| `04-design-system-typography.png` | 1440px | The type scale                 |
-| `05-design-system-spacing.png`    | 1440px | Spacing scale and layout tokens|
-| `06-design-system-radius.png`     | 1440px | Border radius                  |
-| `07-design-system-shadows.png`    | 1440px | Shadow elevations              |
-| `08-design-system-buttons.png`    | 1440px | Button variants, sizes, states |
-| `09-design-system-forms.png`      | 1440px | Inputs, selects, toggles       |
-| `10-design-system-dropdowns.png`  | 1440px | Native select and menu         |
-| `11-design-system-cards.png`      | 1440px | Property and dashboard cards   |
-| `12-design-system-navigation.png` | 1440px | Sidebar, top bar, tab bar      |
-| `13-design-system-dialogs.png`    | 1440px | Dialog trigger and anatomy     |
-| `14-design-system-notifications.png` | 1440px | Toast triggers              |
-| `15-design-system-loading.png`    | 1440px | Skeletons                      |
-| `16-design-system-states.png`     | 1440px | Empty and error states         |
+| File                                 | Width  | Section                         |
+| ------------------------------------ | ------ | ------------------------------- |
+| `02-design-system-brand.png`         | 1440px | Brand identity and lockups      |
+| `03-design-system-colour.png`        | 1440px | Palette, surfaces, semantics    |
+| `04-design-system-typography.png`    | 1440px | The type scale                  |
+| `05-design-system-spacing.png`       | 1440px | Spacing scale and layout tokens |
+| `06-design-system-radius.png`        | 1440px | Border radius                   |
+| `07-design-system-shadows.png`       | 1440px | Shadow elevations               |
+| `08-design-system-buttons.png`       | 1440px | Button variants, sizes, states  |
+| `09-design-system-forms.png`         | 1440px | Inputs, selects, toggles        |
+| `10-design-system-dropdowns.png`     | 1440px | Native select and menu          |
+| `11-design-system-cards.png`         | 1440px | Property and dashboard cards    |
+| `12-design-system-navigation.png`    | 1440px | Sidebar, top bar, tab bar       |
+| `13-design-system-dialogs.png`       | 1440px | Dialog trigger and anatomy      |
+| `14-design-system-notifications.png` | 1440px | Toast triggers                  |
+| `15-design-system-loading.png`       | 1440px | Skeletons                       |
+| `16-design-system-states.png`        | 1440px | Empty and error states          |
 
 ## Responsive variants
 
-| File                                  | Width  | Shows                              |
-| ------------------------------------- | ------ | ---------------------------------- |
-| `17-dashboard-desktop.png`            | 1440px | Agency dashboard, desktop          |
-| `19-dashboard-tablet.png`             | 834px  | Agency dashboard, tablet           |
-| `22-dashboard-mobile.png`             | 390px  | Agency dashboard, mobile           |
-| `20-design-system-cards-tablet.png`   | 834px  | Property cards, tablet             |
-| `23-design-system-cards-mobile.png`   | 390px  | Property cards, mobile             |
-| `24-design-system-forms-mobile.png`   | 390px  | Form fields, mobile                |
-| `25-design-system-buttons-mobile.png` | 390px  | Buttons, mobile                    |
-| `26-design-system-states-mobile.png`  | 390px  | Empty and error states, mobile     |
+| File                                  | Width  | Shows                          |
+| ------------------------------------- | ------ | ------------------------------ |
+| `17-dashboard-desktop.png`            | 1440px | Agency dashboard, desktop      |
+| `19-dashboard-tablet.png`             | 834px  | Agency dashboard, tablet       |
+| `22-dashboard-mobile.png`             | 390px  | Agency dashboard, mobile       |
+| `20-design-system-cards-tablet.png`   | 834px  | Property cards, tablet         |
+| `23-design-system-cards-mobile.png`   | 390px  | Property cards, mobile         |
+| `24-design-system-forms-mobile.png`   | 390px  | Form fields, mobile            |
+| `25-design-system-buttons-mobile.png` | 390px  | Buttons, mobile                |
+| `26-design-system-states-mobile.png`  | 390px  | Empty and error states, mobile |
 
 ## How the captures work
 

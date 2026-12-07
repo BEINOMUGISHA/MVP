@@ -51,7 +51,8 @@ import type { Ctx, Doc, Id, MutationCtx } from '../lib/types.js';
 
 import type { PropertySummary } from '../properties.js';
 
-import { callModel, checkCallAllowed, recordUsage, resolveProvider } from './provider.js';
+import { callModel, checkModelCallAllowed } from './provider.js';
+import { authorizeModelCallRef, conversationUser, recordModelUsageRef } from './internal.js';
 
 type PropertyDoc = Doc<'properties'>;
 
@@ -298,26 +299,7 @@ async function prepareModelCall(
   system: string,
   prompt: string,
 ): Promise<{ allowed: boolean; reason?: string }> {
-  const provider = resolveProvider();
-  if (!provider) {
-    return {
-      allowed: false,
-      reason: 'No language model is configured, so the answer is composed from the records.',
-    };
-  }
-
-  const decision = await checkCallAllowed(ctx, agencyId, provider.pricing, {
-    system,
-    prompt,
-    feature,
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
-  });
-
-  if (!decision.allowed) {
-    return { allowed: false, reason: decision.reason };
-  }
-
-  return { allowed: true };
+  return checkModelCallAllowed(ctx, agencyId, feature, system, prompt, MAX_OUTPUT_TOKENS);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -1310,21 +1292,58 @@ const SUPPORT_POLICIES = [
  */
 export const completeModel = action({
   args: {
+    /** The turn this call belongs to. The agency is read from it on the server. */
+    conversationId: v.id('aiConversations'),
     system: v.string(),
     prompt: v.string(),
     feature: v.string(),
     maxOutputTokens: v.optional(v.number()),
+    token: v.optional(v.string()),
   },
-  handler: async (_ctx, args) => {
+  handler: async (ctx, args) => {
     const feature = (
       AGENCY_TASKS.includes(args.feature as never) ? args.feature : 'customer-search'
     ) as AiFeature;
+
+    // The caller is identified and the allowance is measured before the model
+    // is called. Both happen on the server, in a function the browser cannot
+    // reach, so a call that the allowance does not cover is refused here
+    // rather than explained afterwards.
+    const decision = (await ctx.runQuery(authorizeModelCallRef, {
+      token: args.token,
+      conversationId: args.conversationId,
+      system: args.system,
+      prompt: args.prompt,
+      feature,
+      maxOutputTokens: args.maxOutputTokens ?? MAX_OUTPUT_TOKENS,
+    })) as { allowed: boolean; reason?: string };
+
+    if (!decision.allowed) {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: decision.reason ?? 'The model may not be called for this turn.',
+      });
+    }
 
     const completion = await callModel({
       system: args.system,
       prompt: args.prompt,
       feature,
       maxOutputTokens: args.maxOutputTokens ?? MAX_OUTPUT_TOKENS,
+    });
+
+    // What the call cost is worked out from what the provider reported and
+    // written down by the server. The caller does not get to say what it was.
+    const usageId = await ctx.runMutation(recordModelUsageRef, {
+      token: args.token,
+      conversationId: args.conversationId,
+      feature,
+      provider: completion.provider,
+      model: completion.model,
+      inputTokens: completion.usage.inputTokens,
+      outputTokens: completion.usage.outputTokens,
+      costUsd: completion.costUsd,
+      wasLive: completion.live,
     });
 
     return {
@@ -1335,6 +1354,7 @@ export const completeModel = action({
       outputTokens: completion.usage.outputTokens,
       costUsd: completion.costUsd,
       live: completion.live,
+      usageId,
     };
   },
 });
@@ -1359,16 +1379,19 @@ export const finishTurn = mutation({
     text: v.optional(v.string()),
     provider: v.optional(v.string()),
     model: v.optional(v.string()),
-    inputTokens: v.optional(v.number()),
-    outputTokens: v.optional(v.number()),
-    costUsd: v.optional(v.number()),
-    live: v.optional(v.boolean()),
+    /** The usage row the server wrote when the call was made. */
+    usageId: v.optional(v.id('aiUsage')),
   },
   handler: async (ctx, args) => {
     const conversation = await ctx.db.get(args.conversationId);
     if (!conversation) {
       throw new Error('That conversation does not exist.');
     }
+
+    // The check belongs to the person who asked the question. A conversation
+    // that belongs to nobody is a capability — the visitor who holds the id
+    // may continue it.
+    const userId = await conversationUser(ctx, args.token, conversation);
 
     const message = await ctx.db.get(args.messageId);
     if (!message || message.conversationId !== args.conversationId) {
@@ -1420,21 +1443,15 @@ export const finishTurn = mutation({
       }
     }
 
-    if (args.live) {
-      await recordUsage(ctx, {
-        agencyId: conversation.agencyId,
-        userId: conversation.userId,
-        feature: (conversation.task ?? 'customer-search') as AiFeature,
-        provider: args.provider ?? 'none',
-        model: args.model ?? '',
-        usage: {
-          inputTokens: args.inputTokens ?? 0,
-          outputTokens: args.outputTokens ?? 0,
-        },
-        costUsd: args.costUsd ?? 0,
-        wasLive: true,
-        wasGrounded,
-      });
+    // The cost of the call was worked out and written down by the server when
+    // the call was made. What is left to record is whether the answer held
+    // up, and that is all this step adds.
+    if (args.usageId) {
+      const usage = await ctx.db.get(args.usageId);
+
+      if (usage && usage.userId === userId) {
+        await ctx.db.patch(args.usageId, { wasGrounded });
+      }
     }
 
     return { content, wasGrounded, issues };

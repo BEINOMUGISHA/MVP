@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 /**
@@ -98,4 +99,20 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * The error monitoring is wrapped around the configuration rather than added
+ * to it, because the wrapper does two things the application cannot do
+ * itself: it uploads the source maps so a stack trace reads in TypeScript
+ * rather than in minified JavaScript, and it stamps the release onto every
+ * response so an error can be traced to the deployment that caused it.
+ *
+ * Both are skipped when the build credentials are absent, so a local build
+ * and a preview build are unaffected by the absence of a monitoring account.
+ */
+export default withSentryConfig(nextConfig, {
+  /** Do not print the wrapper's own warnings during a build. */
+  silent: true,
+
+  /** Upload the client source maps, so a browser stack trace is readable. */
+  widenClientFileUpload: true,
+});

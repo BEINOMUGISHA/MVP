@@ -2,7 +2,7 @@ import { v } from 'convex/values';
 
 import { bookViewingSchema } from '@webinfo-net/validation';
 
-import { getOptionalUser, now } from './lib/auth';
+import { getOptionalUser, now, requireAgencyAccess, requireUser } from './lib/auth';
 import { mutation, query, asId } from './lib/types';
 
 /**
@@ -137,15 +137,24 @@ export const getViewingPass = query({
 /**
  * Confirm a pass and set its validity window.
  *
- * Only the agency that owns the listing may confirm it.
+ * Only the agency that owns the listing may confirm it. The agency is read
+ * from the pass itself rather than taken from the caller, so a request cannot
+ * name an agency it does not belong to.
  */
 export const confirmViewingPass = mutation({
-  args: { passId: v.id('viewingPasses') },
+  args: {
+    passId: v.id('viewingPasses'),
+    token: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+
     const pass = await ctx.db.get(args.passId);
     if (!pass) {
       throw new Error('Viewing pass not found');
     }
+
+    await requireAgencyAccess(ctx, user, pass.agencyId, 'viewing:manage');
 
     const timestamp = now();
 

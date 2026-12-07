@@ -3,16 +3,16 @@
 The complete visual language of the product: brand, tokens, typography and
 every reusable component.
 
-| Fact                | Detail                                                             |
-| ------------------- | ------------------------------------------------------------------ |
-| Source of truth     | [`packages/design-tokens/src/tokens.ts`](../packages/design-tokens/src/tokens.ts) |
-| Live specification  | `/design-system` in the web app                                     |
-| Generated CSS       | `packages/design-tokens/dist/tokens.css` (Tailwind v4 `@theme`)     |
-| Mobile preset       | `packages/design-tokens/dist/tailwind-preset.json` (Tailwind v3)   |
-| Web components      | `apps/web/src/components/ui/*`                                      |
-| Brand assets        | `apps/web/src/components/brand/logo.tsx`, `apps/web/public/brand/` |
-| Previews            | [`screenshots/`](./screenshots)                                     |
-| Scale               | 207 CSS variables · 18 UI primitives · 5 breakpoints (mobile-first)  |
+| Fact               | Detail                                                                            |
+| ------------------ | --------------------------------------------------------------------------------- |
+| Source of truth    | [`packages/design-tokens/src/tokens.ts`](../packages/design-tokens/src/tokens.ts) |
+| Live specification | `/design-system` in the web app                                                   |
+| Generated CSS      | `packages/design-tokens/dist/tokens.css` (Tailwind v4 `@theme`)                   |
+| Mobile preset      | `packages/design-tokens/dist/tailwind-preset.json` (Tailwind v3)                  |
+| Web components     | `apps/web/src/components/ui/*`                                                    |
+| Brand assets       | `apps/web/src/components/brand/logo.tsx`, `apps/web/public/brand/`                |
+| Previews           | [`screenshots/`](./screenshots)                                                   |
+| Scale              | 207 CSS variables · 18 UI primitives · 5 breakpoints (mobile-first)               |
 
 > **Rule.** Never hard-code a colour, radius, spacing value or type size in an
 > application. Change it in `tokens.ts` and both platforms follow. If a value
@@ -49,12 +49,12 @@ weight for that size.
 
 ### Lockups
 
-| Lockup            | Use                                                    |
-| ----------------- | ------------------------------------------------------ |
-| `Logo`            | Public header, sign-in, empty states, invoice footers |
-| `Logo tone="inverse"` | Emerald and photographic surfaces                  |
-| `LogoMark`        | Favicons, app icons, avatar fallbacks                  |
-| `Wordmark`        | Wherever the brand is named but the mark is redundant  |
+| Lockup                | Use                                                   |
+| --------------------- | ----------------------------------------------------- |
+| `Logo`                | Public header, sign-in, empty states, invoice footers |
+| `Logo tone="inverse"` | Emerald and photographic surfaces                     |
+| `LogoMark`            | Favicons, app icons, avatar fallbacks                 |
+| `Wordmark`            | Wherever the brand is named but the mark is redundant |
 
 Descriptor line: **PROPERTY AGENCY & MANAGEMENT** — set in uppercase with
 `0.16em` tracking, `Manrope` Semibold, at 8–10px.
@@ -65,47 +65,47 @@ Descriptor line: **PROPERTY AGENCY & MANAGEMENT** — set in uppercase with
 
 ### Brand anchor colours
 
-| Role           | Hex       | Token              |
-| -------------- | --------- | ------------------ |
-| Deep emerald   | `#123B31` | `emerald.900`      |
-| Action green   | `#16A34A` | `green.600`        |
-| Warm gold      | `#D6A84F` | `gold.500`         |
-| Background     | `#F4F6F5` | `surface.canvas`   |
-| White          | `#FFFFFF` | `surface.card`     |
-| Primary text   | `#17231F` | `ink.900`          |
-| Secondary text | `#64748B` | `ink.500`          |
+| Role           | Hex       | Token            |
+| -------------- | --------- | ---------------- |
+| Deep emerald   | `#123B31` | `emerald.900`    |
+| Action green   | `#16A34A` | `green.600`      |
+| Warm gold      | `#D6A84F` | `gold.500`       |
+| Background     | `#F4F6F5` | `surface.canvas` |
+| White          | `#FFFFFF` | `surface.card`   |
+| Primary text   | `#17231F` | `ink.900`        |
+| Secondary text | `#64748B` | `ink.500`        |
 
 ### Palettes
 
 Four families, 10 shades each.
 
-| Family   | Role                                                                |
-| -------- | ------------------------------------------------------------------- |
-| `emerald`| Brand spine — surfaces, headings, navigation, dark backgrounds      |
-| `green`  | Action — calls to action, positive momentum, success states          |
-| `gold`   | Premium accent — agency tiers, highlights. Never a bulk surface     |
-| `ink`    | Neutral ramp — text, borders, muted surfaces. Green-tinted, not slate |
+| Family    | Role                                                                  |
+| --------- | --------------------------------------------------------------------- |
+| `emerald` | Brand spine — surfaces, headings, navigation, dark backgrounds        |
+| `green`   | Action — calls to action, positive momentum, success states           |
+| `gold`    | Premium accent — agency tiers, highlights. Never a bulk surface       |
+| `ink`     | Neutral ramp — text, borders, muted surfaces. Green-tinted, not slate |
 
 ### Surfaces
 
-| Token              | Hex       | Use                                     |
-| ------------------ | --------- | --------------------------------------- |
-| `surface.canvas`   | `#F4F6F5` | Application background                  |
-| `surface.card`     | `#FFFFFF` | Cards, popovers, sheets                 |
-| `surface.subtle`   | `#F7F9F9` | Secondary regions inside a card         |
-| `surface.line`     | `#DEE5E5` | Hairlines and dividers                  |
-| `surface.inverse`  | `#123B31` | Dark banners and the dashboard sidebar  |
+| Token             | Hex       | Use                                    |
+| ----------------- | --------- | -------------------------------------- |
+| `surface.canvas`  | `#F4F6F5` | Application background                 |
+| `surface.card`    | `#FFFFFF` | Cards, popovers, sheets                |
+| `surface.subtle`  | `#F7F9F9` | Secondary regions inside a card        |
+| `surface.line`    | `#DEE5E5` | Hairlines and dividers                 |
+| `surface.inverse` | `#123B31` | Dark banners and the dashboard sidebar |
 
 ### Semantic colour
 
 Semantic colour never replaces emerald for structure — it only reports state.
 
-| Token      | Light      | Default   | Dark      |
-| ---------- | ---------- | --------- | --------- |
-| `success`  | `#DCFCE7`  | `#16A34A` | `#15803D` |
-| `warning`  | `#FAF0D8`  | `#B98F3E` | `#977034` |
-| `danger`   | `#FEE2E2`  | `#DC2626` | `#991B1B` |
-| `info`     | `#DBEAFE`  | `#2563EB` | `#1D4ED8` |
+| Token     | Light     | Default   | Dark      |
+| --------- | --------- | --------- | --------- |
+| `success` | `#DCFCE7` | `#16A34A` | `#15803D` |
+| `warning` | `#FAF0D8` | `#B98F3E` | `#977034` |
+| `danger`  | `#FEE2E2` | `#DC2626` | `#991B1B` |
+| `info`    | `#DBEAFE` | `#2563EB` | `#1D4ED8` |
 
 ### Usage rules
 
@@ -123,10 +123,10 @@ Semantic colour never replaces emerald for structure — it only reports state.
 
 ## 3. Typography
 
-| Family    | Role                                                       |
-| --------- | ---------------------------------------------------------- |
-| Manrope   | Headings, numerals in hero moments, brand wordmark          |
-| Inter     | Body copy, labels, forms, data tables                       |
+| Family  | Role                                               |
+| ------- | -------------------------------------------------- |
+| Manrope | Headings, numerals in hero moments, brand wordmark |
+| Inter   | Body copy, labels, forms, data tables              |
 
 Both are variable (Manrope 200–800, Inter 100–900).
 
@@ -136,8 +136,10 @@ Both are variable (Manrope 200–800, Inter 100–900).
 first and then a self-hosted `url()` fallback:
 
 ```css
-src: local('Manrope'), local('Manrope-Regular'),
-     url('/fonts/Manrope-Variable.woff2') format('woff2');
+src:
+  local('Manrope'),
+  local('Manrope-Regular'),
+  url('/fonts/Manrope-Variable.woff2') format('woff2');
 ```
 
 To activate the webfonts, drop these two files into `apps/web/public/fonts/`:
@@ -156,22 +158,22 @@ Sizes are fluid (`clamp()`) between mobile and desktop, so headings scale with
 the viewport instead of jumping at a breakpoint. The Tailwind utility
 `text-<name>` carries size, leading, tracking and weight together.
 
-| Token        | Size (mobile → desktop)     | Leading | Weight | Tracking   | Family   |
-| ------------ | --------------------------- | ------- | ------ | ---------- | -------- |
-| `display`    | 34px → 56px                 | 1.04    | 800    | -0.032em   | Manrope  |
-| `display-sm` | 28px → 40px                 | 1.08    | 800    | -0.028em   | Manrope  |
-| `h1`         | 30px → 40px                 | 1.12    | 800    | -0.024em   | Manrope  |
-| `h2`         | 24px → 30px                 | 1.18    | 700    | -0.020em   | Manrope  |
-| `h3`         | 19px → 22px                 | 1.25    | 700    | -0.014em   | Manrope  |
-| `h4`         | 18px                        | 1.30    | 700    | -0.012em   | Manrope  |
-| `h5`         | 16px                        | 1.35    | 600    | -0.008em   | Manrope  |
-| `h6`         | 14px                        | 1.40    | 700    | 0.010em    | Manrope  |
-| `body-lg`    | 16px → 17px                 | 1.65    | 400    | -0.006em   | Inter    |
-| `body`       | 15px                        | 1.65    | 400    | -0.005em   | Inter    |
-| `body-sm`    | 14px                        | 1.60    | 400    | -0.003em   | Inter    |
-| `label`      | 13px                        | 1.45    | 500    | -0.002em   | Inter    |
-| `caption`    | 12px                        | 1.45    | 500    | 0.002em    | Inter    |
-| `overline`   | 11px                        | 1.35    | 700    | 0.100em    | Inter    |
+| Token        | Size (mobile → desktop) | Leading | Weight | Tracking | Family  |
+| ------------ | ----------------------- | ------- | ------ | -------- | ------- |
+| `display`    | 34px → 56px             | 1.04    | 800    | -0.032em | Manrope |
+| `display-sm` | 28px → 40px             | 1.08    | 800    | -0.028em | Manrope |
+| `h1`         | 30px → 40px             | 1.12    | 800    | -0.024em | Manrope |
+| `h2`         | 24px → 30px             | 1.18    | 700    | -0.020em | Manrope |
+| `h3`         | 19px → 22px             | 1.25    | 700    | -0.014em | Manrope |
+| `h4`         | 18px                    | 1.30    | 700    | -0.012em | Manrope |
+| `h5`         | 16px                    | 1.35    | 600    | -0.008em | Manrope |
+| `h6`         | 14px                    | 1.40    | 700    | 0.010em  | Manrope |
+| `body-lg`    | 16px → 17px             | 1.65    | 400    | -0.006em | Inter   |
+| `body`       | 15px                    | 1.65    | 400    | -0.005em | Inter   |
+| `body-sm`    | 14px                    | 1.60    | 400    | -0.003em | Inter   |
+| `label`      | 13px                    | 1.45    | 500    | -0.002em | Inter   |
+| `caption`    | 12px                    | 1.45    | 500    | 0.002em  | Inter   |
+| `overline`   | 11px                    | 1.35    | 700    | 0.100em  | Inter   |
 
 ---
 
@@ -182,26 +184,26 @@ Tailwind v4 derives the whole scale from it, so `p-4` is 16px.
 
 ### Layout tokens
 
-| Token                     | Value    | Use                            |
-| ------------------------- | -------- | ------------------------------ |
-| `layout.container`        | 80rem    | Page content width             |
-| `layout.prose`            | 44rem    | Readable text column           |
-| `layout.gutter`           | 1.25/2/2.5/3rem | Page gutter per breakpoint |
-| `layout.section`          | 3.5/4.5/6rem | Vertical section rhythm   |
-| `layout.card-padding`     | 1/1.25/1.5rem | Card interior            |
-| `layout.header-height`    | 4.5rem   | Sticky header                  |
-| `layout.sidebar-width`    | 17rem    | Dashboard sidebar              |
-| `layout.touch-target`     | 2.75rem  | Minimum mobile touch target    |
+| Token                  | Value           | Use                         |
+| ---------------------- | --------------- | --------------------------- |
+| `layout.container`     | 80rem           | Page content width          |
+| `layout.prose`         | 44rem           | Readable text column        |
+| `layout.gutter`        | 1.25/2/2.5/3rem | Page gutter per breakpoint  |
+| `layout.section`       | 3.5/4.5/6rem    | Vertical section rhythm     |
+| `layout.card-padding`  | 1/1.25/1.5rem   | Card interior               |
+| `layout.header-height` | 4.5rem          | Sticky header               |
+| `layout.sidebar-width` | 17rem           | Dashboard sidebar           |
+| `layout.touch-target`  | 2.75rem         | Minimum mobile touch target |
 
 ### Breakpoints
 
 | Name | Width  | Layout                                          |
 | ---- | ------ | ----------------------------------------------- |
-| sm   | 640px  | Two-column grids, sidebar collapses            |
-| md   | 768px  | Navigation switches from drawer to inline      |
+| sm   | 640px  | Two-column grids, sidebar collapses             |
+| md   | 768px  | Navigation switches from drawer to inline       |
 | lg   | 1024px | Fixed dashboard sidebar, top-bar search appears |
-| xl   | 1280px | Maximum container width                        |
-| 2xl  | 1536px | Same as `xl` — the container caps at 80rem     |
+| xl   | 1280px | Maximum container width                         |
+| 2xl  | 1536px | Same as `xl` — the container caps at 80rem      |
 
 The system is mobile-first: every layout starts at the phone size and adds
 structure as the viewport grows.
@@ -213,18 +215,18 @@ structure as the viewport grows.
 12px is the default control radius — soft enough to feel premium, tight
 enough to avoid the bubbly consumer-app look.
 
-| Token          | Value  | Use                                    |
-| -------------- | ------ | -------------------------------------- |
-| `radius-none`  | 0px    | Square edges, table dividers           |
-| `radius-xs`    | 0.25rem| 4px — inline code                      |
-| `radius-sm`    | 0.375rem| 6px — small chips                     |
-| `radius-md`    | 0.5rem | 8px — small buttons                    |
-| `radius-lg`    | 0.75rem| 12px — **default control radius**      |
-| `radius-xl`    | 1rem   | 16px — large cards, dialogs            |
-| `radius-2xl`   | 1.25rem| 20px — property cards                 |
-| `radius-3xl`   | 1.5rem | 24px — mobile bottom sheet             |
-| `radius-4xl`   | 2rem   | 32px — decorative panels               |
-| `radius-full`  | 9999px | Avatars, badges, pills                 |
+| Token         | Value    | Use                               |
+| ------------- | -------- | --------------------------------- |
+| `radius-none` | 0px      | Square edges, table dividers      |
+| `radius-xs`   | 0.25rem  | 4px — inline code                 |
+| `radius-sm`   | 0.375rem | 6px — small chips                 |
+| `radius-md`   | 0.5rem   | 8px — small buttons               |
+| `radius-lg`   | 0.75rem  | 12px — **default control radius** |
+| `radius-xl`   | 1rem     | 16px — large cards, dialogs       |
+| `radius-2xl`  | 1.25rem  | 20px — property cards             |
+| `radius-3xl`  | 1.5rem   | 24px — mobile bottom sheet        |
+| `radius-4xl`  | 2rem     | 32px — decorative panels          |
+| `radius-full` | 9999px   | Avatars, badges, pills            |
 
 ---
 
@@ -233,32 +235,32 @@ enough to avoid the bubbly consumer-app look.
 Shadows are tinted with the brand emerald (`rgb(10 35 28 / …)`) rather than
 neutral black, so lifted surfaces stay part of the same world as the canvas.
 
-| Token                | Use                                        |
-| -------------------- | ------------------------------------------ |
-| `shadow-xs`          | Hairline lift — outline buttons, small cards |
-| `shadow-sm`          | Resting cards                             |
-| `shadow-md`          | Hovered cards                             |
-| `shadow-lg`          | Dropdowns, toasts, lifted property cards   |
-| `shadow-xl`          | Dialogs                                   |
-| `shadow-2xl`         | Reserved for the highest layers            |
-| `shadow-focus`       | Focus halo — action green                  |
-| `shadow-focus-inverse` | Focus halo on emerald surfaces           |
+| Token                  | Use                                          |
+| ---------------------- | -------------------------------------------- |
+| `shadow-xs`            | Hairline lift — outline buttons, small cards |
+| `shadow-sm`            | Resting cards                                |
+| `shadow-md`            | Hovered cards                                |
+| `shadow-lg`            | Dropdowns, toasts, lifted property cards     |
+| `shadow-xl`            | Dialogs                                      |
+| `shadow-2xl`           | Reserved for the highest layers              |
+| `shadow-focus`         | Focus halo — action green                    |
+| `shadow-focus-inverse` | Focus halo on emerald surfaces               |
 
 ---
 
 ## 7. Motion
 
-| Token                | Value                | Use                       |
-| -------------------- | -------------------- | ------------------------- |
-| `duration.instant`   | 80ms                 | Press feedback            |
-| `duration.fast`      | 140ms                | Hover, small transitions  |
-| `duration.base`      | 200ms                | Panels, dropdowns         |
-| `duration.slow`      | 320ms                | Dialogs, drawers          |
-| `duration.slower`    | 520ms                | Page-level reveals        |
-| `ease.standard`      | cubic-bezier(0.2,0,0,1) | Default                 |
-| `ease.entrance`      | cubic-bezier(0,0,0.2,1) | Elements arriving      |
-| `ease.exit`          | cubic-bezier(0.4,0,1,1) | Elements leaving       |
-| `ease.spring`        | cubic-bezier(0.34,1.56,0.64,1) | Playful accents |
+| Token              | Value                          | Use                      |
+| ------------------ | ------------------------------ | ------------------------ |
+| `duration.instant` | 80ms                           | Press feedback           |
+| `duration.fast`    | 140ms                          | Hover, small transitions |
+| `duration.base`    | 200ms                          | Panels, dropdowns        |
+| `duration.slow`    | 320ms                          | Dialogs, drawers         |
+| `duration.slower`  | 520ms                          | Page-level reveals       |
+| `ease.standard`    | cubic-bezier(0.2,0,0,1)        | Default                  |
+| `ease.entrance`    | cubic-bezier(0,0,0.2,1)        | Elements arriving        |
+| `ease.exit`        | cubic-bezier(0.4,0,1,1)        | Elements leaving         |
+| `ease.spring`      | cubic-bezier(0.34,1.56,0.64,1) | Playful accents          |
 
 Movement explains a change; it never decorates.
 
@@ -272,16 +274,16 @@ All primitives live in `apps/web/src/components/ui/`.
 
 Variants map to **intent**, not colour.
 
-| Variant     | Intent                                                | Colour            |
-| ----------- | ----------------------------------------------------- | ----------------- |
-| `primary`   | The brand default — sign in, publish, save            | `emerald.900`     |
-| `action`    | Conversion moments — get started, book a viewing      | `green.600`       |
-| `gold`      | Premium tiers and highlights                          | `gold.500`        |
-| `outline`   | Quiet secondary actions on light surfaces             | White + border    |
-| `secondary` | Neutral fill                                          | `ink.100`         |
-| `ghost`     | Tertiary actions inside dense layouts                 | Transparent       |
-| `link`      | Inline navigation                                     | Emerald, underlined|
-| `danger`    | Destructive confirmation                              | `danger`          |
+| Variant     | Intent                                           | Colour              |
+| ----------- | ------------------------------------------------ | ------------------- |
+| `primary`   | The brand default — sign in, publish, save       | `emerald.900`       |
+| `action`    | Conversion moments — get started, book a viewing | `green.600`         |
+| `gold`      | Premium tiers and highlights                     | `gold.500`          |
+| `outline`   | Quiet secondary actions on light surfaces        | White + border      |
+| `secondary` | Neutral fill                                     | `ink.100`           |
+| `ghost`     | Tertiary actions inside dense layouts            | Transparent         |
+| `link`      | Inline navigation                                | Emerald, underlined |
+| `danger`    | Destructive confirmation                         | `danger`            |
 
 Sizes: `xs` (32px), `sm` (36px), `md` (44px), `lg` (48px), `xl` (56px),
 `icon` / `icon-sm` / `icon-lg`.
@@ -393,10 +395,10 @@ a doc comment that states its behaviour contract, and showing it on
 
 The gallery supports two query parameters:
 
-| Parameter            | Behaviour                                                        |
-| -------------------- | ---------------------------------------------------------------- |
-| `/design-system?section=buttons` | Deep-links to a section and scrolls to it.          |
-| `/design-system?only=buttons`   | Renders that section alone, with the page chrome hidden. |
+| Parameter                        | Behaviour                                                |
+| -------------------------------- | -------------------------------------------------------- |
+| `/design-system?section=buttons` | Deep-links to a section and scrolls to it.               |
+| `/design-system?only=buttons`    | Renders that section alone, with the page chrome hidden. |
 
 `?only=` is what the screenshot pipeline uses: it makes every capture
 deterministic, because the section starts at the top of the page and no

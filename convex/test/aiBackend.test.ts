@@ -14,6 +14,7 @@ import type { Id } from '../lib/types.js';
 
 import {
   compareListings,
+  completeModel,
   finishTurn,
   prepareAgencyTask,
   prepareCustomerSearch,
@@ -300,7 +301,7 @@ describe('the customer assistant', () => {
     assert.equal(conversations.length, 2, 'a thread that has run its length starts another one');
   });
 
-  test('it records what the call cost', async () => {
+  test('the cost of a call is not written down by the caller', async () => {
     insertListing({
       agencyId: world.agencyA,
       agentId: world.agentA,
@@ -319,18 +320,51 @@ describe('the customer assistant', () => {
       text: 'There is one two-bedroom apartment in Ntinda for UGX 800,000 a month.',
       provider: 'test',
       model: 'test',
-      inputTokens: 1000,
-      outputTokens: 200,
-      costUsd: 0.0123,
-      live: true,
     });
 
     const usage = await world.ctx.db.query('aiUsage').first();
-    assert.ok(usage);
-    assert.equal(usage.costUsd, 0.0123);
-    assert.equal(usage.inputTokens, 1000);
-    assert.equal(usage.outputTokens, 200);
-    assert.equal(usage.wasGrounded, true);
+    assert.equal(usage, null, 'the cost is not written down by the caller');
+  });
+
+  test('it will not call a model that is not configured', async () => {
+    const prepared = await invoke(prepareCustomerSearch, world.ctx, {
+      query: 'a two-bedroom apartment in Ntinda',
+    });
+
+    // Nothing here has a model provider configured, so the call is refused
+    // rather than quietly made and left off the books.
+    await assert.rejects(() =>
+      invoke(completeModel, world.ctx, {
+        conversationId: prepared.conversationId,
+        system: 'You are a helpful assistant.',
+        prompt: 'Describe the listing.',
+        feature: 'customer-search',
+      }),
+    );
+
+    const usage = await world.ctx.db.query('aiUsage').first();
+    assert.equal(usage, null, 'a refused call must not be charged for');
+  });
+
+  test("it will not finish another account's conversation", async () => {
+    as(SUBJECTS.agencyAOwner);
+
+    const prepared = await invoke(prepareCustomerSearch, world.ctx, {
+      query: 'a two-bedroom apartment in Ntinda',
+    });
+
+    // Somebody else signs in and tries to write into the thread.
+    as(SUBJECTS.agencyBOwner);
+
+    await assert.rejects(() =>
+      invoke(finishTurn, world.ctx, {
+        conversationId: prepared.conversationId,
+        messageId: prepared.messageId,
+        text: 'There is one two-bedroom apartment in Ntinda for UGX 800,000 a month.',
+        provider: 'test',
+        model: 'test',
+      }),
+    );
   });
 });
 

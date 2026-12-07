@@ -67,7 +67,7 @@ export default async function ViewingsPage() {
               icon={CalendarPlus}
               title="Sign in to see your viewings"
               description="Your viewings live in your account, so you can see what is coming, move a booking and leave feedback after a viewing."
-              action={{ label: 'Sign in', href: '/sign-in' }}
+              action={{ label: 'Sign in', href: '/login' }}
               secondaryAction={{ label: 'Browse viewing passes', href: '/passes' }}
             />
           </CardContent>
@@ -155,9 +155,7 @@ export default async function ViewingsPage() {
               <h2 id="history" className="font-display text-h5 font-bold text-ink-900">
                 Your viewing history
               </h2>
-              <p className="text-[13px] text-ink-500">
-                The viewings you have already been on.
-              </p>
+              <p className="text-[13px] text-ink-500">The viewings you have already been on.</p>
             </div>
 
             <ul className="grid gap-3 sm:grid-cols-2">

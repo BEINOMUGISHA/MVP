@@ -149,8 +149,8 @@ export function PaymentPanel({ payments }: { payments: WalletPayment[] }) {
       </Card>
 
       <p className="text-[12px] text-ink-500">
-        {pending.length} waiting · {settled.length} settled. Confirming a payment issues the
-        credits to the customer&rsquo;s wallet.
+        {pending.length} waiting · {settled.length} settled. Confirming a payment issues the credits
+        to the customer&rsquo;s wallet.
       </p>
     </div>
   );

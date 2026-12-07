@@ -145,6 +145,64 @@ function compareValues(a: string | number, b: string | number): number {
   return left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' });
 }
 
+/**
+ * The rows the reader can see.
+ *
+ * The order matters: the search is the broadest filter, the narrow filters
+ * come after it, and the sort is applied last.
+ */
+function selectVisibleRows<T>({
+  data,
+  columns,
+  searchColumns,
+  filters,
+  filterValues,
+  sort,
+  search,
+}: {
+  data: readonly T[];
+  columns: readonly DataTableColumn<T>[];
+  searchColumns: readonly DataTableColumn<T>[];
+  filters?: readonly DataTableFilter<T>[];
+  filterValues: Record<string, string>;
+  sort: SortState;
+  search: string;
+}): readonly T[] {
+  const needle = search.trim().toLowerCase();
+
+  let rows = data;
+
+  if (needle) {
+    rows = rows.filter((row) =>
+      searchColumns.some((column) =>
+        (column.searchValue?.(row) ?? '').toLowerCase().includes(needle),
+      ),
+    );
+  }
+
+  for (const filter of filters ?? []) {
+    const chosen = filterValues[filter.key];
+    if (!chosen) continue;
+
+    rows = rows.filter((row) => filter.value(row) === chosen);
+  }
+
+  const sortColumn = sort.key ? columns.find((column) => column.key === sort.key) : undefined;
+
+  if (sortColumn?.sortValue) {
+    const direction = sort.direction === 'asc' ? 1 : -1;
+
+    rows = [...rows].sort((a, b) => {
+      const left = sortColumn.sortValue?.(a) ?? '';
+      const right = sortColumn.sortValue?.(b) ?? '';
+
+      return compareValues(left, right) * direction;
+    });
+  }
+
+  return rows;
+}
+
 export function DataTable<T>({
   data,
   columns,
@@ -164,52 +222,27 @@ export function DataTable<T>({
   const [filterValues, setFilterValues] = React.useState<Record<string, string>>({});
   const [page, setPage] = React.useState(1);
 
-  const searchColumns = React.useMemo(
-    () => columns.filter((column) => column.searchValue),
-    [columns],
-  );
-
   /**
-   * The rows the reader can see.
+   * The columns that can be searched.
    *
-   * The order matters: the search is the broadest filter, the narrow filters
-   * come after it, and the sort is applied last.
+   * Not memoised, and neither is the row selection below. Every caller
+   * builds its column list inside the component, so `columns` is a new array
+   * on every render — a memo keyed on it would compare, find a change, and
+   * recompute, every single time. It cost a dependency comparison and saved
+   * nothing. The work itself is a pass over the columns and a pass over the
+   * rows, both bounded by the agency's own records.
    */
-  const visibleRows = React.useMemo(() => {
-    const needle = search.trim().toLowerCase();
+  const searchColumns = columns.filter((column) => column.searchValue);
 
-    let rows = data;
-
-    if (needle) {
-      rows = rows.filter((row) =>
-        searchColumns.some((column) =>
-          (column.searchValue?.(row) ?? '').toLowerCase().includes(needle),
-        ),
-      );
-    }
-
-    for (const filter of filters ?? []) {
-      const chosen = filterValues[filter.key];
-      if (!chosen) continue;
-
-      rows = rows.filter((row) => filter.value(row) === chosen);
-    }
-
-    const sortColumn = sort.key ? columns.find((column) => column.key === sort.key) : undefined;
-
-    if (sortColumn?.sortValue) {
-      const direction = sort.direction === 'asc' ? 1 : -1;
-
-      rows = [...rows].sort((a, b) => {
-        const left = sortColumn.sortValue?.(a) ?? '';
-        const right = sortColumn.sortValue?.(b) ?? '';
-
-        return compareValues(left, right) * direction;
-      });
-    }
-
-    return rows;
-  }, [data, search, searchColumns, filters, filterValues, sort, columns]);
+  const visibleRows = selectVisibleRows({
+    data,
+    columns,
+    searchColumns,
+    filters,
+    filterValues,
+    sort,
+    search,
+  });
 
   const pageCount = Math.max(1, Math.ceil(visibleRows.length / pageSize));
   const safePage = Math.min(page, pageCount);

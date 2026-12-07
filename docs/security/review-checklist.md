@@ -3,7 +3,7 @@
 Use this when reviewing a pull request that touches the backend, an
 authentication flow, or anything holding personal data.
 
-The reference for *why* each of these matters is
+The reference for _why_ each of these matters is
 [`architecture.md`](./architecture.md).
 
 ---

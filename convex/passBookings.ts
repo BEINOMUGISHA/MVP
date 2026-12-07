@@ -1,9 +1,6 @@
 import { ConvexError, v } from 'convex/values';
 
-import {
-  isEntitlementUsable,
-  isPropertyEligible,
-} from '@webinfo-net/business-logic';
+import { isEntitlementUsable, isPropertyEligible } from '@webinfo-net/business-logic';
 import {
   cancelViewingSchema,
   rescheduleViewingSchema,
@@ -179,9 +176,7 @@ export const reserveViewing = mutation({
     }
 
     // The package decides which listings the pass reaches.
-    const pkg = entitlement.packageId
-      ? await ctx.db.get(entitlement.packageId)
-      : null;
+    const pkg = entitlement.packageId ? await ctx.db.get(entitlement.packageId) : null;
 
     const property = await ctx.db.get(input.propertyId as Id<'properties'>);
     if (!property) {

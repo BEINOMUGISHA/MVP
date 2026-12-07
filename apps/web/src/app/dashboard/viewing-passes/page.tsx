@@ -43,9 +43,9 @@ interface AgencyPassData {
  * The result is data *or* a reason, so the JSX below never has to be built
  * inside a `try`.
  */
-async function loadAgencyPasses(agencyId: string): Promise<
-  { ok: true; data: AgencyPassData } | { ok: false }
-> {
+async function loadAgencyPasses(
+  agencyId: string,
+): Promise<{ ok: true; data: AgencyPassData } | { ok: false }> {
   try {
     const [packages, agencies, properties, payments] = await Promise.all([
       getAgencyPassPackages(agencyId),
@@ -73,7 +73,7 @@ export default async function ViewingPassesPage() {
               icon={TicketCheck}
               title="Sign in to manage your passes"
               description="Packages are configured by agency staff, so they live behind your account."
-              action={{ label: 'Sign in', href: '/sign-in' }}
+              action={{ label: 'Sign in', href: '/login' }}
             />
           </CardContent>
         </Card>
@@ -147,8 +147,8 @@ export default async function ViewingPassesPage() {
               Payments
             </h2>
             <p className="text-[13px] text-ink-500">
-              A purchase is recorded when the customer pays. The credits are issued when the
-              payment is confirmed here.
+              A purchase is recorded when the customer pays. The credits are issued when the payment
+              is confirmed here.
             </p>
           </div>
 

@@ -42,7 +42,16 @@ export interface PropertySearchFormProps {
   className?: string;
 }
 
-function Field({
+/**
+ * One of the labelled boxes in the search bar.
+ *
+ * Named `SearchField` rather than `Field` so that the one `Field` in the
+ * codebase — the labelled row of a form, in `@/components/ui/field` — stays
+ * the only one called that. The two do different jobs: this one carries an
+ * icon and an uppercase micro-label and wraps a control; that one carries a
+ * label, a hint and an error and belongs to a form.
+ */
+function SearchField({
   icon: Icon,
   label,
   children,
@@ -148,36 +157,36 @@ export function PropertySearchForm({
       )}
     >
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end lg:gap-2">
-        <Field icon={MapPin} label="Location">
+        <SearchField icon={MapPin} label="Location">
           <SearchSelect
             label="Location"
             value={district}
             onChange={setDistrict}
             options={LOCATION_OPTIONS}
           />
-        </Field>
+        </SearchField>
 
-        <Field icon={Building2} label="Property type">
+        <SearchField icon={Building2} label="Property type">
           <SearchSelect
             label="Property type"
             value={propertyType}
             onChange={setPropertyType}
             options={PROPERTY_TYPE_OPTIONS}
           />
-        </Field>
+        </SearchField>
 
-        <Field icon={Wallet} label="Buy or rent">
+        <SearchField icon={Wallet} label="Buy or rent">
           <SearchSelect
             label="Buy or rent"
             value={transactionType}
             onChange={setTransactionType}
             options={TRANSACTION_OPTIONS}
           />
-        </Field>
+        </SearchField>
 
-        <Field icon={Wallet} label="Budget">
+        <SearchField icon={Wallet} label="Budget">
           <SearchSelect label="Budget" value={budgetValue} onChange={setBudget} options={bands} />
-        </Field>
+        </SearchField>
 
         <Button type="submit" variant="action" size="lg" className="w-full lg:w-auto lg:px-8">
           <Search aria-hidden />

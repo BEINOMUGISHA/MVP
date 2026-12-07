@@ -5,7 +5,11 @@ import Link from 'next/link';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { drawUncertaintyCircle, googleMapsBrowserKey, loadGoogleMaps } from '@/lib/maps/google-maps';
+import {
+  drawUncertaintyCircle,
+  googleMapsBrowserKey,
+  loadGoogleMaps,
+} from '@/lib/maps/google-maps';
 import type { MapListing } from '@/lib/data/types';
 import { cn } from '@/lib/utils';
 
@@ -160,7 +164,11 @@ export function MapView({ listings, className }: MapViewProps) {
           <p className="text-[12px] text-ink-500">Approximate positions</p>
         </div>
 
-        <div ref={container} className="h-[520px] w-full bg-surface-canvas" aria-label="Map of the properties" />
+        <div
+          ref={container}
+          className="h-[520px] w-full bg-surface-canvas"
+          aria-label="Map of the properties"
+        />
       </div>
 
       <aside className="rounded-2xl border border-ink-200/80 bg-white p-4">

@@ -150,7 +150,7 @@ export function AdminFrame({
             The platform administrator&apos;s area is for platform staff.
           </p>
           <Link
-            href="/sign-in"
+            href="/login"
             className="mt-5 inline-block rounded-lg bg-emerald-900 px-5 py-2.5 text-sm font-semibold text-white"
           >
             Sign in

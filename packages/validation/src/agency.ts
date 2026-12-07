@@ -112,6 +112,10 @@ export type VerificationRequestInput = z.infer<typeof verificationRequestSchema>
  * the two are kept as one pair: an agency rate of 5% and an agent rate of 3%
  * means the agent takes 3% of the deal and the agency keeps the rest of its
  * 5%.
+ *
+ * Every field but the two rates may be left out, and a field left out is left
+ * as it stands rather than reset — the backend keeps the agency's current
+ * setting for it.
  */
 export const commissionSettingsSchema = z
   .object({
@@ -120,22 +124,32 @@ export const commissionSettingsSchema = z
     /** The share of the agency rate that goes to the agent, from 0 to 100. */
     agentRate: percentageSchema,
     /** Whether the agent rate applies to sales. */
-    appliesToSale: z.boolean().default(true),
+    appliesToSale: z.boolean().optional(),
     /** Whether the agent rate applies to rent. */
-    appliesToRent: z.boolean().default(true),
+    appliesToRent: z.boolean().optional(),
     /** Whether the agent rate applies to leases. */
-    appliesToLease: z.boolean().default(true),
+    appliesToLease: z.boolean().optional(),
     /** How long a commission stays payable before it lapses, in days. */
-    payoutDays: z.number().int().min(0).max(365).default(30),
+    payoutDays: z.number().int().min(0).max(365).optional(),
     /** Whether the agency is charged a referral cut. */
-    referralEnabled: z.boolean().default(false),
+    referralEnabled: z.boolean().optional(),
     /** The referral cut, as a percentage of the agency rate. */
-    referralRate: percentageSchema.default(0),
+    referralRate: percentageSchema.optional(),
   })
-  .refine((settings) => !(settings.referralEnabled && settings.referralRate <= 0), {
-    message: 'Enter a referral rate greater than zero',
-    path: ['referralRate'],
-  });
+  .refine((settings) => settings.agentRate <= settings.agencyRate, {
+    message: "The agent's share cannot be more than the agency's rate",
+    path: ['agentRate'],
+  })
+  .refine(
+    (settings) =>
+      settings.referralEnabled === undefined ||
+      settings.referralRate === undefined ||
+      settings.referralRate > 0,
+    {
+      message: 'Enter a referral rate greater than zero',
+      path: ['referralRate'],
+    },
+  );
 
 export type CommissionSettingsInput = z.infer<typeof commissionSettingsSchema>;
 

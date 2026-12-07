@@ -3,6 +3,7 @@
 import { formatDate, formatDateTime, formatRelativeTime } from '@webinfo-net/shared';
 
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
+import { StatusBadge } from '@/components/dashboard/status-badge';
 import { Badge } from '@/components/ui/badge';
 import type {
   AgentCommission,
@@ -13,13 +14,7 @@ import type {
   AgentProperty,
   AgentViewing,
 } from '@/lib/data/types';
-import {
-  formatCount,
-  formatPercent,
-  presentCustomerType,
-  presentStatus,
-  statusBadgeVariant,
-} from '@/lib/dashboard';
+import { formatCount, formatPercent, presentCustomerType } from '@/lib/dashboard';
 
 /**
  * The agent's tables.
@@ -29,17 +24,6 @@ import {
  * server already filtered to the agent, so nothing here can widen what they
  * see.
  */
-
-/** A status badge, so every panel words a status the same way. */
-function StatusBadge({ status }: { status: string }) {
-  const presentation = presentStatus(status);
-
-  return (
-    <Badge variant={statusBadgeVariant(presentation.tone)} size="sm" dot>
-      {presentation.label}
-    </Badge>
-  );
-}
 
 /** The agent's listings. */
 export function AgentPropertiesPanel({ properties }: { properties: AgentProperty[] }) {

@@ -6,18 +6,20 @@ The interface declares Manrope (headings) and Inter (body copy) in
 Both `@font-face` rules list `local()` first, then a self-hosted fallback:
 
 ```css
-src: local('Manrope'), local('Manrope-Regular'),
-     url('/fonts/Manrope-Variable.woff2') format('woff2');
+src:
+  local('Manrope'),
+  local('Manrope-Regular'),
+  url('/fonts/Manrope-Variable.woff2') format('woff2');
 ```
 
 ## Adding the files
 
 Drop these two variable font files into this directory to activate them:
 
-| File                        | Family  | Weight range |
-| --------------------------- | ------- | ------------ |
-| `Manrope-Variable.woff2`    | Manrope | 200–800      |
-| `Inter-Variable.woff2`      | Inter   | 100–900      |
+| File                     | Family  | Weight range |
+| ------------------------ | ------- | ------------ |
+| `Manrope-Variable.woff2` | Manrope | 200–800      |
+| `Inter-Variable.woff2`   | Inter   | 100–900      |
 
 Sources: [fonts.google.com/specimen/Manrope](https://fonts.google.com/specimen/Manrope)
 and [fonts.google.com/specimen/Inter](https://fonts.google.com/specimen/Inter).

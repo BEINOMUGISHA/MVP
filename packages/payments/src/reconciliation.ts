@@ -245,7 +245,14 @@ export function reconcilePayments(
   }
 
   const settlementAmount = settlements.reduce((sum, settlement) => sum + settlement.amount, 0);
-  const discrepancyCount = discrepancies.length;
+
+  // An unexpected settlement is a settlement the platform has no record of.
+  // It is not one of the platform's own settled payments, so it is not
+  // outstanding — subtracting it from a count of the platform's payments would
+  // take the same payment out twice.
+  const transactionDiscrepancyCount = discrepancies.filter(
+    (discrepancy) => discrepancy.kind !== 'unexpected-settlement',
+  ).length;
 
   return {
     totals: {
@@ -256,7 +263,7 @@ export function reconcilePayments(
       settlementCount: settlements.length,
       settlementAmount,
       reconciledCount,
-      outstandingCount: Math.max(0, settledCount - reconciledCount - discrepancyCount),
+      outstandingCount: Math.max(0, settledCount - reconciledCount - transactionDiscrepancyCount),
     },
     byProvider,
     byStatus,

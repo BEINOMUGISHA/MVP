@@ -241,7 +241,11 @@ export default async function AgentViewingDetailPage({
                   >
                     <p className="font-semibold text-ink-900">{task.note}</p>
                     {task.outcome ? <p className="mt-1 text-ink-500">{task.outcome}</p> : null}
-                    <Badge variant={task.status === 'done' ? 'action' : 'warning'} size="sm" className="mt-2">
+                    <Badge
+                      variant={task.status === 'done' ? 'action' : 'warning'}
+                      size="sm"
+                      className="mt-2"
+                    >
                       {task.status === 'done' ? 'Done' : 'Pending'}
                     </Badge>
                   </li>

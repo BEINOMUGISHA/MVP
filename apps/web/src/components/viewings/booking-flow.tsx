@@ -53,8 +53,12 @@ export function BookingFlow({
   const [step, setStep] = React.useState<1 | 2 | 3 | 4>(1);
   const [selected, setSelected] = React.useState<string[]>([]);
   const [date, setDate] = React.useState<string | null>(null);
-  const [slots, setSlots] = React.useState<Array<{ id: string; start: number; end: number; label: string; available: boolean }>>([]);
-  const [slot, setSlot] = React.useState<{ start: number; end: number; label: string } | null>(null);
+  const [slots, setSlots] = React.useState<
+    Array<{ id: string; start: number; end: number; label: string; available: boolean }>
+  >([]);
+  const [slot, setSlot] = React.useState<{ start: number; end: number; label: string } | null>(
+    null,
+  );
   const [loadingSlots, setLoadingSlots] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -104,7 +108,9 @@ export function BookingFlow({
 
     const propertyId = selected[0]!;
 
-    fetch(`/api/viewings/slots?propertyId=${encodeURIComponent(propertyId)}&date=${encodeURIComponent(date)}`)
+    fetch(
+      `/api/viewings/slots?propertyId=${encodeURIComponent(propertyId)}&date=${encodeURIComponent(date)}`,
+    )
       .then(async (response) => {
         const body = (await response.json()) as { slots?: typeof slots; error?: string };
         if (cancelled) return;
@@ -255,8 +261,8 @@ export function BookingFlow({
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[12px] text-ink-500">
-              {selected.length} selected · {creditsNeeded} credit{creditsNeeded === 1 ? '' : 's'} needed
-              · {availableCredits} available
+              {selected.length} selected · {creditsNeeded} credit{creditsNeeded === 1 ? '' : 's'}{' '}
+              needed · {availableCredits} available
             </p>
             <Button
               variant="action"
@@ -340,7 +346,9 @@ export function BookingFlow({
                   <button
                     type="button"
                     disabled={!entry.available}
-                    onClick={() => setSlot({ start: entry.start, end: entry.end, label: entry.label })}
+                    onClick={() =>
+                      setSlot({ start: entry.start, end: entry.end, label: entry.label })
+                    }
                     className={cn(
                       'flex w-full items-center gap-2 rounded-lg border px-3 py-2.5 text-[13px] font-semibold transition-colors',
                       !entry.available

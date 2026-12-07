@@ -3,6 +3,7 @@
 import { formatDate, formatDateTime, formatRelativeTime } from '@webinfo-net/shared';
 
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
+import { StatusBadge } from '@/components/dashboard/status-badge';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import type {
@@ -20,8 +21,6 @@ import {
   presentCustomerType,
   presentMethod,
   presentRole,
-  presentStatus,
-  statusBadgeVariant,
 } from '@/lib/dashboard';
 
 /**
@@ -32,17 +31,6 @@ import {
  * scoped to the agency, so the filters here only ever narrow what the caller
  * was already allowed to see.
  */
-
-/** A status badge, so every panel words a status the same way. */
-function StatusBadge({ status }: { status: string }) {
-  const presentation = presentStatus(status);
-
-  return (
-    <Badge variant={statusBadgeVariant(presentation.tone)} size="sm" dot>
-      {presentation.label}
-    </Badge>
-  );
-}
 
 /** The agency's property inventory. */
 export function InventoryPanel({ properties }: { properties: InventoryProperty[] }) {

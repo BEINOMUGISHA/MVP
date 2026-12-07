@@ -687,7 +687,16 @@ export const terminateLease = mutation({
     reason: v.string(),
     effectiveAt: v.optional(v.number()),
     settleDeposit: v.optional(v.boolean()),
-    depositDeductions: v.optional(v.array(v.any())),
+    depositDeductions: v.optional(
+      v.array(
+        v.object({
+          /** Why the money was taken. */
+          reason: v.string(),
+          /** How much was taken, in shillings. */
+          amount: v.number(),
+        }),
+      ),
+    ),
     refundAmount: v.optional(v.number()),
     token: v.optional(v.string()),
   },
@@ -741,7 +750,7 @@ export const terminateLease = mutation({
         .first();
 
       if (deposit) {
-        const deductions = (args.depositDeductions ?? []) as { reason: string; amount: number }[];
+        const deductions = args.depositDeductions ?? [];
         const claimed = deductions.reduce((total, d) => total + (d?.amount ?? 0), 0);
         const available = Math.max(0, deposit.amountHeld - deposit.amountDeducted);
 

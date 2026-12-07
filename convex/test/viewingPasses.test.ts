@@ -17,7 +17,12 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { cancelViewing, completeViewing, reserveViewing, rescheduleViewing } from '../passBookings.js';
+import {
+  cancelViewing,
+  completeViewing,
+  reserveViewing,
+  rescheduleViewing,
+} from '../passBookings.js';
 import { purchasePass, recordPaymentFailure, refundPass, verifyPayment } from '../passPayments.js';
 import { listCatalogue, listPackages, createPackage, updatePackage } from '../viewingPackages.js';
 import { listLedger, myWallet, verifyLedger, expireEntitlements } from '../passWallet.js';
@@ -406,7 +411,10 @@ describe('configuring a package', () => {
     assert.equal(created.price, 150_000);
     assert.equal(created.credits, 3);
     assert.equal(created.validityDays, 60);
-    assert.equal(created.cancellationPolicy, 'Free cancellation up to 24 hours before the viewing.');
+    assert.equal(
+      created.cancellationPolicy,
+      'Free cancellation up to 24 hours before the viewing.',
+    );
     assert.equal(created.reschedulingPolicy, 'You may move your viewing once, free of charge.');
     assert.equal(created.refundPolicy, 'Unused credits are refunded in full.');
     assert.deepEqual(created.participatingAgencyIds, [world.partnerAgencyId]);
@@ -591,8 +599,12 @@ describe('paying for a pass', () => {
 
     as(SUBJECT.owner);
 
-    const first = await invoke(verifyPayment, world.ctx, { paymentId: asId<'passPayments'>(payment.id) });
-    const second = await invoke(verifyPayment, world.ctx, { paymentId: asId<'passPayments'>(payment.id) });
+    const first = await invoke(verifyPayment, world.ctx, {
+      paymentId: asId<'passPayments'>(payment.id),
+    });
+    const second = await invoke(verifyPayment, world.ctx, {
+      paymentId: asId<'passPayments'>(payment.id),
+    });
     const third = await invoke(verifyPayment, world.ctx, {
       paymentReference: 'pay-once-001',
     });
@@ -646,7 +658,11 @@ describe('paying for a pass', () => {
     as(SUBJECT.owner);
 
     await assert.rejects(
-      () => invoke(verifyPayment, world.ctx, { paymentId: asId<'passPayments'>(payment.id), amount: 20_000 }),
+      () =>
+        invoke(verifyPayment, world.ctx, {
+          paymentId: asId<'passPayments'>(payment.id),
+          amount: 20_000,
+        }),
       /settled at|costs/i,
     );
 
@@ -950,7 +966,8 @@ describe('expiry', () => {
     assert.equal(pass.status, 'expired');
   });
 
-  test('the wallet shows an expired pass as expired', async () => {    const packageId = await makePackage();
+  test('the wallet shows an expired pass as expired', async () => {
+    const packageId = await makePackage();
     const entitlementId = await buyPass(packageId, 'pay-expiry-003');
 
     world.store.patch(entitlementId, { expiresAt: Date.now() - 1000 });
@@ -1167,10 +1184,7 @@ describe('refunding', () => {
     await book(entitlementId, world.propertyId, 'request-refund-003');
 
     as(SUBJECT.owner);
-    await assert.rejects(
-      () => invoke(refundPass, world.ctx, { entitlementId }),
-      /active booking/i,
-    );
+    await assert.rejects(() => invoke(refundPass, world.ctx, { entitlementId }), /active booking/i);
   });
 
   test('a refunded pass cannot be refunded twice', async () => {

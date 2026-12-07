@@ -74,7 +74,7 @@ export default async function RegisterPage({
         {/* Brand panel */}
         <aside className="relative hidden overflow-hidden rounded-3xl bg-emerald-950 lg:block">
           <Image
-            src="/images/hero/hero-03.jpg"
+            src="/images/hero/hero-03.webp"
             alt=""
             fill
             sizes="45vw"

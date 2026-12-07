@@ -33,6 +33,8 @@ import {
   type ModelPricing,
 } from '@webinfo-net/business-logic';
 
+import { startOfDay, startOfMonth as sharedStartOfMonth } from '@webinfo-net/shared';
+
 import { now } from '../lib/session.js';
 import type { Ctx, Id, MutationCtx } from '../lib/types.js';
 
@@ -190,21 +192,22 @@ export async function spentSince(
 
 /**
  * The start of today, in milliseconds.
+ *
+ * A Kampala day, so the daily allowance resets when the people it is for
+ * wake up — not at whatever hour the machine this runs on happens to start
+ * its day.
  */
 export function startOfToday(timestamp: number): number {
-  const date = new Date(timestamp);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
+  return startOfDay(timestamp);
 }
 
 /**
  * The start of this month, in milliseconds.
+ *
+ * A Kampala month, for the same reason as the day above.
  */
 export function startOfMonth(timestamp: number): number {
-  const date = new Date(timestamp);
-  date.setDate(1);
-  date.setHours(0, 0, 0, 0);
-  return date.getTime();
+  return sharedStartOfMonth(timestamp);
 }
 
 /**
@@ -236,6 +239,47 @@ export async function checkCallAllowed(
   return { allowed: true, estimatedCostUsd };
 }
 
+/**
+ * Whether a model may be called for this turn.
+ *
+ * The budget is checked before the call, and the check happens here so the
+ * caller learns straight away that the platform will answer from the records
+ * alone.
+ *
+ * Both the prepare step and the action that makes the call come through this,
+ * so a call made without going through the prepare step is still measured
+ * against the same allowance.
+ */
+export async function checkModelCallAllowed(
+  ctx: Ctx,
+  agencyId: Id<'agencies'> | undefined,
+  feature: AiFeature,
+  system: string,
+  prompt: string,
+  maxOutputTokens: number,
+): Promise<{ allowed: boolean; reason?: string }> {
+  const provider = resolveProvider();
+  if (!provider) {
+    return {
+      allowed: false,
+      reason: 'No language model is configured, so the answer is composed from the records.',
+    };
+  }
+
+  const decision = await checkCallAllowed(ctx, agencyId, provider.pricing, {
+    system,
+    prompt,
+    feature,
+    maxOutputTokens,
+  });
+
+  if (!decision.allowed) {
+    return { allowed: false, reason: decision.reason };
+  }
+
+  return { allowed: true };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Recording                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -260,8 +304,8 @@ export async function recordUsage(
     wasLive: boolean;
     wasGrounded?: boolean;
   },
-): Promise<void> {
-  await ctx.db.insert('aiUsage', {
+): Promise<Id<'aiUsage'>> {
+  return ctx.db.insert('aiUsage', {
     agencyId: entry.agencyId,
     userId: entry.userId,
     feature: entry.feature,

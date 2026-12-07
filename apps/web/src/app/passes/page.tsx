@@ -61,7 +61,10 @@ export default async function PassesPage() {
 
         <section aria-labelledby="catalogue" className="flex flex-col gap-5">
           <div>
-            <h2 id="catalogue" className="font-display text-h2 font-extrabold tracking-[-0.02em] text-ink-900">
+            <h2
+              id="catalogue"
+              className="font-display text-h2 font-extrabold tracking-[-0.02em] text-ink-900"
+            >
               Passes on sale
             </h2>
             <p className="mt-2 text-body text-ink-500">

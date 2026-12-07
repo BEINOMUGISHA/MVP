@@ -1,8 +1,31 @@
 /**
  * Date helpers. All dates are stored as Unix milliseconds (UTC) and rendered
  * in East Africa Time.
+ *
+ * Every *day* and *month* boundary is a Kampala one, because that is the day
+ * the people using the platform mean when they say "today" and "this month".
+ *
+ * The boundaries are computed from an explicit offset, never from the
+ * machine's own time zone. A server that calls `setHours(0, 0, 0, 0)` computes
+ * a different answer on a laptop in Kampala than it does on the Convex
+ * runtime, and a rule whose answer depends on the machine it runs on is not a
+ * rule at all — it is a rule that passes its tests on one computer and fails
+ * them on another.
  */
-import { TIME_ZONE } from '../constants/uganda.js';
+import { TIME_ZONE, TIME_ZONE_OFFSET_MINUTES } from '../constants/uganda.js';
+
+/** The distance between UTC and Kampala, in milliseconds. Kampala has no daylight saving. */
+const KAMPALA_OFFSET_MS = TIME_ZONE_OFFSET_MINUTES * 60 * 60 * 1000;
+
+/**
+ * The moment, moved so that its UTC parts read as its Kampala wall clock.
+ *
+ * Reading the shifted moment's UTC fields therefore gives the Kampala year,
+ * month, day and hour.
+ */
+function asKampala(timestamp: number): Date {
+  return new Date(timestamp + KAMPALA_OFFSET_MS);
+}
 
 /** Format a timestamp as a readable date, e.g. "12 Jan 2026". */
 export function formatDate(timestamp: number | null | undefined): string {
@@ -51,14 +74,37 @@ export function formatRelativeTime(timestamp: number | null | undefined, now = D
   return formatter.format(diffSeconds, 'second');
 }
 
-/** Start of the month containing `timestamp` (UTC milliseconds). */
-export function startOfMonth(timestamp: number): number {
-  const date = new Date(timestamp);
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
+/**
+ * The start of the Kampala day containing `timestamp`.
+ *
+ * Midnight in Kampala, expressed in UTC milliseconds.
+ */
+export function startOfDay(timestamp: number): number {
+  const local = asKampala(timestamp);
+  return (
+    Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - KAMPALA_OFFSET_MS
+  );
 }
 
-/** The `YYYY-MM` period key used to label a rent payment. */
+/**
+ * The start of the Kampala month containing `timestamp`.
+ *
+ * Midnight on the first of the month, Kampala time, expressed in UTC
+ * milliseconds. This is the boundary a rent period, a usage allowance or a
+ * report labelled "this month" is measured from.
+ */
+export function startOfMonth(timestamp: number): number {
+  const local = asKampala(timestamp);
+  return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - KAMPALA_OFFSET_MS;
+}
+
+/**
+ * The `YYYY-MM` period key for the Kampala month containing `timestamp`.
+ *
+ * The key is what a rent payment is labelled with, so it has to be the month
+ * the payer and the agency are both talking about.
+ */
 export function monthKey(timestamp: number): string {
-  const date = new Date(timestamp);
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+  const local = asKampala(timestamp);
+  return `${local.getUTCFullYear()}-${String(local.getUTCMonth() + 1).padStart(2, '0')}`;
 }

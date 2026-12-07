@@ -7,6 +7,7 @@
 import {
   FURNISHING_RANK,
   PAYMENT_PERIOD_MONTHS,
+  formatCurrency,
   type Amenity,
   type MapBounds,
   type Property,
@@ -310,10 +311,17 @@ export function canPublishProperty(property: Property, viewer: AccessContext | n
   return can(viewer, 'property:publish', property.agencyId);
 }
 
-/** The headline price shown on a listing card. */
+/**
+ * The headline price shown on a listing card.
+ *
+ * The money is written by the shared currency helper, so the card in the
+ * marketplace, the card in the search results and the panel in the
+ * dashboard all spell an amount the same way — one place decides that a
+ * shilling is written "UGX 1,500,000" and not "1500000 UGX".
+ */
 export function headlinePrice(property: Property): string {
   if (property.transactionType === 'sale') {
-    return property.price ? `UGX ${property.price.toLocaleString('en-UG')}` : 'Price on request';
+    return property.price ? formatCurrency(property.price) : 'Price on request';
   }
   if (property.transactionType === 'sale-or-rent') {
     return 'For Sale or Rent';
@@ -321,7 +329,7 @@ export function headlinePrice(property: Property): string {
   if (!property.rentAmount) return 'Rent on request';
   const period = property.paymentPeriod ?? 'monthly';
   const suffix = period === 'monthly' ? '/month' : `/${period.replace('-', ' ')}`;
-  return `UGX ${property.rentAmount.toLocaleString('en-UG')}${suffix}`;
+  return `${formatCurrency(property.rentAmount)}${suffix}`;
 }
 
 /* -------------------------------------------------------------------------- */

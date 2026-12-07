@@ -1,32 +1,32 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { idSchema, verificationRequestSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { AgencyWriteError, mutateAgency } from '@/lib/server/agency-mutations';
 
 /**
  * Ask to be verified.
+ *
+ * Every document has to be named. A request missing its registration
+ * certificate would only bounce later, and the agency would have to start
+ * again — so it is refused now, where the reason can still be said.
  */
+const verificationBodySchema = z.object({
+  agencyId: idSchema,
+  input: verificationRequestSchema,
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, verificationBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { agencyId?: string; input?: Record<string, unknown> };
-
-  if (!body.agencyId || !body.input) {
-    return NextResponse.json(
-      { error: 'An agency and a set of documents are required.' },
-      { status: 400 },
-    );
-  }
+  if (!body.ok) return body.response;
 
   try {
     const result = await mutateAgency<{ verificationId: string }>(
       'agencyAdmin:requestVerification',
-      { agencyId: body.agencyId, input: body.input },
+      { agencyId: body.data.agencyId, input: body.data.input },
     );
 
     return NextResponse.json({ ok: true, verificationId: result.verificationId });

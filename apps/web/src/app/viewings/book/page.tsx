@@ -20,7 +20,11 @@ export const metadata: Metadata = {
  * Load everything the booking flow needs.
  */
 async function loadBookingData(): Promise<
-  | { ok: true; properties: Awaited<ReturnType<typeof getBookableProperties>>; wallet: Awaited<ReturnType<typeof getPassWallet>> }
+  | {
+      ok: true;
+      properties: Awaited<ReturnType<typeof getBookableProperties>>;
+      wallet: Awaited<ReturnType<typeof getPassWallet>>;
+    }
   | { ok: false }
 > {
   try {
@@ -51,7 +55,7 @@ export default async function BookViewingPage() {
               icon={CalendarPlus}
               title="Sign in to book a viewing"
               description="Bookings live in your account, so the credit comes straight from your wallet and the address opens up when the agent confirms."
-              action={{ label: 'Sign in', href: '/sign-in' }}
+              action={{ label: 'Sign in', href: '/login' }}
               secondaryAction={{ label: 'Browse viewing passes', href: '/passes' }}
             />
           </CardContent>
@@ -81,7 +85,9 @@ export default async function BookViewingPage() {
   const { properties, wallet } = result;
 
   // The pass that still has credits on it.
-  const pass = wallet?.passes.find((entry) => entry.creditsAvailable > 0 && entry.effectiveStatus === 'active');
+  const pass = wallet?.passes.find(
+    (entry) => entry.creditsAvailable > 0 && entry.effectiveStatus === 'active',
+  );
 
   if (!pass) {
     return (

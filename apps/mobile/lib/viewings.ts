@@ -24,13 +24,7 @@ import { convexMutation, convexQuery } from './session';
 
 /** The state a viewing booking is in. */
 export type ViewingStatus =
-  | 'requested'
-  | 'confirmed'
-  | 'in-progress'
-  | 'completed'
-  | 'cancelled'
-  | 'no-show'
-  | 'rescheduled';
+  'requested' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'no-show' | 'rescheduled';
 
 /** A viewing, as the phone needs it. */
 export interface MobileViewing {
@@ -255,10 +249,7 @@ export async function acknowledgeMobileViewing(bookingId: string): Promise<void>
 }
 
 /** Cancel a viewing. */
-export async function cancelMobileViewing(
-  bookingId: string,
-  reason?: string,
-): Promise<void> {
+export async function cancelMobileViewing(bookingId: string, reason?: string): Promise<void> {
   await convexMutation('viewings:cancelBooking', { input: { bookingId, reason } });
 }
 

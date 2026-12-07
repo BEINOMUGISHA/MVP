@@ -7,7 +7,10 @@ import type { ViewingStatus } from '@/lib/data/types';
  * The colours carry the meaning a customer reads at a glance: green is
  * happening, amber is waiting on somebody, and grey is over.
  */
-const STATUS_VARIANT: Record<ViewingStatus, 'default' | 'action' | 'warning' | 'neutral' | 'danger' | 'info'> = {
+const STATUS_VARIANT: Record<
+  ViewingStatus,
+  'default' | 'action' | 'warning' | 'neutral' | 'danger' | 'info'
+> = {
   requested: 'warning',
   confirmed: 'action',
   'in-progress': 'default',

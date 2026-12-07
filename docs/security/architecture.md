@@ -18,18 +18,18 @@ listings, make enquiries and arrange viewings.
 
 The threats that shaped the design, in order of seriousness:
 
-| Threat                                | What it would mean                                                                 | Control                                                        |
-| ------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **Cross-tenant read**                 | Agency A reads agency B's customers, leases or commissions                          | Membership check on every agency-scoped read                     |
-| **Cross-tenant write**                | Agency A edits or deletes agency B's listings                                       | Membership check on every agency-scoped write                    |
-| **Privilege escalation**              | A manager promotes somebody to owner, or a user promotes themselves                 | Roles can only be granted at or below the caller's own role      |
-| **Credential theft**                  | A password or one-time code is read out of the database                             | Salted, peppered PBKDF2 digests; SHA-256 for codes and tokens     |
-| **Session hijacking**                 | A stolen session token is reused                                                    | Opaque tokens, expiry, revocation, visible device list            |
-| **Account enumeration**               | A form is used to discover who is registered                                         | Identical refusals for unknown accounts and wrong passwords       |
-| **Brute force**                       | Passwords or codes are guessed at scale                                             | Attempt counting, lockout, code attempt limit                     |
-| **Mass assignment**                   | A client sets its own role, agency or permissions                                   | Role and agency are read from the database, never from arguments  |
-| **Personal data leakage**             | Identity numbers or bank details reach the wrong person                             | Field-level redaction on every read                               |
-| **Insider browsing**                  | Platform support staff browse tenant data casually                                 | Narrowed platform role, every read audited                        |
+| Threat                    | What it would mean                                                  | Control                                                          |
+| ------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Cross-tenant read**     | Agency A reads agency B's customers, leases or commissions          | Membership check on every agency-scoped read                     |
+| **Cross-tenant write**    | Agency A edits or deletes agency B's listings                       | Membership check on every agency-scoped write                    |
+| **Privilege escalation**  | A manager promotes somebody to owner, or a user promotes themselves | Roles can only be granted at or below the caller's own role      |
+| **Credential theft**      | A password or one-time code is read out of the database             | Salted, peppered PBKDF2 digests; SHA-256 for codes and tokens    |
+| **Session hijacking**     | A stolen session token is reused                                    | Opaque tokens, expiry, revocation, visible device list           |
+| **Account enumeration**   | A form is used to discover who is registered                        | Identical refusals for unknown accounts and wrong passwords      |
+| **Brute force**           | Passwords or codes are guessed at scale                             | Attempt counting, lockout, code attempt limit                    |
+| **Mass assignment**       | A client sets its own role, agency or permissions                   | Role and agency are read from the database, never from arguments |
+| **Personal data leakage** | Identity numbers or bank details reach the wrong person             | Field-level redaction on every read                              |
+| **Insider browsing**      | Platform support staff browse tenant data casually                  | Narrowed platform role, every read audited                       |
 
 ---
 
@@ -93,13 +93,13 @@ holds them, through an agency membership.
 
 ### 3.2 Passwords
 
-| Property        | Implementation                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| Algorithm       | PBKDF2-HMAC-SHA-256, 210 000 rounds, 256-bit output                                            |
-| Salt            | 16 random bytes per password                                                                  |
-| Pepper          | `AUTH_PEPPER` from the deployment environment, mixed into the key material                     |
-| Storage format  | `pbkdf2-sha256$<rounds>$<salt>$<digest>` — the settings travel with the digest                 |
-| Comparison      | Constant-time (`safeEqual`)                                                                    |
+| Property       | Implementation                                                                 |
+| -------------- | ------------------------------------------------------------------------------ |
+| Algorithm      | PBKDF2-HMAC-SHA-256, 210 000 rounds, 256-bit output                            |
+| Salt           | 16 random bytes per password                                                   |
+| Pepper         | `AUTH_PEPPER` from the deployment environment, mixed into the key material     |
+| Storage format | `pbkdf2-sha256$<rounds>$<salt>$<digest>` — the settings travel with the digest |
+| Comparison     | Constant-time (`safeEqual`)                                                    |
 
 Two consequences follow from the storage format:
 
@@ -139,10 +139,10 @@ Verification marks the channel confirmed and, with it, the account verified.
 
 Two mechanisms, both of which end every session the account holds:
 
-| Mechanism             | Function                          | Carried by                   |
-| --------------------- | --------------------------------- | ----------------------------- |
-| A six-digit code      | `auth.requestPasswordReset`       | An `authOtpCodes` row         |
-| A single-use token    | `auth.requestPasswordResetLink`   | A `passwordResetTokens` row   |
+| Mechanism          | Function                        | Carried by                  |
+| ------------------ | ------------------------------- | --------------------------- |
+| A six-digit code   | `auth.requestPasswordReset`     | An `authOtpCodes` row       |
+| A single-use token | `auth.requestPasswordResetLink` | A `passwordResetTokens` row |
 
 The reset token is stored only as a digest, expires after thirty minutes and
 cannot be used twice. A recovery therefore cannot open an account to somebody
@@ -150,14 +150,14 @@ who merely knows the email address.
 
 ### 3.5 Sessions
 
-| Property        | Implementation                                                        |
-| --------------- | --------------------------------------------------------------------- |
-| Token           | 32 random bytes, hex; opaque; the server keeps the only copy          |
-| Lifetime        | 30 days                                                                |
-| Revocation      | `revokedAt` is set; the row is kept so the history survives           |
-| Device list     | `auth.listSessions` returns the id, the times and the device label    |
-| Ending one      | `auth.revokeSession` — by **document id**, never by token              |
-| Ending all      | `auth.revokeAllSessions` — the session in use is ended too, unless `keepCurrent` is set |
+| Property    | Implementation                                                                          |
+| ----------- | --------------------------------------------------------------------------------------- |
+| Token       | 32 random bytes, hex; opaque; the server keeps the only copy                            |
+| Lifetime    | 30 days                                                                                 |
+| Revocation  | `revokedAt` is set; the row is kept so the history survives                             |
+| Device list | `auth.listSessions` returns the id, the times and the device label                      |
+| Ending one  | `auth.revokeSession` — by **document id**, never by token                               |
+| Ending all  | `auth.revokeAllSessions` — the session in use is ended too, unless `keepCurrent` is set |
 
 The session **token is never returned** by the device list, so the list can
 be shown on screen without becoming a way to steal a session. Sessions are
@@ -181,11 +181,11 @@ Authority is decided on **three independent axes**.
 
 ### 4.1 The three axes
 
-| Axis                | Where it lives                    | What it governs                                            |
-| ------------------- | --------------------------------- | ---------------------------------------------------------- |
-| **Platform role**   | `users.role`                      | Standing as platform staff, and as a private individual     |
-| **Agency membership** | `agencyMemberships`             | What the person may do **inside one agency**               |
-| **Scope**           | `agencyMemberships.scope`         | Which resources inside that agency they reach               |
+| Axis                  | Where it lives            | What it governs                                         |
+| --------------------- | ------------------------- | ------------------------------------------------------- |
+| **Platform role**     | `users.role`              | Standing as platform staff, and as a private individual |
+| **Agency membership** | `agencyMemberships`       | What the person may do **inside one agency**            |
+| **Scope**             | `agencyMemberships.scope` | Which resources inside that agency they reach           |
 
 **The membership is the only source of truth for tenant-scoped authority.**
 `users.role` describes the person across the platform; the agent profile
@@ -198,10 +198,10 @@ agent in another.
 
 ### 4.2 Platform roles
 
-| Role                       | Holds                                                                  |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `platform-super-admin`     | Every permission, including `platform:configure` and `agency:delete`   |
-| `platform-support-admin`   | Everything except `agency:delete`, `agency:update`, `team:manage`, `subscription:manage`, `platform:configure` |
+| Role                     | Holds                                                                                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `platform-super-admin`   | Every permission, including `platform:configure` and `agency:delete`                                           |
+| `platform-support-admin` | Everything except `agency:delete`, `agency:update`, `team:manage`, `subscription:manage`, `platform:configure` |
 
 The support role exists to unblock an agency, not to take one over: it may
 read an agency's data and repair a record that has got stuck, but it cannot
@@ -209,13 +209,13 @@ restructure the business or touch its billing.
 
 ### 4.3 Agency roles
 
-| Role              | Reach                 | Summary                                                                 |
-| ----------------- | --------------------- | ----------------------------------------------------------------------- |
-| `agency-owner`    | whole agency          | Everything, including billing, team and listing deletion                 |
-| `agency-admin`    | whole agency          | As the owner, except billing                                               |
-| `agency-manager`  | whole agency          | Runs the portfolio: listings, leases, payments, deals, expenses           |
-| `property-manager`| assigned properties   | Leases, tenants, maintenance, invoices and expenses for assigned properties |
-| `agent`           | whole agency          | Creates and edits their own listings; answers enquiries                   |
+| Role               | Reach               | Summary                                                                     |
+| ------------------ | ------------------- | --------------------------------------------------------------------------- |
+| `agency-owner`     | whole agency        | Everything, including billing, team and listing deletion                    |
+| `agency-admin`     | whole agency        | As the owner, except billing                                                |
+| `agency-manager`   | whole agency        | Runs the portfolio: listings, leases, payments, deals, expenses             |
+| `property-manager` | assigned properties | Leases, tenants, maintenance, invoices and expenses for assigned properties |
+| `agent`            | whole agency        | Creates and edits their own listings; answers enquiries                     |
 
 A membership may additionally grant (`extraPermissions`) or withhold
 (`deniedPermissions`) individual permissions. A **withheld** permission wins
@@ -226,7 +226,7 @@ extra permission.
 
 `landlord`, `tenant`, `buyer`, `property-seeker` and `customer` hold no
 agency permissions at all. They reach their own records only, and the rule
-that decides that is *the record belongs to them*, not a permission.
+that decides that is _the record belongs to them_, not a permission.
 
 ### 4.5 The privilege ceiling
 
@@ -236,10 +236,14 @@ Nobody may grant a role higher than the one they hold.
 // convex/memberships.ts
 function grantableRoles(callerRole: AgencyRole): readonly AgencyRole[] {
   switch (callerRole) {
-    case 'agency-owner':    return ASSIGNABLE_AGENCY_ROLES;
-    case 'agency-admin':    return ASSIGNABLE_AGENCY_ROLES.filter((r) => r !== 'agency-owner');
-    case 'agency-manager':  return ['agent', 'property-manager', 'agency-manager'];
-    default:                return ['agent'];
+    case 'agency-owner':
+      return ASSIGNABLE_AGENCY_ROLES;
+    case 'agency-admin':
+      return ASSIGNABLE_AGENCY_ROLES.filter((r) => r !== 'agency-owner');
+    case 'agency-manager':
+      return ['agent', 'property-manager', 'agency-manager'];
+    default:
+      return ['agent'];
   }
 }
 ```
@@ -261,7 +265,7 @@ Two further rules protect the agency:
 ### 5.1 The rule
 
 > **An agency is the boundary.** A caller may only touch an agency's data
-> when they hold a live membership in that *same* agency.
+> when they hold a live membership in that _same_ agency.
 
 The check happens **before** any permission is evaluated, so no permission
 grant can ever widen the boundary by accident.
@@ -284,21 +288,34 @@ export async function requireAgencyAccess(
   if (can(access, permission, agencyId as string)) return access;
 
   if (isPlatformStaff(user.role)) {
-    throw new ConvexError({ code: 'forbidden', message: 'You do not have permission to perform this action.' });
+    throw new ConvexError({
+      code: 'forbidden',
+      message: 'You do not have permission to perform this action.',
+    });
   }
 
   if (!membership) {
-    throw new ConvexError({ code: 'forbidden', message: 'You are not authorised to access this agency.' });
+    throw new ConvexError({
+      code: 'forbidden',
+      message: 'You are not authorised to access this agency.',
+    });
   }
 
-  throw new ConvexError({ code: 'forbidden', message: 'You do not have permission to perform this action.' });
+  throw new ConvexError({
+    code: 'forbidden',
+    message: 'You do not have permission to perform this action.',
+  });
 }
 ```
 
 And the rule itself, in `packages/business-logic/src/permissions.ts`:
 
 ```ts
-export function can(context: AccessContext, permission: Permission, agencyId?: string): boolean {
+export function can(
+  context: AccessContext,
+  permission: Permission,
+  agencyId?: string,
+): boolean {
   if (roleGrants(context.role, permission)) return true;
 
   const membership = context.membership;
@@ -315,10 +332,10 @@ export function can(context: AccessContext, permission: Permission, agencyId?: s
 
 Two different refusals come back, and they mean different things:
 
-| Refusal                                             | Meaning                                                |
-| ---------------------------------------------------- | ------------------------------------------------------ |
-| `You are not authorised to access this agency.`      | Not a member of the agency that owns the data          |
-| `You do not have permission to perform this action.` | A member, but the role does not cover this            |
+| Refusal                                              | Meaning                                       |
+| ---------------------------------------------------- | --------------------------------------------- |
+| `You are not authorised to access this agency.`      | Not a member of the agency that owns the data |
+| `You do not have permission to perform this action.` | A member, but the role does not cover this    |
 
 ### 5.3 The agency id comes from the resource
 
@@ -334,7 +351,7 @@ await requirePropertyAccess(ctx, user, property, 'property:update');
 await requireAgencyAccess(ctx, user, args.agencyId, 'property:update');
 ```
 
-Where a client *must* supply an agency — creating a listing, for instance —
+Where a client _must_ supply an agency — creating a listing, for instance —
 the supplied id is the tenant of the thing being created, and the membership
 check still runs against it.
 
@@ -348,20 +365,20 @@ first field is `agencyId`**. Most tables lead with it:
 `commissions`, `subscriptions`, `viewingPackages`, `passEntitlements`,
 `passPayments`, `viewingBookings`, `auditLogs`, `agencyInvitations`.
 
-A handful are reached through a parent document, so their *first* index is the
+A handful are reached through a parent document, so their _first_ index is the
 parent and their `by_agency` index sits alongside it:
 
-| Table               | First index  | `by_agency` also present |
-| ------------------- | ------------ | ------------------------ |
-| `propertyMedia`     | `propertyId` | yes                      |
-| `propertyDocuments` | `propertyId` | yes                      |
-| `inquiries`         | `propertyId` | yes                      |
-| `payments`          | `leaseId`    | yes                      |
-| `propertyAssignments` | `propertyId` | yes                    |
-| `viewingCreditLedger` | `entitlementId` | yes                 |
-| `viewingPasses`     | `code`       | yes                      |
-| `agencyMemberships` | `userId`     | yes                      |
-| `agentProfiles`     | `userId`     | yes                      |
+| Table                 | First index     | `by_agency` also present |
+| --------------------- | --------------- | ------------------------ |
+| `propertyMedia`       | `propertyId`    | yes                      |
+| `propertyDocuments`   | `propertyId`    | yes                      |
+| `inquiries`           | `propertyId`    | yes                      |
+| `payments`            | `leaseId`       | yes                      |
+| `propertyAssignments` | `propertyId`    | yes                      |
+| `viewingCreditLedger` | `entitlementId` | yes                      |
+| `viewingPasses`       | `code`          | yes                      |
+| `agencyMemberships`   | `userId`        | yes                      |
+| `agentProfiles`       | `userId`        | yes                      |
 
 For those, the tenant is established by the **parent document**: the
 parent is fetched first, and its own `agencyId` is what the authorisation
@@ -382,7 +399,11 @@ A membership whose `scope` is `assigned` reaches only the properties named in
 ```ts
 const assigned = await isAssignedToProperty(ctx, user._id, property._id);
 
-if (canManageProperty(access, listing, user._id, permission, { isAssigned: assigned })) {
+if (
+  canManageProperty(access, listing, user._id, permission, {
+    isAssigned: assigned,
+  })
+) {
   return access;
 }
 ```
@@ -407,16 +428,16 @@ crossing is narrow, deliberate and audited:
 
 ### 6.1 Classification
 
-| Data                          | Where                              | Who may see it                                   |
-| ----------------------------- | ---------------------------------- | ------------------------------------------------- |
-| Landlord bank details         | `landlords.bankAccountNumber`      | The owning agency only                            |
-| Landlord tax / identity number| `landlords.tinNumber`, `nationalIdNumber` | The owning agency only                  |
-| Customer identity number      | `customers.nationalIdNumber`       | The owning agency, and the customer themselves     |
-| Tenant identity number        | `tenants.nationalIdNumber`         | The managing agency, and the tenant               |
-| Agreement documents            | `agreements.documentUrl`            | The owning agency only                            |
-| Password digests              | `users.passwordHash`               | Nobody — never returned, never logged             |
-| One-time codes and tokens     | `authOtpCodes`, `passwordResetTokens` | Nobody — only digests are stored                |
-| Commission and ledger amounts | `commissions`, `viewingCreditLedger` | The owning agency only                          |
+| Data                           | Where                                     | Who may see it                                 |
+| ------------------------------ | ----------------------------------------- | ---------------------------------------------- |
+| Landlord bank details          | `landlords.bankAccountNumber`             | The owning agency only                         |
+| Landlord tax / identity number | `landlords.tinNumber`, `nationalIdNumber` | The owning agency only                         |
+| Customer identity number       | `customers.nationalIdNumber`              | The owning agency, and the customer themselves |
+| Tenant identity number         | `tenants.nationalIdNumber`                | The managing agency, and the tenant            |
+| Agreement documents            | `agreements.documentUrl`                  | The owning agency only                         |
+| Password digests               | `users.passwordHash`                      | Nobody — never returned, never logged          |
+| One-time codes and tokens      | `authOtpCodes`, `passwordResetTokens`     | Nobody — only digests are stored               |
+| Commission and ledger amounts  | `commissions`, `viewingCreditLedger`      | The owning agency only                         |
 
 ### 6.2 Redaction
 
@@ -467,16 +488,16 @@ because the rows are append-only.
 `auditLogs` is append-only. Nothing in the codebase updates or deletes a row,
 and no query exposes a way to do so.
 
-| Column        | Purpose                                                     |
-| ------------- | ----------------------------------------------------------- |
-| `actorUserId` | Who did it                                                  |
-| `agencyId`    | Whose data it was — absent for platform-level events       |
-| `action`      | What was done, e.g. `property.update`                      |
-| `entityType` / `entityId` | What it was done to                              |
-| `outcome`     | `success`, `failure` or `denied`                            |
-| `severity`    | `info`, `notice`, `warning`, `critical`                     |
-| `metadata`    | Detail, with credentials removed                            |
-| `targetUserId`| Whom it affected, when it was not the actor                 |
+| Column                    | Purpose                                              |
+| ------------------------- | ---------------------------------------------------- |
+| `actorUserId`             | Who did it                                           |
+| `agencyId`                | Whose data it was — absent for platform-level events |
+| `action`                  | What was done, e.g. `property.update`                |
+| `entityType` / `entityId` | What it was done to                                  |
+| `outcome`                 | `success`, `failure` or `denied`                     |
+| `severity`                | `info`, `notice`, `warning`, `critical`              |
+| `metadata`                | Detail, with credentials removed                     |
+| `targetUserId`            | Whom it affected, when it was not the actor          |
 
 A **refused** attempt is recorded too, with `outcome: 'denied'`. A pattern of
 them is exactly what an operator needs to see.
@@ -503,7 +524,7 @@ to reach another agency's data.
 4. **Every table that is looked up by a unique business key has a composite
    index that includes the tenant** — `by_agency_reference`,
    `by_agency_number`, `by_agency_user` — because uniqueness is only ever
-   guaranteed *within* an agency.
+   guaranteed _within_ an agency.
 5. **Optional fields are indexed too.** An index on an optional field simply
    skips the documents where it is absent.
 
@@ -531,7 +552,7 @@ They cover:
   arguments granting nothing;
 - a **membership that has been ended** losing access immediately;
 - an **assigned** membership reaching its property and not the next one;
-- a colleague's listing inside the *same* agency being out of reach, while a
+- a colleague's listing inside the _same_ agency being out of reach, while a
   manager's is not;
 - the platform roles crossing the boundary deliberately, and the support role
   being refused the permissions it must not hold.
@@ -567,11 +588,11 @@ real schema:
 
 ## 10. What a deployment must set
 
-| Variable          | Required | Purpose                                                        |
-| ----------------- | -------- | -------------------------------------------------------------- |
-| `AUTH_PEPPER`     | **yes**  | The server-side secret mixed into every password digest         |
-| `AUTH_EXPOSE_OTP` | no       | Makes one-time codes readable from the response. **Local and test only — never in production.** |
-| `CONVEX_DEPLOYMENT_KEY` | yes | The deployment key, in `convex/.env.local`                 |
+| Variable                | Required | Purpose                                                                                         |
+| ----------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `AUTH_PEPPER`           | **yes**  | The server-side secret mixed into every password digest                                         |
+| `AUTH_EXPOSE_OTP`       | no       | Makes one-time codes readable from the response. **Local and test only — never in production.** |
+| `CONVEX_DEPLOYMENT_KEY` | yes      | The deployment key, in `convex/.env.local`                                                      |
 
 ```bash
 npx convex env set AUTH_PEPPER "$(openssl rand -base64 32)"
@@ -583,12 +604,12 @@ npx convex env set AUTH_PEPPER "$(openssl rand -base64 32)"
 
 These are honest, tracked items — not oversights.
 
-| Limitation                              | Impact                                              | Planned fix                                                        |
-| --------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| The pepper is optional                  | A deployment without it is weaker against a stolen database | Make it mandatory at start-up                                    |
-| `nationalIdNumber` is stored in plain text | Sensitive data at rest                            | Move to an encrypted `tenantVerifications` table                   |
-| No MFA                                  | A stolen password is enough to sign in              | Add a TOTP second factor against the `login-2fa` purpose            |
-| Rate limiting is per-application        | A distributed attack is throttled by the application, not at the edge | Convex rate limits on the public queries                  |
-| Session tokens travel in the request body | They must not be logged by a proxy                | Move to `Authorization` headers                                     |
-| No file-upload magic-byte validation    | A mislabelled file could be stored                   | Validate the bytes at the storage layer                             |
-| No dependency scanning in CI            | Vulnerabilities found late                          | Add `pnpm audit --audit-level high` to CI                           |
+| Limitation                                 | Impact                                                                | Planned fix                                              |
+| ------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------- |
+| The pepper is optional                     | A deployment without it is weaker against a stolen database           | Make it mandatory at start-up                            |
+| `nationalIdNumber` is stored in plain text | Sensitive data at rest                                                | Move to an encrypted `tenantVerifications` table         |
+| No MFA                                     | A stolen password is enough to sign in                                | Add a TOTP second factor against the `login-2fa` purpose |
+| Rate limiting is per-application           | A distributed attack is throttled by the application, not at the edge | Convex rate limits on the public queries                 |
+| Session tokens travel in the request body  | They must not be logged by a proxy                                    | Move to `Authorization` headers                          |
+| No file-upload magic-byte validation       | A mislabelled file could be stored                                    | Validate the bytes at the storage layer                  |
+| No dependency scanning in CI               | Vulnerabilities found late                                            | Add `pnpm audit --audit-level high` to CI                |

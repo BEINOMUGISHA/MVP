@@ -115,7 +115,7 @@ export async function compressImage(
 
   const name = keepFormat
     ? file.name.replace(/\.png$/i, '.png')
-    : file.name.replace(/\.[^.]+$/, '') + '.jpg';
+    : file.name.replace(/\.[^.]+$/, '') + '.webp';
 
   return {
     file: new File([blob], name, { type: mimeType, lastModified: file.lastModified }),

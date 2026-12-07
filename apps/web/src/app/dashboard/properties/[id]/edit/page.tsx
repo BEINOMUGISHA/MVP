@@ -34,7 +34,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
             A listing can only be edited by the agency that manages it.
           </p>
           <Link
-            href="/sign-in"
+            href="/login"
             className="rounded-lg bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-900"
           >
             Sign in

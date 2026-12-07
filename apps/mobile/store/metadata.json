@@ -1,0 +1,80 @@
+{
+  "product": {
+    "name": "WEB INFO-NET",
+    "subtitle": "Property in Uganda",
+    "bundleIdentifier": "com.webinfonet.mobile",
+    "packageName": "com.webinfonet.mobile",
+    "version": "0.1.0",
+    "buildNumber": "1",
+    "versionCode": 1,
+    "primaryCategory": "Lifestyle",
+    "secondaryCategory": "Business",
+    "supportEmail": "support@webinfo-net.ug",
+    "marketingEmail": "notifications@webinfo-net.ug",
+    "privacyPolicyUrl": "https://webinfo-net.ug/privacy",
+    "termsOfServiceUrl": "https://webinfo-net.ug/terms",
+    "websiteUrl": "https://webinfo-net.ug"
+  },
+  "stores": {
+    "googlePlay": {
+      "applicationId": "com.webinfonet.mobile",
+      "contentRating": "Everyone",
+      "contactEmail": "support@webinfo-net.ug",
+      "phone": null,
+      "website": "https://webinfo-net.ug",
+      "privacyPolicyUrl": "https://webinfo-net.ug/privacy",
+      "countries": ["UG", "KE", "TZ", "RW", "BI", "SS"],
+      "featureGraphic": {
+        "path": "apps/mobile/assets/wordmark.png",
+        "note": "1024x500 PNG. Replace with a designed graphic before submission."
+      },
+      "dataSafety": {
+        "collectsPersonalInfo": true,
+        "personalInfoTypes": [
+          "Name",
+          "Email address",
+          "Phone number",
+          "User IDs",
+          "Address",
+          "Financial info"
+        ],
+        "sharesPersonalInfo": false,
+        "isEncryptedInTransit": true,
+        "canRequestAccountDeletion": true,
+        "deletionMechanism": "The account holder asks for their account to be closed, and the platform deletes or anonymises the personal data it holds.",
+        "notes": "The platform holds identity documents and payment references for agency verification. These are handled by the backend and are never carried in the mobile application bundle."
+      },
+      "permissions": {
+        "declared": [],
+        "note": "The application declares no runtime permissions of its own. It opens the dialler and a maps application through the operating system, which needs no permission. The Android manifest permissions that Expo ships by default are removed by the expo-build-properties plugin in app.json."
+      }
+    },
+    "appStore": {
+      "bundleId": "com.webinfonet.mobile",
+      "primaryCategory": "Lifestyle",
+      "secondaryCategory": "Business",
+      "supportUrl": "https://webinfo-net.ug/support",
+      "marketingUrl": "https://webinfo-net.ug",
+      "privacyPolicyUrl": "https://webinfo-net.ug/privacy",
+      "primaryLocale": "en-UG",
+      "countries": ["UG", "KE", "TZ", "RW", "BI", "SS"],
+      "reviewNotes": "The application does not require a login to browse listings or to view photographs. An account is needed only to buy a viewing pass, to book a viewing and to save listings. Use the demo agency owner account to reach the agency workspace, and a platform administrator account to reach the administration area.",
+      "exportCompliance": {
+        "usesEncryption": false,
+        "note": "ITSAppUsesNonExemptEncryption is false. The application uses only standard HTTPS, which is exempt."
+      }
+    }
+  },
+  "screenshots": {
+    "required": {
+      "googlePlay": { "phone": 2, "count": 8 },
+      "appStore": { "iphone": 1, "count": 6 }
+    },
+    "available": "docs/screenshots/public",
+    "note": "The public site screenshots in docs/screenshots/public are the same screens the application shows. They are the starting point for the store screenshots, which must be captured from the application itself at the store's exact resolutions."
+  },
+  "releaseNotes": {
+    "version": "0.1.0",
+    "notes": "The first release. Search properties across Uganda without an account, browse photographs, buy a viewing pass, book a viewing and follow a tenancy."
+  }
+}

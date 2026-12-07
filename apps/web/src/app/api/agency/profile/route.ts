@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { idSchema, updateAgencyProfileSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { AgencyWriteError, mutateAgency } from '@/lib/server/agency-mutations';
 
 /**
@@ -7,29 +11,25 @@ import { AgencyWriteError, mutateAgency } from '@/lib/server/agency-mutations';
  *
  * The browser posts the fields it wants changed; the server attaches the
  * session and the backend decides whether the person may make the change.
+ *
+ * The fields are checked against the schema the platform defines for them, so
+ * a phone number that is not a phone number and a year that is not a year are
+ * refused here rather than written to the agency's record.
  */
+const profileBodySchema = z.object({
+  agencyId: idSchema,
+  input: updateAgencyProfileSchema,
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, profileBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { agencyId?: string; input?: Record<string, unknown> };
-
-  if (!body.agencyId || !body.input) {
-    return NextResponse.json(
-      { error: 'An agency and a set of fields are required.' },
-      { status: 400 },
-    );
-  }
+  if (!body.ok) return body.response;
 
   try {
     await mutateAgency('agencyAdmin:updateAgencyProfile', {
-      agencyId: body.agencyId,
-      input: body.input,
+      agencyId: body.data.agencyId,
+      input: body.data.input,
     });
 
     return NextResponse.json({ ok: true });

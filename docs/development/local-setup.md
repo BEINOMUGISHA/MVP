@@ -79,10 +79,39 @@ pnpm dev:mobile    # Expo dev server — scan the QR code with Expo Go
 pnpm typecheck     # TypeScript across every workspace
 pnpm lint          # ESLint across every workspace
 pnpm format:check  # Prettier
+pnpm test          # The backend test suite
 pnpm build         # Production builds of the web and mobile apps
 ```
 
-All four should pass on a clean checkout.
+All five should pass on a clean checkout.
+
+---
+
+## 7. The browser tests
+
+The browser suite drives a real Chromium against a production build of the
+site. The browser has to be downloaded once:
+
+```bash
+pnpm --filter @webinfo-net/web exec playwright install chromium
+```
+
+```bash
+pnpm test:e2e            # The whole suite, on a desktop and on a phone
+pnpm test:performance    # Just the page budgets
+```
+
+The suite builds the site, starts it, and drives it. It does not need the
+backend: the site falls back to its own fixtures when no Convex deployment
+is configured, and the tests run against those, which makes them
+deterministic and offline.
+
+**If the browser cannot be downloaded** — a blocked CDN, a restricted
+network — and a Chromium is already on the machine, point the tests at it:
+
+```bash
+PLAYWRIGHT_CHROMIUM_PATH=/path/to/chrome pnpm test:e2e
+```
 
 ---
 

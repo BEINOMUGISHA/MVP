@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { AgencyCard } from '@/components/agency/agency-card';
 import { AgentCard } from '@/components/agency/agent-card';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
-import { SectionHeading } from '@/components/marketing/section-heading';
+import { SectionHeading } from '@/components/ui/section-heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { isConvexConfigured } from '@/lib/data/convex-client';

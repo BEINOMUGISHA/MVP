@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { createReferralPartnerSchema, idSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { DealWriteError, mutateDeal } from '@/lib/server/deal-mutations';
 
 /**
@@ -7,39 +11,50 @@ import { DealWriteError, mutateDeal } from '@/lib/server/deal-mutations';
  *
  * A partner is named on a rule when a share is given to them, so they have
  * to exist before the rule can be written.
+ *
+ * A new partner needs a name; an existing one may be given any part of its
+ * details to change, and a part left out is left as it stands.
  */
+const referralPartnerBodySchema = z
+  .object({
+    agencyId: idSchema,
+    /** Present when the partner is being changed rather than made. */
+    partnerId: idSchema.optional(),
+    input: createReferralPartnerSchema
+      .omit({ agencyId: true })
+      .partial()
+      .extend({
+        /** Whether the partner is active, paused or finished with. */
+        status: z.enum(['active', 'paused', 'ended']).optional(),
+      }),
+  })
+  .superRefine((value, ctx) => {
+    if (!value.partnerId && !value.input.name) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'A partner needs a name.',
+        path: ['input', 'name'],
+      });
+    }
+  });
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, referralPartnerBodySchema);
+
+  if (!body.ok) return body.response;
+
+  const { agencyId, partnerId, input } = body.data;
 
   try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as {
-    agencyId?: string;
-    input?: Record<string, unknown>;
-    partnerId?: string;
-  };
-
-  if (!body.agencyId || !body.input) {
-    return NextResponse.json(
-      { error: 'An agency and a set of details are required.' },
-      { status: 400 },
-    );
-  }
-
-  try {
-    if (body.partnerId) {
+    if (partnerId) {
       await mutateDeal('commissions:updateReferralPartner', {
-        partnerId: body.partnerId,
-        ...body.input,
+        partnerId,
+        ...input,
       });
     } else {
       await mutateDeal('commissions:createReferralPartner', {
-        agencyId: body.agencyId,
-        ...body.input,
+        agencyId,
+        ...input,
       });
     }
 

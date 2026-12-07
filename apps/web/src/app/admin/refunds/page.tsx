@@ -147,6 +147,7 @@ export default async function AdminRefundsPage({
             <input type="hidden" name="back" value="/admin/refunds" />
             <textarea
               name="reason"
+              aria-label="What you did, or why the money is not going back"
               rows={2}
               required
               placeholder="Say what you did, or why the money is not going back."

@@ -1,5 +1,9 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { cancelSubscriptionSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscription-mutations';
 
 /**
@@ -8,32 +12,27 @@ import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscri
  * The agency may choose to stop at the end of the period it has paid for, or
  * to stop at once. Either way nothing is deleted — the agency's records stay
  * exactly where they are.
+ *
+ * The default below is the one the route has always applied: an agency that
+ * does not say when it wants to stop waits for the period it has paid for.
  */
+const cancelBodySchema = cancelSubscriptionSchema.extend({
+  atPeriodEnd: z.boolean().default(true),
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, cancelBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
-  const body = raw as {
-    agencyId?: string;
-    atPeriodEnd?: boolean;
-    reason?: string;
-  };
-
-  if (!body.agencyId) {
-    return NextResponse.json({ error: 'An agency is required.' }, { status: 400 });
-  }
+  const { agencyId, atPeriodEnd, reason } = body.data;
 
   try {
     const id = await mutateSubscription<string>('subscriptions:cancel', {
       input: {
-        agencyId: body.agencyId,
-        atPeriodEnd: body.atPeriodEnd ?? true,
-        reason: body.reason,
+        agencyId,
+        atPeriodEnd,
+        reason,
       },
     });
 

@@ -1,14 +1,6 @@
 'use client';
 
-import {
-  Building2,
-  Check,
-  CircleSlash,
-  Pencil,
-  Plus,
-  TicketCheck,
-  X,
-} from 'lucide-react';
+import { Building2, Check, CircleSlash, Pencil, Plus, TicketCheck, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
@@ -251,7 +243,8 @@ export function PackageManager({
       validityDays: Number(form.validityDays),
       participatingAgencyIds:
         form.scope === 'participating' ? form.participatingAgencyIds : undefined,
-      eligiblePropertyIds: form.eligiblePropertyIds.length > 0 ? form.eligiblePropertyIds : undefined,
+      eligiblePropertyIds:
+        form.eligiblePropertyIds.length > 0 ? form.eligiblePropertyIds : undefined,
       cancellationPolicy: form.cancellationPolicy.trim() || undefined,
       reschedulingPolicy: form.reschedulingPolicy.trim() || undefined,
       refundPolicy: form.refundPolicy.trim() || undefined,
@@ -336,7 +329,8 @@ export function PackageManager({
                 Your packages
               </h2>
               <p className="text-[13px] text-ink-500">
-                {packages.length} configured · {packages.filter((p) => p.isPublished).length} on sale
+                {packages.length} configured · {packages.filter((p) => p.isPublished).length} on
+                sale
               </p>
             </div>
             <Button size="sm" variant="outline" onClick={startCreate}>
@@ -362,11 +356,7 @@ export function PackageManager({
                                 {pkg.promoLabel}
                               </Badge>
                             ) : null}
-                            <Badge
-                              size="sm"
-                              variant={pkg.isPublished ? 'soft' : 'neutral'}
-                              dot
-                            >
+                            <Badge size="sm" variant={pkg.isPublished ? 'soft' : 'neutral'} dot>
                               {pkg.isPublished ? 'On sale' : pkg.isActive ? 'Draft' : 'Retired'}
                             </Badge>
                           </div>
@@ -711,8 +701,8 @@ export function PackageManager({
             <TicketCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               Credits are issued only when a payment is verified, and every credit movement is
-              recorded on the ledger. The kind of package is a label — the credits and the price
-              are whatever you set here.
+              recorded on the ledger. The kind of package is a label — the credits and the price are
+              whatever you set here.
             </span>
           </p>
 

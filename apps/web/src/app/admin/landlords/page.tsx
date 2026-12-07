@@ -22,7 +22,7 @@ import {
 import { decideLandlordVerificationAction } from '../actions';
 
 export const metadata: Metadata = {
-  title: 'Landlord verification â€” Platform administration',
+  title: 'Landlord verification — Platform administration',
   description: 'The property owners whose identity and bank details the platform checks.',
 };
 
@@ -72,7 +72,7 @@ export default async function AdminLandlordsPage({
       header: 'Contact',
       render: (row) => (
         <div>
-          <p>{row.email ?? 'â€”'}</p>
+          <p>{row.email ?? '—'}</p>
           <p className="text-[12px] text-ink-500">{row.phone}</p>
         </div>
       ),
@@ -92,12 +92,12 @@ export default async function AdminLandlordsPage({
     {
       key: 'national-id',
       header: 'National ID',
-      render: (row) => <span className="tabular-nums">{row.nationalIdNumber ?? 'â€”'}</span>,
+      render: (row) => <span className="tabular-nums">{row.nationalIdNumber ?? '—'}</span>,
     },
     {
       key: 'tin',
       header: 'TIN',
-      render: (row) => <span className="tabular-nums">{row.tinNumber ?? 'â€”'}</span>,
+      render: (row) => <span className="tabular-nums">{row.tinNumber ?? '—'}</span>,
     },
     {
       key: 'status',
@@ -126,6 +126,7 @@ export default async function AdminLandlordsPage({
             type="text"
             name="notes"
             placeholder="What you checked (optional)"
+            aria-label="What you checked"
             className="h-8 w-56 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
           />
           <button
@@ -160,7 +161,7 @@ export default async function AdminLandlordsPage({
 
         <AdminFilterBar
           search={search}
-          searchPlaceholder="Search a landlord, company or agencyâ€¦"
+          searchPlaceholder="Search a landlord, company or agency…"
           filters={[
             {
               name: 'status',

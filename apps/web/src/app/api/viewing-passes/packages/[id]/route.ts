@@ -41,7 +41,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     try {
       await convexMutation<string>(
         'viewingPackages:setPackageState',
-        { packageId: id, isActive: body.action === 'publish', isPublished: body.action === 'publish' },
+        {
+          packageId: id,
+          isActive: body.action === 'publish',
+          isPublished: body.action === 'publish',
+        },
         token,
       );
 

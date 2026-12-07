@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Analytics } from '@vercel/analytics/react';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
     description:
       'Property for rent and sale across Uganda. Free to search, no account needed, verified agencies.',
     images: [
-      { url: '/images/hero/hero-01.jpg', width: 2000, height: 1250, alt: 'Property in Uganda' },
+      { url: '/images/hero/hero-01.webp', width: 2000, height: 1250, alt: 'Property in Uganda' },
     ],
   },
   twitter: {
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
     title: "WEB INFO-NET — Find a place you'll love in Uganda",
     description:
       'Property for rent and sale across Uganda. Free to search, no account needed, verified agencies.',
-    images: ['/images/hero/hero-01.jpg'],
+    images: ['/images/hero/hero-01.webp'],
   },
   robots: {
     index: true,
@@ -86,6 +87,13 @@ export default function RootLayout({
               <main className="flex-1">{children}</main>
               <SiteFooter />
             </div>
+            {/*
+              The analytics. It reports the page views and the web vitals —
+              how fast the site loads for the people actually using it — and
+              nothing about who they are. The component keeps itself out of
+              the way when there is no analytics account configured.
+            */}
+            <Analytics />
           </ToastProvider>
         </ConvexClientProvider>
       </body>

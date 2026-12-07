@@ -89,7 +89,7 @@ export default async function LoginPage({
         {/* Brand panel */}
         <aside className="relative hidden overflow-hidden rounded-3xl bg-emerald-950 lg:block">
           <Image
-            src="/images/hero/hero-02.jpg"
+            src="/images/hero/hero-02.webp"
             alt=""
             fill
             sizes="50vw"

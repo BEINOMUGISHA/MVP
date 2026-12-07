@@ -203,7 +203,7 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         icon: Settings,
         requires: 'agency:update',
       },
-      { label: 'Help centre', href: '/help', icon: LifeBuoy },
+      { label: 'Help centre', href: '/support', icon: LifeBuoy },
     ],
   },
   {
@@ -248,10 +248,20 @@ export function visibleDashboardNav(
   })).filter((group) => group.items.length > 0);
 }
 
-/** Mobile tab bar — the five things a user does most often. */
-export const MOBILE_TABS: NavItem[] = [
-  { label: 'Home', href: '/', icon: Home },
-  { label: 'Search', href: '/listings', icon: KeyRound },
-  { label: 'Manage', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Agencies', href: '/agencies', icon: Building2 },
+/**
+ * The mobile tab bar — the four things a user does most often.
+ *
+ * The icons are named rather than drawn here, because the tab bar draws its
+ * own line-style symbols rather than the general-purpose set the rest of the
+ * navigation uses. The names keep the list itself — the labels and, more
+ * importantly, the destinations — in one place with the rest of the
+ * navigation, so a route cannot end up in the tab bar and nowhere else.
+ */
+export type MobileTabIcon = 'home' | 'search' | 'dashboard' | 'agencies';
+
+export const MOBILE_TABS: { label: string; href: string; icon: MobileTabIcon }[] = [
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'Search', href: '/listings', icon: 'search' },
+  { label: 'Manage', href: '/dashboard', icon: 'dashboard' },
+  { label: 'Agencies', href: '/agencies', icon: 'agencies' },
 ];

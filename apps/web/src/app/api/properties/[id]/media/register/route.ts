@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 
+import { registerMediaSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
@@ -9,31 +12,16 @@ import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
  * The client calls this once the file has reached storage. The media row
  * keeps the position in the gallery and the caption, and the listing's cover
  * array is brought back into step.
+ *
+ * The listing is named by the URL, so the client cannot attach a file to a
+ * different listing by putting a different id in the body.
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
 
-  let raw: unknown;
+  const body = await readJsonBody(request, registerMediaSchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as {
-    storageId?: string;
-    kind?: 'image' | 'video';
-    contentType?: string;
-    sizeBytes?: number;
-    width?: number;
-    height?: number;
-    caption?: string;
-  };
-
-  if (!body.storageId || !body.kind) {
-    return NextResponse.json({ error: 'The uploaded file is missing.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
   if (!isConvexConfigured()) {
     return NextResponse.json(
@@ -53,13 +41,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       'propertyMedia:registerMedia',
       {
         propertyId: id,
-        storageId: body.storageId,
-        kind: body.kind,
-        contentType: body.contentType,
-        sizeBytes: body.sizeBytes,
-        width: body.width,
-        height: body.height,
-        caption: body.caption,
+        storageId: body.data.storageId,
+        kind: body.data.kind,
+        contentType: body.data.contentType,
+        sizeBytes: body.data.sizeBytes,
+        width: body.data.width,
+        height: body.data.height,
+        caption: body.data.caption,
       },
       token,
     );

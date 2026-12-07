@@ -10,8 +10,27 @@
  * backend does.
  */
 import type { Doc, Id } from '../lib/types.js';
+import { authorizeModelCall, recordModelUsage } from '../ai/internal.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 import { createTestContext, createTestStore } from './harness.js';
+
+/**
+ * Make the assistant's internal functions available to the actions that call
+ * them.
+ *
+ * An action reaches the database through an internal function, and the
+ * harness has to know those functions by name to be able to run them.
+ */
+export function registerInternalFunctions(store: ConvexTestStore): void {
+  store.registerInternal(
+    'ai/internal:authorizeModelCall',
+    authorizeModelCall as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'ai/internal:recordModelUsage',
+    recordModelUsage as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+}
 
 /** The identity a signed-in user is resolved by. */
 export const AGENT_SUBJECT = 'auth|agent-1';
@@ -348,6 +367,7 @@ export interface SecurityWorld {
  */
 export function createSecurityWorld(): SecurityWorld {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
 
   const timestamp = 1700000000000;

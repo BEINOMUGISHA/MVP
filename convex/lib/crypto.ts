@@ -249,9 +249,7 @@ export function passwordWeaknesses(password: string, personal: string[] = []): s
       // A password that contains the person's own name, email address or phone
       // number is easy to guess from information the attacker already has.
       if (candidate.length >= 4 && folded.includes(candidate)) {
-        issues.push(
-          'This password must not contain your name, email address or phone number.',
-        );
+        issues.push('This password must not contain your name, email address or phone number.');
         return issues;
       }
     }

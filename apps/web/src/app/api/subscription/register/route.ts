@@ -1,37 +1,42 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
+import { billingCycleSchema, registerSubscriptionSchema } from '@webinfo-net/validation';
+
+import { readJsonBody } from '@/lib/api/body';
 import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscription-mutations';
 
 /**
  * Subscribe the agency to a plan.
+ *
+ * The body is checked against the same schema the backend checks it with, so a
+ * plan code that is not a plan code, or a billing cycle that is neither
+ * monthly nor annual, is refused here rather than half way through a
+ * subscription.
+ *
+ * The two defaults below are the ones the route has always applied: an agency
+ * that does not say how it wants to pay pays monthly, and an agency that does
+ * not ask for a trial does not get one.
  */
+const registerBodySchema = registerSubscriptionSchema.extend({
+  billingCycle: billingCycleSchema.default('monthly'),
+  startTrial: z.boolean().default(false),
+});
+
 export async function POST(request: Request) {
-  let raw: unknown;
+  const body = await readJsonBody(request, registerBodySchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
+  if (!body.ok) return body.response;
 
-  const body = raw as {
-    agencyId?: string;
-    planCode?: string;
-    billingCycle?: 'monthly' | 'annual';
-    startTrial?: boolean;
-  };
-
-  if (!body.agencyId || !body.planCode) {
-    return NextResponse.json({ error: 'An agency and a plan are required.' }, { status: 400 });
-  }
+  const { agencyId, planCode, billingCycle, startTrial } = body.data;
 
   try {
     const id = await mutateSubscription<string>('subscriptions:register', {
       input: {
-        agencyId: body.agencyId,
-        planCode: body.planCode,
-        billingCycle: body.billingCycle ?? 'monthly',
-        startTrial: body.startTrial ?? false,
+        agencyId,
+        planCode,
+        billingCycle,
+        startTrial,
       },
     });
 

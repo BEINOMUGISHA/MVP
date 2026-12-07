@@ -17,6 +17,8 @@
  * The result is that the tests exercise the real handlers, the real schema
  * and the real permission rules, without a deployment.
  */
+import { getFunctionName } from 'convex/server';
+
 import schema from '../schema.js';
 import type { Doc, Id, TableName } from '../lib/types.js';
 
@@ -233,6 +235,22 @@ export class ConvexTestStore {
 
   /** The upload URLs handed out, keyed by the URL itself. */
   readonly uploadUrls = new Map<string, string>();
+
+  /**
+   * The internal functions an action may call.
+   *
+   * An action reaches the database through `ctx.runQuery` and
+   * `ctx.runMutation`, and those calls land on a function the browser cannot
+   * call. The registry is keyed by the function's full name — the module path
+   * and the function name, separated by a colon — which is what the reference
+   * carries.
+   */
+  readonly internal = new Map<string, RegisteredFunction<never, unknown>>();
+
+  /** Make an internal function available to the actions that call it. */
+  registerInternal(name: string, fn: RegisteredFunction<never, unknown>): void {
+    this.internal.set(name, fn);
+  }
 
   /* ---------------------------------------------------------------------- */
   /* Documents                                                              */
@@ -724,6 +742,15 @@ export interface TestContext {
     generateUploadUrl: () => Promise<string>;
     getUrl: (storageId: string) => Promise<string | null>;
   };
+  /**
+   * Call an internal query, the way an action reaches the database.
+   *
+   * The reference is the one the function itself holds, so the name is all
+   * the harness needs to find the function.
+   */
+  runQuery?: (reference: unknown, args?: Record<string, unknown>) => Promise<unknown>;
+  /** Call an internal mutation, the way an action writes to the database. */
+  runMutation?: (reference: unknown, args?: Record<string, unknown>) => Promise<unknown>;
 }
 /**
  * Build a context backed by the given store.
@@ -774,7 +801,7 @@ export function createTestContext(store: ConvexTestStore): TestContext {
  * nothing behind if it throws.
  */
 function createTransactionContext(ctx: TestContext, transaction: TestTransaction): TestContext {
-  return {
+  const context: TestContext = {
     store: ctx.store,
     db: {
       query: (table: string) => new TestQuery(transaction, table, transaction.all(table)),
@@ -791,6 +818,47 @@ function createTransactionContext(ctx: TestContext, transaction: TestTransaction
     auth: ctx.auth,
     storage: ctx.storage,
   };
+
+  // An action cannot read or write the database itself, so it reaches the
+  // database through `ctx.runQuery` and `ctx.runMutation`. Those calls land
+  // on an internal function, which is one the browser cannot call.
+  context.runQuery = async (reference, args) => runInternal(ctx, context, reference, args);
+  context.runMutation = async (reference, args) => runInternal(ctx, context, reference, args);
+
+  return context;
+}
+
+/**
+ * Run an internal function on behalf of an action.
+ *
+ * The function is looked up by name in the store's registry, its arguments are
+ * validated against its own validator, and it runs in the caller's transaction
+ * so that what it writes and what the caller reads are the same state.
+ */
+async function runInternal(
+  store: TestContext,
+  context: TestContext,
+  reference: unknown,
+  args: Record<string, unknown> | undefined,
+): Promise<unknown> {
+  const name = getFunctionName(reference as never);
+  const fn = store.store.internal.get(name);
+
+  if (!fn) {
+    throw new Error(`No internal function named "${name}" has been registered.`);
+  }
+
+  const exported = fn.exportArgs();
+  if (exported && exported !== '{}') {
+    checkValue(args ?? {}, JSON.parse(exported) as ValidatorType, 'args');
+  }
+
+  const handler = fn._handler as unknown as (
+    ctx: TestContext,
+    args: Record<string, unknown>,
+  ) => Promise<unknown>;
+
+  return handler(context, args ?? {});
 }
 
 /** A fresh store, ready for a test. */

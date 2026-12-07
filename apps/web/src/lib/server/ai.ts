@@ -97,6 +97,7 @@ export async function completeTurn(
         outputTokens: number;
         costUsd: number;
         live: boolean;
+        usageId: string;
       }
     | undefined;
 
@@ -104,6 +105,7 @@ export async function completeTurn(
     completion = await convexAction<typeof completion>(
       'ai:completeModel',
       {
+        conversationId: prepared.conversationId,
         system: AI_SYSTEM_PROMPT,
         prompt: prepared.prompt,
         feature: prepared.feature,
@@ -133,10 +135,7 @@ export async function completeTurn(
         text: completion.text,
         provider: completion.provider,
         model: completion.model,
-        inputTokens: completion.inputTokens,
-        outputTokens: completion.outputTokens,
-        costUsd: completion.costUsd,
-        live: true,
+        usageId: completion.usageId,
       },
       token,
     );

@@ -8,6 +8,7 @@ import * as React from 'react';
 import { formatDate, formatDateTime, formatRelativeTime } from '@webinfo-net/shared';
 
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
+import { StatusBadge } from '@/components/dashboard/status-badge';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,7 +46,7 @@ import type {
   TransactionRecord,
   TransactionStage,
 } from '@/lib/data/types';
-import { formatCount, presentStatus, statusBadgeVariant } from '@/lib/dashboard';
+import { formatCount, presentStatus } from '@/lib/dashboard';
 
 /**
  * The deal screens.
@@ -135,11 +136,7 @@ function StatusPill({ status }: { status: string }) {
   const label = AGREEMENT_STATUS_LABEL[status] ?? known.label;
   const tone = status === 'signed' || status === 'executed' ? 'success' : known.tone;
 
-  return (
-    <Badge variant={statusBadgeVariant(tone)} size="sm" dot>
-      {label}
-    </Badge>
-  );
+  return <StatusBadge status={status} label={label} tone={tone} />;
 }
 
 /**

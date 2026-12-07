@@ -1,5 +1,3 @@
-'use client';
-
 import { Bell, Search } from 'lucide-react';
 import Link from 'next/link';
 import * as React from 'react';
@@ -7,12 +5,26 @@ import * as React from 'react';
 import type { Permission } from '@webinfo-net/business-logic';
 
 import { Logo } from '@/components/brand/logo';
-import { DASHBOARD_NAV, visibleDashboardNav } from '@/components/layout/nav-config';
+import { DASHBOARD_NAV, MOBILE_TABS, visibleDashboardNav } from '@/components/layout/nav-config';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+
+/**
+ * The signed-in shell — the sidebar, the top bar and the mobile tab bar.
+ *
+ * This is a server component, and it is deliberately not marked
+ * `'use client'`. Nothing in it is interactive: it renders links and reads
+ * the navigation configuration. Marking it as a client component sent the
+ * whole shell — the sidebar, the navigation, the header — to the browser as
+ * JavaScript on every dashboard page, where it was rendered on the server
+ * anyway.
+ *
+ * The controls that do need the browser are passed in as `actions`, and they
+ * are client components in their own right.
+ */
 
 /**
  * Sidebar — the dashboard's primary navigation.
@@ -222,13 +234,6 @@ export function AppShell({
  * it without the bar hiding anything.
  */
 export function MobileTabBar({ className }: { className?: string }) {
-  const tabs = [
-    { label: 'Home', href: '/', icon: 'home' },
-    { label: 'Search', href: '/listings', icon: 'search' },
-    { label: 'Manage', href: '/dashboard', icon: 'dashboard' },
-    { label: 'Agencies', href: '/agencies', icon: 'agencies' },
-  ];
-
   const icons = {
     home: (
       <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden>
@@ -308,7 +313,7 @@ export function MobileTabBar({ className }: { className?: string }) {
       )}
     >
       <ul className="grid grid-cols-4">
-        {tabs.map((tab) => (
+        {MOBILE_TABS.map((tab) => (
           <li key={tab.label}>
             <Link
               href={tab.href}
@@ -317,7 +322,7 @@ export function MobileTabBar({ className }: { className?: string }) {
                 'text-ink-500 transition-colors hover:text-emerald-800',
               )}
             >
-              {icons[tab.icon as keyof typeof icons]}
+              {icons[tab.icon]}
               {tab.label}
             </Link>
           </li>
