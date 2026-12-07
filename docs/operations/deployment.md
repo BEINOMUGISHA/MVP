@@ -221,17 +221,21 @@ release and the route. The scrubbing lives in
 `vercel.json` declares one cron:
 
 ```json
-"crons": [{ "path": "/api/cron/reminders", "schedule": "*/15 * * * *" }]
+"crons": [{ "path": "/api/cron/reminders", "schedule": "0 6 * * *" }]
 ```
 
-It calls the route every fifteen minutes to fire the viewing reminders. The
-route checks `Authorization: Bearer <CRON_SECRET>`, and Vercel sends that
-header automatically when `CRON_SECRET` is set on the project.
+It calls the route once a day at 06:00 UTC — 09:00 in Kampala — to fire the
+viewing reminders. The route checks `Authorization: Bearer <CRON_SECRET>`, and
+Vercel sends that header automatically when `CRON_SECRET` is set on the
+project.
 
-**A note on plans.** Cron schedules this frequent are a paid-plan feature. On
-a plan that only allows a daily cron, the schedule is clamped and the
-reminders go out once a day instead of four times an hour. The reminders still
-go out; they are just less punctual.
+**A note on plans.** The schedule is daily because the project runs on a Hobby
+plan, and Vercel refuses to deploy a cron that fires more than once a day on
+Hobby — the deployment fails outright with "Hobby accounts are limited to
+daily cron jobs" rather than clamping the schedule. The reminders still go
+out; they are just once a day rather than four times an hour. Move the
+schedule back to `*/15 * * * *` when the project is moved to a plan that
+allows it.
 
 ### 3.6 Check it
 

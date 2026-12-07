@@ -86,7 +86,12 @@ async function main() {
 
   console.log('Building the site for the browser tests (no backend attached)…');
 
-  await run('pnpm', ['--filter', '@webinfo-net/web', 'build'], ENVIRONMENT);
+  // The `...` after the package name selects the site's workspace
+  // dependencies as well as the site itself, and pnpm builds them in
+  // dependency order. They have to be built: the packages ship a compiled
+  // `dist`, so without this the site build cannot resolve them and the
+  // server never starts.
+  await run('pnpm', ['--filter', '@webinfo-net/web...', 'build'], ENVIRONMENT);
 
   console.log('The site is built.');
 
