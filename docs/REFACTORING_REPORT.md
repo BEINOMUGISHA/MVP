@@ -494,7 +494,78 @@ git stash apply d28976960ca7b2463044037582f051249cf02a9e   # everything, includi
 
 ---
 
-## 13. Where to go next
+## 13. The deployment
+
+The refactor was merged into `main` and the site went live. Getting there took
+three fixes that are worth recording, because each one failed the deployment
+before the build even started, and each had a cause that was in the repository
+rather than in the platform.
+
+| Commit    | What it fixed                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `c8c1ad5` | pnpm was installed after the step that needed it; `vercel.json` carried a bad key.                 |
+| `8440659` | A cron schedule the plan does not allow; a build that survives `clean`; the browser suite's build. |
+
+**The CI.** `actions/setup-node` was asked to cache the pnpm store. It
+resolves that directory by running `pnpm store path` — but pnpm was not on the
+`PATH` yet, because the `pnpm/action-setup` step came after it. The step
+failed, every later step was skipped, and both jobs failed in thirteen seconds
+without ever installing the dependencies. pnpm goes first now.
+
+**The Vercel configuration.** `apps/web/vercel.json` carried
+`"node": { "version": "22.x" }`. The Node.js version is a project setting, not
+a `vercel.json` key, and Vercel's published schema sets
+`additionalProperties: false` at the root: an unknown key is refused outright
+and the deployment fails with "Deployment failed" before the build starts. The
+key is gone and the version is pinned in the `engines` field of the web
+application's `package.json`, where Vercel reads it.
+
+**The cron.** The project runs on a Hobby plan, and Vercel refuses to deploy a
+cron that fires more than once a day on Hobby — it fails the deployment rather
+than clamping the schedule, which is what the deployment guide had assumed
+happened. The schedule is now `0 6 * * *`, once a day at 06:00 UTC, which is
+09:00 in Kampala.
+
+**The build after a clean.** `tsc` writes its build info next to the config
+file that names it, so each package had a `tsconfig.build.tsbuildinfo` in its
+root. The `clean` script removes `dist` and nothing else, so that build info
+survived: `tsc` then believed the project was up to date, emitted nothing, and
+the site build failed on a missing `dist/tokens.js`. Each package now points
+`tsBuildInfoFile` into its own `dist`, so removing the output removes the state
+with it.
+
+**The browser suite.** The suite starts the site itself, and it built only the
+web app. The web app imports the shared packages, and those packages ship a
+compiled `dist` — so on a fresh checkout the build had nothing to import and
+the server never started. The build now includes the site's workspace
+dependencies, the same way the Vercel build command already did.
+
+### Where it lives
+
+| What                   | Where                                                         |
+| ---------------------- | ------------------------------------------------------------- |
+| The website            | `https://mvp-seven-gamma-64.vercel.app`                       |
+| The production backend | `https://necessary-panther-721.convex.cloud`                  |
+| The custom domain      | `webinfo-net.ug` — no DNS records yet, so it does not resolve |
+
+The site's health endpoint answers `status: ok` with the backend both
+configured and reachable, which is the first thing to check after a deploy.
+
+The project needed two environment variables that had never been set on it:
+`NEXT_PUBLIC_CONVEX_URL`, the production backend, and `NEXT_PUBLIC_APP_URL`,
+the site's own address. `NEXT_PUBLIC_*` values are compiled into the browser
+bundle at build time, so changing one means a rebuild, not just a restart —
+and the redeploy has to run **without** the existing build cache, or the old
+value stays in the bundle.
+
+The seeded rows still pointed at the `.jpg` files that the WebP conversion
+deleted, so every photograph on the site was a 404 until both deployments were
+re-seeded. The seed reads the same fixtures the website ships with, so the
+re-seed is what puts the `.webp` paths into the database.
+
+---
+
+## 14. Where to go next
 
 In the order they would cost the least to do and buy the most:
 

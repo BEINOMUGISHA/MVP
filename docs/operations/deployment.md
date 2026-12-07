@@ -135,8 +135,7 @@ The `apps/web/vercel.json` says what to do:
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm --filter @webinfo-net/web... build",
   "outputDirectory": ".next",
-  "regions": ["iad1"],
-  "node": { "version": "22.x" }
+  "regions": ["iad1"]
 }
 ```
 
@@ -144,6 +143,13 @@ The `...` after the package name matters: it builds the workspace packages
 the website depends on as well as the website itself. Without it the build
 succeeds and the site then fails at runtime, because the shared types were
 never compiled.
+
+The Node.js version is not one of these keys. Vercel's published schema sets
+`additionalProperties: false`, so a `vercel.json` carrying a key the schema
+does not know — `"node": { "version": "22.x" }`, for instance — is refused and
+the deployment fails with "Deployment failed" before the build starts. The
+version is pinned where Vercel reads it instead, in the `engines` field of
+`apps/web/package.json`.
 
 Both commands work wherever they are run from, because pnpm finds the
 workspace by walking up from the directory it is in. The install pulls the
@@ -177,6 +183,12 @@ Set `CRON_SECRET` — the scheduled job refuses to run without it, and a
 missing secret is better than a guessable one.
 
 ### 3.3 The custom domain and the certificate
+
+Until the domain resolves, the site answers on the project's own `vercel.app`
+address, and that is the address `NEXT_PUBLIC_APP_URL` should carry. Change it
+to `https://webinfo-net.ug` in the project's environment variables once the
+records below are in place and the certificate has been issued — the canonical
+URLs, the sitemap and the share links are all built from it.
 
 1. Add `webinfo-net.ug` to the project's **Domains** section.
 2. Vercel prints the records to add. For a zone on Cloudflare, a DNS record
