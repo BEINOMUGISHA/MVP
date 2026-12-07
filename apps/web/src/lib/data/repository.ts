@@ -1,18 +1,22 @@
 import {
   decodeCursor,
   encodeCursor,
-  type Amenity,
-  type AvailabilityStatus,
-  type Currency,
   type District,
-  type FurnishingLevel,
-  type Negotiability,
-  type PropertyType,
-  type TransactionType,
-  type VerificationStatus,
 } from '@webinfo-net/shared';
 
 import { getSessionToken } from '@/lib/auth/session';
+
+import {
+  matchesSampleFilters,
+  sortSampleListings,
+  toAgencySummary,
+  toAgentSummary,
+  toListingDetail,
+  toListingSummary,
+  type ConvexAgency,
+  type ConvexAgent,
+  type ConvexListing,
+} from '@webinfo-net/shared/catalogue';
 
 import { convexQuery, isConvexConfigured } from './convex-client';
 import {
@@ -70,306 +74,13 @@ import type {
  * shown wherever sample data is on screen.
  */
 
-/** A Convex document as it arrives over HTTP. */
-interface ConvexDoc {
-  _id: string;
-  _creationTime: number;
-  [key: string]: unknown;
-}
-
-/** The shape a Convex agency arrives in. */
-type ConvexAgency = ConvexDoc & {
-  name: string;
-  slug: string;
-  description?: string;
-  logoUrl?: string;
-  coverUrl?: string;
-  contactEmail: string;
-  contactPhone: string;
-  address?: string;
-  district?: District;
-  isVerified: boolean;
-  commissionRate: number;
-  listingCount?: number;
-  agentCount?: number;
-  createdAt: number;
-  updatedAt: number;
-};
-
-/** The shape a Convex agent arrives in. */
-type ConvexAgent = ConvexDoc & {
-  name: string;
-  slug?: string;
-  title?: string;
-  bio?: string;
-  specialisations?: string[];
-  avatarUrl?: string;
-  email: string;
-  phone: string;
-  isVerified: boolean;
-  agencyId: string;
-  agencyName: string;
-  agencySlug: string;
-  agencyVerified: boolean;
-  district?: District;
-  listingCount?: number;
-  createdAt: number;
-};
-
-/** The shape a Convex listing arrives in. */
-type ConvexListing = ConvexDoc & {
-  title: string;
-  slug?: string;
-  reference?: string;
-  description?: string;
-  propertyType: PropertyType;
-  transactionType: TransactionType;
-  price?: number;
-  rentAmount?: number;
-  currency: Currency;
-  paymentPeriod?: 'monthly' | 'quarterly' | 'semi-annual' | 'annual';
-  negotiability: Negotiability;
-  bedrooms: number;
-  bathrooms: number;
-  sizeSqm?: number;
-  plotSizeSqm?: number;
-  parkingSpaces: number;
-  furnishing: FurnishingLevel;
-  district: District;
-  city?: string;
-  area?: string;
-  address?: string;
-  latitude?: number;
-  longitude?: number;
-  availabilityStatus: AvailabilityStatus;
-  availableFrom?: number;
-  landlord?: { name: string; phone: string; email?: string };
-  amenities: Amenity[];
-  imageUrls: string[];
-  videoUrls: string[];
-  viewCount: number;
-  inquiryCount?: number;
-  favoriteCount?: number;
-  isFeatured: boolean;
-  isVerified: boolean;
-  verificationStatus: VerificationStatus;
-  isArchived: boolean;
-  publishedAt?: number;
-  expiresAt?: number;
-  createdAt: number;
-  updatedAt: number;
-  agency?: ConvexAgency | null;
-  agent?: ConvexAgent | null;
-};
-
 /* -------------------------------------------------------------------------- */
 /* Mapping                                                                    */
 /* -------------------------------------------------------------------------- */
 
-function toAgencySummary(agency: ConvexAgency): AgencySummary {
-  return {
-    id: agency._id,
-    name: agency.name,
-    slug: agency.slug,
-    description: agency.description,
-    logoUrl: agency.logoUrl,
-    coverUrl: agency.coverUrl,
-    contactEmail: agency.contactEmail,
-    contactPhone: agency.contactPhone,
-    address: agency.address,
-    district: agency.district,
-    isVerified: agency.isVerified,
-    commissionRate: agency.commissionRate,
-    listingCount: agency.listingCount ?? 0,
-    agentCount: agency.agentCount ?? 0,
-    createdAt: agency.createdAt,
-    updatedAt: agency.updatedAt,
-  };
-}
-
-function toAgentSummary(agent: ConvexAgent): AgentSummary {
-  return {
-    id: agent._id,
-    name: agent.name,
-    slug: agent.slug,
-    title: agent.title,
-    bio: agent.bio,
-    specialisations: agent.specialisations,
-    avatarUrl: agent.avatarUrl,
-    email: agent.email,
-    phone: agent.phone,
-    isVerified: agent.isVerified,
-    agencyId: agent.agencyId,
-    agencyName: agent.agencyName,
-    agencySlug: agent.agencySlug,
-    agencyVerified: agent.agencyVerified,
-    district: agent.district,
-    listingCount: agent.listingCount ?? 0,
-    createdAt: agent.createdAt,
-  };
-}
-
-function toListingSummary(listing: ConvexListing): ListingSummary {
-  return {
-    id: listing._id,
-    // A listing created before slugs existed still needs a working URL.
-    slug: listing.slug ?? listing._id,
-    reference: listing.reference,
-    title: listing.title,
-    propertyType: listing.propertyType,
-    transactionType: listing.transactionType,
-    price: listing.price,
-    rentAmount: listing.rentAmount,
-    currency: listing.currency ?? 'UGX',
-    paymentPeriod: listing.paymentPeriod,
-    negotiability: listing.negotiability ?? 'negotiable',
-    bedrooms: listing.bedrooms,
-    bathrooms: listing.bathrooms,
-    sizeSqm: listing.sizeSqm,
-    plotSizeSqm: listing.plotSizeSqm,
-    parkingSpaces: listing.parkingSpaces ?? 0,
-    furnishing: listing.furnishing ?? 'unfurnished',
-    district: listing.district,
-    city: listing.city,
-    area: listing.area,
-    address: listing.address,
-    amenities: listing.amenities ?? [],
-    imageUrls: listing.imageUrls ?? [],
-    videoUrls: listing.videoUrls ?? [],
-    viewCount: listing.viewCount ?? 0,
-    isFeatured: listing.isFeatured,
-    isVerified: listing.isVerified,
-    verificationStatus:
-      listing.verificationStatus ?? (listing.isVerified ? 'verified' : 'unverified'),
-    isArchived: listing.isArchived ?? false,
-    availabilityStatus: listing.availabilityStatus ?? 'available-now',
-    availableFrom: listing.availableFrom,
-    publishedAt: listing.publishedAt,
-    createdAt: listing.createdAt,
-    agency: listing.agency ? toAgencySummary(listing.agency) : null,
-    agent: listing.agent ? toAgentSummary(listing.agent) : null,
-  };
-}
-
-function toListingDetail(listing: ConvexListing): ListingDetail {
-  return {
-    ...toListingSummary(listing),
-    description: listing.description ?? '',
-    latitude: listing.latitude,
-    longitude: listing.longitude,
-    landlord: listing.landlord,
-    inquiryCount: listing.inquiryCount ?? 0,
-    favoriteCount: listing.favoriteCount ?? 0,
-    updatedAt: listing.updatedAt,
-    expiresAt: listing.expiresAt,
-  };
-}
-
 /* -------------------------------------------------------------------------- */
 /* Sample-data equivalents                                                    */
 /* -------------------------------------------------------------------------- */
-
-function matchesSampleFilters(listing: ListingDetail, filters: ListingFilters): boolean {
-  if (filters.district && listing.district !== filters.district) return false;
-
-  if (filters.city && listing.city?.toLowerCase() !== filters.city.toLowerCase()) return false;
-
-  if (filters.area && listing.area?.toLowerCase() !== filters.area.toLowerCase()) return false;
-
-  if (filters.propertyType && listing.propertyType !== filters.propertyType) return false;
-
-  if (filters.propertyTypes?.length && !filters.propertyTypes.includes(listing.propertyType)) {
-    return false;
-  }
-
-  if (filters.transactionType && listing.transactionType !== filters.transactionType) return false;
-  if (filters.bedrooms !== undefined && listing.bedrooms < filters.bedrooms) return false;
-  if (filters.bathrooms !== undefined && listing.bathrooms < filters.bathrooms) return false;
-  if (filters.agencyId && listing.agency?.id !== filters.agencyId) return false;
-  if (filters.agentId && listing.agent?.id !== filters.agentId) return false;
-  if (filters.isFeatured !== undefined && listing.isFeatured !== filters.isFeatured) return false;
-  if (filters.verifiedOnly && !listing.isVerified) return false;
-  if (filters.availableNow && listing.availabilityStatus !== 'available-now') return false;
-
-  if (filters.availableFrom !== undefined) {
-    const from = listing.availableFrom ?? 0;
-    if (from < filters.availableFrom) return false;
-  }
-
-  if (filters.furnishing) {
-    const rank: Record<FurnishingLevel, number> = {
-      unfurnished: 0,
-      'semi-furnished': 1,
-      furnished: 2,
-    };
-    if (rank[listing.furnishing] < rank[filters.furnishing]) return false;
-  }
-
-  // The price bounds whatever the listing is asking for.
-  const asking = listing.transactionType === 'rent' ? listing.rentAmount : listing.price;
-
-  if (filters.minPrice !== undefined && (asking ?? 0) < filters.minPrice) return false;
-  if (filters.maxPrice !== undefined && (asking ?? 0) > filters.maxPrice) return false;
-
-  if (filters.minRent !== undefined && (listing.rentAmount ?? 0) < filters.minRent) return false;
-  if (filters.maxRent !== undefined && (listing.rentAmount ?? 0) > filters.maxRent) return false;
-
-  if (filters.amenities && filters.amenities.length > 0) {
-    const owned = new Set(listing.amenities);
-    if (!filters.amenities.every((amenity) => owned.has(amenity))) return false;
-  }
-
-  if (filters.bounds) {
-    if (listing.latitude === undefined || listing.longitude === undefined) return false;
-    const { north, south, east, west } = filters.bounds;
-    if (listing.latitude > north || listing.latitude < south) return false;
-    if (listing.longitude > east || listing.longitude < west) return false;
-  }
-
-  if (filters.search) {
-    const needle = filters.search.toLowerCase();
-    const haystack = [
-      listing.title,
-      listing.description,
-      listing.area,
-      listing.city,
-      listing.address,
-      listing.reference,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
-    if (!haystack.includes(needle)) return false;
-  }
-
-  return true;
-}
-
-function sortSampleListings(items: ListingDetail[], sort: ListingFilters['sort']): ListingDetail[] {
-  const sorted = [...items];
-  const priceOf = (listing: ListingDetail) =>
-    listing.transactionType === 'rent' ? (listing.rentAmount ?? 0) : (listing.price ?? 0);
-
-  switch (sort) {
-    case 'price-asc':
-      return sorted.sort((a, b) => priceOf(a) - priceOf(b));
-    case 'price-desc':
-      return sorted.sort((a, b) => priceOf(b) - priceOf(a));
-    case 'popular':
-      return sorted.sort(
-        (a, b) => b.viewCount + b.favoriteCount * 3 - (a.viewCount + a.favoriteCount * 3),
-      );
-    case 'featured':
-      return sorted.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
-    case 'largest':
-      return sorted.sort((a, b) => (b.sizeSqm ?? 0) - (a.sizeSqm ?? 0));
-    case 'most-bedrooms':
-      return sorted.sort((a, b) => b.bedrooms - a.bedrooms || b.bathrooms - a.bathrooms);
-    case 'newest':
-    default:
-      return sorted.sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt));
-  }
-}
 
 /* -------------------------------------------------------------------------- */
 /* Public API                                                                 */

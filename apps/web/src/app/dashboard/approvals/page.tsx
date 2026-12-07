@@ -51,7 +51,7 @@ async function Approvals({
   const approvals =
     isConvexConfigured() && token
       ? await convexQuery<ApprovalRequest[]>(
-          'ai:listApprovals',
+          'ai/approvals:listApprovals',
           { agencyId: agency.id, status: 'pending' },
           token,
         ).catch(() => [] as ApprovalRequest[])

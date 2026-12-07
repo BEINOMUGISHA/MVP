@@ -29,7 +29,11 @@ export async function GET(request: Request) {
   }
 
   try {
-    const approvals = await convexQuery<unknown[]>('ai:listApprovals', { agencyId, status }, token);
+    const approvals = await convexQuery<unknown[]>(
+      'ai/approvals:listApprovals',
+      { agencyId, status },
+      token,
+    );
 
     return NextResponse.json({ approvals });
   } catch (error) {

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   try {
     const id = await convexMutation<string>(
-      'ai:decideApproval',
+      'ai/approvals:decideApproval',
       {
         approvalId,
         decision,

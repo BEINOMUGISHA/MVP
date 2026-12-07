@@ -31,7 +31,7 @@ export async function POST(request: Request) {
 
   try {
     const prepared = await convexMutation<PreparedTurn>(
-      'ai:prepareAgencyTask',
+      'ai/assistant:prepareAgencyTask',
       {
         agencyId,
         task,

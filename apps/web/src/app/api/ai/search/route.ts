@@ -30,7 +30,7 @@ export async function POST(request: Request) {
 
   try {
     const prepared = await convexMutation<PreparedTurn>(
-      'ai:prepareCustomerSearch',
+      'ai/assistant:prepareCustomerSearch',
       { query, conversationId },
       token,
     );

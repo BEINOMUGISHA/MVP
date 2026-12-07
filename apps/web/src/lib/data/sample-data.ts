@@ -9,6 +9,7 @@ import type {
   PropertyType,
   TransactionType,
 } from '@webinfo-net/shared';
+import { PROPERTY_CATEGORY_GROUPS } from '@webinfo-net/shared/catalogue';
 
 import type {
   AgencySummary,
@@ -1217,33 +1218,16 @@ export const SAMPLE_STATS: PublicStats = {
   districts: new Set(SAMPLE_LISTINGS.map((item) => item.district)).size,
 };
 
-/** The listing type groupings shown on the homepage. */
-export const SAMPLE_CATEGORIES: PropertyCategory[] = [
-  {
-    type: 'house',
-    label: 'Houses',
-    description: 'Standalone family homes, from one-bedroom bungalows to four-bedroom houses.',
-    imageUrl: '/images/categories/category-01.webp',
-  },
-  {
-    type: 'apartment',
-    label: 'Apartments & flats',
-    description: 'Apartments, flats and serviced apartments in managed blocks.',
-    imageUrl: '/images/categories/category-02.webp',
-  },
-  {
-    type: 'commercial-shop',
-    label: 'Commercial',
-    description: 'Shops, offices, warehouses and industrial space on trading streets.',
-    imageUrl: '/images/categories/category-03.webp',
-  },
-  {
-    type: 'land',
-    label: 'Land & plots',
-    description: 'Land, plots and farmland with the title search already done.',
-    imageUrl: '/images/categories/category-04.webp',
-  },
-];
+/**
+ * The listing type groupings shown on the homepage.
+ *
+ * The groupings themselves are shared with the phone, so the home screen
+ * offers the same four doors on both. Only the counts are local to the
+ * fixtures.
+ */
+export const SAMPLE_CATEGORIES: PropertyCategory[] = PROPERTY_CATEGORY_GROUPS.map(
+  (category) => ({ ...category }),
+);
 
 /** Counts per property type, for the category tiles. */
 export const SAMPLE_CATEGORY_COUNTS: Record<string, number> = SAMPLE_LISTINGS.reduce<

@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
   try {
     const inquiryId = await convexMutation<string>(
-      'ai:requestViewing',
+      'ai/assistant:requestViewing',
       {
         propertyId: body.data.propertyId,
         input: {

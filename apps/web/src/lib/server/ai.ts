@@ -103,7 +103,7 @@ export async function completeTurn(
 
   try {
     completion = await convexAction<typeof completion>(
-      'ai:completeModel',
+      'ai/assistant:completeModel',
       {
         conversationId: prepared.conversationId,
         system: AI_SYSTEM_PROMPT,
@@ -128,7 +128,7 @@ export async function completeTurn(
       wasGrounded: boolean;
       issues: string[];
     }>(
-      'ai:finishTurn',
+      'ai/assistant:finishTurn',
       {
         conversationId: prepared.conversationId,
         messageId: prepared.messageId,

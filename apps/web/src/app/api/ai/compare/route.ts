@@ -36,7 +36,7 @@ export async function POST(request: Request) {
 
   try {
     const comparison = await convexQuery<{ answer: string; results: unknown[] }>(
-      'ai:compareListings',
+      'ai/assistant:compareListings',
       { propertyIds: body.data.propertyIds },
       token,
     );

@@ -1,5 +1,7 @@
 export * from './constants/property.js';
 export * from './constants/uganda.js';
+export * from './convex/registry.js';
+export * from './types/account.js';
 export * from './types/api.js';
 export * from './types/domain.js';
 export * from './types/platform.js';

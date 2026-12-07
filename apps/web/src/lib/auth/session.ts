@@ -1,6 +1,10 @@
 import { cookies } from 'next/headers';
 
+import type { SessionUser } from '@webinfo-net/shared';
+
 import { convexQuery } from '@/lib/data/convex-client';
+
+export type { SessionUser };
 
 /**
  * The signed-in session.
@@ -14,18 +18,6 @@ export const SESSION_COOKIE = 'win_session';
 
 /** How long the cookie lives, in seconds. */
 const SESSION_COOKIE_MAX_AGE = 30 * 24 * 60 * 60;
-
-/** The account a request belongs to, or null for an anonymous visitor. */
-export interface SessionUser {
-  id: string;
-  email: string;
-  phone: string;
-  fullName: string;
-  role: string;
-  isVerified: boolean;
-  kycStatus: string;
-  avatarUrl?: string;
-}
 
 /**
  * Read the session token from the request cookies.
