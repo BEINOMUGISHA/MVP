@@ -1,8 +1,4 @@
-import {
-  decodeCursor,
-  encodeCursor,
-  type District,
-} from '@webinfo-net/shared';
+import { decodeCursor, encodeCursor, type District } from '@webinfo-net/shared';
 
 import { getSessionToken } from '@/lib/auth/session';
 

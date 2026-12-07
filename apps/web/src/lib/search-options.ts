@@ -22,10 +22,7 @@ export {
 } from '@webinfo-net/shared';
 export type { BudgetBand, SearchOption } from '@webinfo-net/shared';
 
-import {
-  BATHROOM_FILTER_OPTIONS,
-  BEDROOM_FILTER_OPTIONS,
-} from '@webinfo-net/shared';
+import { BATHROOM_FILTER_OPTIONS, BEDROOM_FILTER_OPTIONS } from '@webinfo-net/shared';
 
 /**
  * The bedroom and bathroom choices, under the names this application has

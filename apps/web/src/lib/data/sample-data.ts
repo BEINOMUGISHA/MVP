@@ -1225,9 +1225,9 @@ export const SAMPLE_STATS: PublicStats = {
  * offers the same four doors on both. Only the counts are local to the
  * fixtures.
  */
-export const SAMPLE_CATEGORIES: PropertyCategory[] = PROPERTY_CATEGORY_GROUPS.map(
-  (category) => ({ ...category }),
-);
+export const SAMPLE_CATEGORIES: PropertyCategory[] = PROPERTY_CATEGORY_GROUPS.map((category) => ({
+  ...category,
+}));
 
 /** Counts per property type, for the category tiles. */
 export const SAMPLE_CATEGORY_COUNTS: Record<string, number> = SAMPLE_LISTINGS.reduce<

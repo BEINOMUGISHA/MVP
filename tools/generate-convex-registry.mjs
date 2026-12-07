@@ -17,6 +17,7 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format } from 'prettier';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const convexRoot = join(repoRoot, 'convex');
@@ -99,9 +100,7 @@ function readArgumentNames(source, declarationIndex) {
 
   // The argument lists carry doc comments, and a comment may itself contain a
   // comma — so the comments come out before the literal is split.
-  const withoutComments = literal
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\/\/[^\n]*/g, '');
+  const withoutComments = literal.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
   // Split the literal on the commas that sit at its top level.
   let current = '';
@@ -257,11 +256,20 @@ export const CONVEX_FUNCTION_NAMES: readonly ConvexFunctionName[] = Object.keys(
 `;
 
 mkdirSync(join(repoRoot, 'packages', 'shared', 'src', 'convex'), { recursive: true });
-writeFileSync(outputFile, contents, 'utf8');
 
-process.stdout.write(
-  `Wrote ${sorted.length} functions to ${relative(repoRoot, outputFile)}\n`,
-);
+// The generated file goes through Prettier, so regenerating it never leaves
+// the format check failing.
+const prettierConfig = JSON.parse(readFileSync(join(repoRoot, '.prettierrc.json'), 'utf8'));
+
+const formatted = await format(contents, {
+  ...prettierConfig,
+  parser: 'typescript',
+  filepath: outputFile,
+});
+
+writeFileSync(outputFile, formatted, 'utf8');
+
+process.stdout.write(`Wrote ${sorted.length} functions to ${relative(repoRoot, outputFile)}\n`);
 
 if (unreadable.length > 0) {
   process.stdout.write(`Unread argument lists: ${unreadable.join(', ')}\n`);
