@@ -29,14 +29,17 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
+      # pnpm goes first: `actions/setup-node` resolves the pnpm cache
+      # directory by running `pnpm store path`, so pnpm has to be on the
+      # PATH before the cache is asked for.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
 
       - name: Install the dependencies
         run: pnpm install --frozen-lockfile
@@ -65,14 +68,17 @@ jobs:
       - name: Check out the repository
         uses: actions/checkout@v4
 
+      # pnpm goes first: `actions/setup-node` resolves the pnpm cache
+      # directory by running `pnpm store path`, so pnpm has to be on the
+      # PATH before the cache is asked for.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
 
       - name: Install the dependencies
         run: pnpm install --frozen-lockfile

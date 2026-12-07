@@ -5,7 +5,6 @@
   "buildCommand": "pnpm --filter @webinfo-net/web... build",
   "outputDirectory": ".next",
   "regions": ["iad1"],
-  "node": { "version": "22.x" },
   "github": { "silent": true },
   "headers": [
     {
