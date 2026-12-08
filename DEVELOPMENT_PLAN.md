@@ -210,8 +210,10 @@ _Goal: a customer without an account can browse and enquire._
 
 - Onboarding for anonymous browsing. **Done** — the app browses without an
   account, and the Saved tab explains what signing in would add.
-- Map view of listings. **Done** — `app/map.tsx`, with the pins the backend
-  releases and the note that they are approximate.
+- Map view of listings. **Done** — `app/map.native.tsx` draws the map on a phone,
+  with the pins the backend releases and the note that they are approximate.
+  `app/map.tsx` is the fallback for platforms that cannot draw one — the
+  browser has no native marker — and lists the listings instead.
 - Offline cache of the last viewed listings. **Not done** — the cache would
   have to be written to the device, and nothing writes to it yet.
 
