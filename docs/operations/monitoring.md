@@ -219,7 +219,8 @@ keep the ledger tidy, they bill people and they send reminders — and not
 having them run is a problem, but not a leak.
 
 **How the reminder sweep is run today.** The `production` Vercel cron calls
-`/api/cron/reminders` every fifteen minutes, and the route calls
+`/api/cron/reminders` once a day at 06:00 UTC — the project is on a plan that
+allows one run a day — and the route calls
 `viewings:runViewingReminders`. The other four sweeps are not yet on a
 schedule — see section 8.
 

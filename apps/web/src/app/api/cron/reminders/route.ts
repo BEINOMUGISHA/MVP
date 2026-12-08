@@ -12,7 +12,9 @@ import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
  * *fired* — nothing sends them on its own — so something has to come and look
  * for them.
  *
- * Vercel's cron calls this route every fifteen minutes. Vercel sends the
+ * Vercel's cron calls this route — once a day at 06:00 UTC on the plan this
+ * project is on, which allows only one run a day, or every fifteen minutes on
+ * a plan that allows it. Vercel sends the
  * `Authorization: Bearer <CRON_SECRET>` header automatically when the
  * `CRON_SECRET` environment variable is set on the project, and the route
  * refuses anything that does not carry it.

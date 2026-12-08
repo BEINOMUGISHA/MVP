@@ -65,7 +65,7 @@ call — it is the rule.
 | 23  | `www` redirects to the bare domain             | `curl -I https://www.webinfo-net.ug`             | It redirects                            |
 | 24  | The health endpoint answers                    | `curl https://webinfo-net.ug/api/health`         | `status: ok`, `backend.reachable: true` |
 | 25  | The cron secret is set                         | Vercel → Settings → Environment Variables        | `CRON_SECRET` is present                |
-| 26  | The scheduled job runs                         | The Vercel log for `/api/cron/reminders`         | A 200 every fifteen minutes             |
+| 26  | The scheduled job runs                         | The Vercel log for `/api/cron/reminders`         | A 200 at 06:00 UTC                      |
 | 27  | The scheduled job refuses a stranger           | `curl https://webinfo-net.ug/api/cron/reminders` | A 401                                   |
 | 28  | The analytics are arriving                     | Vercel → Analytics                               | Page views are counted                  |
 | 29  | The errors are being reported                  | sentry.io → Issues                               | The environment tag is `production`     |

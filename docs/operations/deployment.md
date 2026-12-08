@@ -386,7 +386,7 @@ eas build --platform ios --profile production
 | The photographs open          | Open a property                          | The gallery, no sign-in          |
 | The errors are being reported | sentry.io → Issues                       | New issues carry the release tag |
 | The analytics are arriving    | Vercel → Analytics                       | Page views                       |
-| The reminders are firing      | The Vercel log for `/api/cron/reminders` | A 200 every fifteen minutes      |
+| The reminders are firing      | The Vercel log for `/api/cron/reminders` | A 200 at 06:00 UTC               |
 
 The full list, with the fifteen acceptance tests, is in
 [the production checklist](production-checklist.md).
