@@ -24,6 +24,15 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
 const PORT = 3000;
 
 /**
+ * The performance spec, which is measured on its own.
+ *
+ * It is kept out of the functional projects and given projects of its own, so
+ * that `pnpm run test:e2e` can run everything at once while
+ * `pnpm run test:performance` measures one thing at a time.
+ */
+const PERFORMANCE = '**/performance.spec.ts';
+
+/**
  * The browser to drive.
  *
  * Playwright launches the build it downloaded itself, which is the right
@@ -68,10 +77,33 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop',
+      testIgnore: PERFORMANCE,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'mobile',
+      testIgnore: PERFORMANCE,
+      use: { ...devices['Pixel 7'] },
+    },
+    /**
+     * The performance budget, on its own.
+     *
+     * A budget is a measurement, and a measurement taken while other tests are
+     * competing for the same cores is a measurement of the machine. The
+     * performance projects are therefore kept apart from the functional ones
+     * and are run one at a time, so the number that is recorded is the
+     * number the site produced.
+     */
+    {
+      name: 'performance',
+      testMatch: PERFORMANCE,
+      fullyParallel: false,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+    {
+      name: 'performance-mobile',
+      testMatch: PERFORMANCE,
+      fullyParallel: false,
       use: { ...devices['Pixel 7'] },
     },
   ],

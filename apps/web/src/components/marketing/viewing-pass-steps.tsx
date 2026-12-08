@@ -1,4 +1,4 @@
-import { CalendarCheck, FileCheck2, KeyRound, TicketCheck, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, KeyRound, Search, Wallet, type LucideIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
@@ -12,35 +12,36 @@ export interface ViewingPassStep {
 }
 
 /**
- * The four steps of a viewing pass.
+ * The four steps of the viewing journey.
  *
- * The point of the pass is that none of these steps requires an account, so
- * the copy says that at every turn.
+ * The point of the journey is that none of these steps requires an account, so
+ * the copy says that at every turn. It is also the whole of the customer's
+ * time: pick a listing, pick a slot, pay if there is anything to pay, and go.
  */
 export const VIEWING_PASS_STEPS: ViewingPassStep[] = [
   {
-    icon: TicketCheck,
-    title: 'Pick a property',
+    icon: Search,
+    title: 'Find a property',
     description:
-      'Find a listing you like and request a viewing pass. You do not need an account, and browsing is always free.',
+      'Search every listing without an account. Filter by district, area, type and budget, and browse the photographs and videos.',
   },
   {
     icon: CalendarCheck,
     title: 'Choose a slot',
     description:
-      'Tell the agency the date and time that suits you. Every pass request carries a preferred date, so nothing is lost in a message thread.',
+      'Pick a real time the agent has open. Nothing is lost in a message thread, and no slot that somebody else has taken is ever offered.',
   },
   {
-    icon: FileCheck2,
-    title: 'Get your code',
+    icon: Wallet,
+    title: 'Pay and unlock',
     description:
-      'The agency confirms and issues a reference such as VP-7K2M-9QX4. No registration, no deposit, no paperwork to sign in advance.',
+      'Where the agency charges an arrangement fee, pay it by mobile money — it is shown on the listing before you commit. The address opens the moment it clears.',
   },
   {
     icon: KeyRound,
     title: 'Turn up and look',
     description:
-      'Show the code on arrival and view the property. The pass stays valid for seven days, so you can arrange a second visit if you need one.',
+      'You get a reference code and turn-by-turn directions to the door. No registration, no paperwork to sign in advance, no deposit.',
   },
 ];
 

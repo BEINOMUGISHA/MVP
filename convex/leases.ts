@@ -7,6 +7,7 @@ import { isAssignedToProperty, now, requireAgencyAccess, requireUser } from './l
 import { notify } from './lib/notifications';
 import { requireLeaseAccess, requireLeasePropertyAccess, scheduleFor } from './lib/tenancy';
 import { mutation, query, type Id } from './lib/types';
+import { isScheduledRun, platformActorId } from './lib/sweeps';
 
 /**
  * Leases: the agreement between a tenant and a landlord, and everything that
@@ -814,19 +815,42 @@ export const terminateLease = mutation({
  */
 export const expireLeases = mutation({
   args: {
-    agencyId: v.id('agencies'),
+    agencyId: v.optional(v.id('agencies')),
     token: v.optional(v.string()),
+    /**
+     * The deployment's sweep secret. The scheduled job has no session, so it
+     * holds this instead. It is only accepted when the deployment has a
+     * `SWEEP_SECRET` set.
+     */
+    cronToken: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'lease:manage');
+    const scheduled = isScheduledRun(args.cronToken);
+
+    let actorId: Id<'users'>;
+    if (scheduled) {
+      actorId = await platformActorId(ctx);
+    } else {
+      if (!args.agencyId) {
+        throw new ConvexError({
+          code: 'invalid-argument',
+          message: 'Name the agency whose leases should be expired.',
+        });
+      }
+
+      const user = await requireUser(ctx, args.token);
+      await requireAgencyAccess(ctx, user, args.agencyId, 'lease:manage');
+      actorId = user._id;
+    }
 
     const timestamp = now();
 
-    const leases = await ctx.db
-      .query('leases')
-      .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId))
-      .collect();
+    const leases = scheduled
+      ? await ctx.db.query('leases').collect()
+      : await ctx.db
+          .query('leases')
+          .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId!))
+          .collect();
 
     const expired: Id<'leases'>[] = [];
 
@@ -856,7 +880,7 @@ export const expireLeases = mutation({
 
     if (expired.length > 0) {
       await writeAudit(ctx, {
-        actorUserId: user._id,
+        actorUserId: actorId,
         agencyId: args.agencyId,
         action: 'lease.expire',
         entityType: 'lease',

@@ -23,6 +23,24 @@ import schema from '../schema.js';
 import type { Doc, Id, TableName } from '../lib/types.js';
 
 /* -------------------------------------------------------------------------- */
+/* The scheduled sweep's secret                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The sweep secret the tests run with.
+ *
+ * The scheduled sweeps are closed to the public: they are only run by the
+ * scheduled job, which proves itself with the deployment's `SWEEP_SECRET`.
+ * The tests drive the same functions, so they need the same secret.
+ *
+ * It is set on the process environment here, where the backend reads it from,
+ * and it is a value that exists only inside the test run.
+ */
+export const SWEEP_SECRET = 'test-sweep-secret';
+
+process.env.SWEEP_SECRET = SWEEP_SECRET;
+
+/* -------------------------------------------------------------------------- */
 /* Schema access                                                               */
 /* -------------------------------------------------------------------------- */
 
@@ -686,6 +704,17 @@ class TestQuery {
     });
 
     return new TestQuery(this.source, this.table, documents);
+  }
+
+  /**
+   * Take the first few documents of the scan.
+   *
+   * Convex has this on every query, and it is how a sweep bounds the work it
+   * does. It returns a promise there, and it does here, so that the code under
+   * test is written the way it would be written against a real deployment.
+   */
+  async take(count: number): Promise<StoredDocument[]> {
+    return this.documents.slice(0, count);
   }
 
   async collect(): Promise<StoredDocument[]> {

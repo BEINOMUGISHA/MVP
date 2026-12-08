@@ -13,6 +13,7 @@ import {
   providerEventKey,
   settlementKey,
   type PaymentProviderKey,
+  type PaymentMethod,
   type PaymentPurpose,
   type PaymentStatus,
   type ProviderEvent,
@@ -63,7 +64,7 @@ type TransactionDoc = Doc<'paymentTransactions'>;
  * Nothing here is a credential. The provider is named, its mode is stated and
  * the payer is told what to do — but no secret ever leaves the backend.
  */
-function presentTransaction(transaction: TransactionDoc) {
+export function presentTransaction(transaction: TransactionDoc) {
   const adapter = findAdapter(transaction.provider);
 
   return {
@@ -108,6 +109,197 @@ interface Quote {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * A payer.
+ *
+ * Most payers are an account. A customer who pays for a viewing without signing
+ * in is not one, so the payer is described by what the platform knows about them
+ * rather than by an account id.
+ */
+export interface Payer {
+  /** The account paying, when there is one. */
+  userId?: Id<'users'>;
+  /** The name shown on the receipt. */
+  name?: string;
+  /** The number the money comes from. */
+  phone?: string;
+  /** The payer's email, for card payments and for receipts. */
+  email?: string;
+  /**
+   * A stable identifier for the payer.
+   *
+   * It is the account id when there is one and a generated key when there is
+   * not — the same key in every sense that matters, because it names the payer
+   * on the provider's statement and it keys their payments.
+   */
+  key: string;
+}
+
+/**
+ * Start a payment for a payer.
+ *
+ * This is the one place a payment is created. Whoever calls it decides *what*
+ * the payment is for — the price is always worked out on the server, by the
+ * `quote` it is handed — and this function decides *how* it is taken.
+ *
+ * The request is idempotent: the same idempotency key returns the payment
+ * that already exists rather than raising a second one.
+ */
+export async function createPayment(
+  ctx: MutationCtx,
+  input: {
+    /** What the money is for. */
+    purpose: PaymentPurpose;
+    /** The provider that should take the money. */
+    provider: PaymentProviderKey;
+    /** How the payer is paying. */
+    method: PaymentMethod;
+    /** Who is paying. */
+    payer: Payer;
+    /** The key that makes this request idempotent. */
+    idempotencyKey?: string;
+    /** The price, worked out on the server. */
+    quote: () => Promise<Quote>;
+  },
+): Promise<TransactionDoc> {
+  const adapter = findAdapter(input.provider);
+
+  if (!adapter) {
+    throw new ConvexError({
+      code: 'not-found',
+      message: 'That payment method is not available.',
+    });
+  }
+
+  if (adapter.mode === 'disabled') {
+    throw new ConvexError({
+      code: 'unavailable',
+      message: `${adapter.label} is not available on this deployment right now.`,
+    });
+  }
+
+  if (!adapter.capabilities.methods.includes(input.method)) {
+    throw new ConvexError({
+      code: 'invalid-argument',
+      message: `${adapter.label} does not take payments by that method.`,
+    });
+  }
+
+  const quote = await input.quote();
+
+  if (!isValidPaymentAmount(quote.amount)) {
+    throw new ConvexError({
+      code: 'invalid-argument',
+      message: 'There is no valid amount to pay for that.',
+    });
+  }
+
+  const { idempotencyKey, existing } = await resolveIdempotency(
+    ctx,
+    input.payer,
+    { purpose: input.purpose, idempotencyKey: input.idempotencyKey },
+    quote,
+  );
+
+  // A request that has already been made is the same payment.
+  if (existing) {
+    if (existing.userId !== input.payer.userId) {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: 'That payment request belongs to another account.',
+      });
+    }
+
+    return existing;
+  }
+
+  const timestamp = now();
+  const reference = generatePaymentReference({ purpose: input.purpose });
+
+  const transactionId = await ctx.db.insert('paymentTransactions', {
+    reference,
+    idempotencyKey,
+    purpose: input.purpose,
+    provider: adapter.key,
+    method: input.method,
+    mode: adapter.mode,
+    status: 'pending',
+    amount: quote.amount,
+    currency: quote.currency,
+    userId: input.payer.userId,
+    agencyId: quote.agencyId,
+    payerName: input.payer.name,
+    payerPhone: input.payer.phone,
+    relatedType: quote.relatedType,
+    relatedId: quote.relatedId,
+    refundedAmount: 0,
+    reconciled: false,
+    initiatedAt: timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  await recordEvent(ctx, {
+    transactionId,
+    reference,
+    provider: adapter.key,
+    type: 'initiation',
+    outcome: 'accepted',
+    status: 'pending',
+    payload: { amount: quote.amount, currency: quote.currency, method: input.method },
+    receivedAt: timestamp,
+  });
+
+  let initiation;
+
+  try {
+    initiation = await adapter.initiate({
+      reference,
+      amount: quote.amount,
+      currency: quote.currency as never,
+      method: input.method,
+      payerId: input.payer.key,
+      payerPhone: input.payer.phone,
+      payerEmail: input.payer.email,
+      narration: quote.narration,
+    });
+  } catch (error) {
+    const reason = describe(error);
+
+    await ctx.db.patch(transactionId, {
+      status: 'failed',
+      failureReason: reason,
+      updatedAt: timestamp,
+    });
+
+    await recordEvent(ctx, {
+      transactionId,
+      reference,
+      provider: adapter.key,
+      type: 'initiation',
+      outcome: 'rejected',
+      reason,
+      receivedAt: timestamp,
+    });
+
+    throw new ConvexError({
+      code: 'unavailable',
+      message: `The payment could not be started: ${reason}`,
+    });
+  }
+
+  await ctx.db.patch(transactionId, {
+    providerReference: initiation.providerReference,
+    instruction: initiation.instruction,
+    status: 'processing',
+    updatedAt: timestamp,
+  });
+
+  const transaction = await ctx.db.get(transactionId);
+
+  return transaction!;
+}
+
+/**
  * Start a payment.
  *
  * The client says what it wants to pay for and how it wants to pay. The
@@ -125,137 +317,22 @@ export const initiatePayment = mutation({
     const user = await requireUser(ctx, args.token);
     const input = initiatePaymentSchema.parse(args.input);
 
-    const adapter = findAdapter(input.provider);
-
-    if (!adapter) {
-      throw new ConvexError({
-        code: 'not-found',
-        message: 'That payment method is not available.',
-      });
-    }
-
-    if (adapter.mode === 'disabled') {
-      throw new ConvexError({
-        code: 'unavailable',
-        message: `${adapter.label} is not available on this deployment right now.`,
-      });
-    }
-
-    if (!adapter.capabilities.methods.includes(input.method)) {
-      throw new ConvexError({
-        code: 'invalid-argument',
-        message: `${adapter.label} does not take payments by that method.`,
-      });
-    }
-
-    const quote = await quotePayment(ctx, user, input);
-
-    if (!isValidPaymentAmount(quote.amount)) {
-      throw new ConvexError({
-        code: 'invalid-argument',
-        message: 'There is no valid amount to pay for that.',
-      });
-    }
-
-    const { idempotencyKey, existing } = await resolveIdempotency(ctx, user, input, quote);
-
-    // A request that has already been made is the same payment.
-    if (existing) {
-      if (existing.userId !== user._id) {
-        throw new ConvexError({
-          code: 'forbidden',
-          message: 'That payment request belongs to another account.',
-        });
-      }
-
-      return presentTransaction(existing);
-    }
-
-    const timestamp = now();
-    const reference = generatePaymentReference({ purpose: input.purpose });
-
-    const transactionId = await ctx.db.insert('paymentTransactions', {
-      reference,
-      idempotencyKey,
+    const transaction = await createPayment(ctx, {
       purpose: input.purpose,
-      provider: adapter.key,
+      provider: input.provider,
       method: input.method,
-      mode: adapter.mode,
-      status: 'pending',
-      amount: quote.amount,
-      currency: quote.currency,
-      userId: user._id,
-      agencyId: quote.agencyId,
-      payerName: input.payerName,
-      payerPhone: input.payerPhone,
-      relatedType: quote.relatedType,
-      relatedId: quote.relatedId,
-      refundedAmount: 0,
-      reconciled: false,
-      initiatedAt: timestamp,
-      createdAt: timestamp,
-      updatedAt: timestamp,
+      payer: {
+        userId: user._id,
+        name: input.payerName ?? user.fullName,
+        phone: input.payerPhone ?? user.phone,
+        email: user.email,
+        key: user._id,
+      },
+      idempotencyKey: input.idempotencyKey,
+      quote: () => quotePayment(ctx, user, input),
     });
 
-    await recordEvent(ctx, {
-      transactionId,
-      reference,
-      provider: adapter.key,
-      type: 'initiation',
-      outcome: 'accepted',
-      status: 'pending',
-      payload: { amount: quote.amount, currency: quote.currency, method: input.method },
-      receivedAt: timestamp,
-    });
-
-    let initiation;
-
-    try {
-      initiation = await adapter.initiate({
-        reference,
-        amount: quote.amount,
-        currency: quote.currency as never,
-        method: input.method,
-        payerId: user._id,
-        payerPhone: input.payerPhone,
-        payerEmail: undefined,
-        narration: quote.narration,
-      });
-    } catch (error) {
-      const reason = describe(error);
-
-      await ctx.db.patch(transactionId, {
-        status: 'failed',
-        failureReason: reason,
-        updatedAt: timestamp,
-      });
-
-      await recordEvent(ctx, {
-        transactionId,
-        reference,
-        provider: adapter.key,
-        type: 'initiation',
-        outcome: 'rejected',
-        reason,
-        receivedAt: timestamp,
-      });
-
-      throw new ConvexError({
-        code: 'unavailable',
-        message: `The payment could not be started: ${reason}`,
-      });
-    }
-
-    await ctx.db.patch(transactionId, {
-      providerReference: initiation.providerReference,
-      instruction: initiation.instruction,
-      status: 'processing',
-      updatedAt: timestamp,
-    });
-
-    const transaction = await ctx.db.get(transactionId);
-
-    return presentTransaction(transaction!);
+    return presentTransaction(transaction);
   },
 });
 
@@ -277,14 +354,14 @@ export const initiatePayment = mutation({
  */
 async function resolveIdempotency(
   ctx: MutationCtx,
-  user: Doc<'users'>,
+  payer: Payer,
   input: { purpose: PaymentPurpose; idempotencyKey?: string },
   quote: Quote,
 ): Promise<{ idempotencyKey: string; existing: TransactionDoc | null }> {
   const base = deriveIdempotencyKey({
     provided: input.idempotencyKey,
     purpose: input.purpose,
-    payerId: user._id,
+    payerId: payer.key,
     amount: quote.amount,
     currency: quote.currency,
     relatedId: quote.relatedId,
@@ -306,10 +383,15 @@ async function resolveIdempotency(
     return { idempotencyKey: base, existing };
   }
 
-  const purchases = await ctx.db
-    .query('paymentTransactions')
-    .withIndex('by_user', (q) => q.eq('userId', user._id))
-    .collect();
+  // A payer with no account has no purchase history to count, so every
+  // attempt of theirs is the first — which is why a payer's own key carries
+  // the request it belongs to.
+  const purchases = payer.userId
+    ? await ctx.db
+        .query('paymentTransactions')
+        .withIndex('by_user', (q) => q.eq('userId', payer.userId!))
+        .collect()
+    : [];
 
   const attempt =
     purchases.filter((transaction) => transaction.purpose === input.purpose).length + 1;
@@ -339,6 +421,16 @@ async function quotePayment(
   },
 ): Promise<Quote> {
   switch (input.purpose) {
+    case 'viewing-fee': {
+      // A viewing fee is priced from the listing, and only the viewing journey
+      // may price it: the fee belongs to the listing, not to a payment
+      // endpoint a client can point at any amount it likes.
+      throw new ConvexError({
+        code: 'invalid-argument',
+        message: 'A viewing fee can only be paid while arranging a viewing.',
+      });
+    }
+
     case 'viewing-pass': {
       if (!input.relatedId) {
         throw new ConvexError({
@@ -1125,6 +1217,11 @@ async function applyProviderEvent(
     updatedAt: timestamp,
   });
 
+  // A viewing that was never paid for gives its slot back to the agency.
+  if (event.status === 'failed' || event.status === 'cancelled') {
+    await releaseUnpaidViewing(ctx, transaction, timestamp);
+  }
+
   let entitlementId: string | undefined;
   let credits: number | undefined;
 
@@ -1137,7 +1234,12 @@ async function applyProviderEvent(
       source: context.type === 'status-check' ? 'status-check' : 'callback',
     });
 
-    const grant = await grantBenefits(ctx, transaction, timestamp);
+    const grant = await grantBenefits(
+      ctx,
+      transaction,
+      timestamp,
+      event.amount ?? transaction.amount,
+    );
     entitlementId = grant?.entitlementId;
     credits = grant?.credits;
 
@@ -1183,7 +1285,13 @@ async function grantBenefits(
   ctx: MutationCtx,
   transaction: TransactionDoc,
   timestamp: number,
+  settledAmount: number,
 ): Promise<{ entitlementId: string; credits: number } | undefined> {
+  if (transaction.purpose === 'viewing-fee') {
+    await confirmPaidViewing(ctx, transaction, timestamp, settledAmount);
+    return undefined;
+  }
+
   if (transaction.purpose !== 'viewing-pass') return undefined;
 
   // A pass that has already been granted its credits is not granted them
@@ -1239,6 +1347,83 @@ async function grantBenefits(
     entitlementId: settlement.entitlementId as string,
     credits: settlement.credits,
   };
+}
+
+/**
+ * Give a paid viewing what the money bought.
+ *
+ * The booking was written when the customer paid, and it has been holding the
+ * slot ever since. When the money settles, the booking is confirmed — and a
+ * confirmed booking is what unlocks the exact address and the directions.
+ *
+ * The amount is checked against the fee the listing charged, so a provider
+ * that settles a different figure never confirms a viewing.
+ */
+async function confirmPaidViewing(
+  ctx: MutationCtx,
+  transaction: TransactionDoc,
+  timestamp: number,
+  settledAmount: number,
+): Promise<void> {
+  if (!transaction.relatedId) {
+    throw new ConvexError({
+      code: 'invalid-argument',
+      message: 'This payment has no viewing attached to it.',
+    });
+  }
+
+  const booking = await ctx.db.get(transaction.relatedId as Id<'viewingBookings'>);
+
+  if (!booking) {
+    throw new ConvexError({ code: 'not-found', message: 'That viewing no longer exists.' });
+  }
+
+  // Already confirmed: the provider may say it settled more than once, and a
+  // viewing that has begun must not be confirmed twice.
+  if (booking.status === 'confirmed' || booking.status === 'in-progress') return;
+
+  if (booking.viewingFee !== undefined && booking.viewingFee !== settledAmount) {
+    throw new ConvexError({
+      code: 'conflict',
+      message: 'The price of that viewing has changed since the payment was started.',
+    });
+  }
+
+  await ctx.db.patch(booking._id, {
+    status: 'confirmed',
+    agentConfirmedAt: booking.agentConfirmedAt ?? timestamp,
+    confirmedAt: booking.confirmedAt ?? timestamp,
+    updatedAt: timestamp,
+  });
+}
+
+/**
+ * Give the slot back when a viewing fee is not paid.
+ *
+ * The booking holds the agent's time from the moment the customer starts
+ * paying. If the payment is declined or abandoned, that time has to go back to
+ * the agency, or the slot is blocked by a customer who is never coming.
+ */
+async function releaseUnpaidViewing(
+  ctx: MutationCtx,
+  transaction: TransactionDoc,
+  timestamp: number,
+): Promise<void> {
+  if (transaction.purpose !== 'viewing-fee') return;
+  if (!transaction.relatedId) return;
+
+  const booking = await ctx.db.get(transaction.relatedId as Id<'viewingBookings'>);
+  if (!booking) return;
+
+  // A booking that has already been confirmed is the agency's to cancel.
+  if (booking.status !== 'requested') return;
+
+  await ctx.db.patch(booking._id, {
+    status: 'cancelled',
+    cancelledAt: timestamp,
+    cancellationReason: 'The viewing fee was not paid.',
+    updatedAt: timestamp,
+  });
 }
 
 /**

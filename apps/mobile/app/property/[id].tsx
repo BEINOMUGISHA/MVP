@@ -231,8 +231,20 @@ export default function PropertyDetailScreen() {
             router.push(`/viewings/book?propertyId=${listing.id}&slug=${listing.slug}`)
           }
         >
-          <Text className="font-medium text-primary-foreground">Book a viewing</Text>
+          <Feather name="calendar" size={15} color="#ffffff" />
+          <Text className="font-medium text-primary-foreground">
+            {listing.viewingFee && listing.viewingFee > 0
+              ? `Book a viewing · ${formatCurrency(listing.viewingFee)}`
+              : 'Book a viewing'}
+          </Text>
         </Button>
+
+        {listing.viewingFee && listing.viewingFee > 0 ? (
+          <Caption className="text-center">
+            The viewing fee is the agency&apos;s own arrangement fee, shown before you commit. No
+            account needed.
+          </Caption>
+        ) : null}
 
         {similar.length > 0 ? (
           <View className="gap-3">

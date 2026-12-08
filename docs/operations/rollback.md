@@ -129,6 +129,33 @@ node --experimental-strip-types --import ./tools/register-ts-resolver.mjs \
 A rollback of the code does not undo the data the new code wrote. The
 snapshot is what makes that undoable.
 
+### 4.2a The scheduled sweep
+
+The sweep runs once a day and writes to the database. If a release made a sweep
+misbehave, the sweep can be stopped without rolling anything back — and it
+should be stopped first, because a sweep that runs against a broken function
+keeps making the damage worse.
+
+**Stop it by moving the secret.** The sweep route forwards `SWEEP_SECRET` to
+the backend, and the backend refuses a sweep that cannot produce it:
+
+```bash
+npx convex env set SWEEP_SECRET "" --prod
+```
+
+The route then answers `503`, the sweep does nothing, and nothing is written.
+Set it back with the same command and the original value when the fix is in.
+
+**Rolling the backend back does not stop it.** The secret lives on the
+deployment, not in the code, so it survives a rollback. If the fix is the code,
+roll back and then restore the secret.
+
+**Re-running a sweep is safe.** Every sweep is idempotent: a reminder that has
+already fired is not fired twice, a subscription that is already invoiced is
+not invoiced again, a lease that is already expired is not expired again, and
+a pass that has already been settled is not settled twice. A failed sweep is
+therefore a matter of running it again, not of undoing it.
+
 ### 4.3 The application
 
 The application is the slow one, and the reason is that the store controls

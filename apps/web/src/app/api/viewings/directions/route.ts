@@ -29,6 +29,13 @@ export async function POST(request: Request) {
   const url = new URL(request.url);
   const propertyId = url.searchParams.get('propertyId');
   const bookingId = url.searchParams.get('bookingId') ?? undefined;
+  /**
+   * The reference a customer with no account was given.
+   *
+   * It stands in for the booking: a customer who paid without signing in has
+   * no account to prove themselves with, but they have this.
+   */
+  const accessCode = url.searchParams.get('accessCode') ?? undefined;
 
   if (!propertyId) {
     return NextResponse.json({ error: 'A property is required.' }, { status: 400 });
@@ -37,7 +44,7 @@ export async function POST(request: Request) {
   try {
     const route = await convexMutation<
       RouteSummary & { navigation: { deepLink: string; webUrl: string } }
-    >('maps:getDirections', { propertyId, bookingId, ...body.data }, token);
+    >('maps:getDirections', { propertyId, bookingId, accessCode, ...body.data }, token);
 
     return NextResponse.json({ ok: true, route });
   } catch (error) {

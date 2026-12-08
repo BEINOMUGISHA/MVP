@@ -25,6 +25,7 @@ const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 /** The short code that says what the payment is for. */
 const PURPOSE_CODES: Record<PaymentPurpose, string> = {
   'viewing-pass': 'VP',
+  'viewing-fee': 'VF',
   rent: 'RENT',
   'agency-subscription': 'SUB',
   'property-management-fee': 'PMF',

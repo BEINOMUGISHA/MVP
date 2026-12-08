@@ -56,6 +56,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
     transactionType: listing.transactionType,
     price: listing.price ? String(listing.price) : '',
     rentAmount: listing.rentAmount ? String(listing.rentAmount) : '',
+    viewingFee: listing.viewingFee ? String(listing.viewingFee) : '',
     currency: listing.currency,
     paymentPeriod: listing.paymentPeriod ?? 'monthly',
     negotiability: listing.negotiability,

@@ -394,6 +394,9 @@ export type ConvexFunctionName =
   | 'viewingPasses:confirmViewingPass'
   | 'viewingPasses:getViewingPass'
   | 'viewingPasses:requestViewingPass'
+  | 'viewingPayments:expireUnpaidViewings'
+  | 'viewingPayments:getViewingAccess'
+  | 'viewingPayments:startViewing'
   | 'viewings:acknowledgeViewing'
   | 'viewings:addViewingFollowUp'
   | 'viewings:agentSchedule'
@@ -725,7 +728,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['token', 'agencyId'],
     required: ['agencyId'],
   },
-  'automation:runDueWorkflows': { kind: 'mutation', args: ['token', 'agencyId'], required: [] },
+  'automation:runDueWorkflows': {
+    kind: 'mutation',
+    args: ['token', 'agencyId', 'cronToken'],
+    required: [],
+  },
   'automation:runWorkflow': {
     kind: 'mutation',
     args: ['token', 'agencyId', 'workflowId'],
@@ -1132,7 +1139,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     ],
     required: ['agencyId', 'propertyId', 'tenantId', 'rentAmount', 'startDate', 'endDate'],
   },
-  'leases:expireLeases': { kind: 'mutation', args: ['agencyId', 'token'], required: ['agencyId'] },
+  'leases:expireLeases': {
+    kind: 'mutation',
+    args: ['agencyId', 'token', 'cronToken'],
+    required: [],
+  },
   'leases:getLease': { kind: 'query', args: ['leaseId', 'token'], required: ['leaseId'] },
   'leases:listExpiringLeases': {
     kind: 'query',
@@ -1254,27 +1265,27 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'maps:checkMapAccess': {
     kind: 'query',
-    args: ['propertyId', 'bookingId', 'token'],
+    args: ['propertyId', 'bookingId', 'accessCode', 'token'],
     required: ['propertyId'],
   },
   'maps:getDirections': {
     kind: 'mutation',
-    args: ['propertyId', 'bookingId', 'origin', 'mode', 'token'],
+    args: ['propertyId', 'bookingId', 'accessCode', 'origin', 'mode', 'token'],
     required: ['propertyId', 'origin'],
   },
   'maps:getMapLocation': {
     kind: 'query',
-    args: ['propertyId', 'bookingId', 'token'],
+    args: ['propertyId', 'bookingId', 'accessCode', 'token'],
     required: ['propertyId'],
   },
   'maps:getMeetingPoint': {
     kind: 'query',
-    args: ['propertyId', 'bookingId', 'token'],
+    args: ['propertyId', 'bookingId', 'accessCode', 'token'],
     required: ['propertyId'],
   },
   'maps:getNavigationHandoff': {
     kind: 'query',
-    args: ['propertyId', 'bookingId', 'mode', 'token'],
+    args: ['propertyId', 'bookingId', 'accessCode', 'mode', 'token'],
     required: ['propertyId'],
   },
   'memberships:acceptInvitation': {
@@ -1350,7 +1361,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'passWallet:expireEntitlements': {
     kind: 'mutation',
-    args: ['entitlementId', 'agencyId', 'token'],
+    args: ['entitlementId', 'agencyId', 'token', 'cronToken'],
     required: [],
   },
   'passWallet:getBalance': {
@@ -1943,7 +1954,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'subscriptions:register': { kind: 'mutation', args: ['input', 'token'], required: ['input'] },
   'subscriptions:renew': { kind: 'mutation', args: ['agencyId', 'token'], required: ['agencyId'] },
   'subscriptions:resume': { kind: 'mutation', args: ['agencyId', 'token'], required: ['agencyId'] },
-  'subscriptions:sweep': { kind: 'mutation', args: ['token'], required: [] },
+  'subscriptions:sweep': { kind: 'mutation', args: ['token', 'cronToken'], required: [] },
   'subscriptions:verifyPayment': {
     kind: 'mutation',
     args: ['input', 'token'],
@@ -2144,6 +2155,21 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['token', 'input'],
     required: ['input'],
   },
+  'viewingPayments:expireUnpaidViewings': {
+    kind: 'mutation',
+    args: ['at', 'cronToken'],
+    required: ['cronToken'],
+  },
+  'viewingPayments:getViewingAccess': {
+    kind: 'query',
+    args: ['input', 'token'],
+    required: ['input'],
+  },
+  'viewingPayments:startViewing': {
+    kind: 'mutation',
+    args: ['input', 'token'],
+    required: ['input'],
+  },
   'viewings:acknowledgeViewing': {
     kind: 'mutation',
     args: ['bookingId', 'token'],
@@ -2185,7 +2211,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'viewings:moveViewing': { kind: 'mutation', args: ['input', 'token'], required: ['input'] },
   'viewings:myViewingHistory': { kind: 'query', args: ['token'], required: [] },
   'viewings:recordAttendance': { kind: 'mutation', args: ['input', 'token'], required: ['input'] },
-  'viewings:runViewingReminders': { kind: 'mutation', args: ['at'], required: [] },
+  'viewings:runViewingReminders': {
+    kind: 'mutation',
+    args: ['at', 'cronToken'],
+    required: ['cronToken'],
+  },
   'viewings:setViewingAvailability': {
     kind: 'mutation',
     args: ['input', 'token'],

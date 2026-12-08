@@ -63,6 +63,15 @@ const propertyFieldSchemas = {
   transactionType: z.enum(TRANSACTION_TYPES),
   price: ugxAmountSchema.optional(),
   rentAmount: positiveUgxAmountSchema.optional(),
+  /**
+   * What the agency charges for one viewing of this listing, in shillings.
+   *
+   * Zero means the viewing is free: the customer asks and the agency confirms
+   * it, as it always has. A fee makes it a paid viewing: the customer pays
+   * while they are arranging it, and the address unlocks the moment the money
+   * settles.
+   */
+  viewingFee: ugxAmountSchema.optional(),
   currency: z.enum(CURRENCIES),
   paymentPeriod: z.enum(PAYMENT_PERIODS).optional(),
   negotiability: z.enum(NEGOTIABILITY_OPTIONS),

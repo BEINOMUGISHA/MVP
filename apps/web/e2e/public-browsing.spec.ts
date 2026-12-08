@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { NAVIGATION_TIMEOUT } from './support';
+
 /**
  * The public site, seen by somebody who has never signed in.
  *
@@ -17,6 +19,31 @@ import { expect, test } from '@playwright/test';
  */
 
 test.describe('a visitor who has never signed in', () => {
+  test('the search form works before the page has finished waking up', async ({ request }) => {
+    // The search is the one control the whole business runs on, so it has to
+    // work on a connection slow enough that the visitor presses "Search"
+    // before the script has taken over.
+    //
+    // The server-rendered HTML is what the browser submits in that case, so
+    // it is what this test reads. A form that carries a real action and
+    // named controls is submitted by the browser itself, and lands the
+    // visitor on the results with their search intact.
+    const home = await (await request.get('/')).text();
+
+    expect(home).toContain('action="/listings"');
+    expect(home).toContain('method="get"');
+    expect(home).toContain('name="district"');
+    expect(home).toContain('name="propertyType"');
+    expect(home).toContain('name="transactionType"');
+    expect(home).toContain('name="budget"');
+
+    // And the place it lands understands the search it carries.
+    const results = await (await request.get('/listings?district=Kampala')).text();
+
+    expect(results).toContain('Search results');
+    expect(results).toContain('Kampala');
+  });
+
   test('can search without registering', async ({ page }) => {
     await page.goto('/');
 
@@ -31,7 +58,7 @@ test.describe('a visitor who has never signed in', () => {
     await form.getByRole('button', { name: 'Search' }).click();
 
     // The visitor lands on the results, not on a sign-in page.
-    await expect(page).toHaveURL(/\/listings/);
+    await expect(page).toHaveURL(/\/listings/, { timeout: NAVIGATION_TIMEOUT });
     expect(page.url()).not.toContain('/login');
     expect(page.url()).not.toContain('/register');
 
@@ -78,7 +105,7 @@ test.describe('a visitor who has never signed in', () => {
     await expect(firstListing).toBeVisible();
     await firstListing.click();
 
-    await expect(page).toHaveURL(/\/listings\//);
+    await expect(page).toHaveURL(/\/listings\//, { timeout: NAVIGATION_TIMEOUT });
     expect(page.url()).not.toContain('/login');
 
     // The gallery is there, and it says how many photographs there are.

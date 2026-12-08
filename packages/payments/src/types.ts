@@ -114,6 +114,7 @@ export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
  */
 export const PAYMENT_PURPOSES = [
   'viewing-pass',
+  'viewing-fee',
   'rent',
   'agency-subscription',
   'property-management-fee',
@@ -126,6 +127,7 @@ export type PaymentPurpose = (typeof PAYMENT_PURPOSES)[number];
 /** The label the interface shows for a purpose. */
 export const PAYMENT_PURPOSE_LABELS: Record<PaymentPurpose, string> = {
   'viewing-pass': 'Viewing pass',
+  'viewing-fee': 'Viewing fee',
   rent: 'Rent',
   'agency-subscription': 'Agency subscription',
   'property-management-fee': 'Property management fee',

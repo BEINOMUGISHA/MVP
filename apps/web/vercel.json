@@ -35,7 +35,7 @@
   ],
   "crons": [
     {
-      "path": "/api/cron/reminders",
+      "path": "/api/cron/sweeps",
       "schedule": "0 6 * * *"
     }
   ]

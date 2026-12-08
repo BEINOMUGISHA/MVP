@@ -32,7 +32,8 @@
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_APP_URL": "https://webinfo-net.ug",
-        "EXPO_PUBLIC_APP_NAME": "WEB INFO-NET"
+        "EXPO_PUBLIC_APP_NAME": "WEB INFO-NET",
+        "EXPO_PUBLIC_CONVEX_URL": "https://necessary-panther-721.convex.cloud"
       },
       "android": {
         "buildType": "app-bundle"

@@ -6,6 +6,7 @@ import {
   directionsUrl,
   isEligibleForExactDirections,
   isEntitlementUsable,
+  isGuestEntitledToExactDirections,
   isPlatformStaff,
   navigationHandoffUrl,
   resolveLocationPrecision,
@@ -18,12 +19,12 @@ import { fetchDirections, googleMapsServerKey } from './lib/maps/google';
 import { query, mutation, type Ctx, type Doc, type Id } from './lib/types';
 
 /**
- * Maps — where a listing is, and how to get there.
+ * Maps â€” where a listing is, and how to get there.
  *
  * The rule this module exists to enforce is short: **the exact address of a
  * listing is shown only to the people who are entitled to it.** Everyone else
- * — a signed-out visitor, another customer, a customer whose booking was
- * cancelled or whose pass has expired — is shown an approximate point that is
+ * â€” a signed-out visitor, another customer, a customer whose booking was
+ * cancelled or whose pass has expired â€” is shown an approximate point that is
  * near enough to be useful and far enough not to give the street away.
  *
  * ## How the gate works
@@ -44,7 +45,7 @@ import { query, mutation, type Ctx, type Doc, type Id } from './lib/types';
  * ## The approximate point
  *
  * The offset is derived from a hash of the listing id, so the same listing
- * always shows the same approximate point — a visitor who reloads the page
+ * always shows the same approximate point â€” a visitor who reloads the page
  * does not see the pin jump around the district. The distance the point was
  * moved is returned with it, so the map can draw the circle the point stands
  * for.
@@ -120,7 +121,7 @@ export interface MapLocationResponse {
  * The booking that entitles a viewer to the exact location, if any.
  *
  * A booking counts only when it is live, belongs to the viewer, and the pass
- * behind it is still usable — an expired pass releases the exact address, the
+ * behind it is still usable â€” an expired pass releases the exact address, the
  * same way it stops a new booking.
  */
 async function findEntitlingBooking(
@@ -128,7 +129,30 @@ async function findEntitlingBooking(
   viewer: Doc<'users'> | null,
   propertyId: Id<'properties'>,
   bookingId?: Id<'viewingBookings'>,
+  accessCode?: string,
 ): Promise<{ booking?: BookingDoc; reason: MapAccessReason }> {
+  // A reference code stands in for the booking, whether or not the viewer has
+  // an account. A customer who paid without signing in has no account to prove
+  // themselves with, and a customer who signed in afterwards still holds the
+  // code they were given. It is looked up rather than guessed at, so a wrong
+  // reference finds nothing at all.
+  const byCode = accessCode
+    ? await ctx.db
+        .query('viewingBookings')
+        .withIndex('by_access_code', (q) => q.eq('accessCode', accessCode))
+        .first()
+    : undefined;
+
+  if (byCode && byCode.propertyId === propertyId) {
+    if (isGuestEntitledToExactDirections(byCode, accessCode)) {
+      return { booking: byCode, reason: 'confirmed-viewing' };
+    }
+
+    // The reference is right, but the viewing is not confirmed yet. With
+    // nobody else to ask, that is the answer.
+    if (!viewer) return { booking: byCode, reason: 'booking-not-confirmed' };
+  }
+
   if (!viewer) return { reason: 'not-signed-in' };
 
   if (bookingId) {
@@ -170,6 +194,7 @@ async function resolveMapAccess(
   property: PropertyDoc,
   viewer: Doc<'users'> | null,
   bookingId?: Id<'viewingBookings'>,
+  accessCode?: string,
 ): Promise<MapAccess> {
   // Staff of the agency always see the truth about their own listings.
   if (viewer) {
@@ -182,7 +207,13 @@ async function resolveMapAccess(
     }
   }
 
-  const { booking, reason } = await findEntitlingBooking(ctx, viewer, property._id, bookingId);
+  const { booking, reason } = await findEntitlingBooking(
+    ctx,
+    viewer,
+    property._id,
+    bookingId,
+    accessCode,
+  );
 
   // The pass behind a confirmed viewing must still be usable. An expired pass
   // releases the address exactly as it stops a new booking.
@@ -296,6 +327,13 @@ export const getMapLocation = query({
     propertyId: v.id('properties'),
     /** The booking the viewer is asking about. */
     bookingId: v.optional(v.id('viewingBookings')),
+    /**
+     * The reference a customer with no account was given.
+     *
+     * It stands in for the booking: a customer who paid without signing in has
+     * no account to prove themselves with, but they have this.
+     */
+    accessCode: v.optional(v.string()),
     token: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<MapLocationResponse> => {
@@ -321,7 +359,7 @@ export const getMapLocation = query({
     }
 
     const viewer = await getOptionalUser(ctx, args.token);
-    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId);
+    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId, args.accessCode);
 
     const location = resolveMapLocation(property, access);
 
@@ -366,7 +404,7 @@ export const getMapLocation = query({
  *
  * The route is computed on the server, with the secret key, because the
  * destination is the thing being protected. A viewer who is not entitled to
- * the exact address is routed to the approximate point instead — the same
+ * the exact address is routed to the approximate point instead â€” the same
  * journey, with the last four hundred metres of it withheld.
  */
 export const getDirections = mutation({
@@ -374,6 +412,8 @@ export const getDirections = mutation({
     propertyId: v.id('properties'),
     /** The booking the viewer is asking about. */
     bookingId: v.optional(v.id('viewingBookings')),
+    /** The reference a customer with no account was given. */
+    accessCode: v.optional(v.string()),
     /** Where the customer starts from. */
     origin: v.object({
       latitude: v.number(),
@@ -397,7 +437,7 @@ export const getDirections = mutation({
     }
 
     const viewer = await getOptionalUser(ctx, args.token);
-    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId);
+    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId, args.accessCode);
     const location = resolveMapLocation(property, access);
 
     const apiKey = googleMapsServerKey();
@@ -457,6 +497,8 @@ export const getNavigationHandoff = query({
   args: {
     propertyId: v.id('properties'),
     bookingId: v.optional(v.id('viewingBookings')),
+    /** The reference a customer with no account was given. */
+    accessCode: v.optional(v.string()),
     mode: v.optional(v.union(v.literal('driving'), v.literal('walking'))),
     token: v.optional(v.string()),
   },
@@ -474,7 +516,7 @@ export const getNavigationHandoff = query({
     }
 
     const viewer = await getOptionalUser(ctx, args.token);
-    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId);
+    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId, args.accessCode);
     const location = resolveMapLocation(property, access);
     const mode: RouteMode = args.mode ?? 'driving';
 
@@ -516,6 +558,8 @@ export const getMeetingPoint = query({
   args: {
     propertyId: v.id('properties'),
     bookingId: v.optional(v.id('viewingBookings')),
+    /** The reference a customer with no account was given. */
+    accessCode: v.optional(v.string()),
     token: v.optional(v.string()),
   },
   handler: async (ctx, args): Promise<MapMeetingPointResponse> => {
@@ -539,7 +583,7 @@ export const getMeetingPoint = query({
     }
 
     const viewer = await getOptionalUser(ctx, args.token);
-    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId);
+    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId, args.accessCode);
     const resolved = resolveMeetingPoint(meetingPoint, access);
 
     return {
@@ -567,6 +611,8 @@ export const checkMapAccess = query({
   args: {
     propertyId: v.id('properties'),
     bookingId: v.optional(v.id('viewingBookings')),
+    /** The reference a customer with no account was given. */
+    accessCode: v.optional(v.string()),
     token: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -576,7 +622,7 @@ export const checkMapAccess = query({
     }
 
     const viewer = await getOptionalUser(ctx, args.token);
-    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId);
+    const access = await resolveMapAccess(ctx, property, viewer, args.bookingId, args.accessCode);
 
     return {
       precision: access.precision,

@@ -26,6 +26,7 @@ import { now, requireUser } from './lib/session.js';
 import { requireAgencyAccess, requirePlatformPermission } from './lib/authorization.js';
 import { mutation, query } from './lib/types.js';
 import type { Id, MutationCtx } from './lib/types.js';
+import { isScheduledRun, platformActorId } from './lib/sweeps.js';
 
 /* -------------------------------------------------------------------------- */
 /* The triggers                                                                */
@@ -245,18 +246,32 @@ export const runDueWorkflows = mutation({
   args: {
     token: v.optional(v.string()),
     agencyId: v.optional(v.id('agencies')),
+    /**
+     * The deployment's sweep secret. The scheduled job has no session, so it
+     * holds this instead. It is only accepted when the deployment has a
+     * `SWEEP_SECRET` set.
+     */
+    cronToken: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const timestamp = now();
-    const user = await requireUser(ctx, args.token);
+    const scheduled = isScheduledRun(args.cronToken);
 
-    // The sweep writes notifications and raises approvals, so it is not a
-    // thing an anonymous caller may do. An agency may sweep its own
-    // workflows; the platform may sweep them all.
-    if (args.agencyId) {
-      await requireAgencyAccess(ctx, user, args.agencyId, 'automation:manage');
+    if (scheduled) {
+      // The scheduled job runs every agency's workflows. It holds the
+      // deployment's secret rather than a session.
+      await platformActorId(ctx);
     } else {
-      await requirePlatformPermission(user, 'platform:configure');
+      const user = await requireUser(ctx, args.token);
+
+      // The sweep writes notifications and raises approvals, so it is not a
+      // thing an anonymous caller may do. An agency may sweep its own
+      // workflows; the platform may sweep them all.
+      if (args.agencyId) {
+        await requireAgencyAccess(ctx, user, args.agencyId, 'automation:manage');
+      } else {
+        await requirePlatformPermission(user, 'platform:configure');
+      }
     }
 
     const agencyId = args.agencyId;

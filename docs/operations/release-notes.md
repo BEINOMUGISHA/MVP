@@ -24,7 +24,9 @@ look at every photograph of it without ever signing in.
 ### For the people looking for a place
 
 - **Search without an account.** By district, by price, by type, and by what
-  the home actually offers. The map shows where each property is.
+  the home actually offers. The map shows where each property is. Pressing
+  "Search" works from the very first click, even before the page has
+  finished loading.
 - **Every photograph, free.** Full galleries, no watermark, no account, no
   charge.
 - **Compare properties** side by side, and see the ones that are similar to
@@ -90,13 +92,19 @@ address is `webinfo-net.ug`, with a certificate that renews itself.
 
 ### What is in the box
 
-- **785 automated tests** in 154 suites — the business rules, the money, the
+- **844 automated tests** in 166 suites — the business rules, the money, the
   permissions and the boundaries, plus the scrubber that decides what leaves
   the server in an error report.
-- **46 browser tests** — the public search, the public photographs, the
+- **48 browser tests** — the public search, the public photographs, the
   layouts on three screen widths, and the performance budgets. They run
   against a production build with no backend attached, so they are
   deterministic and need nothing from the network.
+- **A scheduled sweep.** One cron runs the whole platform sweep: the viewing
+  reminders, the slots held by payments that never settled, the subscriptions
+  that have lapsed, the renewal invoices, the viewing passes that have run out
+  of time, the leases that have ended, and the agencies' own workflows.
+- **The published legal documents** — the privacy policy and the terms of
+  service, at the addresses the store listings name.
 - **A monitoring setup** — an uptime endpoint, error reports with the
   personal data scrubbed out of them, and the web vitals.
 - **A backup that runs itself**, and a restore drill that proves it.
@@ -111,24 +119,22 @@ address is `webinfo-net.ug`, with a certificate that renews itself.
 These are the honest limitations. They are not bugs; they are things that are
 not built yet, and the ones that matter are listed first.
 
-| It does not do                             | Why it matters                                                                                                                                                                                                                                      | Where to look                                   |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| **Take real money**                        | No payment provider has credentials yet, so every gateway answers in its sandbox. No real money moves, and every sandbox payment is labelled as one, everywhere it appears, including in the reconciliation.                                        | `docs/architecture/payments-provider-status.md` |
-| **Bill automatically**                     | The subscription renewal sweep is not on a schedule, so renewal invoices are not issued by themselves. A subscription past its period is still read-only — the gate is derived from the dates at the moment of the request, not from a stored flag. | `docs/operations/monitoring.md` §6              |
-| **Remind everybody**                       | Only the viewing reminders are scheduled. The entitlement settlement, the lease expiry and the agency workflows are not.                                                                                                                            | `docs/operations/monitoring.md` §8              |
-| **Watch itself**                           | No uptime monitor is configured and no alert route exists. The endpoints are there and ready; somebody has to point a monitor at them.                                                                                                              | `docs/operations/monitoring.md` §8              |
-| **Crash-report the application**           | A crash on a phone is a support ticket.                                                                                                                                                                                                             | `docs/operations/monitoring.md` §8              |
-| **Store photographs outside the platform** | The bucket credentials are not set, so the photographs are served from the deployment's own file storage.                                                                                                                                           | `tools/deploy/convex.production.env.example`    |
-| **Send email**                             | The email provider's key is not set, so the notifications are written to the platform's own outbox.                                                                                                                                                 | `docs/architecture/integrations.md`             |
-| **Translate**                              | The platform is English only, though the district names and the currency are Ugandan.                                                                                                                                                               | —                                               |
+| It does not do                             | Why it matters                                                                                                                                                                                               | Where to look                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| **Take real money**                        | No payment provider has credentials yet, so every gateway answers in its sandbox. No real money moves, and every sandbox payment is labelled as one, everywhere it appears, including in the reconciliation. | `docs/architecture/payments-provider-status.md` |
+| **Watch itself**                           | No uptime monitor is configured and no alert route exists. The endpoints are there and ready; somebody has to point a monitor at them.                                                                       | `docs/operations/monitoring.md` §8              |
+| **Crash-report the application**           | A crash on a phone is a support ticket.                                                                                                                                                                      | `docs/operations/monitoring.md` §8              |
+| **Store photographs outside the platform** | The bucket credentials are not set, so the photographs are served from the deployment's own file storage.                                                                                                    | `tools/deploy/convex.production.env.example`    |
+| **Send email**                             | The email provider's key is not set, so the notifications are written to the platform's own outbox.                                                                                                          | `docs/architecture/integrations.md`             |
+| **Translate**                              | The platform is English only, though the district names and the currency are Ugandan.                                                                                                                        | —                                               |
 
 ---
 
 ### Before the next release
 
 - [ ] Real payment credentials, and the first real money through the system.
-- [ ] The Convex scheduled functions, so the five sweeps run on their own.
 - [ ] An uptime monitor, and an alert route somebody reads.
-- [ ] The rest of the sweeps on a schedule.
 - [ ] Crash reporting for the application.
 - [ ] The store screenshots, captured from the application itself.
+- [ ] A tighter sweep schedule, on a Vercel plan that allows it — a viewing
+      whose payment never settled holds the agent's slot until the next sweep.

@@ -670,6 +670,7 @@ export const createProperty = mutation({
       status: 'draft',
       price: input.price,
       rentAmount: input.rentAmount,
+      viewingFee: input.viewingFee,
       currency: input.currency,
       paymentPeriod: input.paymentPeriod,
       negotiability: input.negotiability,
@@ -754,6 +755,7 @@ export const updateProperty = mutation({
     const optionalFields = [
       'price',
       'rentAmount',
+      'viewingFee',
       'paymentPeriod',
       'sizeSqm',
       'plotSizeSqm',

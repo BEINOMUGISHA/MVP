@@ -134,6 +134,19 @@ photographs to it.
 The suite runs on Node's built-in test runner, with TypeScript types stripped
 at load time, so there is no test framework to install.
 
+The browser tests are a separate gate. They run against a production build of
+the site with no backend attached, so they are deterministic and need nothing
+from the network:
+
+```bash
+pnpm test:e2e         # the functional tests, on a desktop and on a phone
+pnpm test:performance # the performance budget, measured on its own
+```
+
+The two are separate commands on purpose. A budget measured while other tests
+compete for the same cores is a measurement of the machine, so the
+performance spec has projects of its own and is run one worker at a time.
+
 > **pnpm 12 runs a supply-chain policy on every install.** It refuses packages
 > published within its minimum release age and blocks unreviewed build
 > scripts. Both are configured in `pnpm-workspace.yaml` (`minimumReleaseAgeExclude`
@@ -259,14 +272,23 @@ rules live in
 and are covered by their own tests; see
 [ARCHITECTURE.md](./ARCHITECTURE.md#14-the-rental-management-module).
 
-The platform is built and shipping. The web application has 113 routes —
-the public marketplace, the customer account, and the agency, admin and platform
-areas — and the backend behind them holds the whole domain: agencies and their
+The platform is built and shipping. The web application has 137 routes — 77
+pages and 60 API endpoints — covering the public marketplace, the customer
+account, and the agency, admin and platform areas, and the backend behind them
+holds the whole domain: agencies and their
 memberships, listings and media, viewings, viewing passes and the credit wallet
 behind them, deals, commissions, tenants, leases, rent schedules, invoices,
 arrears, deposits, maintenance, landlord ownership records, landlord
 statements, subscriptions and plans, the CRM, the AI assistant and the
 platform's own administration.
+
+The work that has to happen on a clock rather than on a click is on a schedule:
+one daily cron runs the viewing reminders, the slots held by payments that
+never settled, the subscriptions that have lapsed, the renewal invoices, the
+viewing passes that have run out of time, the leases that have ended and the
+agencies' own workflows. The privacy policy and the terms of service are
+published at `/privacy` and `/terms`, and a test checks that they still agree
+with the copy the app stores carry.
 
 Authentication, live listings and payments are **not** the next stage — they
 are in the product. The sign-in and registration screens, the published

@@ -27,6 +27,18 @@ import { cn } from '@/lib/utils';
  *
  * Native `<select>` elements are used throughout. On a phone they open the
  * OS picker, which is what people expect, and they work without JavaScript.
+ *
+ * The form also works without JavaScript. It carries a real `action` and
+ * `method`, and each control carries the name the listings page reads, so a
+ * browser that submits the form on its own — before the page has hydrated,
+ * or if the script never arrives — still lands the visitor on the results
+ * with their search intact. On a slow connection the gap between the page
+ * arriving and the script taking over is long enough for a visitor to click
+ * "Search" inside it, and that click has to work.
+ *
+ * The two paths agree. The script's path puts the price bounds in the address
+ * as `minPrice` and `maxPrice`; the browser's path sends the band itself as
+ * `budget`, which the listings page reads back into the same bounds.
  */
 export interface PropertySearchFormProps {
   /** Pre-fills the controls, e.g. when returning to the homepage. */
@@ -81,17 +93,21 @@ function SearchSelect({
   onChange,
   options,
   label,
+  name,
   className,
 }: {
   value: string;
   onChange: (value: string) => void;
   options: SearchOption[];
   label: string;
+  /** The name the control carries when the form is submitted by the browser. */
+  name: string;
   className?: string;
 }) {
   return (
     <select
       value={value}
+      name={name}
       aria-label={label}
       onChange={(event) => onChange(event.target.value)}
       className={cn(
@@ -147,6 +163,8 @@ export function PropertySearchForm({
 
   return (
     <form
+      action="/listings"
+      method="get"
       onSubmit={handleSubmit}
       aria-label="Search properties"
       className={cn(
@@ -160,6 +178,7 @@ export function PropertySearchForm({
         <SearchField icon={MapPin} label="Location">
           <SearchSelect
             label="Location"
+            name="district"
             value={district}
             onChange={setDistrict}
             options={LOCATION_OPTIONS}
@@ -169,6 +188,7 @@ export function PropertySearchForm({
         <SearchField icon={Building2} label="Property type">
           <SearchSelect
             label="Property type"
+            name="propertyType"
             value={propertyType}
             onChange={setPropertyType}
             options={PROPERTY_TYPE_OPTIONS}
@@ -178,6 +198,7 @@ export function PropertySearchForm({
         <SearchField icon={Wallet} label="Buy or rent">
           <SearchSelect
             label="Buy or rent"
+            name="transactionType"
             value={transactionType}
             onChange={setTransactionType}
             options={TRANSACTION_OPTIONS}
@@ -185,7 +206,13 @@ export function PropertySearchForm({
         </SearchField>
 
         <SearchField icon={Wallet} label="Budget">
-          <SearchSelect label="Budget" value={budgetValue} onChange={setBudget} options={bands} />
+          <SearchSelect
+            label="Budget"
+            name="budget"
+            value={budgetValue}
+            onChange={setBudget}
+            options={bands}
+          />
         </SearchField>
 
         <Button type="submit" variant="action" size="lg" className="w-full lg:w-auto lg:px-8">

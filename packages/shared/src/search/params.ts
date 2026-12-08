@@ -8,7 +8,13 @@ import type { District } from '../constants/uganda.js';
 import type { ListingFilters } from '../catalogue.js';
 import { formatCurrency } from '../utils/currency.js';
 
-import { ALL_DISTRICT_OPTIONS, PROPERTY_TYPE_OPTIONS } from './options.js';
+import {
+  ALL_DISTRICT_OPTIONS,
+  PROPERTY_TYPE_OPTIONS,
+  RENT_BANDS,
+  SALE_BANDS,
+  parseBudgetBand,
+} from './options.js';
 
 /**
  * Reads the listing filters out of a query string.
@@ -104,6 +110,25 @@ export function parseListingFilters(params: QueryParams): ListingFilters {
 
   const maxPrice = readNumber(params, 'maxPrice');
   if (maxPrice !== undefined && maxPrice >= 0) filters.maxPrice = maxPrice;
+
+  /**
+   * A budget band, as the search form sends it when the browser submits the
+   * form on its own.
+   *
+   * The form's JavaScript path puts the bounds in the address as
+   * `minPrice` and `maxPrice`. The path that does not need JavaScript cannot
+   * work that out — a `<select>` carries one value — so it sends the band
+   * itself, and this reads the band back into the same bounds. A search is
+   * the same search whichever way it was made.
+   */
+  const budget = read(params, 'budget');
+  if (budget && filters.minPrice === undefined && filters.maxPrice === undefined) {
+    const bands = filters.transactionType === 'sale' ? SALE_BANDS : RENT_BANDS;
+    const bounds = parseBudgetBand(budget, bands);
+
+    if (bounds.min !== undefined) filters.minPrice = bounds.min;
+    if (bounds.max !== undefined) filters.maxPrice = bounds.max;
+  }
 
   const amenities = params
     .getAll('amenity')

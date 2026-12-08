@@ -49,6 +49,7 @@ const ENV_TEMPLATE = resolve(here, 'convex.production.env.example');
  */
 const REQUIRED = [
   ['SEED_TOKEN', 'the seed is refused without it'],
+  ['SWEEP_SECRET', 'the scheduled sweep is refused without it'],
   ['PAYMENT_GATEWAY_MODE', 'the platform does not know which gateways to trust'],
   ['PAYMENT_SANDBOX_SECRET', 'a forged sandbox callback would be accepted'],
 ];

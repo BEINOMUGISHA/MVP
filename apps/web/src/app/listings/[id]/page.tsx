@@ -3,6 +3,7 @@ import {
   Bath,
   BedDouble,
   Calendar,
+  CalendarDays,
   Car,
   Eye,
   MapPin,
@@ -18,7 +19,6 @@ import { notFound } from 'next/navigation';
 
 import { AgentCard } from '@/components/agency/agent-card';
 import { EnquiryForm } from '@/components/forms/enquiry-form';
-import { ViewingPassForm } from '@/components/forms/viewing-pass-form';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { ListingCard } from '@/components/property/listing-card';
@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: listing.title,
     description: `${listing.title} in ${locationLabel(listing)}. ${price.amount}${
       price.suffix ? ` ${price.suffix}` : ''
-    }. Browse the photos, send an enquiry or request a free viewing pass — no account needed.`,
+    }. Browse the photos, send an enquiry or book a viewing — no account needed.`,
     alternates: { canonical: `/listings/${listing.slug}` },
     openGraph: {
       type: 'website',
@@ -78,6 +78,8 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
 
   const price = listingPrice(listing);
   const source = isConvexConfigured() ? 'live' : 'sample';
+  /** What the agency charges for one viewing of this property. */
+  const viewingFee = listing.viewingFee ?? 0;
 
   const similar = await getSimilarListings(listing.slug, 3);
 
@@ -431,21 +433,29 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
               />
             </section>
 
-            {/* Viewing pass */}
+            {/* Viewing */}
             <section className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
               <h2 className="font-display text-h5 font-bold text-ink-900">
                 Want to see it in person?
               </h2>
               <p className="mt-1.5 text-[13px] leading-relaxed text-ink-600">
-                Request a viewing pass. It is free, and you do not need to register.
+                {viewingFee > 0
+                  ? `Pick a time that suits you. The viewing fee is ${viewingFee.toLocaleString('en-UG')} ${listing.currency}, paid by mobile money, and you do not need to register.`
+                  : 'Pick a time that suits you. It is free, and you do not need to register.'}
               </p>
-              <ViewingPassForm
-                propertyId={listing.id}
-                propertyTitle={listing.title}
-                agencyPhone={listing.agency?.contactPhone}
-                agencyName={listing.agency?.name}
-                className="mt-4"
-              />
+
+              <Button variant="action" size="lg" asChild className="mt-4">
+                <Link href={`/listings/${listing.slug}/book`}>
+                  <CalendarDays aria-hidden />
+                  Book a viewing
+                </Link>
+              </Button>
+
+              <p className="mt-3 text-[12px] text-ink-500">
+                Not ready to fix a time?{' '}
+                <span className="font-semibold text-ink-700">Send an enquiry instead</span> — the
+                agent will call you.
+              </p>
             </section>
 
             {/* Agent */}

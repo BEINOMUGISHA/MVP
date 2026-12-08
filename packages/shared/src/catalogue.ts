@@ -75,6 +75,14 @@ export interface ListingSummary {
   transactionType: TransactionType;
   price?: number;
   rentAmount?: number;
+  /**
+   * What the agency charges for one viewing of this listing, in shillings.
+   *
+   * Absent or zero means the viewing is free. A fee makes it a paid viewing:
+   * the customer pays while they arrange it, and the address unlocks the
+   * moment the money settles.
+   */
+  viewingFee?: number;
   currency: Currency;
   paymentPeriod?: PaymentPeriod;
   /** Whether the asking price can be negotiated. */
@@ -2023,6 +2031,8 @@ export type ConvexListing = ConvexDoc & {
   transactionType: TransactionType;
   price?: number;
   rentAmount?: number;
+  /** What the agency charges for one viewing, in shillings. */
+  viewingFee?: number;
   currency: Currency;
   paymentPeriod?: 'monthly' | 'quarterly' | 'semi-annual' | 'annual';
   negotiability: Negotiability;
@@ -2117,6 +2127,7 @@ export function toListingSummary(listing: ConvexListing): ListingSummary {
     transactionType: listing.transactionType,
     price: listing.price,
     rentAmount: listing.rentAmount,
+    viewingFee: listing.viewingFee,
     currency: listing.currency ?? 'UGX',
     paymentPeriod: listing.paymentPeriod,
     negotiability: listing.negotiability ?? 'negotiable',

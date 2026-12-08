@@ -30,7 +30,7 @@ const routes = budgets.routes as Record<string, Budget | undefined>;
 
 test.describe('the public pages are fast enough', () => {
   for (const [route, budget] of Object.entries(routes)) {
-    test(`${route} stays inside its budget`, async ({ page }) => {
+    test(`${route} stays inside its budget`, async ({ page, browser }) => {
       // The budget file is the source of truth; a route without one is a
       // mistake in the file rather than a test to skip.
       expect(budget, `${route} has no budget`).toBeDefined();
@@ -46,10 +46,37 @@ test.describe('the public pages are fast enough', () => {
       // running. The budget is about the steady state, so the route is
       // warmed before it is measured.
       await page.request.get(route);
-
       await page.goto(route, { waitUntil: 'load' });
 
-      const measurements = await page.evaluate(() => {
+      // The photographs are warmed as well, and for the same reason.
+      //
+      // Next.js decodes, resizes and re-encodes a photograph the first time
+      // it is asked for it, and that work happens on the server. It is paid
+      // once per photograph — on a deployment, the image cache is warm for
+      // hours — and it is not what a visitor experiences. Measuring the cold
+      // resize rather than the page turns the budget into a measurement of
+      // how fast the machine can decode an image, which is not a thing the
+      // platform controls and not a thing a visitor waits for.
+      await page.goto(route, { waitUntil: 'load' });
+
+      // The measurement is taken in a fresh context.
+      //
+      // The warming above has filled the browser's cache, and a page served
+      // from that cache transfers nothing. Counting the bytes of a cached
+      // page would make the weight budget meaningless, so the measurement
+      // starts from an empty cache and downloads everything again — the
+      // bytes counted are the bytes a visitor actually downloads.
+      const context = await browser.newContext({
+        viewport: page.viewportSize() ?? { width: 1440, height: 900 },
+        userAgent: await page.evaluate(() => navigator.userAgent),
+        deviceScaleFactor: await page.evaluate(() => window.devicePixelRatio),
+        isMobile: await page.evaluate(() => navigator.maxTouchPoints > 0),
+      });
+
+      const fresh = await context.newPage();
+      await fresh.goto(route, { waitUntil: 'load' });
+
+      const measurements = await fresh.evaluate(() => {
         const navigation = performance.getEntriesByType('navigation')[0] as
           PerformanceNavigationTiming | undefined;
 
@@ -69,6 +96,8 @@ test.describe('the public pages are fast enough', () => {
           resourceCount: resources.length,
         };
       });
+
+      await context.close();
 
       expect(measurements.timeToFirstByteMs).toBeLessThanOrEqual(limits.timeToFirstByteMs);
       expect(measurements.domContentLoadedMs).toBeLessThanOrEqual(limits.domContentLoadedMs);

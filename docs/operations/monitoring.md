@@ -144,8 +144,11 @@ The pages are held to budgets, and the budgets are in
 | `/listings` | 2s                     | 4s          | 6s       | 3 MB       |
 | A property  | 2s                     | 4s          | 6s       | 4 MB       |
 
-These are the numbers the browser tests enforce on every run. In production,
-the numbers to watch are the web vitals in Vercel Analytics:
+These are the numbers the browser tests enforce on every run. They are
+measured on their own, one worker at a time, against a production build: a
+budget measured while other tests are competing for the same cores is a
+measurement of the machine. In production, the numbers to watch are the web
+vitals in Vercel Analytics:
 
 | Vital                     | Good        | Watch     | Bad        |
 | ------------------------- | ----------- | --------- | ---------- |
@@ -178,7 +181,7 @@ place to look every morning.
 | Subscriptions past their period  | The subscription screens  | One still on write access                             |
 | Agencies with no activity        | The agency screens        | Nothing — an agency with no activity is not a problem |
 | An agency reading another's data | The audit trail           | Any cross-agency access, ever                         |
-| The sweeps not running           | The viewing reminders     | A reminder that never went out                        |
+| The sweeps not running           | The cron log              | A 500, or a sweep that is not in the response         |
 
 ### The reconciliation
 
@@ -204,13 +207,14 @@ a bug or a problem with the provider, and both need a person.
 These are the things that have to be _asked for_ rather than happening on
 their own:
 
-| The sweep                       | What it does                     | What happens if it does not run                        |
-| ------------------------------- | -------------------------------- | ------------------------------------------------------ |
-| `viewings:runViewingReminders`  | Tells a customer about a viewing | Nobody is reminded; the viewing happens or it does not |
-| `subscriptions:sweep`           | Issues the renewal invoice       | Nobody is billed automatically                         |
-| `passWallet:expireEntitlements` | Settles an expired entitlement   | The ledger drifts; the balance is stale                |
-| `leases:expireLeases`           | Marks a lease as ended           | The tenancy looks current when it is not               |
-| `automation:runDueWorkflows`    | Runs the agency's workflows      | The agency's queue does not move                       |
+| The sweep                              | What it does                      | What happens if it does not run                                |
+| -------------------------------------- | --------------------------------- | -------------------------------------------------------------- |
+| `viewings:runViewingReminders`         | Tells a customer about a viewing  | Nobody is reminded; the viewing happens or it does not         |
+| `viewingPayments:expireUnpaidViewings` | Gives back a slot nobody paid for | The agent's time stays held by a booking that is not happening |
+| `subscriptions:sweep`                  | Issues the renewal invoice        | Nobody is billed automatically                                 |
+| `passWallet:expireEntitlements`        | Settles an expired entitlement    | The ledger drifts; the balance is stale                        |
+| `leases:expireLeases`                  | Marks a lease as ended            | The tenancy looks current when it is not                       |
+| `automation:runDueWorkflows`           | Runs the agency's workflows       | The agency's queue does not move                               |
 
 **The gates are derived from the dates at the moment of the request**, so a
 subscription past its period is read-only and an expired pass cannot be
@@ -218,11 +222,44 @@ used, whether or not a sweep has run. The sweeps are housekeeping — they
 keep the ledger tidy, they bill people and they send reminders — and not
 having them run is a problem, but not a leak.
 
-**How the reminder sweep is run today.** The `production` Vercel cron calls
-`/api/cron/reminders` once a day at 06:00 UTC — the project is on a plan that
-allows one run a day — and the route calls
-`viewings:runViewingReminders`. The other four sweeps are not yet on a
-schedule — see section 8.
+**How the sweeps are run today.** The `production` Vercel cron calls
+`/api/cron/sweeps` once a day at 06:00 UTC — the project is on a plan that
+allows one run a day — and the route runs all six sweeps in turn. The
+backend authenticates the job with the deployment's `SWEEP_SECRET`, so a
+caller that cannot produce it is refused; the route itself is closed by
+`CRON_SECRET`.
+
+**Every sweep is closed in the backend, not only at the route.** A Convex
+function is a public HTTP endpoint, so a sweep that took no secret could be
+called by anyone who knew the deployment's address. Each one now checks
+`SWEEP_SECRET` inside its own handler, and refuses before it writes
+anything.
+
+Each sweep is reported separately in the response, so a failure is visible
+rather than silent, and one sweep failing does not stop the others:
+
+```json
+{
+  "ok": true,
+  "ranAt": "2026-12-08T06:00:04.118Z",
+  "sweeps": {
+    "reminders": { "ok": true, "detail": { "sent": 3, "considered": 5 } },
+    "unpaidViewings": {
+      "ok": true,
+      "detail": { "released": 1, "considered": 2 }
+    },
+    "subscriptions": {
+      "ok": true,
+      "detail": { "expired": 0, "applied": 1, "invoiced": 2 }
+    },
+    "entitlements": { "ok": true, "detail": { "expired": 4 } },
+    "leases": { "ok": true, "detail": { "expired": 1 } },
+    "workflows": { "ok": true, "detail": [] }
+  }
+}
+```
+
+A `500` means at least one sweep failed. The `failures` array names which.
 
 ---
 
@@ -234,7 +271,8 @@ schedule — see section 8.
 2. The error monitoring — anything new since yesterday?
 3. The reconciliation — does the money agree?
 4. The admin console — anything that looks wrong?
-5. The Vercel cron log — did the reminder sweep run?
+5. The Vercel cron log — did the sweep run, and did every part of it report
+   `ok: true`?
 
 ### Every week, an hour
 
@@ -251,23 +289,29 @@ schedule — see section 8.
 
 These are honest gaps. Each one is a thing that would be worth having.
 
-| The gap                                   | What it means                                                 | What it needs                                                                       |
-| ----------------------------------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| No uptime monitor is configured           | Nobody is told when the site is down                          | An external monitor — UptimeRobot, Pingdom, Better Stack — pointed at `/api/health` |
-| No alert route                            | An alert has nowhere to go                                    | A channel somebody actually reads                                                   |
-| Four of the five sweeps are not scheduled | No renewal invoices, no settled entitlements, no ended leases | Convex scheduled functions, or a platform service identity for the cron             |
-| No log aggregation                        | The logs are read one at a time                               | A place the logs go that can be searched                                            |
-| No database metrics                       | A slow query is found by a customer, not by a monitor         | Convex Insights, read on a schedule                                                 |
-| No backup alert                           | A failed backup is a silent failure                           | An alert on the backup workflow                                                     |
-| The application has no crash reporting    | A crash on a phone is a support ticket                        | Sentry for React Native, or an equivalent                                           |
+| The gap                                | What it means                                                                  | What it needs                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| No uptime monitor is configured        | Nobody is told when the site is down                                           | An external monitor — UptimeRobot, Pingdom, Better Stack — pointed at `/api/health` |
+| No alert route                         | An alert has nowhere to go                                                     | A channel somebody actually reads                                                   |
+| The sweep runs only once a day         | A slot held by a payment that never settled stays held longer than it needs to | A Vercel plan that allows a tighter schedule                                        |
+| No log aggregation                     | The logs are read one at a time                                                | A place the logs go that can be searched                                            |
+| No database metrics                    | A slow query is found by a customer, not by a monitor                          | Convex Insights, read on a schedule                                                 |
+| No backup alert                        | A failed backup is a silent failure                                            | An alert on the backup workflow                                                     |
+| The application has no crash reporting | A crash on a phone is a support ticket                                         | Sentry for React Native, or an equivalent                                           |
 
-The sweeps are the most important of these, and the reason is worth being
-precise about: **a sweep that is not scheduled does not make the platform
-unsafe.** The subscription gate and the pass-expiry gate are both derived
-from the dates at the moment of the request. What is lost without the
-schedules is the automatic billing, the reminders and the tidy ledger — real
-problems, but not the kind that let a customer do something they should not
-be able to do.
+The sweeps are scheduled now, so what is left is how often they run and what
+happens when one of them fails. Two things are worth being precise about:
+
+**A sweep that fails does not make the platform unsafe.** The subscription
+gate and the pass-expiry gate are both derived from the dates at the moment of
+the request, so a customer cannot use a lapsed subscription or an expired
+pass even if the sweep has not run. What is lost is the automatic billing, the
+reminders and the tidy ledger.
+
+**A sweep that is not running is silent.** The route answers `503` when the
+secrets are missing, so a deployment that was never configured says so rather
+than pretending. But a route that is never called leaves no trace at all —
+which is why the morning look below includes the cron log.
 
 ---
 

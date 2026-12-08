@@ -19,6 +19,13 @@ export async function GET(request: Request) {
 
   const propertyId = url.searchParams.get('propertyId');
   const bookingId = url.searchParams.get('bookingId') ?? undefined;
+  /**
+   * The reference a customer with no account was given.
+   *
+   * It stands in for the booking: a customer who paid without signing in has
+   * no account to prove themselves with, but they have this.
+   */
+  const accessCode = url.searchParams.get('accessCode') ?? undefined;
 
   if (!propertyId) {
     return NextResponse.json({ error: 'A property is required.' }, { status: 400 });
@@ -33,7 +40,7 @@ export async function GET(request: Request) {
   try {
     const location = await convexQuery<MapLocation>(
       'maps:getMapLocation',
-      { propertyId, bookingId },
+      { propertyId, bookingId, accessCode },
       token,
     );
 

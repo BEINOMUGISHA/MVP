@@ -1,7 +1,7 @@
 # Privacy policy — WEB INFO-NET
 
 **Published at:** <https://webinfo-net.ug/privacy>
-**Last updated:** 6 December 2026
+**Last updated:** 8 December 2026
 
 This policy explains what the platform collects, why it collects it, and what
 you can do about it. It covers the website, the mobile application and the

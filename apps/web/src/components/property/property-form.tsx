@@ -45,6 +45,7 @@ export interface PropertyFormValues {
   transactionType: string;
   price: string;
   rentAmount: string;
+  viewingFee: string;
   currency: string;
   paymentPeriod: string;
   negotiability: string;
@@ -101,6 +102,7 @@ export const EMPTY_PROPERTY_VALUES: PropertyFormValues = {
   transactionType: 'rent',
   price: '',
   rentAmount: '',
+  viewingFee: '',
   currency: 'UGX',
   paymentPeriod: 'monthly',
   negotiability: 'negotiable',
@@ -240,6 +242,7 @@ export function PropertyForm({
       transactionType: values.transactionType,
       price: isRental ? undefined : numberOrUndefined(values.price),
       rentAmount: isRental ? numberOrUndefined(values.rentAmount) : undefined,
+      viewingFee: numberOrUndefined(values.viewingFee),
       currency: values.currency,
       paymentPeriod: isRental ? values.paymentPeriod : undefined,
       negotiability: values.negotiability,
@@ -445,6 +448,18 @@ export function PropertyForm({
               value: currency,
               label: `${currency} — ${CURRENCY_LABELS[currency]}`,
             }))}
+          />
+
+          <TextField
+            id="property-viewing-fee"
+            label="Viewing fee"
+            hint="Leave empty for a free viewing. A fee is paid by the customer by mobile money, and the address opens when it clears."
+            type="number"
+            min={0}
+            step={5000}
+            error={errors.viewingFee}
+            value={values.viewingFee}
+            onChange={(event) => set('viewingFee', event.target.value)}
           />
 
           {isRental ? (

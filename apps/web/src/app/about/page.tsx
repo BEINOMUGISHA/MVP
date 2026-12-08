@@ -110,7 +110,7 @@ export default function AboutPage() {
             <p className="text-body leading-relaxed text-ink-600">
               Search every listing and photograph without an account. Filter by district, area,
               type, bedrooms and budget, all in shillings. Send an enquiry directly to the agency,
-              or request a free viewing pass and turn up with a confirmed slot and a reference code.
+              or book a viewing and turn up with a confirmed slot and a reference code.
             </p>
             <ul className="mt-1 flex flex-col gap-2.5 border-t border-ink-100 pt-5">
               {[

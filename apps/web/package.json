@@ -12,9 +12,9 @@
     "start": "next start --port 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
-    "test:performance": "playwright test e2e/performance.spec.ts",
+    "test:e2e": "playwright test --project=desktop --project=mobile",
+    "test:e2e:ui": "playwright test --project=desktop --project=mobile --ui",
+    "test:performance": "playwright test --project=performance --project=performance-mobile --workers=1",
     "clean": "node -e \"require('node:fs').rmSync('.next',{recursive:true,force:true})\"",
     "convex": "convex"
   },

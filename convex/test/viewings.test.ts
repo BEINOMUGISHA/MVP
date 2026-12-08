@@ -39,7 +39,7 @@ import {
   startViewing,
   submitViewingFeedback,
 } from '../viewings.js';
-import { invoke } from './harness.js';
+import { invoke, SWEEP_SECRET } from './harness.js';
 import { type Id } from '../lib/types.js';
 import { VIEWING_SUBJECTS, createViewingWorld, type ViewingWorld } from './fixtures.js';
 
@@ -980,6 +980,19 @@ describe('the slots', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('the reminders', () => {
+  test('the sweep is refused without the deployment’s secret', async () => {
+    // The sweep writes a notification for every customer it reminds, so it is
+    // closed to the public. A stranger who finds the function on the
+    // deployment gets nothing.
+    await assert.rejects(
+      invoke(runViewingReminders, world.ctx, {
+        at: Date.now(),
+        cronToken: 'not-the-secret',
+      }),
+      /scheduled job/,
+    );
+  });
+
   test('a reminder fires when it is due, and only once', async () => {
     world.store.signIn(VIEWING_SUBJECTS.customer);
 
@@ -1005,17 +1018,20 @@ describe('the reminders', () => {
     // the day-before reminder's time went past.
     const early = await invoke(runViewingReminders, world.ctx, {
       at: slot.start - 25 * 60 * 60_000,
+      cronToken: SWEEP_SECRET,
     });
     assert.equal(early.sent, 0, 'nothing has come due');
 
     // The evening before the viewing.
     const due = await invoke(runViewingReminders, world.ctx, {
       at: slot.start - 23 * 60 * 60_000,
+      cronToken: SWEEP_SECRET,
     });
     assert.equal(due.sent, 1, 'the evening-before reminder fired');
 
     const again = await invoke(runViewingReminders, world.ctx, {
       at: slot.start - 23 * 60 * 60_000,
+      cronToken: SWEEP_SECRET,
     });
     assert.equal(again.sent, 0, 'it does not fire twice');
 
@@ -1052,6 +1068,7 @@ describe('the reminders', () => {
 
     const due = await invoke(runViewingReminders, world.ctx, {
       at: slot.start - 23 * 60 * 60_000,
+      cronToken: SWEEP_SECRET,
     });
 
     assert.equal(due.sent, 0, 'a cancelled viewing is not worth reminding anyone about');

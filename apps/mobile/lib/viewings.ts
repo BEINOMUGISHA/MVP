@@ -234,6 +234,109 @@ export async function bookMobileViewings(input: {
   }
 }
 
+/**
+ * The journey, as the phone needs it.
+ *
+ * This is the whole of the last minute of a customer's time: the slot they
+ * picked, the money they paid or did not pay, the reference they show at the
+ * gate, and whether the address is theirs yet.
+ */
+export interface MobileJourney {
+  bookingId: string;
+  /** The reference the customer shows when they arrive. */
+  accessCode: string;
+  /** Whether the viewing is confirmed. */
+  confirmed: boolean;
+  /** Whether the directions are unlocked for this customer. */
+  directionsUnlocked: boolean;
+  /** What the viewing cost. */
+  fee: number;
+  currency: string;
+  /** Whether the viewing was free. */
+  isFree: boolean;
+  slot: { scheduledFor: number; slotEnd: number; period: string; date: string };
+  property: { id: string; title: string };
+  agent: { id: string; name: string; phone: string | null };
+  payment: {
+    id: string;
+    reference: string;
+    providerLabel: string;
+    status: string;
+    amount: number;
+    currency: string;
+    instruction?: { kind: string; message: string; dial?: string } | null;
+    failureReason?: string | null;
+  } | null;
+}
+
+/**
+ * Arrange a viewing, and pay for it where the listing charges a fee.
+ *
+ * No account is needed: a customer who has never signed in is given a
+ * reference code instead, and the code is what shows them the address.
+ */
+export async function startMobileViewing(input: {
+  propertyId: string;
+  scheduledFor: number;
+  slotEnd: number;
+  slot: 'morning' | 'afternoon' | 'evening';
+  name: string;
+  phone: string;
+  email?: string;
+  notes?: string;
+  provider?: 'mtn-momo' | 'airtel-money';
+  requestId: string;
+}): Promise<{ ok: true; journey: MobileJourney } | { ok: false; error: string }> {
+  try {
+    const journey = await convexMutation<MobileJourney>('viewingPayments:startViewing', { input });
+
+    return { ok: true, journey };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'The viewing could not be arranged.',
+    };
+  }
+}
+
+/**
+ * Look up a viewing by the reference the customer was given.
+ */
+export async function getMobileViewingAccess(
+  code: string,
+  propertyId?: string,
+): Promise<{ ok: true; journey: MobileJourney } | { ok: false; error: string }> {
+  try {
+    const journey = await convexQuery<MobileJourney>('viewingPayments:getViewingAccess', {
+      input: { code, propertyId },
+    });
+
+    return { ok: true, journey };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : 'That reference could not be found.',
+    };
+  }
+}
+
+/**
+ * The link that opens the route in Google Maps.
+ *
+ * The destination is worked out on the server: a customer who is not entitled
+ * to the exact address is handed the approximate point instead.
+ */
+export async function getMobileNavigation(
+  propertyId: string,
+  accessCode?: string,
+): Promise<{ deepLink: string; webUrl: string } | null> {
+  const handoff = await convexQuery<{
+    navigation: { deepLink: string; webUrl: string } | null;
+  }>('maps:getNavigationHandoff', { propertyId, accessCode });
+
+  return handoff?.navigation ?? null;
+}
+
 /** Acknowledge an appointment. */
 export async function acknowledgeMobileViewing(bookingId: string): Promise<void> {
   await convexMutation('viewings:acknowledgeViewing', { bookingId });

@@ -40,15 +40,16 @@ that is already live.
 
 ### The keys
 
-| Key                             | Belongs to | Where it comes from                |
-| ------------------------------- | ---------- | ---------------------------------- |
-| `SEED_TOKEN`                    | Convex     | `openssl rand -hex 32`             |
-| `PAYMENT_SANDBOX_SECRET`        | Convex     | `openssl rand -hex 32`             |
-| `CRON_SECRET`                   | Vercel     | `openssl rand -base64 32`          |
-| Provider collection keys        | Convex     | Each provider's dashboard          |
-| `SENTRY_DSN`                    | Vercel     | sentry.io → Settings → Client Keys |
-| `SENTRY_ORG` / `SENTRY_PROJECT` | Vercel     | sentry.io                          |
-| `SENTRY_AUTH_TOKEN`             | Vercel     | sentry.io → Auth Tokens            |
+| Key                             | Belongs to            | Where it comes from                |
+| ------------------------------- | --------------------- | ---------------------------------- |
+| `SEED_TOKEN`                    | Convex                | `openssl rand -hex 32`             |
+| `SWEEP_SECRET`                  | Convex **and** Vercel | `openssl rand -hex 32`             |
+| `PAYMENT_SANDBOX_SECRET`        | Convex                | `openssl rand -hex 32`             |
+| `CRON_SECRET`                   | Vercel                | `openssl rand -base64 32`          |
+| Provider collection keys        | Convex                | Each provider's dashboard          |
+| `SENTRY_DSN`                    | Vercel                | sentry.io → Settings → Client Keys |
+| `SENTRY_ORG` / `SENTRY_PROJECT` | Vercel                | sentry.io                          |
+| `SENTRY_AUTH_TOKEN`             | Vercel                | sentry.io → Auth Tokens            |
 
 The templates that list every variable are
 `tools/deploy/convex.production.env.example` for the backend and
@@ -179,8 +180,13 @@ The two that matter most:
 values may carry that prefix. **A secret behind a `NEXT_PUBLIC_` name is a
 secret that has been published.**
 
-Set `CRON_SECRET` — the scheduled job refuses to run without it, and a
+Set `CRON_SECRET` — the scheduled sweep refuses to run without it, and a
 missing secret is better than a guessable one.
+
+Set `SWEEP_SECRET` — the **same value** on the Convex deployment and on the
+Vercel project. The website proves to the backend that the caller is the
+scheduled job by forwarding it; it is a server-side value and never reaches
+the browser. A deployment with no `SWEEP_SECRET` cannot be swept at all.
 
 ### 3.3 The custom domain and the certificate
 
@@ -228,18 +234,48 @@ release and the route. The scrubbing lives in
 `apps/web/src/lib/monitoring/scrub.ts` and is applied by `beforeSend` and
 `beforeSendSpan`.
 
-### 3.5 The scheduled job
+### 3.5 The scheduled sweep
 
 `vercel.json` declares one cron:
 
 ```json
-"crons": [{ "path": "/api/cron/reminders", "schedule": "0 6 * * *" }]
+"crons": [{ "path": "/api/cron/sweeps", "schedule": "0 6 * * *" }]
 ```
 
-It calls the route once a day at 06:00 UTC — 09:00 in Kampala — to fire the
-viewing reminders. The route checks `Authorization: Bearer <CRON_SECRET>`, and
-Vercel sends that header automatically when `CRON_SECRET` is set on the
-project.
+It calls the route once a day at 06:00 UTC — 09:00 in Kampala. The route checks
+`Authorization: Bearer <CRON_SECRET>`, and Vercel sends that header
+automatically when `CRON_SECRET` is set on the project.
+
+The route runs six sweeps, and each one is safe to run as often as one likes —
+a reminder that has already fired is not fired twice, a subscription that is
+already invoiced is not invoiced again, a lease that is already expired is not
+expired again:
+
+| Sweep            | What it does                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `reminders`      | Tells a customer about a viewing an hour beforehand and the evening before.        |
+| `unpaidViewings` | Gives back the slots held by a payment that never settled.                         |
+| `subscriptions`  | Notices a lapsed subscription, applies a plan change, invoices the next period.    |
+| `entitlements`   | Settles the viewing passes that have run out of time, and withdraws their credits. |
+| `leases`         | Marks the leases that have ended as ended, and tells the tenant.                   |
+| `workflows`      | Runs the reminders and follow-ups an agency asked the platform to send.            |
+
+One sweep failing does not stop the others: a broken lease expiry must not
+stop the customers from being reminded about their viewings. Each outcome is
+reported separately in the response body, and the status code is 500 only if
+something failed.
+
+**The backend needs its own secret.** The Convex functions do the real work,
+and they have to know that the caller is the scheduled job rather than a
+stranger. `SWEEP_SECRET` is set on the Convex deployment and on the Vercel
+project, under the same name and with the same value; the website forwards it
+to the backend and never to the browser. A deployment with no `SWEEP_SECRET`
+cannot be swept, and the route reports 503 rather than running something
+half-configured.
+
+The old path `/api/cron/reminders` still answers, and it runs the same sweep.
+It exists for one release cycle so that a deployment which still has the old
+schedule configured keeps working.
 
 **A note on plans.** The schedule is daily because the project runs on a Hobby
 plan, and Vercel refuses to deploy a cron that fires more than once a day on
@@ -248,6 +284,18 @@ daily cron jobs" rather than clamping the schedule. The reminders still go
 out; they are just once a day rather than four times an hour. Move the
 schedule back to `*/15 * * * *` when the project is moved to a plan that
 allows it.
+
+**What a daily sweep costs.** A viewing that was paid for but never settled
+holds the agent's time for half an hour before the payment is given up on —
+but the slot is only given back at the next sweep, which on a daily schedule
+is up to a day later. On a plan that allows a tighter schedule, move the
+`unpaidViewings` sweep onto it.
+
+**Scale.** The entitlement and lease sweeps read the whole table in one pass,
+which is right for the platform as it is today and will need paging when the
+number of passes and leases reaches the tens of thousands. The sweep is
+idempotent, so paging it later is a change to how much it reads at a time, not
+to what it does.
 
 ### 3.6 Check it
 
@@ -352,6 +400,22 @@ Then the listing itself: the copy, the screenshots and the privacy answers
 are in `apps/mobile/store/`. See `android-play.md` and `ios-app-store.md`,
 which end with the checklist of what has to be filled in by hand.
 
+**The legal pages have to be live before the listing is submitted.** Both
+stores check that the privacy policy address answers with the policy, and
+reject the listing when it does not. The platform publishes both documents:
+
+| Address                          | The document         |
+| -------------------------------- | -------------------- |
+| `https://webinfo-net.ug/privacy` | The privacy policy   |
+| `https://webinfo-net.ug/terms`   | The terms of service |
+
+The copy that the website publishes lives in `apps/web/src/content/legal.ts`,
+and the store carries its own copy in `apps/mobile/store/`. A test
+(`apps/web/test/legal.test.ts`) checks that the two carry the same sections
+and the same date, and that every address the store listing names is a route
+the website really serves — so a page that moves cannot quietly break a
+submission.
+
 ---
 
 ## 5. The whole thing, in order
@@ -378,15 +442,15 @@ eas build --platform ios --profile production
 
 ## 6. After every deployment
 
-| Check                         | How                                      | Expected                         |
-| ----------------------------- | ---------------------------------------- | -------------------------------- |
-| The site answers              | `curl https://webinfo-net.ug/api/health` | `status: ok`                     |
-| The backend is reachable      | The same call                            | `backend.reachable: true`        |
-| The search works              | Open the site and search                 | Results, no sign-in              |
-| The photographs open          | Open a property                          | The gallery, no sign-in          |
-| The errors are being reported | sentry.io → Issues                       | New issues carry the release tag |
-| The analytics are arriving    | Vercel → Analytics                       | Page views                       |
-| The reminders are firing      | The Vercel log for `/api/cron/reminders` | A 200 at 06:00 UTC               |
+| Check                         | How                                      | Expected                             |
+| ----------------------------- | ---------------------------------------- | ------------------------------------ |
+| The site answers              | `curl https://webinfo-net.ug/api/health` | `status: ok`                         |
+| The backend is reachable      | The same call                            | `backend.reachable: true`            |
+| The search works              | Open the site and search                 | Results, no sign-in                  |
+| The photographs open          | Open a property                          | The gallery, no sign-in              |
+| The errors are being reported | sentry.io → Issues                       | New issues carry the release tag     |
+| The analytics are arriving    | Vercel → Analytics                       | Page views                           |
+| The reminders are firing      | The Vercel log for `/api/cron/sweeps`    | A 200 at 06:00 UTC, every sweep `ok` |
 
 The full list, with the fifteen acceptance tests, is in
 [the production checklist](production-checklist.md).

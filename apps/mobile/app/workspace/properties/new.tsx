@@ -38,6 +38,7 @@ export default function NewListingScreen() {
   const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('rent');
   const [price, setPrice] = useState('');
   const [rentAmount, setRentAmount] = useState('');
+  const [viewingFee, setViewingFee] = useState('');
   const [bedrooms, setBedrooms] = useState('2');
   const [bathrooms, setBathrooms] = useState('1');
   const [district, setDistrict] = useState('Kampala');
@@ -93,6 +94,7 @@ export default function NewListingScreen() {
       videoUrls: [],
       price: transactionType === 'sale' ? Number(price) : undefined,
       rentAmount: transactionType === 'rent' ? Number(rentAmount) : undefined,
+      viewingFee: viewingFee ? Number(viewingFee) : undefined,
       paymentPeriod: transactionType === 'rent' ? ('monthly' as const) : undefined,
     };
 
@@ -182,6 +184,15 @@ export default function NewListingScreen() {
               placeholder="1200000"
             />
           )}
+
+          <Input
+            label="Viewing fee (UGX)"
+            hint="Leave empty for a free viewing."
+            value={viewingFee}
+            onChangeText={setViewingFee}
+            keyboardType="number-pad"
+            placeholder="30000"
+          />
 
           <View className="flex-row gap-3">
             <Input

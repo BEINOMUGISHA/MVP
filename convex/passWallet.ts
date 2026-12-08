@@ -6,6 +6,7 @@ import { writeAudit } from './lib/audit';
 import { applyCreditMovement } from './lib/credits';
 import { now, requireAgencyAccess, requireUser } from './lib/auth';
 import { mutation, query, type Doc, type Id } from './lib/types';
+import { isScheduledRun, platformActorId } from './lib/sweeps';
 
 /**
  * The customer's wallet.
@@ -134,38 +135,58 @@ export const expireEntitlements = mutation({
     /** Settle every pass an agency has issued. Requires `viewing:manage`. */
     agencyId: v.optional(v.id('agencies')),
     token: v.optional(v.string()),
+    /**
+     * The deployment's sweep secret. The scheduled job has no session, so it
+     * holds this instead. It is only accepted when the deployment has a
+     * `SWEEP_SECRET` set.
+     */
+    cronToken: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
+    const scheduled = isScheduledRun(args.cronToken);
 
     const entitlements: Doc<'passEntitlements'>[] = [];
+    let actorId: Id<'users'>;
 
-    if (args.entitlementId) {
-      const entitlement = await ctx.db.get(args.entitlementId);
-      if (!entitlement) {
-        throw new ConvexError({
-          code: 'not-found',
-          message: 'That viewing pass does not exist.',
-        });
-      }
+    if (scheduled) {
+      // The scheduled job settles every pass that has run out of time, in
+      // every agency. A pass that has expired holds its remaining credits
+      // until this runs, so this has to run on a clock.
+      actorId = await platformActorId(ctx);
 
-      const isHolder = entitlement.userId === user._id;
-      if (!isHolder) {
-        await requireAgencyAccess(ctx, user, entitlement.agencyId, 'viewing:manage');
-      }
-
-      entitlements.push(entitlement);
-    }
-
-    if (args.agencyId) {
-      await requireAgencyAccess(ctx, user, args.agencyId, 'viewing:manage');
-
-      const issued = await ctx.db
-        .query('passEntitlements')
-        .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId!))
-        .collect();
-
+      const issued = await ctx.db.query('passEntitlements').collect();
       entitlements.push(...issued);
+    } else {
+      const user = await requireUser(ctx, args.token);
+      actorId = user._id;
+
+      if (args.entitlementId) {
+        const entitlement = await ctx.db.get(args.entitlementId);
+        if (!entitlement) {
+          throw new ConvexError({
+            code: 'not-found',
+            message: 'That viewing pass does not exist.',
+          });
+        }
+
+        const isHolder = entitlement.userId === user._id;
+        if (!isHolder) {
+          await requireAgencyAccess(ctx, user, entitlement.agencyId, 'viewing:manage');
+        }
+
+        entitlements.push(entitlement);
+      }
+
+      if (args.agencyId) {
+        await requireAgencyAccess(ctx, user, args.agencyId, 'viewing:manage');
+
+        const issued = await ctx.db
+          .query('passEntitlements')
+          .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId!))
+          .collect();
+
+        entitlements.push(...issued);
+      }
     }
 
     if (entitlements.length === 0) {
@@ -195,7 +216,7 @@ export const expireEntitlements = mutation({
           entitlement,
           reason: 'expire',
           amount: remaining,
-          performedByUserId: user._id,
+          performedByUserId: actorId,
           status: 'expired',
         });
       } else if (entitlement.status !== 'expired') {
@@ -210,10 +231,10 @@ export const expireEntitlements = mutation({
 
     if (expired > 0) {
       await writeAudit(ctx, {
-        actorUserId: user._id,
+        actorUserId: actorId,
         action: 'viewing-pass.expire',
         entityType: 'passEntitlement',
-        entityId: args.entitlementId ?? entitlements[0]!._id,
+        entityId: args.entitlementId ?? (scheduled ? 'sweep' : entitlements[0]!._id),
         metadata: { expired },
       });
     }

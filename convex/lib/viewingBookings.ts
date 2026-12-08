@@ -13,7 +13,7 @@
  */
 import { ConvexError } from 'convex/values';
 
-import { canTransitionBooking } from '@webinfo-net/business-logic';
+import { canTransitionBooking, type SlotOccupancy } from '@webinfo-net/business-logic';
 import type { ViewingBookingStatus } from '@webinfo-net/shared';
 
 import { requireAgencyAccess } from './authorization.js';
@@ -21,6 +21,107 @@ import type { Ctx, Doc, Id } from './types.js';
 
 /** A booking document. */
 export type BookingDoc = Doc<'viewingBookings'>;
+
+/**
+ * The working day an agent is given when they have not set one.
+ *
+ * Without a default, a new agent would have no bookable slots at all and the
+ * customer would be told nothing was available. The default is deliberately
+ * ordinary: a working day, in half-hour slots.
+ */
+export const DEFAULT_AVAILABILITY = {
+  startMinute: 9 * 60,
+  endMinute: 17 * 60,
+  slotMinutes: 30,
+} as const;
+
+/**
+ * The availability windows that apply to an agent on a given weekday.
+ *
+ * An agent who has set their own hours keeps them. An agent who has not is
+ * given the default working day, so the booking flow works from the moment
+ * an agent is created.
+ */
+export async function availabilityFor(
+  ctx: Ctx,
+  agentId: Id<'users'>,
+  weekday: number,
+): Promise<Doc<'viewingAvailability'>[]> {
+  const rows = await ctx.db
+    .query('viewingAvailability')
+    .withIndex('by_agent_weekday', (q) => q.eq('agentId', agentId).eq('weekday', weekday))
+    .collect();
+
+  return rows.filter((row) => row.isActive);
+}
+
+/**
+ * The bookings that hold a slot with an agent on a date.
+ *
+ * Only the bookings that still hold their slot count: a cancelled, completed
+ * or missed booking has given the slot back.
+ */
+export async function occupiedSlots(
+  ctx: Ctx,
+  agentId: Id<'users'>,
+  dayStart: number,
+  dayEnd: number,
+): Promise<SlotOccupancy[]> {
+  const bookings = await ctx.db
+    .query('viewingBookings')
+    .withIndex('by_agent_scheduled', (q) =>
+      q.eq('agentId', agentId).gte('scheduledFor', dayStart).lt('scheduledFor', dayEnd),
+    )
+    .collect();
+
+  return bookings.map((booking) => {
+    const window = slotWindow(booking);
+    return {
+      bookingId: booking._id as string,
+      status: booking.status,
+      slotStart: window.start,
+      slotEnd: window.end,
+    } satisfies SlotOccupancy;
+  });
+}
+
+/**
+ * Whether an agent is free for a window.
+ *
+ * The check is done against the bookings that hold a slot, so a booking that
+ * was cancelled never blocks a customer from taking its place.
+ */
+export async function assertAgentIsFree(
+  ctx: Ctx,
+  agentId: Id<'users'>,
+  start: number,
+  end: number,
+  excludeBookingId?: Id<'viewingBookings'>,
+): Promise<void> {
+  const bookings = await ctx.db
+    .query('viewingBookings')
+    .withIndex('by_agent_scheduled', (q) =>
+      q
+        .eq('agentId', agentId)
+        .gte('scheduledFor', start - 24 * 60 * 60_000)
+        .lte('scheduledFor', end),
+    )
+    .collect();
+
+  const clash = bookings.find((booking) => {
+    if (booking._id === excludeBookingId) return false;
+    const window = slotWindow(booking);
+    if (window.start >= end || window.end <= start) return false;
+    return ['requested', 'confirmed', 'in-progress', 'rescheduled'].includes(booking.status);
+  });
+
+  if (clash) {
+    throw new ConvexError({
+      code: 'slot-conflict',
+      message: 'That slot has just been taken. Please choose another time.',
+    });
+  }
+}
 
 /**
  * The public shape of a booking.

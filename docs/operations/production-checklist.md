@@ -24,9 +24,22 @@ and has been seen. "It works on my machine" is not evidence, and neither is
 | 6   | Browser tests              | `pnpm run test:e2e`         | All pass, on both viewports  |
 | 7   | Performance budgets        | `pnpm run test:performance` | Every page inside its budget |
 
-**What the numbers were at the last run.** 785 tests in 154 suites, 0
+**What the numbers were at the last run.** 844 tests in 166 suites, 0
 failures. The browser suite covers the public search, the public photographs,
 the phone layouts and the performance budgets.
+
+**The performance budget is measured on its own.** `pnpm run test:performance`
+runs the performance spec by itself, one worker at a time, because a budget
+measured while other browser tests are competing for the same four cores is a
+measurement of the laptop rather than of the site. The spec also warms the
+photographs before it measures them: Next.js resizes an image the first time it
+is asked for it, that work is paid once per photograph rather than once per
+visitor, and measuring the cold resize turns the budget into a measurement of
+how fast the machine can decode an image.
+
+`pnpm run test:e2e` runs the functional tests on both viewports, and does not
+include the performance spec. The two are separate gates, and both have to
+pass.
 
 **The security gate.** Before the release goes out, the security review
 checklist in `docs/security/review-checklist.md` is completed. A release that
@@ -53,24 +66,27 @@ call — it is the rule.
 
 ## 3. The website — Vercel
 
-| #   | Check                                          | How                                              | Passes when                             |
-| --- | ---------------------------------------------- | ------------------------------------------------ | --------------------------------------- |
-| 17  | The project builds                             | The Vercel build log                             | The build succeeds                      |
-| 17a | The Root Directory is right                    | Vercel → Settings → General                      | `apps/web`                              |
-| 18  | The workspace packages are built too           | The build log                                    | The shared packages compile first       |
-| 19  | `NEXT_PUBLIC_CONVEX_URL` is the production one | Vercel → Settings → Environment Variables        | It matches the URL the deploy printed   |
-| 20  | `NEXT_PUBLIC_APP_URL` is the real address      | The same                                         | `https://webinfo-net.ug`                |
-| 21  | The domain resolves                            | `curl https://webinfo-net.ug/api/health`         | It answers                              |
-| 22  | The certificate is valid                       | `curl -vI https://webinfo-net.ug`                | No certificate warning                  |
-| 23  | `www` redirects to the bare domain             | `curl -I https://www.webinfo-net.ug`             | It redirects                            |
-| 24  | The health endpoint answers                    | `curl https://webinfo-net.ug/api/health`         | `status: ok`, `backend.reachable: true` |
-| 25  | The cron secret is set                         | Vercel → Settings → Environment Variables        | `CRON_SECRET` is present                |
-| 26  | The scheduled job runs                         | The Vercel log for `/api/cron/reminders`         | A 200 at 06:00 UTC                      |
-| 27  | The scheduled job refuses a stranger           | `curl https://webinfo-net.ug/api/cron/reminders` | A 401                                   |
-| 28  | The analytics are arriving                     | Vercel → Analytics                               | Page views are counted                  |
-| 29  | The errors are being reported                  | sentry.io → Issues                               | The environment tag is `production`     |
-| 30  | The source maps are uploaded                   | sentry.io → the issue's stack trace              | It reads in TypeScript                  |
-| 31  | No report carries personal data                | sentry.io → any recent issue                     | No name, email, phone or account number |
+| #   | Check                                          | How                                                  | Passes when                             |
+| --- | ---------------------------------------------- | ---------------------------------------------------- | --------------------------------------- |
+| 17  | The project builds                             | The Vercel build log                                 | The build succeeds                      |
+| 17a | The Root Directory is right                    | Vercel → Settings → General                          | `apps/web`                              |
+| 18  | The workspace packages are built too           | The build log                                        | The shared packages compile first       |
+| 19  | `NEXT_PUBLIC_CONVEX_URL` is the production one | Vercel → Settings → Environment Variables            | It matches the URL the deploy printed   |
+| 20  | `NEXT_PUBLIC_APP_URL` is the real address      | The same                                             | `https://webinfo-net.ug`                |
+| 21  | The domain resolves                            | `curl https://webinfo-net.ug/api/health`             | It answers                              |
+| 22  | The certificate is valid                       | `curl -vI https://webinfo-net.ug`                    | No certificate warning                  |
+| 23  | `www` redirects to the bare domain             | `curl -I https://www.webinfo-net.ug`                 | It redirects                            |
+| 24  | The health endpoint answers                    | `curl https://webinfo-net.ug/api/health`             | `status: ok`, `backend.reachable: true` |
+| 25  | The cron secret is set                         | Vercel → Settings → Environment Variables            | `CRON_SECRET` is present                |
+| 25a | The sweep secret is set on both sides          | Vercel and `npx convex env list --prod --names-only` | `SWEEP_SECRET` is on both               |
+| 26  | The scheduled sweep runs                       | The Vercel log for `/api/cron/sweeps`                | A 200 at 06:00 UTC                      |
+| 27  | The scheduled job refuses a stranger           | `curl https://webinfo-net.ug/api/cron/sweeps`        | A 401                                   |
+| 27a | The sweep actually did its work                | The response body of the sweep                       | Every sweep reports `ok: true`          |
+| 27b | The backend refuses a sweep without the secret | `npx convex run subscriptions:sweep '{}'`            | It is refused without `cronToken`       |
+| 28  | The analytics are arriving                     | Vercel → Analytics                                   | Page views are counted                  |
+| 29  | The errors are being reported                  | sentry.io → Issues                                   | The environment tag is `production`     |
+| 30  | The source maps are uploaded                   | sentry.io → the issue's stack trace                  | It reads in TypeScript                  |
+| 31  | No report carries personal data                | sentry.io → any recent issue                         | No name, email, phone or account number |
 
 ---
 
@@ -89,7 +105,9 @@ call — it is the rule.
 | 40  | The iOS build is an archive                      | The EAS build                                  | The artefact is `.ipa`                           |
 | 41  | The version was incremented                      | The EAS build log                              | `versionCode` and `buildNumber` went up          |
 | 42  | The store listing is filled in                   | `apps/mobile/store/`                           | Both checklists are complete                     |
-| 43  | The privacy policy is published                  | The store listing                              | `https://webinfo-net.ug/privacy` answers         |
+| 43  | The privacy policy is published                  | `curl -I https://webinfo-net.ug/privacy`       | It answers `200` with the policy                 |
+| 43a | The terms of service are published               | `curl -I https://webinfo-net.ug/terms`         | It answers `200` with the terms                  |
+| 43b | The store copy and the website agree             | `pnpm run test`                                | The legal tests pass                             |
 
 ---
 

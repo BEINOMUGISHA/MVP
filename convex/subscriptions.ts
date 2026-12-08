@@ -32,6 +32,7 @@ import {
   requireUser,
 } from './lib/auth';
 import { mutation, query, asId, type Ctx, type Doc, type Id } from './lib/types';
+import { isScheduledRun, platformActorId } from './lib/sweeps';
 import {
   assessChange,
   // Aliased because this module exports a query of the same name; the helper
@@ -1235,10 +1236,24 @@ async function moveSubscriptionForward(
 export const sweep = mutation({
   args: {
     token: v.optional(v.string()),
+    /**
+     * The deployment's sweep secret. The scheduled job has no session, so it
+     * holds this instead. It is only accepted when the deployment has a
+     * `SWEEP_SECRET` set.
+     */
+    cronToken: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-    await requirePlatformPermission(user, 'platform:configure');
+    const scheduled = isScheduledRun(args.cronToken);
+
+    let actorId: Id<'users'>;
+    if (scheduled) {
+      actorId = await platformActorId(ctx);
+    } else {
+      const user = await requireUser(ctx, args.token);
+      await requirePlatformPermission(user, 'platform:configure');
+      actorId = user._id;
+    }
 
     const timestamp = now();
     const subscriptions = await ctx.db.query('subscriptions').collect();
@@ -1389,7 +1404,7 @@ export const sweep = mutation({
     }
 
     await writeAudit(ctx, {
-      actorUserId: user._id,
+      actorUserId: actorId,
       action: 'subscription.sweep',
       entityType: 'subscription',
       entityId: 'sweep',

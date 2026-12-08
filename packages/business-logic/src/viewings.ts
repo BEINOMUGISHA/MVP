@@ -418,6 +418,49 @@ export function isEligibleForExactDirections(
 }
 
 /**
+ * Whether a customer with no account is entitled to the exact location.
+ *
+ * A customer who pays for a viewing without signing in is given a reference
+ * code instead of an account. The code is the proof: it is issued with the
+ * booking, it is what the customer shows at the gate, and it is what the
+ * directions lookup is keyed on.
+ *
+ * The rules are the same as for a signed-in customer — the booking must be
+ * live — so a cancelled or missed viewing gives the address back just as it
+ * does for an account holder.
+ */
+export function isGuestEntitledToExactDirections(
+  booking: { status: ViewingBookingStatus; accessCode?: string | null },
+  presentedCode?: string | null,
+): boolean {
+  if (!booking.accessCode || !presentedCode) return false;
+  if (!isBookingLive(booking.status)) return false;
+  return booking.accessCode === presentedCode;
+}
+
+/**
+ * The fee a listing charges for one viewing, in shillings.
+ *
+ * A listing that charges nothing is a free viewing: the customer asks for a
+ * pass and the agency confirms the slot, exactly as it always has. A listing
+ * that charges a fee is a paid viewing: the customer pays for the appointment
+ * while they are making it, and the address unlocks the moment the money
+ * settles.
+ *
+ * The fee is read from the listing and never from the request, so a customer
+ * cannot ask for a cheaper appointment than the one that is on offer.
+ */
+export function resolveViewingFee(fee?: number | null): number {
+  if (typeof fee !== 'number' || !Number.isFinite(fee) || fee <= 0) return 0;
+  return Math.floor(fee);
+}
+
+/** Whether a listing's viewing is free. */
+export function isViewingFree(fee?: number | null): boolean {
+  return resolveViewingFee(fee) === 0;
+}
+
+/**
  * The URL that hands a route to the Google Maps app on a phone.
  *
  * The `google.navigation:` scheme opens turn-by-turn navigation. It only

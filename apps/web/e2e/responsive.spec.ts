@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { NAVIGATION_TIMEOUT } from './support';
+
 /**
  * The site on a phone.
  *
@@ -68,7 +70,7 @@ test.describe('the site on a small screen', () => {
     await form.getByRole('combobox', { name: 'Location' }).selectOption({ label: 'Kampala' });
     await form.getByRole('button', { name: 'Search' }).click();
 
-    await expect(page).toHaveURL(/\/listings/);
+    await expect(page).toHaveURL(/\/listings/, { timeout: NAVIGATION_TIMEOUT });
     await expect(page.getByLabel('Search results')).toBeVisible();
   });
 

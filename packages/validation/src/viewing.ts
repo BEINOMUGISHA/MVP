@@ -14,7 +14,15 @@
  */
 import { z } from 'zod';
 
-import { idSchema, longTextSchema, shortTextSchema, timestampSchema } from './common.js';
+import {
+  emailSchema,
+  fullNameSchema,
+  idSchema,
+  longTextSchema,
+  shortTextSchema,
+  timestampSchema,
+  ugandanPhoneSchema,
+} from './common.js';
 
 /* -------------------------------------------------------------------------- */
 /* Slots                                                                       */
@@ -297,3 +305,84 @@ export const mapLocationRequestSchema = z.object({
 });
 
 export type MapLocationRequestInput = z.infer<typeof mapLocationRequestSchema>;
+
+/* -------------------------------------------------------------------------- */
+/* The 60-second journey                                                        */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The payment providers a customer may pay a viewing fee with.
+ *
+ * These are the keys the gateway knows, and they are spelled out here so that
+ * the interface cannot offer a method the backend will refuse.
+ */
+export const VIEWING_PAYMENT_PROVIDERS = ['mtn-momo', 'airtel-money', 'bank', 'card'] as const;
+
+/** A payment provider a customer may pay a viewing fee with. */
+export type ViewingPaymentProvider = (typeof VIEWING_PAYMENT_PROVIDERS)[number];
+
+/**
+ * Arrange a viewing, and pay for it where the listing charges a fee.
+ *
+ * This is the whole of the customer's journey in one request: the listing, the
+ * slot they picked, how to reach them, and how they are paying. The customer
+ * never has to have an account — the fields below are everything the agency
+ * needs and everything the receipt needs.
+ *
+ * The amount is *not* part of the request. It is read from the listing by the
+ * backend, so a customer cannot pay less than the listing asks.
+ */
+export const startViewingSchema = z
+  .object({
+    /** The listing being viewed. */
+    propertyId: idSchema,
+    /** When the slot opens. */
+    scheduledFor: timestampSchema,
+    /** When the slot closes. */
+    slotEnd: timestampSchema,
+    /** The part of the day the slot falls in. */
+    slot: z.enum(['morning', 'afternoon', 'evening']),
+    /** The name the agency will call. */
+    name: fullNameSchema,
+    /** Where to send the confirmation. */
+    email: emailSchema.optional(),
+    /** The number the agency will call, and the number the money comes from. */
+    phone: ugandanPhoneSchema,
+    /** How the customer is paying. */
+    provider: z.enum(VIEWING_PAYMENT_PROVIDERS).optional(),
+    /** Anything the agent should know. */
+    notes: longTextSchema.optional(),
+    /** The idempotency key for this request. */
+    requestId: z
+      .string()
+      .trim()
+      .min(8, 'The request key is too short')
+      .max(120, 'The request key is too long'),
+  })
+  .refine((value) => value.slotEnd > value.scheduledFor, {
+    path: ['slotEnd'],
+    message: 'The slot must end after it starts',
+  });
+
+export type StartViewingInput = z.infer<typeof startViewingSchema>;
+
+/**
+ * Look up a viewing by the reference the customer was given.
+ *
+ * A customer who pays without signing in is given a code rather than an
+ * account. The code is what shows the exact address and the directions, so it
+ * is the only thing this request carries.
+ */
+export const viewingAccessSchema = z.object({
+  /** The reference the customer was given, e.g. `VW-7K2M-9QX4`. */
+  code: z
+    .string()
+    .trim()
+    .min(4, 'Enter the reference code')
+    .max(40, 'That reference code is not right')
+    .transform((value) => value.toUpperCase()),
+  /** The listing, when the customer is asking about one in particular. */
+  propertyId: idSchema.optional(),
+});
+
+export type ViewingAccessInput = z.infer<typeof viewingAccessSchema>;

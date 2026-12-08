@@ -160,10 +160,9 @@ export default function ViewingPassPage() {
           <p className="flex items-start gap-3 text-body text-ink-700">
             <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-800" aria-hidden />
             <span>
-              <span className="font-semibold">Every pass is free.</span> We do not charge visitors
-              to look at properties, and we do not take a cut of what an agency earns. If an agency
-              charges its own arrangement fee, that is disclosed on the listing before you commit —
-              never afterwards.
+              <span className="font-semibold">The platform never charges you to look.</span> We do
+              not take a cut of what an agency earns. If an agency charges its own arrangement fee,
+              it is shown on the listing before you commit — never afterwards.
             </span>
           </p>
         </div>

@@ -712,6 +712,15 @@ export default defineSchema({
     /** The currency the price and rent are quoted in. */
     currency,
     paymentPeriod: v.optional(paymentPeriod),
+    /**
+     * What the agency charges for one viewing of this listing, in shillings.
+     *
+     * Absent or zero means the viewing is free: the customer asks for a pass
+     * and the agency confirms it, exactly as before. A fee makes it a paid
+     * viewing: the customer pays while they are arranging it, and the address
+     * unlocks the moment the money settles.
+     */
+    viewingFee: v.optional(v.number()),
     /** Whether the asking price can be negotiated. */
     negotiability,
 
@@ -2978,6 +2987,7 @@ export default defineSchema({
     /** What the money is for. */
     purpose: v.union(
       v.literal('viewing-pass'),
+      v.literal('viewing-fee'),
       v.literal('rent'),
       v.literal('agency-subscription'),
       v.literal('property-management-fee'),
@@ -3327,6 +3337,25 @@ export default defineSchema({
     propertyId: v.id('properties'),
     passId: v.optional(v.id('viewingPasses')),
     entitlementId: v.optional(v.id('passEntitlements')),
+    /**
+     * The reference a customer with no account is given.
+     *
+     * A customer who pays for a viewing without signing in gets a code
+     * instead of an account. The code identifies them at the gate, and it is
+     * what the directions lookup is keyed on, so it is issued with the booking
+     * and never changed afterwards.
+     */
+    accessCode: v.optional(v.string()),
+    /**
+     * The payment that paid for this viewing.
+     *
+     * A free viewing has no payment: the customer asks and the agency
+     * confirms. A paid viewing has one, and it settles before the booking is
+     * confirmed.
+     */
+    paymentId: v.optional(v.id('paymentTransactions')),
+    /** What the customer was charged for this viewing, in shillings. */
+    viewingFee: v.optional(v.number()),
     /** The state of the credit this booking holds. */
     creditState: v.union(
       v.literal('reserved'),
@@ -3393,6 +3422,7 @@ export default defineSchema({
     .index('by_agent', ['agentId'])
     .index('by_entitlement', ['entitlementId'])
     .index('by_request', ['requestId'])
+    .index('by_access_code', ['accessCode'])
     .index('by_agent_scheduled', ['agentId', 'scheduledFor']),
 
   /**
