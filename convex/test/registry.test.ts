@@ -47,7 +47,10 @@ function registeredNames(): string[] {
   const source = readFileSync(registryFile, 'utf8');
   const body = source.slice(source.indexOf('CONVEX_FUNCTIONS:'));
 
-  return [...body.matchAll(/^ {2}'([^']+)':/gm)].map((match) => match[1]).sort();
+  return [...body.matchAll(/^ {2}'([^']+)':/gm)]
+    .map((match) => match[1])
+    .filter((name): name is string => name !== undefined)
+    .sort();
 }
 
 /** The names the backend defines. */
@@ -62,7 +65,9 @@ function definedNames(): string[] {
     let match: RegExpExecArray | null;
 
     while ((match = declaration.exec(source)) !== null) {
-      names.push(`${module}:${match[1]}`);
+      const name = match[1];
+
+      if (name) names.push(`${module}:${name}`);
     }
   }
 
