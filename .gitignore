@@ -72,6 +72,11 @@ Thumbs.db
 coverage/
 .nyc_output/
 
+# --- Backups ----------------------------------------------------------------
+# The export archives. They are megabytes of production data and they belong
+# in the workflow's artifacts, not in the repository.
+backups/
+
 # --- Misc -------------------------------------------------------------------
 .vercel
 .tmp/

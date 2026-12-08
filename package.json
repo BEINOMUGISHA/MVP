@@ -18,7 +18,7 @@
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint -- --fix",
     "typecheck": "turbo run typecheck",
-    "test": "pnpm run test:build && node --experimental-strip-types --import ./tools/register-ts-resolver.mjs --test convex/test/*.test.ts apps/web/test/*.test.ts",
+    "test": "pnpm run test:build && node --experimental-strip-types --import ./tools/register-ts-resolver.mjs --test convex/test/*.test.ts apps/web/test/*.test.ts tools/backup/*.test.ts",
     "test:build": "pnpm --filter @webinfo-net/design-tokens build && pnpm --filter @webinfo-net/shared build && pnpm --filter @webinfo-net/validation build && pnpm --filter @webinfo-net/business-logic build && pnpm --filter @webinfo-net/payments build",
     "test:e2e": "pnpm --filter @webinfo-net/web test:e2e",
     "test:performance": "pnpm --filter @webinfo-net/web test:performance",

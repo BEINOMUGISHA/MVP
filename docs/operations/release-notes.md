@@ -92,7 +92,7 @@ address is `webinfo-net.ug`, with a certificate that renews itself.
 
 ### What is in the box
 
-- **844 automated tests** in 166 suites — the business rules, the money, the
+- **855 automated tests** in 167 suites — the business rules, the money, the
   permissions and the boundaries, plus the scrubber that decides what leaves
   the server in an error report.
 - **48 browser tests** — the public search, the public photographs, the

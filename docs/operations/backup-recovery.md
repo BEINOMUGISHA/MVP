@@ -80,6 +80,13 @@ The script will:
 Two files come out. **Keep both.** The manifest is what proves the archive
 is still the one you took; an archive on its own is only a file.
 
+**The `--deployment` flag and a deploy key do not go together.** The Convex
+CLI refuses the pair — "The `--deployment` flag cannot be used with
+CONVEX_DEPLOY_KEY" — because a deploy key already names the deployment. The
+script leaves the flag out when `CONVEX_DEPLOY_KEY` is set, which is how the
+nightly workflow runs, and passes it when there is no key and the CLI has to
+be told which deployment to reach.
+
 ---
 
 ## 4. Proving a backup

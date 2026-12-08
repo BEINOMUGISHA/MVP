@@ -13,6 +13,7 @@ sandboxed, and what is still to do.
 | **Backend**       | `https://necessary-panther-721.convex.cloud` — functions, indexes and schema pushed; `SWEEP_SECRET` set on the deployment                                                                                                                                                                                                                                                                            |
 | **Website**       | `https://mvp-seven-gamma-64.vercel.app` — Vercel project `ohims/propview_uganda`, deployed automatically by the push                                                                                                                                                                                                                                                                                 |
 | **Checks**        | GitHub Actions run 8: **success**. The live site reports `release: 1c20476…` and its `/api/health` answers `ok` with the backend reachable                                                                                                                                                                                                                                                           |
+| **Backup**        | The `Backup` workflow had failed on its first and only run, before it reached the export. Fixed and proved against production: a real export of `necessary-panther-721` succeeds and verifies against its manifest — 86 tables, 24 properties                                                                                                                                                        |
 | **Verified live** | `/privacy` and `/terms` serve the published documents (they answered 404 before this release); the search form carries `action="/listings"` and named controls; `/api/listings` returns the 24 production listings, so the site is bound to the production backend; `/api/cron/sweeps` refuses an unauthenticated call with 401; the Convex sweeps refuse a call with no secret and with a wrong one |
 
 **The custom domain is not live.** `webinfo-net.ug` does not resolve — the DNS
@@ -38,7 +39,7 @@ Everything runs: the backend is in production at
 data. Section 0 is the deployment record.
 
 Every gate that can be run from this machine passes: the types, the lint, the
-build, 844 automated tests, 40 browser tests across two viewports, and the
+build, 855 automated tests, 40 browser tests across two viewports, and the
 performance budget on all three public pages. The fifteen acceptance tests all
 pass, each one settled by a test that drives the real handler against the real
 schema rather than a mock.
@@ -264,6 +265,57 @@ not scheduled and whose legal pages did not exist. They now describe the
 platform as it is. The rollback plan gained a section on stopping the sweep
 without rolling anything back.
 
+### 2.8 The backup had never actually run
+
+The backup policy promises a daily export at 02:00 UTC. The workflow that
+carries that promise had fired **once**, and it had **failed**.
+
+It failed in its third step, "Set up Node", before pnpm was even installed.
+`actions/setup-node` with `cache: pnpm` finds the cache directory by running
+`pnpm store path`, so pnpm has to be on the PATH before the cache is asked
+for. The backup workflow had `setup-node` first and `pnpm/action-setup` after
+it. The CI workflow gets this right and says so in a comment beside the
+steps; the backup workflow had them the other way round, and nothing said so.
+
+Fixing the order was necessary and not sufficient. Two more faults were
+waiting behind it, and neither was visible until a real backup was actually
+taken against production — which is the only way to find out that a backup
+script works.
+
+**The export would have been refused.** The Convex CLI will not accept a
+deploy key and a `--deployment` flag together: "The `--deployment` flag cannot
+be used with CONVEX_DEPLOY_KEY." A deploy key already names the deployment,
+and the nightly run sets one. The script now leaves the flag out when
+`CONVEX_DEPLOY_KEY` is set, and passes it when there is no key and the CLI
+has to be told where to go.
+
+**The reader was looking in the wrong place.** It expected the tables under
+`documents/<table>/`. Convex writes them at `<table>/documents.jsonl`, with
+the list of tables in `_tables/documents.jsonl`. Every table read as missing,
+so the script refused to write a manifest and the backup failed — which is
+the right behaviour, for the wrong reason.
+
+**The reader was counting the wrong bytes.** It counted newlines in the
+compressed bytes of the archive rather than in the documents inside it. Worse,
+Convex writes those archives as ZIP64, so the size and offset of every entry
+were left at `0xFFFFFFFF` with the real numbers in the ZIP64 extra field,
+and the reader followed them into nowhere.
+
+The reader now knows the layout Convex actually writes, inflates what it
+reads, and follows the ZIP64 extra field. There are eleven tests that build
+an archive by hand — in both the ZIP and the ZIP64 form — so that a change in
+the reader is caught by a test rather than at two in the morning.
+
+**Proved against production.** A real export of `necessary-panther-721` now
+succeeds and verifies against its own manifest: 86 tables, 11 users, 6
+agencies, 10 agency memberships, 24 properties, 6 subscriptions, 1 audit
+log. Those are the production numbers, read out of the archive rather than
+out of a dashboard.
+
+Files: `.github/workflows/backup.yml`, `tools/backup/backup.ts`,
+`tools/backup/zip-reader.ts`, `tools/backup/zip-reader.test.ts`,
+`docs/operations/backup-recovery.md`.
+
 ---
 
 ## 3. What was proved
@@ -275,7 +327,7 @@ this commit.
 | -------------------- | --------------------------- | --------------------------------------------------------- |
 | Types                | `pnpm run typecheck`        | **13 of 13 packages, 0 errors**                           |
 | Lint                 | `pnpm run lint`             | **13 of 13 packages, 0 errors**                           |
-| Unit and integration | `pnpm run test`             | **844 tests, 166 suites, 844 pass, 0 fail**               |
+| Unit and integration | `pnpm run test`             | **855 tests, 167 suites, 855 pass, 0 fail**               |
 | Build                | `pnpm run build`            | **7 of 7 workspaces**, including the mobile bundle export |
 | Browser tests        | `pnpm run test:e2e`         | **40 tests, desktop and mobile, all pass**                |
 | Performance budget   | `pnpm run test:performance` | **8 of 8**, every public page inside its budget           |
@@ -461,7 +513,7 @@ npx vercel env add SWEEP_SECRET -e production --sensitive --scope ohims
 | The application has no crash reporting        | A crash on a phone is a support ticket, not a platform failure                                                                                                                                                                  |
 | The logs are not aggregated                   | The endpoints exist and the logs are readable one at a time                                                                                                                                                                     |
 | There is no database metrics                  | A slow query is found by a customer, not by a monitor                                                                                                                                                                           |
-| There is no backup alert                      | The backup runs and the restore drill proves it; the failure is silent                                                                                                                                                          |
+| There is no backup alert                      | The backup runs and the export is verified against its manifest, and the restore drill proves it — but nothing watches the run, so a failure is silent                                                                          |
 | The platform is English only                  | The district names and the currency are Ugandan                                                                                                                                                                                 |
 | The public pages need JavaScript to be shown  | They deliver their content through a streamed boundary, and a script moves it into place. Every phone browser runs that script; a browser with JavaScript switched off entirely sees the loading skeleton rather than the page. |
 | The sweeps read their whole table in one pass | Right for the platform as it is today. It needs paging when the number of passes and leases reaches the tens of thousands — and because every sweep is idempotent, that is a change to how much it reads, not to what it does.  |

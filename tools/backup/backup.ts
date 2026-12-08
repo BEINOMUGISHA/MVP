@@ -98,11 +98,23 @@ async function main(): Promise<void> {
   console.log(`Exporting ${deployment} to ${archive}…`);
 
   const { spawnSync } = await import('node:child_process');
-  const result = spawnSync(
-    'npx',
-    ['convex', 'export', '--deployment', deployment, '--path', archive, '--include-file-storage'],
-    { stdio: 'inherit', shell: process.platform === 'win32' },
-  );
+
+  /**
+   * The deployment the CLI is told to talk to.
+   *
+   * A deploy key already names the deployment, and the Convex CLI refuses to
+   * be given both: "The `--deployment` flag cannot be used with
+   * CONVEX_DEPLOY_KEY." So the flag is only passed when there is no key, and
+   * the key is what the nightly run relies on.
+   */
+  const keyed = Boolean(process.env.CONVEX_DEPLOY_KEY);
+  const args = ['convex', 'export', '--path', archive, '--include-file-storage'];
+  if (!keyed) args.push('--deployment', deployment);
+
+  const result = spawnSync('npx', args, {
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
 
   if (result.status !== 0) {
     console.error('The export failed. Nothing was backed up.');

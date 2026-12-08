@@ -2,8 +2,8 @@
 
 What has to be true before WEB INFO-NET is released into the world.
 
-The list is in the order the work happens. Sections 1 to 4 are gates: if one
-of them fails, the release does not go out. Section 5 is the sign-off: the
+The list is in the order the work happens. Sections 1 to 5 are gates: if one
+of them fails, the release does not go out. Section 6 is the sign-off: the
 fifteen acceptance tests, each one with the evidence that settles it.
 
 **The rule.** A box is only ticked when the evidence named beside it exists
@@ -24,7 +24,7 @@ and has been seen. "It works on my machine" is not evidence, and neither is
 | 6   | Browser tests              | `pnpm run test:e2e`         | All pass, on both viewports  |
 | 7   | Performance budgets        | `pnpm run test:performance` | Every page inside its budget |
 
-**What the numbers were at the last run.** 844 tests in 166 suites, 0
+**What the numbers were at the last run.** 855 tests in 167 suites, 0
 failures. The browser suite covers the public search, the public photographs,
 the phone layouts and the performance budgets.
 
@@ -111,7 +111,28 @@ call — it is the rule.
 
 ---
 
-## 5. The acceptance tests
+## 5. The backup — GitHub Actions
+
+| #   | Check                              | How                                                                                                                            | Passes when                                                                           |
+| --- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| 44  | The nightly export runs            | GitHub Actions → the `Backup` workflow                                                                                         | A green run at 02:00 UTC                                                              |
+| 45  | The export holds the data          | The run's artifact, and the manifest beside it                                                                                 | Every required table is there, and `users`, `agencies` and `properties` are not empty |
+| 46  | The export verifies against itself | `node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/backup/verify-backup.ts --archive <the file>` | "The backup is intact"                                                                |
+| 47  | The workflow can reach production  | The repository's secrets                                                                                                       | `CONVEX_DEPLOY_KEY` is present                                                        |
+
+**The deploy key and the `--deployment` flag do not go together.** The Convex
+CLI refuses the pair, because a deploy key already names the deployment. The
+backup script leaves the flag out when the key is set, and passes it when
+there is no key and the CLI has to be told where to go.
+
+**A backup that has not run is not a backup.** The workflow failed on its first
+and only run, before it reached the export at all, and the failure was silent
+because nothing watches the run. A green run is the evidence, not the
+workflow's existence.
+
+---
+
+## 6. The acceptance tests
 
 The fifteen tests that decide whether this is a product or a deployment. Each
 one names where it is settled.
@@ -178,7 +199,7 @@ one names where it is settled.
 
 ---
 
-## 6. The sign-off
+## 7. The sign-off
 
 | Role        | Name | Date | Signature |
 | ----------- | ---- | ---- | --------- |
