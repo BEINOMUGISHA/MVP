@@ -13,7 +13,7 @@ sandboxed, and what is still to do.
 | **Backend**       | `https://necessary-panther-721.convex.cloud` — functions, indexes and schema pushed; `SWEEP_SECRET` set on the deployment                                                                                                                                                                                                                                                                            |
 | **Website**       | `https://mvp-seven-gamma-64.vercel.app` — Vercel project `ohims/propview_uganda`, deployed automatically by the push                                                                                                                                                                                                                                                                                 |
 | **Checks**        | GitHub Actions run 8: **success**. The live site reports `release: 1c20476…` and its `/api/health` answers `ok` with the backend reachable                                                                                                                                                                                                                                                           |
-| **Backup**        | The `Backup` workflow had failed on its first and only run, before it reached the export. Fixed and proved against production: a real export of `necessary-panther-721` succeeds and verifies against its manifest — 86 tables, 24 properties                                                                                                                                                        |
+| **Backup**        | The `Backup` workflow had failed on its first and only run, before it reached the export. It now runs to the export: the workflow was proved on GitHub, and a real export of `necessary-panther-721` succeeds and verifies against its manifest — 86 tables, 24 properties. The last step is a secret the repository does not have yet — see 6.2                                                     |
 | **Verified live** | `/privacy` and `/terms` serve the published documents (they answered 404 before this release); the search form carries `action="/listings"` and named controls; `/api/listings` returns the 24 production listings, so the site is bound to the production backend; `/api/cron/sweeps` refuses an unauthenticated call with 401; the Convex sweeps refuse a call with no secret and with a wrong one |
 
 **The custom domain is not live.** `webinfo-net.ug` does not resolve — the DNS
@@ -312,6 +312,18 @@ agencies, 10 agency memberships, 24 properties, 6 subscriptions, 1 audit
 log. Those are the production numbers, read out of the archive rather than
 out of a dashboard.
 
+**Proved on GitHub as well.** The workflow was run on GitHub rather than
+assumed: the first run reached the export and failed on the deploy key, the
+second failed on the build order (section 2.9), and the third reached the
+export and failed because **the repository has no `CONVEX_DEPLOY_KEY`
+secret**. The workflow now says so in a line anybody can read, instead of
+exiting with a bare "exit code 1".
+
+A deploy key for the production deployment has been created and saved to
+`tools/deploy/convex.production.env` on the deployment machine, with the
+export proved against it — the same 86 tables, and an archive whose SHA-256
+matches the one taken without it. It is one secret away from working.
+
 Files: `.github/workflows/backup.yml`, `tools/backup/backup.ts`,
 `tools/backup/zip-reader.ts`, `tools/backup/zip-reader.test.ts`,
 `docs/operations/backup-recovery.md`.
@@ -513,16 +525,17 @@ sandbox, and the response says which.
 
 Each of these needs a real account. None of them is engineering.
 
-| #   | The blocker                                   | State     | What it needs                                                                                  |
-| --- | --------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| 1   | `SWEEP_SECRET` is not on the Vercel project   | **To do** | The same value as on the Convex deployment, or the daily cron answers 503 and nothing is swept |
-| 2   | The domain does not resolve                   | **To do** | The DNS records Vercel prints, with proxying off so the certificate issues                     |
-| 3   | The payment providers have no collection keys | To do     | Four sets of credentials from the providers' dashboards                                        |
-| 4   | The monitoring has no project                 | To do     | A Sentry project, its DSN and the source map credentials                                       |
-| 5   | There is no uptime monitor                    | To do     | An external monitor pointed at `/api/health`                                                   |
-| 6   | The stores have no accounts                   | To do     | An Apple Developer membership and a Google Play developer account                              |
-| 7   | The Android keystore does not exist           | To do     | `eas credentials`, and a first upload                                                          |
-| 8   | The store screenshots do not exist            | To do     | Captured from the application itself at the stores' exact resolutions                          |
+| #   | The blocker                                   | State     | What it needs                                                                                                                                                   |
+| --- | --------------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `SWEEP_SECRET` is not on the Vercel project   | **To do** | The same value as on the Convex deployment, or the daily cron answers 503 and nothing is swept                                                                  |
+| 2   | The repository has no `CONVEX_DEPLOY_KEY`     | **To do** | The deploy key that is already in `tools/deploy/convex.production.env`, pasted into the repository's Actions secrets — without it the nightly export cannot run |
+| 3   | The domain does not resolve                   | **To do** | The DNS records Vercel prints, with proxying off so the certificate issues                                                                                      |
+| 4   | The payment providers have no collection keys | To do     | Four sets of credentials from the providers' dashboards                                                                                                         |
+| 5   | The monitoring has no project                 | To do     | A Sentry project, its DSN and the source map credentials                                                                                                        |
+| 6   | There is no uptime monitor                    | To do     | An external monitor pointed at `/api/health`                                                                                                                    |
+| 7   | The stores have no accounts                   | To do     | An Apple Developer membership and a Google Play developer account                                                                                               |
+| 8   | The Android keystore does not exist           | To do     | `eas credentials`, and a first upload                                                                                                                           |
+| 9   | The store screenshots do not exist            | To do     | Captured from the application itself at the stores' exact resolutions                                                                                           |
 
 The first one is the easiest to get wrong, because nothing complains: the
 route reports that it is not configured rather than failing loudly, and the
@@ -536,6 +549,14 @@ npx vercel login
 npx vercel env add SWEEP_SECRET -e production --sensitive --scope ohims
 # then paste the value of SWEEP_SECRET from tools/deploy/convex.production.env
 ```
+
+The second one is one paste: the deploy key for the production deployment is
+already in `tools/deploy/convex.production.env` on the deployment machine,
+named `CONVEX_DEPLOY_KEY`. It goes in the repository's settings, under
+Secrets and variables → Actions, as a repository secret with the same name.
+The export was proved against that key on this machine — 86 tables, and an
+archive whose checksum matched the one taken without it — so it is the last
+thing between the workflow and a real backup.
 
 ### 6.3 What is not ready, and does not block the release
 

@@ -90,14 +90,15 @@ know.
 The environment secrets are not in the backup, and cannot be. They are
 recovered from the provider that issued them:
 
-| Secret                      | Recovered from                     |
-| --------------------------- | ---------------------------------- |
-| `SEED_TOKEN`                | The secrets manager                |
-| `PAYMENT_SANDBOX_SECRET`    | The secrets manager                |
-| The payment provider's keys | The provider's dashboard           |
-| `SENTRY_AUTH_TOKEN`         | sentry.io                          |
-| `CRON_SECRET`               | The secrets manager                |
-| The database credentials    | Convex, through the deployment key |
+| Secret                      | Recovered from                                            |
+| --------------------------- | --------------------------------------------------------- |
+| `SEED_TOKEN`                | The secrets manager                                       |
+| `PAYMENT_SANDBOX_SECRET`    | The secrets manager                                       |
+| The payment provider's keys | The provider's dashboard                                  |
+| `SENTRY_AUTH_TOKEN`         | sentry.io                                                 |
+| `CRON_SECRET`               | The secrets manager                                       |
+| `CONVEX_DEPLOY_KEY`         | The repository's Actions secrets, and the secrets manager |
+| The database credentials    | Convex, through the deployment key                        |
 
 **A restore is not complete until the secrets are back.** A restored
 deployment that is missing `PAYMENT_SANDBOX_SECRET` will accept a forged

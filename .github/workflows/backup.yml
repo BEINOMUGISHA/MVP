@@ -10,8 +10,6 @@
 name: Backup
 
 on:
-  push:
-    branches: [main]
   schedule:
     # 02:00 UTC every day. GitHub's scheduler is best-effort — a run can be
     # delayed by a busy period — so the alert below is what actually protects
