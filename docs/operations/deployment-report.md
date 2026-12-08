@@ -5,10 +5,37 @@ sandboxed, and what is still to do.
 
 ---
 
+## 0. The deployment record
+
+|                   |                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Commit**        | `1c204769dcc6bd786f526031bd8696cc523d78d0` on `main`                                                                                                                                                                                                                                                                                                                                                 |
+| **Backend**       | `https://necessary-panther-721.convex.cloud` — functions, indexes and schema pushed; `SWEEP_SECRET` set on the deployment                                                                                                                                                                                                                                                                            |
+| **Website**       | `https://mvp-seven-gamma-64.vercel.app` — Vercel project `ohims/propview_uganda`, deployed automatically by the push                                                                                                                                                                                                                                                                                 |
+| **Checks**        | GitHub Actions run 8: **success**. The live site reports `release: 1c20476…` and its `/api/health` answers `ok` with the backend reachable                                                                                                                                                                                                                                                           |
+| **Verified live** | `/privacy` and `/terms` serve the published documents (they answered 404 before this release); the search form carries `action="/listings"` and named controls; `/api/listings` returns the 24 production listings, so the site is bound to the production backend; `/api/cron/sweeps` refuses an unauthenticated call with 401; the Convex sweeps refuse a call with no secret and with a wrong one |
+
+**The custom domain is not live.** `webinfo-net.ug` does not resolve — the DNS
+records are still to be set. Everything above is reachable on the
+`vercel.app` address.
+
+**One environment variable is still to be set.** The sweep needs
+`SWEEP_SECRET` on the Vercel project, with the same value as on the Convex
+deployment, or the daily cron answers 503 and nothing is swept. The value is
+in `tools/deploy/convex.production.env` on the deployment machine. Section
+6.2 has the command.
+
+---
+
 ## 1. The verdict
 
-**The code is production-ready. The release is not, and it is blocked on
-accounts and credentials, not on engineering.**
+**The code is production-ready, and it is deployed. The release is not
+finished, and it is blocked on accounts and credentials, not on engineering.**
+
+Everything runs: the backend is in production at
+`necessary-panther-721.convex.cloud`, the website is live at
+`mvp-seven-gamma-64.vercel.app`, and the live site serves the production
+data. Section 0 is the deployment record.
 
 Every gate that can be run from this machine passes: the types, the lint, the
 build, 844 automated tests, 40 browser tests across two viewports, and the
@@ -402,22 +429,29 @@ sandbox, and the response says which.
 
 Each of these needs a real account. None of them is engineering.
 
-| #   | The blocker                                   | What it needs                                                                                                              |
-| --- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The payment providers have no collection keys | Four sets of credentials from the providers' dashboards                                                                    |
-| 2   | The domain does not resolve                   | The DNS records Vercel prints, with proxying off so the certificate issues                                                 |
-| 3   | The monitoring has no project                 | A Sentry project, its DSN and the source map credentials                                                                   |
-| 4   | There is no uptime monitor                    | An external monitor pointed at `/api/health`                                                                               |
-| 5   | The stores have no accounts                   | An Apple Developer membership and a Google Play developer account                                                          |
-| 6   | The Android keystore does not exist           | `eas credentials`, and a first upload                                                                                      |
-| 7   | The store screenshots do not exist            | Captured from the application itself at the stores' exact resolutions                                                      |
-| 8   | `SWEEP_SECRET` is set on one side, not both   | The same value on the Convex deployment **and** the Vercel project, or the sweep silently answers 503 and nothing is swept |
+| #   | The blocker                                   | State     | What it needs                                                                                  |
+| --- | --------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
+| 1   | `SWEEP_SECRET` is not on the Vercel project   | **To do** | The same value as on the Convex deployment, or the daily cron answers 503 and nothing is swept |
+| 2   | The domain does not resolve                   | **To do** | The DNS records Vercel prints, with proxying off so the certificate issues                     |
+| 3   | The payment providers have no collection keys | To do     | Four sets of credentials from the providers' dashboards                                        |
+| 4   | The monitoring has no project                 | To do     | A Sentry project, its DSN and the source map credentials                                       |
+| 5   | There is no uptime monitor                    | To do     | An external monitor pointed at `/api/health`                                                   |
+| 6   | The stores have no accounts                   | To do     | An Apple Developer membership and a Google Play developer account                              |
+| 7   | The Android keystore does not exist           | To do     | `eas credentials`, and a first upload                                                          |
+| 8   | The store screenshots do not exist            | To do     | Captured from the application itself at the stores' exact resolutions                          |
 
-The eighth one is the easiest to get wrong, because nothing complains: the
+The first one is the easiest to get wrong, because nothing complains: the
 route reports that it is not configured rather than failing loudly, and the
 platform carries on — read-only where it should be billing. The deploy check
-refuses to proceed without the secret on the backend, and the production
-checklist has a line for the Vercel side.
+refused to proceed without the secret on the backend, and the backend has it;
+the Vercel side is one command away.
+
+```bash
+cd apps/web
+npx vercel login
+npx vercel env add SWEEP_SECRET -e production --sensitive --scope ohims
+# then paste the value of SWEEP_SECRET from tools/deploy/convex.production.env
+```
 
 ### 6.3 What is not ready, and does not block the release
 
@@ -490,5 +524,6 @@ or data-loss defect, and none of them would have been caught by reading the
 code — they were caught by running it.
 
 What is left is not code. It is credentials, a domain, two developer accounts
-and a person to watch the dashboards. Until those exist, the first release is
-prepared and verified, and not yet live.
+and a person to watch the dashboards. The backend and the website are already
+running; until those exist, the release is deployed and live, and not yet
+finished.
