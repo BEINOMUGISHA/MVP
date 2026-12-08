@@ -316,6 +316,38 @@ Files: `.github/workflows/backup.yml`, `tools/backup/backup.ts`,
 `tools/backup/zip-reader.ts`, `tools/backup/zip-reader.test.ts`,
 `docs/operations/backup-recovery.md`.
 
+### 2.9 The workspace packages were built in the wrong order
+
+The backup workflow found this one, because it was the first thing in the
+repository to build the workspace from a clean checkout.
+
+`pnpm run test:build` is what runs before the tests, and it built the five
+packages in a fixed order — design tokens, shared, validation, business
+logic, payments. **That order was wrong.** `validation` imports
+`@webinfo-net/payments`, so building `validation` before `payments` fails:
+
+```
+src/payment.ts(21,8): error TS2307: Cannot find module '@webinfo-net/payments'
+```
+
+It only ever worked on a machine that had already built the packages. The CI
+workflow got away with it because `typecheck` and `lint` run before the
+tests, and turbo builds a package's dependencies before the package that
+needs them — so the `dist` folders were already there by the time
+`test:build` ran. The backup workflow ran `test:build` first, on a clean
+checkout, and failed there.
+
+The script is now one turbo command naming the five packages, and turbo
+builds them in the order the dependencies say: design tokens, shared,
+payments, business logic, validation. Proven on this machine by cleaning the
+workspace and building again with the cache bypassed — the old order fails
+with the error above, the new one builds all five.
+
+**A script that only works on the machine that wrote it is not a script.** It
+is a habit that happens to be spelled out in a package file.
+
+Files: `package.json`.
+
 ---
 
 ## 3. What was proved

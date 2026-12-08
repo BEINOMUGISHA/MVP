@@ -119,6 +119,7 @@ call — it is the rule.
 | 45  | The export holds the data          | The run's artifact, and the manifest beside it                                                                                 | Every required table is there, and `users`, `agencies` and `properties` are not empty |
 | 46  | The export verifies against itself | `node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/backup/verify-backup.ts --archive <the file>` | "The backup is intact"                                                                |
 | 47  | The workflow can reach production  | The repository's secrets                                                                                                       | `CONVEX_DEPLOY_KEY` is present                                                        |
+| 48  | The workspace builds from nothing  | `pnpm run clean && pnpm run test:build`                                                                                        | All five packages build                                                               |
 
 **The deploy key and the `--deployment` flag do not go together.** The Convex
 CLI refuses the pair, because a deploy key already names the deployment. The
