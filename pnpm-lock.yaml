@@ -329,6 +329,9 @@ importers:
         specifier: 3.7.3
         version: 3.7.3
     devDependencies:
+      '@types/google.maps':
+        specifier: 3.58.1
+        version: 3.58.1
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7

@@ -23,9 +23,13 @@ export default function ProfileScreen() {
 
   const isAgencyStaff =
     user?.role === 'agent' ||
+    user?.role === 'agency-owner' ||
     user?.role === 'agency-admin' ||
-    user?.role === 'agency_owner' ||
-    user?.role === 'platform-admin';
+    user?.role === 'agency-manager' ||
+    user?.role === 'property-manager' ||
+    user?.role === 'platform-admin' ||
+    user?.role === 'platform-super-admin' ||
+    user?.role === 'platform-support-admin';
 
   return (
     <Screen>
@@ -66,6 +70,9 @@ export default function ProfileScreen() {
           <View className="gap-2">
             <SectionTitle>Your account</SectionTitle>
             <MenuLink href="/viewings" label="Your viewings" icon="calendar" />
+            <MenuLink href="/deals" label="Your deals & final payments" icon="file-text" />
+            <MenuLink href="/passes" label="Viewing passes" icon="award" />
+            <MenuLink href="/assistant" label="AI property assistant" icon="message-circle" />
             <MenuLink href="/tenancy" label="Your tenancy" icon="home" />
             <MenuLink href="/wallet" label="Your wallet" icon="credit-card" />
             <MenuLink href="/notifications" label="Notifications" icon="bell" />
@@ -73,7 +80,13 @@ export default function ProfileScreen() {
             <MenuLink href="/compare" label="Compare properties" icon="bar-chart-2" />
             <MenuLink href="/settings" label="Account settings" icon="settings" />
           </View>
-        ) : null}
+        ) : (
+          <View className="gap-2">
+            <SectionTitle>Explore</SectionTitle>
+            <MenuLink href="/assistant" label="AI property assistant" icon="message-circle" />
+            <MenuLink href="/passes" label="Viewing passes" icon="award" />
+          </View>
+        )}
 
         {signedIn && isAgencyStaff ? (
           <View className="gap-2">

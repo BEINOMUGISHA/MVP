@@ -2,7 +2,6 @@ import { formatDate, formatDateTime } from '@webinfo-net/shared';
 import type { Metadata } from 'next';
 
 import { AdminFrame } from '@/components/admin/admin-shell';
-import { VerifyPaymentButton } from '@/components/admin/verify-payment-button';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -120,8 +119,9 @@ export default async function AdminBillingPage({
           <header className="border-b border-ink-100 px-5 py-4">
             <h2 className="font-display text-h5 font-bold text-ink-900">Payments</h2>
             <p className="mt-1 text-[13px] text-ink-500">
-              A payment is recorded as pending until it is confirmed. Only a confirmed payment
-              renews a subscription.
+              Every payment is taken by the app and confirmed by the provider, so a payment here is
+              a fact rather than a claim — and a confirmed payment renews the subscription on its
+              own.
             </p>
           </header>
 
@@ -134,14 +134,13 @@ export default async function AdminBillingPage({
                 <TableHead>Status</TableHead>
                 <TableHead>Recorded</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
-                <TableHead>Confirm</TableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
               {payments.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="py-10 text-center text-ink-500">
+                  <TableCell colSpan={6} className="py-10 text-center text-ink-500">
                     No payments yet.
                   </TableCell>
                 </TableRow>
@@ -182,16 +181,6 @@ export default async function AdminBillingPage({
                     <TableCellNumber>
                       {payment.amount.toLocaleString('en-UG')} {payment.currency}
                     </TableCellNumber>
-                    <TableCell>
-                      {payment.status === 'pending' ? (
-                        <VerifyPaymentButton
-                          provider={payment.provider}
-                          providerReference={payment.providerReference}
-                        />
-                      ) : (
-                        <span className="text-[13px] text-ink-400">—</span>
-                      )}
-                    </TableCell>
                   </TableRow>
                 ))
               )}

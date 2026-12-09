@@ -11,6 +11,7 @@
  * talked into accepting a package with a negative price or a fractional
  * number of credits.
  */
+import { IN_APP_PAYMENT_METHODS } from '@webinfo-net/shared';
 import { z } from 'zod';
 
 import { idSchema, positiveUgxAmountSchema, shortTextSchema, timestampSchema } from './common.js';
@@ -154,8 +155,12 @@ export type ViewingPackagePatch = z.infer<typeof viewingPackagePatchSchema>;
 
 /**
  * How a customer paid for a pass.
+ *
+ * Every method here is one the app takes itself. There is no way to buy a pass
+ * by handing money over, because a pass bought that way is a pass the platform
+ * has only somebody's word for.
  */
-export const PASS_PAYMENT_METHODS = ['mobile-money', 'card', 'bank-transfer', 'cash'] as const;
+export const PASS_PAYMENT_METHODS = IN_APP_PAYMENT_METHODS;
 
 export const passPaymentMethodSchema = z.enum(PASS_PAYMENT_METHODS);
 

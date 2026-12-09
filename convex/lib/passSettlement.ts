@@ -2,8 +2,11 @@
  * The one door that issues viewing credits.
  *
  * Every path that can grant a customer viewing credits goes through this
- * module: the manual confirmation an agency records for a cash payment, and
- * the provider callback that settles a gateway payment. There is no third.
+ * module: the provider callback that settles a gateway payment, and nothing
+ * else. There used to be a second door — an agency recording that a customer
+ * had paid, which meant a pass could be issued on the strength of somebody's
+ * word, and, for a cash payment, on the strength of money that had been
+ * handed over. That door is closed.
  *
  * That matters because the promise the platform makes is precise — *a
  * verified payment issues credits, exactly once* — and a promise that precise

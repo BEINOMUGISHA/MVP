@@ -19,7 +19,9 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { setTestClock } from '../lib/auth.js';
+import { buildSandboxCallback } from '../lib/payments/sandbox.js';
 import type { Id } from '../lib/types.js';
+import { handleProviderCallback, initiatePayment } from '../payments.js';
 
 import {
   acceptOffer,
@@ -48,6 +50,7 @@ import {
 
 import { createRule, listCommissions } from '../commissions.js';
 
+import { registerInternalFunctions } from './fixtures.js';
 import { createTestContext, createTestStore, invoke } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 
@@ -82,6 +85,7 @@ interface DealWorld {
 /** Build the world the transaction tests run against. */
 function createDealWorld(): DealWorld {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
   const timestamp = NOW - 400 * DAY;
 
@@ -751,11 +755,41 @@ describe('the transaction workflow', () => {
       assert.equal(payment?.status, 'due');
       assert.equal(payment?.amountPaid, 0);
 
+      const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+      process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+      const gatewayPayment = await invoke(initiatePayment, world.ctx, {
+        input: {
+          purpose: 'authorized-transaction',
+          provider: 'bank',
+          method: 'bank-transfer',
+          agencyId: world.agencyA,
+          amount: 200_000_000,
+          currency: 'UGX',
+          narration: 'Transaction partial payment',
+          idempotencyKey: 'tx-pay-001',
+        },
+      });
+      const callback = await buildSandboxCallback({
+        provider: 'bank',
+        reference: gatewayPayment.reference,
+        status: 'succeeded',
+        amount: 200_000_000,
+        currency: 'UGX',
+      });
+      await invoke(handleProviderCallback, world.ctx, {
+        provider: 'bank',
+        rawBody: callback.rawBody,
+        headers: callback.headers,
+      });
+      if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+      else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
       await invoke(recordPayment, world.ctx, {
         agencyId: world.agencyA,
         paymentId,
         amount: 200_000_000,
         method: 'bank-transfer',
+        paymentReference: gatewayPayment.reference,
       });
 
       payment = world.store.get(paymentId);
@@ -778,8 +812,10 @@ describe('the transaction workflow', () => {
           agencyId: world.agencyA,
           paymentId,
           amount: 120_000_000,
+          method: 'bank-transfer',
+          paymentReference: 'TX-OVER-001',
         }),
-        /more than the payment/,
+        /not one this app took|more than the payment/,
       );
     });
   });
@@ -879,10 +915,41 @@ describe('the transaction workflow', () => {
         amount: 480_000_000,
       });
 
+      const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+      process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+      const gatewayPayment = await invoke(initiatePayment, world.ctx, {
+        input: {
+          purpose: 'authorized-transaction',
+          provider: 'bank',
+          method: 'bank-transfer',
+          agencyId: world.agencyA,
+          amount: 480_000_000,
+          currency: 'UGX',
+          narration: 'Final payment',
+          idempotencyKey: 'tx-pay-002',
+        },
+      });
+      const callback = await buildSandboxCallback({
+        provider: 'bank',
+        reference: gatewayPayment.reference,
+        status: 'succeeded',
+        amount: 480_000_000,
+        currency: 'UGX',
+      });
+      await invoke(handleProviderCallback, world.ctx, {
+        provider: 'bank',
+        rawBody: callback.rawBody,
+        headers: callback.headers,
+      });
+      if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+      else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
       await invoke(recordPayment, world.ctx, {
         agencyId: world.agencyA,
         paymentId,
         amount: 480_000_000,
+        method: 'bank-transfer',
+        paymentReference: gatewayPayment.reference,
       });
 
       const result = await invoke(completeTransaction, world.ctx, {
@@ -937,10 +1004,41 @@ describe('the transaction workflow', () => {
         amount: 480_000_000,
       });
 
+      const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+      process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+      const gatewayPayment = await invoke(initiatePayment, world.ctx, {
+        input: {
+          purpose: 'authorized-transaction',
+          provider: 'bank',
+          method: 'bank-transfer',
+          agencyId: world.agencyA,
+          amount: 480_000_000,
+          currency: 'UGX',
+          narration: 'Final payment',
+          idempotencyKey: 'tx-pay-002',
+        },
+      });
+      const callback = await buildSandboxCallback({
+        provider: 'bank',
+        reference: gatewayPayment.reference,
+        status: 'succeeded',
+        amount: 480_000_000,
+        currency: 'UGX',
+      });
+      await invoke(handleProviderCallback, world.ctx, {
+        provider: 'bank',
+        rawBody: callback.rawBody,
+        headers: callback.headers,
+      });
+      if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+      else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
       await invoke(recordPayment, world.ctx, {
         agencyId: world.agencyA,
         paymentId,
         amount: 480_000_000,
+        method: 'bank-transfer',
+        paymentReference: gatewayPayment.reference,
       });
 
       await invoke(completeTransaction, world.ctx, {

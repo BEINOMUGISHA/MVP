@@ -5,6 +5,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "nativewind",
     "noUncheckedIndexedAccess": true,
+    "lib": ["ESNext", "DOM"],
     "paths": {
       "@/*": ["./*"]
     }

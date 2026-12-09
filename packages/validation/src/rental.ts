@@ -7,7 +7,7 @@
  */
 import { z } from 'zod';
 
-import { CURRENCIES, PAYMENT_PERIODS } from '@webinfo-net/shared';
+import { CURRENCIES, IN_APP_PAYMENT_METHODS, PAYMENT_PERIODS } from '@webinfo-net/shared';
 
 import {
   emailSchema,
@@ -152,7 +152,14 @@ export const recordRentPaymentSchema = z
       .trim()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Enter the period as YYYY-MM')
       .optional(),
-    method: z.enum(['cash', 'bank-transfer', 'mobile-money', 'cheque']),
+    /**
+     * How the money was paid.
+     *
+     * Every method the app takes itself, and nothing else: a rent payment the
+     * app did not take is a rent payment nobody can prove.
+     */
+    method: z.enum(IN_APP_PAYMENT_METHODS),
+    /** The provider's reference for the payment. */
     reference: z.string().trim().max(120).optional(),
     kind: z.enum(['rent', 'deposit', 'late-fee', 'utility', 'other']).default('rent'),
     /** When the money was received, when it was not received today. */

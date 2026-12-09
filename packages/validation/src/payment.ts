@@ -80,8 +80,16 @@ export const initiatePaymentSchema = z.object({
   provider: paymentProviderSchema,
   /** How the payer is paying. */
   method: paymentMethodSchema,
-  /** The amount, in the smallest unit of the currency. */
-  amount: paymentAmountSchema,
+  /**
+   * The amount, in the smallest unit of the currency.
+   *
+   * Optional, because the server prices almost every payment from the record
+   * it is for — the pass, the bill, the subscription — and a client that had
+   * to send the amount would be sending a number the backend ignores. The one
+   * purpose the client does price is an authorised transaction, and that one
+   * says so.
+   */
+  amount: paymentAmountSchema.optional(),
   currency: z.enum(CURRENCIES),
   /** The key that makes this request idempotent. */
   idempotencyKey: paymentIdempotencyKeySchema.optional(),

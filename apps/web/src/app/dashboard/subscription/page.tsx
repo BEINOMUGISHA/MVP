@@ -153,7 +153,7 @@ async function SubscriptionBody({
           />
         ) : null}
 
-        <PaymentForm agencyId={agencyId} invoices={invoices} />
+        <PaymentForm subscriptionId={overview?.subscription?.id} invoices={invoices} />
 
         <BillingHistory invoices={invoices} payments={payments} events={events} />
       </div>

@@ -1,4 +1,5 @@
-import { convexMutation, convexQuery } from './session';
+import { convexAction, convexMutation, convexQuery } from './session';
+import type { RouteMode, RouteSummary } from '@webinfo-net/shared';
 
 /**
  * The customer's viewings, on the phone.
@@ -15,6 +16,30 @@ import { convexMutation, convexQuery } from './session';
  * approximate point — and it never decides for itself which one it is
  * entitled to.
  */
+
+/** A point on the map, with the precision the viewer is cleared for. */
+export interface MobileMapPoint {
+  latitude: number;
+  longitude: number;
+  precision: 'exact' | 'approximate';
+  /** How far the approximate point sits from the true location, in metres. */
+  radiusMeters?: number;
+}
+
+/** The map view of a viewing, as the phone needs it. */
+export interface MobileMapLocation {
+  available: boolean;
+  precision: 'exact' | 'approximate';
+  reason: string;
+  location: MobileMapPoint | null;
+  address: string | null;
+  district: string | null;
+  city: string | null;
+  title: string | null;
+  meetingPoint: (MobileMapPoint & { label: string; instructions: string | null }) | null;
+  navigation: { deepLink: string; webUrl: string } | null;
+  directionsUrl: string | null;
+}
 
 /** The state a viewing booking is in. */
 export type ViewingStatus =
@@ -154,26 +179,28 @@ async function withMapLocation(booking: BookingRecord): Promise<MobileViewing> {
   };
 }
 
-/** The map view of a listing, with the precision the viewer is cleared for. */
+/**
+ * The map view of a listing, with the precision the viewer is cleared for.
+ *
+ * The point that comes back is the one the customer is entitled to: the true
+ * address for a confirmed viewing, and an approximate point for everybody
+ * else. The decision is made on the server, so the phone never decides for
+ * itself which one it is allowed to show.
+ */
 export async function getMobileMapLocation(
   propertyId: string,
   bookingId?: string,
-): Promise<{
-  precision: 'exact' | 'approximate';
-  reason: string;
-  address: string | null;
-  location: { latitude: number; longitude: number } | null;
-  navigation: { deepLink: string; webUrl: string } | null;
-  meetingPoint: { label: string; instructions: string | null } | null;
-}> {
-  return convexQuery<{
-    precision: 'exact' | 'approximate';
-    reason: string;
-    address: string | null;
-    location: { latitude: number; longitude: number } | null;
-    navigation: { deepLink: string; webUrl: string } | null;
-    meetingPoint: { label: string; instructions: string | null } | null;
-  }>('maps:getMapLocation', { propertyId, bookingId });
+  accessCode?: string,
+): Promise<MobileMapLocation | null> {
+  try {
+    return await convexQuery<MobileMapLocation>('maps:getMapLocation', {
+      propertyId,
+      bookingId,
+      accessCode,
+    });
+  } catch {
+    return null;
+  }
 }
 
 /** The listings the customer's pass reaches. */
@@ -264,8 +291,16 @@ export interface MobileJourney {
     status: string;
     amount: number;
     currency: string;
-    instruction?: { kind: string; message: string; dial?: string } | null;
+    instruction?: { kind: string; message?: string; dial?: string; url?: string } | null;
     failureReason?: string | null;
+  } | null;
+  receipt?: {
+    receiptNumber: string;
+    reference: string;
+    providerLabel: string;
+    amount: number;
+    currency: string;
+    paidAt: number;
   } | null;
 }
 
@@ -284,11 +319,11 @@ export async function startMobileViewing(input: {
   phone: string;
   email?: string;
   notes?: string;
-  provider?: 'mtn-momo' | 'airtel-money';
+  provider?: 'flutterwave' | 'mtn-momo' | 'airtel-money';
   requestId: string;
 }): Promise<{ ok: true; journey: MobileJourney } | { ok: false; error: string }> {
   try {
-    const journey = await convexMutation<MobileJourney>('viewingPayments:startViewing', { input });
+    const journey = await convexAction<MobileJourney>('viewingPayments:startViewing', { input });
 
     return { ok: true, journey };
   } catch (error) {
@@ -329,12 +364,53 @@ export async function getMobileViewingAccess(
 export async function getMobileNavigation(
   propertyId: string,
   accessCode?: string,
+  mode: RouteMode = 'driving',
+  bookingId?: string,
 ): Promise<{ deepLink: string; webUrl: string } | null> {
   const handoff = await convexQuery<{
-    navigation: { deepLink: string; webUrl: string } | null;
-  }>('maps:getNavigationHandoff', { propertyId, accessCode });
+    deepLink?: string;
+    webUrl?: string;
+    navigation?: { deepLink: string; webUrl: string } | null;
+  }>('maps:getNavigationHandoff', { propertyId, accessCode, mode, bookingId });
 
-  return handoff?.navigation ?? null;
+  if (handoff?.navigation) return handoff.navigation;
+  if (handoff?.deepLink || handoff?.webUrl) {
+    return {
+      deepLink: handoff.deepLink ?? handoff.webUrl ?? '',
+      webUrl: handoff.webUrl ?? handoff.deepLink ?? '',
+    };
+  }
+  return null;
+}
+
+/**
+ * The route from the customer to the viewing.
+ *
+ * It is worked out on the server, with the secret key, because the
+ * destination is the thing being protected. A customer who is not entitled to
+ * the exact address is routed to the approximate point instead — the same
+ * journey, with the last four hundred metres of it withheld.
+ */
+export async function getMobileDirections(
+  propertyId: string,
+  origin: { latitude: number; longitude: number },
+  accessCode?: string,
+  mode: RouteMode = 'driving',
+  bookingId?: string,
+): Promise<RouteSummary | null> {
+  try {
+    const route = await convexAction<RouteSummary & { navigation: unknown }>('maps:getDirections', {
+      propertyId,
+      accessCode,
+      origin,
+      mode,
+      bookingId,
+    });
+
+    return route ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Acknowledge an appointment. */
@@ -364,4 +440,23 @@ export async function submitMobileFeedback(input: {
   comment?: string;
 }): Promise<void> {
   await convexMutation('viewings:submitViewingFeedback', { input });
+}
+
+/** Step 09-10: customer chooses Ready to Pay or View Another Property after visiting. */
+export async function submitMobilePostViewingDecision(input: {
+  bookingId: string;
+  decision: 'ready-to-pay' | 'view-another';
+  accessCode?: string;
+  notes?: string;
+}): Promise<{
+  decision: 'ready-to-pay' | 'view-another';
+  notifiedAgent: boolean;
+  landlordNotified: boolean;
+  landlordName: string | null;
+  transactionId: string | null;
+  creditsRemaining: number;
+  noExtraFeeEligible: boolean;
+  browseUrl: string;
+}> {
+  return convexMutation('viewings:submitPostViewingDecision', input);
 }

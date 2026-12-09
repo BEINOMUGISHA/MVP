@@ -37,6 +37,7 @@ export default function RootLayout() {
           <Stack.Screen name="compare" options={{ headerShown: true }} />
           <Stack.Screen name="pricing" options={{ headerShown: true }} />
           <Stack.Screen name="passes" options={{ headerShown: true }} />
+          <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
           <Stack.Screen name="support" options={{ headerShown: true }} />
           <Stack.Screen name="about" options={{ headerShown: true }} />
           <Stack.Screen name="contact" options={{ headerShown: true }} />

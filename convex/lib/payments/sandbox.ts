@@ -152,6 +152,24 @@ export async function buildSandboxCallback(input: SandboxCallbackInput): Promise
         headers: { 'x-signature': await computeHmacSignature(body, secret) },
       };
     }
+
+    case 'flutterwave': {
+      // Flutterwave's v3 shape: an event name and the transaction.
+      const body = JSON.stringify({
+        event: flutterwaveEvent(input.status),
+        data: {
+          id: providerReference,
+          tx_ref: input.reference,
+          status: flutterwaveStatus(input.status),
+          amount: input.amount,
+          currency: input.currency,
+          reason: input.status === 'failed' ? 'The payment was not completed.' : undefined,
+        },
+      });
+
+      // Flutterwave v3 sends the secret hash itself in `verif-hash`.
+      return { rawBody: body, headers: { 'verif-hash': secret } };
+    }
   }
 }
 
@@ -214,5 +232,37 @@ function cardStatus(status: PaymentStatus): string {
       return 'reversed';
     default:
       return 'pending';
+  }
+}
+
+/** The platform's states, in Flutterwave's words. */
+function flutterwaveStatus(status: PaymentStatus): string {
+  switch (status) {
+    case 'succeeded':
+      return 'successful';
+    case 'failed':
+      return 'failed';
+    case 'cancelled':
+      return 'cancelled';
+    case 'processing':
+      return 'pending';
+    case 'refunded':
+      return 'refunded';
+    default:
+      return 'pending';
+  }
+}
+
+/** The event name Flutterwave sends with a charge notification. */
+function flutterwaveEvent(status: PaymentStatus): string {
+  switch (status) {
+    case 'succeeded':
+      return 'charge.completed';
+    case 'failed':
+      return 'charge.failed';
+    case 'cancelled':
+      return 'charge.cancelled';
+    default:
+      return 'charge.pending';
   }
 }

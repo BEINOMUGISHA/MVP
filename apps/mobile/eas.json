@@ -33,10 +33,26 @@
       "env": {
         "EXPO_PUBLIC_APP_URL": "https://webinfo-net.ug",
         "EXPO_PUBLIC_APP_NAME": "WEB INFO-NET",
-        "EXPO_PUBLIC_CONVEX_URL": "https://necessary-panther-721.convex.cloud"
+        "EXPO_PUBLIC_CONVEX_URL": "https://calm-kangaroo-973.convex.cloud"
       },
       "android": {
         "buildType": "app-bundle"
+      },
+      "ios": {
+        "simulator": false
+      }
+    },
+    "release-apk": {
+      "distribution": "internal",
+      "channel": "production",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_APP_URL": "https://webinfo-net.ug",
+        "EXPO_PUBLIC_APP_NAME": "WEB INFO-NET",
+        "EXPO_PUBLIC_CONVEX_URL": "https://calm-kangaroo-973.convex.cloud"
+      },
+      "android": {
+        "buildType": "apk"
       },
       "ios": {
         "simulator": false

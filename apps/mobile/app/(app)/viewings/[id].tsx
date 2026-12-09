@@ -1,16 +1,21 @@
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Linking, ScrollView, Text, View } from 'react-native';
+import { Alert, Linking, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Text as MutedText } from '@/components/ui/text';
+import { SectionTitle, Text as MutedText } from '@/components/ui/text';
+import { DirectionsPanel } from '@/features/map/directions-panel';
 import {
   acknowledgeMobileViewing,
   cancelMobileViewing,
+  getMobileMapLocation,
+  getMobileNavigation,
   getMobileViewing,
   submitMobileFeedback,
+  submitMobilePostViewingDecision,
+  type MobileMapLocation,
   type MobileViewing,
 } from '@/lib/viewings';
 
@@ -24,13 +29,36 @@ import {
  */
 export default function ViewingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const [viewing, setViewing] = useState<MobileViewing | null>(null);
+  const [decisionBusy, setDecisionBusy] = useState(false);
+
+  /**
+   * The map of the viewing.
+   *
+   * It is asked for with the booking, so the server decides whether the pin
+   * is the true address or an approximate point. The phone draws what it is
+   * given and decides nothing itself.
+   */
+  const [map, setMap] = useState<MobileMapLocation | null>(null);
 
   useEffect(() => {
     let cancelled = false;
 
     getMobileViewing(id ?? '').then((result) => {
-      if (!cancelled) setViewing(result);
+      if (cancelled) return;
+
+      setViewing(result);
+
+      if (!result?.propertyId) return;
+
+      getMobileMapLocation(result.propertyId, result.id)
+        .then((location) => {
+          if (!cancelled) setMap(location);
+        })
+        .catch(() => {
+          // The map is a convenience. The address below is still there.
+        });
     });
 
     return () => {
@@ -57,17 +85,30 @@ export default function ViewingDetailScreen() {
   async function openDirections() {
     if (!viewing) return;
 
-    const destination = `${viewing.latitude ?? 0},${viewing.longitude ?? 0}`;
-    const deepLink = `google.navigation:q=${destination}&mode=driving`;
-
     try {
-      await Linking.openURL(deepLink);
-    } catch {
+      const navigation = await getMobileNavigation(
+        viewing.propertyId,
+        undefined,
+        'driving',
+        viewing.id,
+      );
+
+      if (navigation) {
+        const target =
+          Platform.OS === 'web'
+            ? navigation.webUrl || navigation.deepLink
+            : navigation.deepLink || navigation.webUrl;
+        await Linking.openURL(target);
+        return;
+      }
+
       if (viewing.navigationUrl) {
         await Linking.openURL(viewing.navigationUrl);
       } else {
         Alert.alert('No map', 'There is no map link for this viewing yet.');
       }
+    } catch {
+      Alert.alert('No map', 'Directions could not be opened right now.');
     }
   }
 
@@ -130,6 +171,42 @@ export default function ViewingDetailScreen() {
   const canAcknowledge = viewing.status === 'confirmed';
   const canCancel = ['requested', 'confirmed', 'rescheduled'].includes(viewing.status);
   const canRate = viewing.status === 'completed';
+  const canDecideAfterViewing = ['confirmed', 'in-progress', 'completed'].includes(viewing.status);
+
+  async function handlePostViewingDecision(decision: 'ready-to-pay' | 'view-another') {
+    if (!viewing || decisionBusy) return;
+    setDecisionBusy(true);
+    try {
+      const result = await submitMobilePostViewingDecision({
+        bookingId: viewing.id,
+        decision,
+      });
+
+      if (decision === 'ready-to-pay') {
+        Alert.alert(
+          'Agent & landlord notified',
+          result.landlordNotified
+            ? 'Both your agent and the landlord have been notified that you are ready to pay.'
+            : 'Your agent has been notified and will prepare your final payment & agreement.',
+        );
+        if (result.transactionId) {
+          router.push(`/deals/${result.transactionId}` as never);
+        }
+      } else {
+        Alert.alert(
+          'Explore another property',
+          result.noExtraFeeEligible
+            ? `You have ${result.creditsRemaining} viewing pass credit remaining — no extra viewing fee required.`
+            : 'Choose another property to view.',
+        );
+        router.replace('/listings');
+      }
+    } catch (error) {
+      Alert.alert('Could not update', error instanceof Error ? error.message : 'Please try again.');
+    } finally {
+      setDecisionBusy(false);
+    }
+  }
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
@@ -175,6 +252,28 @@ export default function ViewingDetailScreen() {
           </CardContent>
         </Card>
 
+        {/* The map and the route. */}
+        {map?.location ? (
+          <Card>
+            <CardContent className="gap-3">
+              <DirectionsPanel
+                propertyId={viewing.propertyId}
+                location={map.location}
+                meetingPoint={
+                  map.meetingPoint
+                    ? {
+                        latitude: map.meetingPoint.latitude,
+                        longitude: map.meetingPoint.longitude,
+                        label: map.meetingPoint.label,
+                      }
+                    : null
+                }
+                bookingId={viewing.id}
+              />
+            </CardContent>
+          </Card>
+        ) : null}
+
         {/* The agent */}
         {viewing.agentName ? (
           <Card>
@@ -190,6 +289,34 @@ export default function ViewingDetailScreen() {
                   <Text className="font-medium text-foreground">Call the agent</Text>
                 </Button>
               ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {/* Step 09-10: Choose after viewing */}
+        {canDecideAfterViewing ? (
+          <Card>
+            <CardContent className="gap-2.5">
+              <SectionTitle>Choose after viewing</SectionTitle>
+              <MutedText className="text-xs text-muted-foreground">
+                Tell the agent and landlord whether you are ready to proceed with final payment or
+                wish to view another property.
+              </MutedText>
+              <Button
+                disabled={decisionBusy}
+                onPress={() => void handlePostViewingDecision('ready-to-pay')}
+              >
+                <Text className="font-medium text-primary-foreground">Ready to Pay</Text>
+              </Button>
+              <Button
+                variant="outline"
+                disabled={decisionBusy}
+                onPress={() => void handlePostViewingDecision('view-another')}
+              >
+                <Text className="font-medium text-foreground">
+                  View Another Property — No extra viewing fee
+                </Text>
+              </Button>
             </CardContent>
           </Card>
         ) : null}

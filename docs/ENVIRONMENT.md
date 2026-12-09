@@ -56,24 +56,27 @@ is what the Convex CLI reads when it pushes.
 
 ## Web application
 
-| Variable                          | Required | Safe to expose | What it is                                                                                               |
-| --------------------------------- | -------- | -------------- | -------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`             | yes      | **yes**        | The public site URL, used for canonical links and Open Graph metadata.                                   |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | yes      | **yes**        | The browser's map key. Restricted by HTTP referrer in Google Cloud.                                      |
-| `GOOGLE_MAPS_SERVER_KEY`          | yes      | **no**         | The server's map key. It has quota that the browser key does not, and it is metered against the account. |
-| `NEXT_PUBLIC_SENTRY_DSN`          | no       | **yes**        | Where the browser reports errors to. A DSN is a public identifier, not a key.                            |
-| `SENTRY_DSN`                      | no       | **no**         | The server's DSN, for errors that only the server sees.                                                  |
-| `SENTRY_ENVIRONMENT`              | no       | no             | `development`, `preview` or `production`.                                                                |
-| `SENTRY_RELEASE`                  | no       | no             | The release the error belongs to.                                                                        |
-| `NEXT_PUBLIC_SENTRY_ENVIRONMENT`  | no       | **yes**        | The same, for the browser.                                                                               |
-| `NEXT_PUBLIC_SENTRY_RELEASE`      | no       | **yes**        | The same, for the browser.                                                                               |
-| `VERCEL_GIT_COMMIT_SHA`           | no       | no             | Written by the deployment; used to label a release.                                                      |
+| Variable                             | Required | Safe to expose | What it is                                                                                               |
+| ------------------------------------ | -------- | -------------- | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`                | yes      | **yes**        | The public site URL, used for canonical links and Open Graph metadata.                                   |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`    | yes      | **yes**        | The browser's map key. Restricted by HTTP referrer in Google Cloud.                                      |
+| `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY` | no       | **yes**        | Flutterwave's public key. It identifies the account and cannot move money.                               |
+| `GOOGLE_MAPS_SERVER_KEY`             | yes      | **no**         | The server's map key. It has quota that the browser key does not, and it is metered against the account. |
+| `NEXT_PUBLIC_SENTRY_DSN`             | no       | **yes**        | Where the browser reports errors to. A DSN is a public identifier, not a key.                            |
+| `SENTRY_DSN`                         | no       | **no**         | The server's DSN, for errors that only the server sees.                                                  |
+| `SENTRY_ENVIRONMENT`                 | no       | no             | `development`, `preview` or `production`.                                                                |
+| `SENTRY_RELEASE`                     | no       | no             | The release the error belongs to.                                                                        |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT`     | no       | **yes**        | The same, for the browser.                                                                               |
+| `NEXT_PUBLIC_SENTRY_RELEASE`         | no       | **yes**        | The same, for the browser.                                                                               |
+| `VERCEL_GIT_COMMIT_SHA`              | no       | no             | Written by the deployment; used to label a release.                                                      |
 
 ## Mobile application
 
-| Variable               | Required | Safe to expose | What it is                           |
-| ---------------------- | -------- | -------------- | ------------------------------------ |
-| `EXPO_PUBLIC_APP_NAME` | yes      | **yes**        | The name the app is installed under. |
+| Variable                             | Required | Safe to expose | What it is                                                                 |
+| ------------------------------------ | -------- | -------------- | -------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_APP_NAME`               | yes      | **yes**        | The name the app is installed under.                                       |
+| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`    | yes      | **yes**        | The phone's map key. Restricted to the app's package and bundle id.        |
+| `EXPO_PUBLIC_FLUTTERWAVE_PUBLIC_KEY` | no       | **yes**        | Flutterwave's public key. It identifies the account and cannot move money. |
 
 ## Google Maps Platform
 
@@ -81,6 +84,28 @@ Two keys, because there are two jobs. The browser key is restricted to the
 sites the app runs on, so a copy of it is worth nothing to anyone else. The
 server key is not restricted and is metered against the account, so it never
 leaves the server.
+
+The phone draws its own map, so it carries its own copy of the browser key as
+`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`, restricted in Google Cloud to the app's
+Android package name and iOS bundle id.
+
+A key does nothing until the APIs it needs are switched on for its project,
+and until billing is on for that project. The ones this codebase calls are
+**Maps JavaScript API** (with the Geometry library), **Maps SDK for Android**,
+**Maps SDK for iOS** and **Routes API**.
+
+The legacy **Directions API** is closed. Google answers it with
+`REQUEST_DENIED` for any project that has not migrated, so nothing in this
+codebase calls it. The Routes API is what replaced it, and the server route
+starts working the moment it is enabled for the project. Until then the
+website still draws the route in the browser, because the Maps JavaScript API
+can compute one without any other API being switched on.
+
+The phone draws the map with the native SDK, which reads its key out of the
+Android manifest and the iOS `Info.plist`. The `react-native-maps` config
+plugin writes both at build time from `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` — see
+`apps/mobile/app.config.ts`. A build without that key draws a grey grid that
+says the map is not authorised.
 
 ## Payments
 
@@ -125,7 +150,44 @@ Every one of these is a secret except the ones marked public.
 | `CARD_GATEWAY_CALLBACK_SECRET` | no      | Verifying the card gateway's callbacks                                |
 | `CARD_GATEWAY_BASE_URL`        | yes     | The card gateway's host                                               |
 | `PAYMENT_CARD_RETURN_URL`      | no      | Where the card gateway sends the customer back to                     |
+| `FLUTTERWAVE_SECRET_KEY`       | no      | Creating, verifying and refunding a Flutterwave payment               |
+| `FLUTTERWAVE_WEBHOOK_SECRET`   | no      | Verifying Flutterwave's notifications                                 |
+| `FLUTTERWAVE_REDIRECT_URL`     | yes     | Where the payer is sent once they have paid                           |
+| `FLUTTERWAVE_BASE_URL`         | yes     | Flutterwave's API host                                                |
+| `FLUTTERWAVE_PUBLIC_KEY`       | **yes** | Flutterwave's public key. Public by design: it cannot move money      |
+| `FLUTTERWAVE_ENCRYPTION_KEY`   | **yes** | Encrypting card details on the inline checkout                        |
 | `PAYMENT_SANDBOX_SECRET`       | **no**  | What the sandbox signs its callbacks with                             |
+
+### Flutterwave
+
+Flutterwave is an aggregator: one provider behind it reaches mobile money,
+cards, bank transfers and USSD, and it settles them all through one hosted
+checkout page that the payer is sent to. The secret key stays on the server;
+the customer never types a card number into anything of ours.
+
+Two things have to be true before a payment settles:
+
+1. **The secret hash must match.** Flutterwave sends it back in the
+   `verif-hash` header of every notification, and the platform refuses any
+   notification that does not carry it. Generate your own value, put it in the
+   Flutterwave dashboard under Settings → Webhooks, and set the same value as
+   `FLUTTERWAVE_WEBHOOK_SECRET` on the deployment.
+
+2. **The webhook must reach the platform.** The URL to put in the dashboard
+   is the provider-agnostic callback route on the website:
+
+   ```
+   https://<your-site>/api/payments/callback/flutterwave
+   ```
+
+Flutterwave's amounts are in the major unit, while the platform carries them
+in the smallest one. The adapter converts between the two, and it is the
+difference between a viewing fee of 150,000 and one of 1,500 — so it is worth
+knowing that the conversion is in `convex/lib/payments/flutterwave.ts`.
+
+> **The keys you were given are test keys.** A key that ends in `_TEST` talks
+> to the real API but moves no money. Generate live keys when you are ready
+> to take real payments, and set them in the same place.
 
 > **`PAYMENT_SANDBOX_SECRET` has a default.** If it is not set, the sandbox
 > signs with `webinfo-net-sandbox-secret`, which is written in the source. That

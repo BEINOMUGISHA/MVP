@@ -941,6 +941,16 @@ export default defineSchema({
     contactPreference: v.union(v.literal('phone'), v.literal('email'), v.literal('whatsapp')),
     isRead: v.boolean(),
     isResolved: v.boolean(),
+    /**
+     * When the agent told the landlord about this enquiry.
+     *
+     * The agent is told first, always — the moment a customer makes contact.
+     * The landlord is told only when the agent decides to tell them, because
+     * the agent is the one who knows whether the enquiry is worth pursuing and
+     * whether the property is ready to be shown. This field records that the
+     * decision was made, so the button is not offered twice.
+     */
+    landlordNotifiedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -1044,12 +1054,14 @@ export default defineSchema({
     /** The period this payment settles, as `YYYY-MM`. */
     periodStart: v.number(),
     periodEnd: v.number(),
-    method: v.union(
-      v.literal('cash'),
-      v.literal('bank-transfer'),
-      v.literal('mobile-money'),
-      v.literal('cheque'),
-    ),
+    /**
+     * How the money was paid.
+     *
+     * Every method the app takes itself. There is no way to record a rent
+     * payment that was handed over in cash or by cheque, because the platform
+     * cannot prove that money it never saw arrive.
+     */
+    method: v.union(v.literal('mobile-money'), v.literal('bank-transfer'), v.literal('card')),
     reference: v.optional(v.string()),
     status: v.union(
       v.literal('pending'),
@@ -2542,13 +2554,14 @@ export default defineSchema({
     provider: v.string(),
     /** The provider's own reference for the payment. */
     providerReference: v.string(),
-    /** How the agency paid. */
-    method: v.union(
-      v.literal('mobile-money'),
-      v.literal('bank-transfer'),
-      v.literal('card'),
-      v.literal('manual'),
-    ),
+    /**
+     * How the agency paid.
+     *
+     * Every method the app takes itself. There is no "recorded by the platform"
+     * method, because that is how money that never moved gets recorded as
+     * though it had.
+     */
+    method: v.union(v.literal('mobile-money'), v.literal('bank-transfer'), v.literal('card')),
     status: v.union(
       v.literal('pending'),
       v.literal('verified'),
@@ -2928,12 +2941,13 @@ export default defineSchema({
     paymentReference: v.string(),
     amount: v.number(),
     currency,
-    method: v.union(
-      v.literal('mobile-money'),
-      v.literal('card'),
-      v.literal('bank-transfer'),
-      v.literal('cash'),
-    ),
+    /**
+     * How the payer paid.
+     *
+     * Every method the app takes itself — a pass bought by handing money over
+     * is a pass the platform has only somebody's word for.
+     */
+    method: v.union(v.literal('mobile-money'), v.literal('card'), v.literal('bank-transfer')),
     status: v.union(
       v.literal('pending'),
       v.literal('verified'),
@@ -3136,7 +3150,13 @@ export default defineSchema({
     currency,
     /** When the provider says the money arrived. */
     settledAt: v.number(),
-    /** Where the line came from. */
+    /**
+     * Where the line came from.
+     *
+     * `manual` means an operator transcribed a provider report into the
+     * reconciliation — it says how the *record* was written, not how the payer
+     * paid. Every payment the payer made is still one the app took.
+     */
     source: v.union(
       v.literal('callback'),
       v.literal('status-check'),

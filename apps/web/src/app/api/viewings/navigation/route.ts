@@ -37,13 +37,28 @@ export async function GET(request: Request) {
 
   const token = await getSessionToken();
 
+  const mode = url.searchParams.get('mode') ?? undefined;
+
   try {
     const handoff = await convexQuery<{
-      navigation: { deepLink: string; webUrl: string };
+      deepLink?: string;
+      webUrl?: string;
+      navigation?: { deepLink: string; webUrl: string };
       directionsUrl: string | null;
-    }>('maps:getNavigationHandoff', { propertyId, bookingId, accessCode }, token);
+      precision?: string;
+      reason?: string;
+    }>('maps:getNavigationHandoff', { propertyId, bookingId, accessCode, mode }, token);
 
-    return NextResponse.json({ ok: true, ...handoff });
+    const navigation =
+      handoff.navigation ??
+      (handoff.deepLink || handoff.webUrl
+        ? {
+            deepLink: handoff.deepLink ?? handoff.webUrl ?? '',
+            webUrl: handoff.webUrl ?? handoff.deepLink ?? '',
+          }
+        : null);
+
+    return NextResponse.json({ ok: true, navigation, ...handoff });
   } catch (error) {
     return NextResponse.json(
       {

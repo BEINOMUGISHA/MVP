@@ -53,8 +53,7 @@ export async function mutateAsPlatform<T>(
     | 'plans:reinstatePlan'
     | 'plans:seedDefaultPlans'
     | 'saas:provisionMissing'
-    | 'subscriptions:sweep'
-    | 'subscriptions:verifyPayment',
+    | 'subscriptions:sweep',
   args: Record<string, unknown> = {},
 ): Promise<T> {
   if (!isConvexConfigured()) {

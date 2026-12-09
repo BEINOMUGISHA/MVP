@@ -1,11 +1,8 @@
 'use client';
 
-import { BadgeCheck, CircleSlash } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
   Table,
@@ -15,54 +12,25 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@webinfo-net/shared';
+import { formatDateTime, presentInAppPaymentMethod } from '@webinfo-net/shared';
 
-import type { WalletPayment } from '@/lib/data/types';
+import type { GatewayPayment } from '@/lib/data/types';
 
 /**
- * The payments waiting to be settled.
+ * The payments the platform took.
  *
- * A customer's purchase is *recorded* the moment they pay; the credits are
- * issued when the payment is *verified*. That is the rule that stops credits
- * from appearing for money that never arrived, so this panel is where the
- * agency says the money is in.
+ * Every payment on this platform is taken by the app and confirmed by the
+ * provider, so there is nothing here for an agency to confirm. The panel used
+ * to have a "Confirm" button, and that button was the last place in the
+ * product where a person could declare that money had arrived — the platform
+ * believed the provider instead, which is the only account of a payment worth
+ * having.
  *
- * Confirming the same payment twice is harmless: the backend returns the pass
- * the first confirmation created and issues nothing further.
+ * What the agency gets here is therefore a record rather than a chore: what
+ * was paid for, by whom, through which rail, and whether the provider has
+ * confirmed it.
  */
-export function PaymentPanel({ payments }: { payments: WalletPayment[] }) {
-  const router = useRouter();
-  const [busy, setBusy] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-
-  const pending = payments.filter((payment) => payment.status === 'pending');
-  const settled = payments.filter((payment) => payment.status !== 'pending');
-
-  /** Confirm that the money has arrived. */
-  const confirm = async (payment: WalletPayment) => {
-    setBusy(payment.id);
-    setError(null);
-
-    try {
-      const response = await fetch(`/api/viewing-passes/payments/${payment.id}`, {
-        method: 'POST',
-      });
-
-      const payload = (await response.json()) as { error?: string };
-
-      if (!response.ok) {
-        setError(payload.error ?? 'The payment could not be confirmed.');
-        return;
-      }
-
-      router.refresh();
-    } catch {
-      setError('The payment could not be confirmed. Check your connection and try again.');
-    } finally {
-      setBusy(null);
-    }
-  };
-
+export function PaymentPanel({ payments }: { payments: GatewayPayment[] }) {
   if (payments.length === 0) {
     return (
       <Card>
@@ -73,37 +41,33 @@ export function PaymentPanel({ payments }: { payments: WalletPayment[] }) {
     );
   }
 
+  const settled = payments.filter((payment) => payment.status === 'succeeded');
+  const waiting = payments.filter((payment) => payment.status !== 'succeeded');
+
   return (
     <div className="flex flex-col gap-4">
-      {error ? (
-        <p
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/5 p-3 text-[13px] text-danger"
-        >
-          <CircleSlash className="mt-px size-4 shrink-0" aria-hidden />
-          <span>{error}</span>
-        </p>
-      ) : null}
-
       <Card>
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Reference</TableHead>
+              <TableHead>For</TableHead>
               <TableHead>Method</TableHead>
-              <TableHead>Recorded</TableHead>
+              <TableHead>Taken</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Action</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {payments.map((payment) => (
               <TableRow key={payment.id}>
                 <TableCell className="font-mono text-[12px] text-ink-700">
-                  {payment.paymentReference}
+                  {payment.reference}
                 </TableCell>
-                <TableCell className="capitalize text-ink-600">{payment.method}</TableCell>
+                <TableCell className="text-ink-600">{payment.purpose}</TableCell>
+                <TableCell className="text-ink-600">
+                  {presentInAppPaymentMethod(payment.method)}
+                </TableCell>
                 <TableCell className="whitespace-nowrap text-ink-600">
                   {formatDateTime(payment.createdAt)}
                 </TableCell>
@@ -111,11 +75,11 @@ export function PaymentPanel({ payments }: { payments: WalletPayment[] }) {
                   <Badge
                     size="sm"
                     variant={
-                      payment.status === 'verified'
+                      payment.status === 'succeeded'
                         ? 'soft'
                         : payment.status === 'failed'
                           ? 'danger'
-                          : payment.status === 'refunded'
+                          : payment.status === 'refunded' || payment.status === 'partially-refunded'
                             ? 'warning'
                             : 'info'
                     }
@@ -127,21 +91,6 @@ export function PaymentPanel({ payments }: { payments: WalletPayment[] }) {
                 <TableCell className="text-right font-semibold tabular-nums text-ink-900">
                   UGX {payment.amount.toLocaleString('en-UG')}
                 </TableCell>
-                <TableCell className="text-right">
-                  {payment.status === 'pending' ? (
-                    <Button
-                      size="xs"
-                      variant="outline"
-                      onClick={() => confirm(payment)}
-                      loading={busy === payment.id}
-                    >
-                      <BadgeCheck aria-hidden />
-                      Confirm
-                    </Button>
-                  ) : (
-                    <span className="text-[12px] text-ink-400">—</span>
-                  )}
-                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -149,8 +98,8 @@ export function PaymentPanel({ payments }: { payments: WalletPayment[] }) {
       </Card>
 
       <p className="text-[12px] text-ink-500">
-        {pending.length} waiting · {settled.length} settled. Confirming a payment issues the credits
-        to the customer&rsquo;s wallet.
+        {settled.length} confirmed by the provider · {waiting.length} still settling. Credits reach
+        the customer&rsquo;s wallet the moment the provider confirms the payment.
       </p>
     </div>
   );

@@ -1,13 +1,11 @@
 import { ConvexError, v } from 'convex/values';
 
 import { availableCredits, balanceOf } from '@webinfo-net/business-logic';
-import { purchasePassSchema } from '@webinfo-net/validation';
 
 import { writeAudit } from './lib/audit';
 import { applyCreditMovement } from './lib/credits';
-import { issueViewingPassEntitlement } from './lib/passSettlement';
 import { now, requireAgencyAccess, requireUser } from './lib/auth';
-import { mutation, query, type Doc, type Id } from './lib/types';
+import { mutation, query, type Doc } from './lib/types';
 
 /**
  * Payments for viewing passes.
@@ -30,6 +28,11 @@ import { mutation, query, type Doc, type Id } from './lib/types';
  *
  * A payment that fails never issues credits, and a failed payment is final:
  * the customer buys again with a new reference.
+ *
+ * The money itself is the payment gateway's business. It takes the money, the
+ * provider confirms it, and the gateway issues the credits — so a pass cannot
+ * be bought by handing cash to an agent, and cannot be bought on the strength
+ * of somebody's word that the money arrived.
  */
 
 /** A payment document. */
@@ -61,218 +64,19 @@ function presentPayment(payment: PaymentDoc) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Start buying a pass.
+ * Buying a pass happens through the payment gateway, and nowhere else.
  *
- * This records the intent to pay and creates the payment record. No credits
- * exist yet — a pass is only granted once the money has actually arrived.
+ * There used to be a second door here: the agency would record that a customer
+ * had paid and then confirm it, which meant a pass could be issued on the
+ * strength of somebody's word — and, for a cash payment, on the strength of
+ * money that had been handed over in a corridor. That door is closed. A pass
+ * is bought with `payments:initiatePayment`, the provider confirms the money,
+ * and the gateway issues the credits exactly once, through the same
+ * `issueViewingPassEntitlement` this module has always used.
  *
- * The request is idempotent on the payment reference: buying twice with the
- * same reference returns the same payment rather than raising two of them.
+ * What is left in this module is the record of what happened: the payments
+ * that were taken, the ones that failed, and the refunds.
  */
-export const purchasePass = mutation({
-  args: {
-    input: v.any(),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
-    const input = purchasePassSchema.parse(args.input);
-
-    const pkg = await ctx.db.get(input.packageId as Id<'viewingPackages'>);
-    if (!pkg) {
-      throw new ConvexError({
-        code: 'not-found',
-        message: 'That viewing pass does not exist.',
-      });
-    }
-
-    if (!pkg.isActive || !pkg.isPublished) {
-      throw new ConvexError({
-        code: 'unavailable',
-        message: 'That viewing pass is not on sale.',
-      });
-    }
-
-    // A reference that already exists is the same payment, not a second one.
-    const existing = await ctx.db
-      .query('passPayments')
-      .withIndex('by_reference', (q) => q.eq('paymentReference', input.paymentReference))
-      .unique();
-
-    if (existing) {
-      if (existing.userId !== user._id) {
-        throw new ConvexError({
-          code: 'forbidden',
-          message: 'That payment reference belongs to another account.',
-        });
-      }
-      return presentPayment(existing);
-    }
-
-    const timestamp = now();
-
-    const paymentId = await ctx.db.insert('passPayments', {
-      agencyId: pkg.agencyId,
-      packageId: pkg._id,
-      userId: user._id,
-      paymentReference: input.paymentReference,
-      amount: input.amount,
-      currency: input.currency,
-      method: input.method,
-      status: 'pending',
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-
-    const payment = await ctx.db.get(paymentId);
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: pkg.agencyId,
-      action: 'viewing-pass.purchase',
-      entityType: 'passPayment',
-      entityId: paymentId,
-      metadata: {
-        packageId: pkg._id,
-        amount: input.amount,
-        method: input.method,
-      },
-    });
-
-    return presentPayment(payment!);
-  },
-});
-
-/**
- * Confirm that a payment has settled, and issue the credits.
- *
- * This is the only path in the system that creates credits. It is called by
- * the agency that sold the pass — for a cash payment or a bank transfer, the
- * agency records the money arriving — and it is safe to call repeatedly: the
- * second call returns the entitlement the first one created and issues
- * nothing further.
- */
-export const verifyPayment = mutation({
-  args: {
-    paymentId: v.optional(v.id('passPayments')),
-    paymentReference: v.optional(v.string()),
-    /** The amount the gateway settled. Must match the package price. */
-    amount: v.optional(v.number()),
-    token: v.optional(v.string()),
-  },
-  handler: async (ctx, args) => {
-    if (!args.paymentId && !args.paymentReference) {
-      throw new ConvexError({
-        code: 'invalid-argument',
-        message: 'Identify the payment by its id or by its reference.',
-      });
-    }
-
-    const payment = args.paymentId
-      ? await ctx.db.get(args.paymentId)
-      : await ctx.db
-          .query('passPayments')
-          .withIndex('by_reference', (q) => q.eq('paymentReference', args.paymentReference!))
-          .unique();
-
-    if (!payment) {
-      throw new ConvexError({
-        code: 'not-found',
-        message: 'That payment does not exist.',
-      });
-    }
-
-    const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, payment.agencyId, 'viewing:manage');
-
-    // Already settled. The credits were issued the first time; issue nothing
-    // more.
-    if (payment.status === 'verified') {
-      const entitlement = payment.entitlementId ? await ctx.db.get(payment.entitlementId) : null;
-
-      return {
-        entitlementId: payment.entitlementId as string | undefined,
-        credits: entitlement?.creditsTotal ?? 0,
-        alreadyIssued: true,
-        issuedAt: payment.verifiedAt,
-      };
-    }
-
-    if (payment.status === 'refunded') {
-      throw new ConvexError({
-        code: 'conflict',
-        message: 'That payment has been refunded.',
-      });
-    }
-
-    if (payment.status === 'failed') {
-      throw new ConvexError({
-        code: 'conflict',
-        message: 'That payment failed, so no credits were issued for it.',
-      });
-    }
-
-    const pkg = await ctx.db.get(payment.packageId);
-    if (!pkg) {
-      throw new ConvexError({
-        code: 'not-found',
-        message: 'That viewing pass no longer exists.',
-      });
-    }
-
-    // The money that arrived must be the money that was asked for.
-    const settled = args.amount ?? payment.amount;
-    if (settled !== pkg.price) {
-      throw new ConvexError({
-        code: 'conflict',
-        message: `That payment settled at ${settled}, but the pass costs ${pkg.price}. No credits were issued.`,
-      });
-    }
-
-    const timestamp = now();
-
-    // One payment, one entitlement, one ledger entry, one atomic step.
-    //
-    // The issuance lives in one door — `issueViewingPassEntitlement` — which
-    // the payment gateway calls too, so a credit can never be issued by a
-    // path that does not go through it.
-    const settlement = await issueViewingPassEntitlement(ctx, {
-      package: pkg,
-      userId: payment.userId,
-      paymentId: payment._id,
-      reference: payment.paymentReference,
-      performedByUserId: user._id,
-    });
-
-    await ctx.db.patch(payment._id, {
-      status: 'verified',
-      verifiedAt: timestamp,
-      entitlementId: settlement.entitlementId,
-      amount: settled,
-      updatedAt: timestamp,
-    });
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: pkg.agencyId,
-      action: 'viewing-pass.verify-payment',
-      entityType: 'passPayment',
-      entityId: payment._id,
-      metadata: {
-        entitlementId: settlement.entitlementId,
-        credits: pkg.credits,
-        amount: settled,
-      },
-    });
-
-    return {
-      entitlementId: settlement.entitlementId as string,
-      credits: pkg.credits,
-      alreadyIssued: false,
-      issuedAt: timestamp,
-    };
-  },
-});
 
 /**
  * Record that a payment failed.

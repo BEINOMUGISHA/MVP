@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { PwaManager } from '@/components/pwa/pwa-manager';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConvexClientProvider } from '@/providers/convex-provider';
 
@@ -32,8 +33,36 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'WEB INFO-NET' }],
   creator: 'WEB INFO-NET',
+  manifest: '/manifest.webmanifest',
   alternates: {
     canonical: '/',
+  },
+  /**
+   * The icons the operating system uses when the site is installed.
+   *
+   * The Android launcher crops the icon to its own shape, so the maskable
+   * icon is the one it is given; iOS ignores that distinction and uses the
+   * touch icon.
+   */
+  icons: {
+    icon: [
+      { url: '/icons/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  /**
+   * The installed app runs without the browser's chrome.
+   *
+   * `black-translucent` lets the platform's own dark green run under the
+   * status bar, which is what makes an installed copy look like an app rather
+   * than a web page in a box.
+   */
+  appleWebApp: {
+    capable: true,
+    title: 'WEB INFO-NET',
+    statusBarStyle: 'black-translucent',
   },
   openGraph: {
     type: 'website',
@@ -70,6 +99,9 @@ export const viewport: Viewport = {
   themeColor: '#123B31',
   width: 'device-width',
   initialScale: 1,
+  // The installed app draws under the notch, so the page has to be allowed to
+  // fill the whole screen and pad itself where it needs to.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -82,6 +114,12 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans">
         <ConvexClientProvider>
           <ToastProvider>
+            {/*
+              The service worker and the install prompt. They sit at the very
+              top of the tree because the offline notice has to be able to
+              cover the page without being clipped by anything.
+            */}
+            <PwaManager />
             <div className="flex min-h-screen flex-col">
               <SiteHeader />
               <main className="flex-1">{children}</main>

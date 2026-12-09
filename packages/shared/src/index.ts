@@ -1,6 +1,7 @@
 export * from './constants/property.js';
 export * from './constants/uganda.js';
 export * from './convex/registry.js';
+export * from './payments.js';
 export * from './search/options.js';
 export * from './search/params.js';
 export * from './types/account.js';
@@ -13,5 +14,6 @@ export * from './utils/cursor.js';
 export * from './utils/date.js';
 export * from './utils/media.js';
 export * from './utils/phone.js';
+export * from './utils/polyline.js';
 export * from './utils/reference.js';
 export * from './utils/slug.js';

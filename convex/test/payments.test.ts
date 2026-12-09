@@ -157,7 +157,7 @@ function amountOf(reference: string): number {
  * Deliver a provider callback, exactly as the provider would send it.
  */
 async function deliver(
-  provider: 'mtn-momo' | 'airtel-money' | 'bank' | 'card',
+  provider: 'mtn-momo' | 'airtel-money' | 'bank' | 'card' | 'flutterwave',
   reference: string,
   status: 'succeeded' | 'failed' | 'processing' | 'cancelled',
   amount?: number,
@@ -318,6 +318,20 @@ describe('settling a payment', () => {
     assert.equal(granted[0]?.creditsConsumed, 0);
   });
 
+  test('a Flutterwave callback settles the payment and grants the credits', async () => {
+    const payment = await buyPass({ provider: 'flutterwave', method: 'mobile-money' });
+
+    const result = await deliver('flutterwave', payment.reference, 'succeeded');
+
+    assert.equal(result.accepted, true);
+    assert.equal(result.status, 'succeeded');
+    assert.equal(result.credits, PASS_CREDITS);
+
+    const granted = entitlements();
+    assert.equal(granted.length, 1);
+    assert.equal(granted[0]?.creditsTotal, PASS_CREDITS);
+  });
+
   test('the credit ledger records the grant, and only the grant', async () => {
     const payment = await buyPass();
     await deliver('mtn-momo', payment.reference, 'succeeded');
@@ -474,10 +488,10 @@ describe('the providers', () => {
   test('every provider is reported, and says whether it is live', async () => {
     const { providers } = await invoke(listPaymentProviders, world.ctx, {});
 
-    assert.equal(providers.length, 4);
+    assert.equal(providers.length, 5);
 
     const keys = providers.map((provider) => provider.key).sort();
-    assert.deepEqual(keys, ['airtel-money', 'bank', 'card', 'mtn-momo']);
+    assert.deepEqual(keys, ['airtel-money', 'bank', 'card', 'flutterwave', 'mtn-momo']);
 
     for (const provider of providers) {
       assert.equal(provider.mode, 'sandbox');

@@ -1,3 +1,5 @@
+import { presentInAppPaymentMethod } from '@webinfo-net/shared';
+
 import type { AgencyOverview } from '@/lib/data/types';
 
 /**
@@ -179,17 +181,15 @@ export function presentCustomerType(type: string): string {
   return labels[type] ?? type;
 }
 
-/** The human name of a payment method. */
+/**
+ * The human name of a payment method.
+ *
+ * The list itself lives in the shared package, because it is the platform's
+ * payment vocabulary rather than this screen's — and a platform that named a
+ * method in two places would be a platform one of them would forget.
+ */
 export function presentMethod(method: string): string {
-  const labels: Record<string, string> = {
-    cash: 'Cash',
-    'bank-transfer': 'Bank transfer',
-    'mobile-money': 'Mobile money',
-    cheque: 'Cheque',
-    card: 'Card',
-  };
-
-  return labels[method] ?? method;
+  return presentInAppPaymentMethod(method);
 }
 
 /**

@@ -3,6 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import {
   buildAvailableSlots,
   canTransitionBooking,
+  availableCredits,
   generateSlots,
   isBookingLive,
   isEntitlementUsable,
@@ -27,8 +28,9 @@ import {
 } from '@webinfo-net/validation';
 
 import { writeAudit } from './lib/audit';
-import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { getOptionalUser, now, requireAgencyAccess, requireUser } from './lib/auth';
 import { consumeCredit, releaseCredit, reserveCredit } from './lib/credits';
+import { landlordOfProperty, notifyLandlordOfInterest } from './lib/interests';
 import { notify } from './lib/notifications';
 import {
   assertAgentIsFree,
@@ -1698,6 +1700,304 @@ export const describeSlot = query({
       label: `${slotPeriod(window.start)}`,
       status: booking.status,
       canMove: canTransitionBooking(booking.status, 'rescheduled'),
+    };
+  },
+});
+
+/**
+ * Customer decision after visiting a property ("Ready to Pay" vs "View Another Property").
+ *
+ * When the customer is ready to pay:
+ *  1. Both the hosting agent and the property's landlord are notified.
+ *  2. A transaction & scheduled final-payment record are prepared if the
+ *     customer has a signed-in account, so Step 11 checkout starts right away.
+ *
+ * When the customer chooses to view another property:
+ *  - Remaining active viewing pass credits are returned so they can pick
+ *    another listing without paying another viewing fee when covered.
+ */
+export const submitPostViewingDecision = mutation({
+  args: {
+    bookingId: v.id('viewingBookings'),
+    accessCode: v.optional(v.string()),
+    decision: v.union(v.literal('ready-to-pay'), v.literal('view-another')),
+    notes: v.optional(v.string()),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const viewer = await getOptionalUser(ctx, args.token);
+    const booking = await ctx.db.get(args.bookingId);
+
+    if (!booking) {
+      throw new ConvexError({ code: 'not-found', message: 'That viewing booking does not exist.' });
+    }
+
+    const ownsByUser = Boolean(viewer && booking.userId === viewer._id);
+    const matchesAccessCode = Boolean(
+      args.accessCode &&
+      booking.accessCode &&
+      booking.accessCode.toUpperCase() === args.accessCode.trim().toUpperCase(),
+    );
+
+    if (!ownsByUser && !matchesAccessCode) {
+      if (!viewer) {
+        throw new ConvexError({
+          code: 'unauthorized',
+          message: 'Sign in or provide your viewing reference code to continue.',
+        });
+      }
+      await requireAgencyAccess(ctx, viewer, booking.agencyId, 'viewing:manage');
+    }
+
+    if (
+      booking.status !== 'completed' &&
+      booking.status !== 'confirmed' &&
+      booking.status !== 'in-progress'
+    ) {
+      throw new ConvexError({
+        code: 'conflict',
+        message: 'Confirm and complete your viewing before submitting your decision.',
+      });
+    }
+
+    const property = await ctx.db.get(booking.propertyId);
+    if (!property) {
+      throw new ConvexError({ code: 'not-found', message: 'That property no longer exists.' });
+    }
+
+    const timestamp = now();
+    const customerName = viewer?.fullName ?? booking.guestName;
+    const customerPhone = viewer?.phone ?? booking.guestPhone;
+    const customerEmail = viewer?.email ?? booking.guestEmail;
+
+    // Advance booking to completed cleanly when the customer confirms after visiting.
+    if (booking.status === 'confirmed' || booking.status === 'in-progress') {
+      await ctx.db.patch(booking._id, {
+        status: 'completed',
+        attended: true,
+        attendanceRecordedAt: booking.attendanceRecordedAt ?? timestamp,
+        completedAt: booking.completedAt ?? timestamp,
+        updatedAt: timestamp,
+      });
+    }
+
+    const existingFeedback = await ctx.db
+      .query('viewingFeedback')
+      .withIndex('by_booking', (q) => q.eq('bookingId', booking._id))
+      .first();
+
+    const mappedNextStep = args.decision === 'ready-to-pay' ? 'offer' : 'more-info';
+
+    if (existingFeedback) {
+      await ctx.db.patch(existingFeedback._id, {
+        nextStep: mappedNextStep,
+        ...(args.notes ? { comment: args.notes } : {}),
+      });
+    } else {
+      await ctx.db.insert('viewingFeedback', {
+        agencyId: booking.agencyId,
+        bookingId: booking._id,
+        propertyId: booking.propertyId,
+        agentId: booking.agentId,
+        userId: viewer?._id ?? booking.userId,
+        rating: args.decision === 'ready-to-pay' ? 5 : 4,
+        sentiment: 'positive',
+        comment: args.notes,
+        nextStep: mappedNextStep,
+        createdAt: timestamp,
+      });
+    }
+
+    // Count usable viewing pass credits when checking "View Another Property".
+    let creditsRemaining = 0;
+    const targetUserId = viewer?._id ?? booking.userId;
+    if (targetUserId) {
+      const entitlements = await ctx.db
+        .query('passEntitlements')
+        .withIndex('by_user', (q) => q.eq('userId', targetUserId))
+        .collect();
+
+      for (const entitlement of entitlements) {
+        const usable = isEntitlementUsable(
+          {
+            status: entitlement.status,
+            expiresAt: entitlement.expiresAt,
+            creditsTotal: entitlement.creditsTotal,
+            creditsReserved: entitlement.creditsReserved,
+            creditsConsumed: entitlement.creditsConsumed,
+          },
+          timestamp,
+        );
+        if (usable.allowed) {
+          creditsRemaining += availableCredits({
+            total: entitlement.creditsTotal,
+            reserved: entitlement.creditsReserved,
+            consumed: entitlement.creditsConsumed,
+          });
+        }
+      }
+    }
+
+    if (args.decision === 'view-another') {
+      if (booking.agentId) {
+        await notify(ctx, {
+          userId: booking.agentId,
+          agencyId: booking.agencyId,
+          type: 'viewing',
+          title: 'Client exploring another property',
+          body: `${customerName} viewed ${property.title} and is looking at other available options.`,
+          href: `/dashboard/viewings/${booking._id}`,
+        });
+      }
+
+      return {
+        decision: 'view-another' as const,
+        notifiedAgent: Boolean(booking.agentId),
+        landlordNotified: false,
+        landlordName: null as string | null,
+        transactionId: null as string | null,
+        creditsRemaining,
+        noExtraFeeEligible: creditsRemaining > 0,
+        browseUrl: `/listings?transactionType=${property.transactionType}`,
+      };
+    }
+
+    // Decision: Ready to Pay -> notify Agent & Landlord and prepare Deal / Final Payment.
+    const agent = booking.agentId ? await ctx.db.get(booking.agentId) : null;
+    const agentName = agent?.fullName ?? 'Your agent';
+
+    if (booking.agentId) {
+      await notify(ctx, {
+        userId: booking.agentId,
+        agencyId: booking.agencyId,
+        type: 'viewing',
+        title: `Client ready to pay for ${property.title}`,
+        body:
+          `You have a client (${customerName}, ${customerPhone}) ready to pay for ` +
+          `${property.title}. Open the deal workspace to finalise agreement & payment.`,
+        href: `/dashboard/viewings/${booking._id}`,
+      });
+    }
+
+    const landlordNotification = await notifyLandlordOfInterest(ctx, {
+      propertyId: property._id,
+      agencyId: booking.agencyId,
+      agentId: booking.agentId ?? property.agentId,
+      agentName,
+      kind: 'ready-to-pay',
+      customerName,
+      propertyTitle: property.title,
+      href: `/listings/${property.slug ?? property._id}`,
+      timestamp,
+    });
+
+    let transactionId: Id<'transactions'> | null = null;
+    const actorUserId = viewer?._id ?? booking.userId;
+
+    if (actorUserId) {
+      const agencyCustomers = await ctx.db
+        .query('customers')
+        .withIndex('by_agency_user', (q) =>
+          q.eq('agencyId', booking.agencyId).eq('userId', actorUserId),
+        )
+        .collect();
+
+      let customer = agencyCustomers[0];
+
+      if (!customer) {
+        const customerId = await ctx.db.insert('customers', {
+          agencyId: booking.agencyId,
+          userId: actorUserId,
+          fullName: customerName,
+          email: customerEmail,
+          phone: customerPhone,
+          type:
+            property.transactionType === 'rent' || property.transactionType === 'lease'
+              ? 'tenant'
+              : 'buyer',
+          assignedAgentId: booking.agentId ?? property.agentId,
+          stage: 'ready-to-pay',
+          kycStatus: 'pending',
+          isArchived: false,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        });
+        customer = (await ctx.db.get(customerId))!;
+      } else {
+        await ctx.db.patch(customer._id, {
+          stage: 'ready-to-pay',
+          updatedAt: timestamp,
+        });
+      }
+
+      const existingDeals = await ctx.db
+        .query('transactions')
+        .withIndex('by_property', (q) => q.eq('propertyId', property._id))
+        .collect();
+
+      const activeDeal = existingDeals.find(
+        (deal) =>
+          deal.customerId === customer._id &&
+          deal.stage !== 'completed' &&
+          deal.stage !== 'cancelled',
+      );
+
+      if (activeDeal) {
+        transactionId = activeDeal._id;
+      } else {
+        const dealValue = property.price ?? property.rentAmount ?? 0;
+        const landlord = await landlordOfProperty(ctx, property._id);
+        const kind =
+          property.transactionType === 'rent' || property.transactionType === 'lease'
+            ? 'rental'
+            : 'purchase';
+
+        transactionId = await ctx.db.insert('transactions', {
+          agencyId: booking.agencyId,
+          propertyId: property._id,
+          kind,
+          title: property.title,
+          stage: 'agreed',
+          dealValue,
+          currency: property.currency ?? 'UGX',
+          periodRent: kind === 'rental' ? property.rentAmount : undefined,
+          paymentPeriod: property.paymentPeriod,
+          leadAgentId: booking.agentId ?? property.agentId,
+          customerId: customer._id,
+          landlordId: landlord?._id,
+          createdByUserId: actorUserId,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        });
+
+        if (dealValue > 0) {
+          await ctx.db.insert('transactionPayments', {
+            agencyId: booking.agencyId,
+            transactionId,
+            kind: 'final-payment',
+            amount: dealValue,
+            currency: property.currency ?? 'UGX',
+            status: 'due',
+            amountPaid: 0,
+            notes: `Final ${kind} payment for ${property.title}`,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          });
+        }
+      }
+    }
+
+    return {
+      decision: 'ready-to-pay' as const,
+      notifiedAgent: Boolean(booking.agentId),
+      landlordNotified: landlordNotification.notified,
+      landlordName: landlordNotification.landlordName ?? null,
+      transactionId: transactionId as string | null,
+      creditsRemaining,
+      noExtraFeeEligible: creditsRemaining > 0,
+      browseUrl: transactionId
+        ? `/deals/${transactionId}`
+        : `/listings/${property.slug ?? property._id}`,
     };
   },
 });

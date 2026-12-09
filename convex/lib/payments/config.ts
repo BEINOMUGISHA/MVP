@@ -162,6 +162,21 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
       methods: ['card'],
     },
   },
+  {
+    key: 'flutterwave',
+    label: 'Flutterwave',
+    requiredEnv: ['FLUTTERWAVE_SECRET_KEY', 'FLUTTERWAVE_WEBHOOK_SECRET'],
+    callbackSecretEnv: 'FLUTTERWAVE_WEBHOOK_SECRET',
+    publicEnv: ['FLUTTERWAVE_PUBLIC_KEY', 'FLUTTERWAVE_BASE_URL', 'FLUTTERWAVE_REDIRECT_URL'],
+    capabilities: {
+      refunds: true,
+      reversals: false,
+      callbacks: true,
+      statusChecks: true,
+      methods: ['card', 'mobile-money'],
+    },
+    defaultBaseUrl: 'https://api.flutterwave.com/v3',
+  },
 ];
 
 /**

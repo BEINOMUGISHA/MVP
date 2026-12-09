@@ -1,6 +1,7 @@
-import { ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 
+import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { Caption, SectionTitle } from '@/components/ui/text';
@@ -45,6 +46,32 @@ export default function AboutScreen() {
             </CardContent>
           </Card>
         ))}
+
+        <Card>
+          <CardContent className="gap-2">
+            <Text className="text-base font-semibold text-foreground">Discover us online</Text>
+            <Caption>
+              Follow new Uganda listings across WhatsApp, Facebook, Instagram, TikTok, and X.
+            </Caption>
+            <View className="mt-1 flex-row flex-wrap gap-2">
+              {[
+                { label: 'WhatsApp', url: 'https://wa.me/256772184500' },
+                { label: 'Facebook', url: 'https://facebook.com' },
+                { label: 'Instagram', url: 'https://instagram.com' },
+                { label: 'TikTok', url: 'https://tiktok.com' },
+                { label: 'X', url: 'https://x.com' },
+              ].map((social) => (
+                <Button
+                  key={social.label}
+                  variant="outline"
+                  onPress={() => Linking.openURL(social.url).catch(() => undefined)}
+                >
+                  <Text className="text-xs font-semibold text-foreground">{social.label}</Text>
+                </Button>
+              ))}
+            </View>
+          </CardContent>
+        </Card>
 
         <Link href="/contact" asChild>
           <Card>

@@ -18,6 +18,7 @@ import type {
   VerificationStatus,
 } from '../constants/property.js';
 import type { District } from '../constants/uganda.js';
+import type { InAppPaymentMethod } from '../payments.js';
 
 /**
  * Platform roles — held by staff of the platform itself, not by an agency.
@@ -432,7 +433,13 @@ export interface Payment {
   /** The period the payment settles, e.g. "2026-01". */
   periodStart: number;
   periodEnd: number;
-  method: 'cash' | 'bank-transfer' | 'mobile-money' | 'cheque';
+  /**
+   * How the money was paid.
+   *
+   * Every method here is one the app takes itself — there is no way to pay
+   * that involves handing money over.
+   */
+  method: InAppPaymentMethod;
   reference?: string;
   status: 'pending' | 'completed' | 'failed' | 'reversed';
   recordedByUserId: string;
@@ -1045,8 +1052,15 @@ export interface MapLocation {
   district?: string;
 }
 
-/** How a customer wants to travel to a viewing. */
-export type RouteMode = 'driving' | 'walking';
+/**
+ * How a customer wants to travel to a viewing.
+ *
+ * Uganda has three ways of getting somewhere, and the customer picks the one
+ * they will actually use. A boda-boda is a motorcycle taxi: it is the fastest
+ * way across Kampala during the day, it is what most people will actually
+ * use, and it is the one a car route gets wrong.
+ */
+export type RouteMode = 'driving' | 'walking' | 'boda-boda';
 
 /** One instruction of a route. */
 export interface RouteStep {
@@ -1087,7 +1101,8 @@ export interface PassPayment {
   paymentReference: string;
   amount: number;
   currency: Currency;
-  method: 'mobile-money' | 'card' | 'bank-transfer' | 'cash';
+  /** How the payer paid. Every method is one the app takes itself. */
+  method: InAppPaymentMethod;
   status: PassPaymentStatus;
   /** Set when the payment was verified. */
   verifiedAt?: number;
@@ -1494,8 +1509,8 @@ export interface SubscriptionPayment {
   provider: string;
   /** The provider's own reference for the payment. */
   providerReference: string;
-  /** How the agency paid. */
-  method: 'mobile-money' | 'bank-transfer' | 'card' | 'manual';
+  /** How the agency paid. Every method is one the app takes itself. */
+  method: InAppPaymentMethod;
   status: 'pending' | 'verified' | 'failed' | 'refunded';
   /**
    * The evidence that the payment was real.

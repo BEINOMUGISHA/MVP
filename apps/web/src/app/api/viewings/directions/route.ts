@@ -4,7 +4,7 @@ import { directionsRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
-import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
+import { convexAction, isConvexConfigured } from '@/lib/data/convex-client';
 import type { RouteSummary } from '@/lib/data/types';
 
 /**
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const route = await convexMutation<
+    const route = await convexAction<
       RouteSummary & { navigation: { deepLink: string; webUrl: string } }
     >('maps:getDirections', { propertyId, bookingId, accessCode, ...body.data }, token);
 

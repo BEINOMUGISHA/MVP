@@ -13,10 +13,14 @@ import {
   TicketCheck,
   Wallet,
 } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
 import { TextAreaField, TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
+import { DirectionsPanel } from '@/components/viewings/directions-panel';
+import type { MapLocation } from '@/lib/data/types';
 import { cn } from '@/lib/utils';
 
 /**
@@ -70,8 +74,16 @@ interface Journey {
     status: string;
     amount: number;
     currency: string;
-    instruction?: { kind: string; message: string; dial?: string } | null;
+    instruction?: { kind: string; message?: string; dial?: string; url?: string } | null;
     failureReason?: string | null;
+  } | null;
+  receipt?: {
+    receiptNumber: string;
+    reference: string;
+    providerLabel: string;
+    amount: number;
+    currency: string;
+    paidAt: number;
   } | null;
 }
 
@@ -103,10 +115,15 @@ const LONG_DATE = new Intl.DateTimeFormat('en-UG', {
 /**
  * The ways a customer can pay.
  *
- * Mobile money is the only one offered: it is how a customer in Uganda pays,
+ * Mobile money is the one that matters: it is how a customer in Uganda pays,
  * and it needs nothing but the phone they already gave their number on.
+ *
+ * Flutterwave reaches both mobile money and cards behind one checkout, and on
+ * a deployment without an MTN or Airtel subscription of its own it is the only
+ * one of these that takes real money.
  */
 const PAYMENT_PROVIDERS = [
+  { key: 'flutterwave' as const, label: 'Mobile money or card' },
   { key: 'mtn-momo' as const, label: 'MTN Mobile Money' },
   { key: 'airtel-money' as const, label: 'Airtel Money' },
 ];
@@ -146,18 +163,39 @@ export function ViewingJourney({
   const [phone, setPhone] = React.useState(customer?.phone ?? '');
   const [email, setEmail] = React.useState(customer?.email ?? '');
   const [notes, setNotes] = React.useState('');
-  const [provider, setProvider] = React.useState<'mtn-momo' | 'airtel-money'>('mtn-momo');
+  const [provider, setProvider] = React.useState<'flutterwave' | 'mtn-momo' | 'airtel-money'>(
+    'flutterwave',
+  );
 
+  const router = useRouter();
   const [journey, setJourney] = React.useState<Journey | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [checking, setChecking] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState(false);
 
+  /**
+   * The map of the viewing.
+   *
+   * It is asked for with the customer's reference, so the server decides whether
+   * the address they see is the real one. Before the agent has confirmed, that
+   * answer is an approximate point with a circle around it.
+   */
+  const [map, setMap] = React.useState<MapLocation | null>(null);
+
   /** The key that makes a retry the same booking. */
   const keyRef = React.useRef<string>(requestKey());
 
   const isFree = viewingFee <= 0;
+
+  /**
+   * The checkout to send the customer to, when the provider hosts one.
+   *
+   * It is read once here rather than inside the button's handler, because a
+   * handler cannot rely on the narrowing the step's guard gives it.
+   */
+  const checkoutUrl =
+    journey?.payment?.instruction?.kind === 'redirect' ? journey.payment.instruction.url : null;
 
   /** The next three weeks, as local dates. */
   const dates = React.useMemo(() => {
@@ -215,6 +253,45 @@ export function ViewingJourney({
       cancelled = true;
     };
   }, [date, propertyId]);
+
+  /**
+   * Load the map of the viewing.
+   *
+   * The gate on the address lives on the server, and only on the server: this
+   * asks for the map view with the customer's reference, and the server decides
+   * whether that reference entitles them to the true address or only to an
+   * approximate point. Asking for it before the agent has confirmed is
+   * therefore safe — an unconfirmed customer gets the approximate point with
+   * the circle that shows how far it might be, which is exactly what the
+   * backend is built to give.
+   */
+  React.useEffect(() => {
+    if (!journey?.accessCode) return;
+
+    let cancelled = false;
+
+    fetch(
+      `/api/viewings/map?propertyId=${encodeURIComponent(propertyId)}&accessCode=${encodeURIComponent(
+        journey.accessCode,
+      )}`,
+    )
+      .then(async (response) => {
+        const body = (await response.json()) as { location?: MapLocation };
+        if (cancelled) return;
+
+        if (response.ok && body.location) {
+          setMap(body.location);
+        }
+      })
+      .catch(() => {
+        // The map is a convenience. The address and the link to Google Maps
+        // are below either way.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [journey?.accessCode, propertyId]);
 
   /** Arrange the viewing, and start the payment where there is one. */
   async function arrange() {
@@ -324,7 +401,10 @@ export function ViewingJourney({
         return;
       }
 
-      window.open(body.navigation.deepLink || body.navigation.webUrl, '_blank', 'noopener');
+      const targetUrl = body.navigation.webUrl || body.navigation.deepLink;
+      if (targetUrl) {
+        window.open(targetUrl, '_blank', 'noopener');
+      }
     } catch {
       setError('The directions could not be worked out. Check your connection and try again.');
     }
@@ -539,7 +619,12 @@ export function ViewingJourney({
               label="Email"
               type="email"
               autoComplete="email"
-              hint="Optional — for the receipt."
+              required={provider === 'flutterwave'}
+              hint={
+                provider === 'flutterwave'
+                  ? 'Flutterwave sends your receipt to this address.'
+                  : 'Optional — for the receipt.'
+              }
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="you@example.com"
@@ -629,9 +714,43 @@ export function ViewingJourney({
           <div>
             <h2 className="font-display text-h5 font-bold text-ink-900">Almost there</h2>
             <p className="mt-1 text-[13px] text-ink-600">
-              Approve the payment on your phone. The booking is held for you while you do it.
+              {journey.payment.instruction?.kind === 'redirect'
+                ? 'Pay on the secure checkout. The booking is held for you while you do it.'
+                : 'Approve the payment on your phone. The booking is held for you while you do it.'}
             </p>
           </div>
+
+          {journey.receipt ? (
+            <div className="rounded-xl border border-emerald-300 bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-900">
+                  <Check className="size-3.5" aria-hidden />
+                  Receipt confirmed
+                </span>
+                <span className="text-[12px] font-semibold tabular-nums text-ink-600">
+                  {journey.receipt.receiptNumber}
+                </span>
+              </div>
+              <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-3">
+                <div>
+                  <dt className="text-[11px] text-ink-500">Amount paid</dt>
+                  <dd className="font-bold text-ink-900">
+                    {journey.receipt.amount.toLocaleString('en-UG')} {journey.receipt.currency}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-ink-500">Method</dt>
+                  <dd className="font-semibold text-ink-800">{journey.receipt.providerLabel}</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-ink-500">Payment reference</dt>
+                  <dd className="font-mono text-[12px] text-ink-700">
+                    {journey.receipt.reference}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          ) : null}
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
             <div className="flex items-baseline justify-between gap-3">
@@ -658,6 +777,17 @@ export function ViewingJourney({
           </div>
 
           <div className="flex flex-col gap-3">
+            {checkoutUrl ? (
+              <Button
+                variant="action"
+                size="lg"
+                onClick={() => window.open(checkoutUrl, '_blank', 'noopener,noreferrer')}
+              >
+                <ShieldCheck aria-hidden />
+                Pay securely with {journey.payment.providerLabel}
+              </Button>
+            ) : null}
+
             <Button variant="action" size="lg" loading={checking} onClick={checkPayment}>
               {checking ? 'Checking…' : 'I have paid'}
             </Button>
@@ -695,6 +825,38 @@ export function ViewingJourney({
               </p>
             </div>
           </div>
+
+          {journey.receipt ? (
+            <div className="rounded-xl border border-emerald-300 bg-white p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-900">
+                  <Check className="size-3.5" aria-hidden />
+                  Receipt confirmed
+                </span>
+                <span className="text-[12px] font-semibold tabular-nums text-ink-600">
+                  {journey.receipt.receiptNumber}
+                </span>
+              </div>
+              <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-3">
+                <div>
+                  <dt className="text-[11px] text-ink-500">Amount paid</dt>
+                  <dd className="font-bold text-ink-900">
+                    {journey.receipt.amount.toLocaleString('en-UG')} {journey.receipt.currency}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-ink-500">Method</dt>
+                  <dd className="font-semibold text-ink-800">{journey.receipt.providerLabel}</dd>
+                </div>
+                <div>
+                  <dt className="text-[11px] text-ink-500">Payment reference</dt>
+                  <dd className="font-mono text-[12px] text-ink-700">
+                    {journey.receipt.reference}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          ) : null}
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
             <p className="text-[12px] font-semibold uppercase tracking-wide text-emerald-800">
@@ -746,11 +908,52 @@ export function ViewingJourney({
             ) : null}
           </dl>
 
-          {journey.directionsUnlocked ? (
-            <Button variant="action" size="lg" onClick={openDirections}>
-              <Navigation aria-hidden />
-              Open directions
-            </Button>
+          {map?.location ? (
+            <div className="flex flex-col gap-3">
+              <div>
+                <h2 className="font-display text-h5 font-bold text-ink-900">Your directions</h2>
+                <p className="mt-1 text-[13px] text-ink-600">
+                  Pick how you are getting there. The route is drawn from where you are, and one tap
+                  opens turn-by-turn navigation in Google Maps.
+                </p>
+
+                {map.precision === 'approximate' ? (
+                  <p className="mt-2 flex items-start gap-2 rounded-xl border border-ink-200 bg-surface-canvas px-4 py-3 text-[13px] text-ink-600">
+                    <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
+                    <span>
+                      The pin on the map is an approximate position — the circle around it shows the
+                      area the property may really be in. The exact address opens once{' '}
+                      {journey.isFree ? 'the agent confirms your slot' : 'your payment clears'}, and
+                      the route below leads to the same place either way.
+                    </span>
+                  </p>
+                ) : null}
+              </div>
+
+              <DirectionsPanel
+                location={map.location}
+                meetingPoint={
+                  map.meetingPoint
+                    ? {
+                        latitude: map.meetingPoint.latitude,
+                        longitude: map.meetingPoint.longitude,
+                        precision: map.meetingPoint.precision,
+                        radiusMeters: map.meetingPoint.radiusMeters,
+                        label: map.meetingPoint.label,
+                      }
+                    : undefined
+                }
+                propertyId={propertyId}
+                bookingId={journey.bookingId}
+                accessCode={journey.accessCode}
+                navigationUrl={map.navigation?.webUrl ?? map.directionsUrl ?? undefined}
+              />
+
+              <Button variant="action" size="lg" onClick={openDirections}>
+                <Navigation aria-hidden />
+                Open directions in Google Maps
+              </Button>
+            </div>
           ) : (
             <p className="flex items-start gap-2 rounded-xl border border-ink-200 bg-surface-canvas px-4 py-3 text-[13px] text-ink-600">
               <MapPin className="mt-0.5 size-4 shrink-0 text-ink-400" aria-hidden />
@@ -761,6 +964,63 @@ export function ViewingJourney({
               </span>
             </p>
           )}
+
+          {journey.confirmed ? (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+              <p className="text-[12px] font-bold uppercase tracking-wide text-emerald-900">
+                After your visit
+              </p>
+              <p className="mt-1 text-[13px] text-ink-600">
+                Ready to rent or buy {journey.property.title}, or want to inspect another home?
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  variant="action"
+                  size="sm"
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(null);
+                    try {
+                      const response = await fetch(
+                        `/api/viewings/${encodeURIComponent(journey.bookingId)}/decision`,
+                        {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            decision: 'ready-to-pay',
+                            accessCode: journey.accessCode,
+                          }),
+                        },
+                      );
+                      const body = (await response.json()) as {
+                        result?: { transactionId: string | null; landlordNotified: boolean };
+                        error?: string;
+                      };
+                      if (!response.ok || !body.result) {
+                        setError(body.error ?? 'Could not notify the agent right now.');
+                        return;
+                      }
+                      if (body.result.transactionId) {
+                        router.push(`/deals/${body.result.transactionId}`);
+                      } else {
+                        setError(
+                          'Agent and landlord notified! Sign in anytime to complete final payment.',
+                        );
+                      }
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Ready to Pay
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link href="/listings">View Another Property — No extra fee with pass</Link>
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </section>
       ) : null}
     </div>

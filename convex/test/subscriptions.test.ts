@@ -23,6 +23,8 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { setTestClock } from '../lib/session.js';
+import { buildSandboxCallback } from '../lib/payments/sandbox.js';
+import { handleProviderCallback, initiatePayment } from '../payments.js';
 import {
   cancel,
   changePlan,
@@ -35,7 +37,6 @@ import {
   renew,
   resume,
   sweep,
-  verifyPayment,
 } from '../subscriptions.js';
 import { createPlan, updatePlan } from '../plans.js';
 
@@ -673,17 +674,39 @@ describe('paying', () => {
 
     const invoiceId = await invoke(renew, world.ctx, { agencyId: world.agencyId });
 
-    await invoke(recordPayment, world.ctx, {
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+    const subId = readSubscription()!._id as string;
+    const gatewayPayment = await invoke(initiatePayment, world.ctx, {
       input: {
-        agencyId: world.agencyId,
-        invoiceId,
+        purpose: 'agency-subscription',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: subId,
         amount: 150_000,
         currency: 'UGX',
-        provider: 'mtn-momo',
-        providerReference: 'MP260512.12345.A00001',
-        method: 'mobile-money',
+        idempotencyKey: 'sub-unconfirmed-001',
       },
     });
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
+    await assert.rejects(
+      () =>
+        invoke(recordPayment, world.ctx, {
+          input: {
+            agencyId: world.agencyId,
+            invoiceId,
+            amount: 150_000,
+            currency: 'UGX',
+            provider: 'mtn-momo',
+            providerReference: 'MP260512.12345.A00001',
+            method: 'mobile-money',
+            paymentReference: gatewayPayment.reference,
+          },
+        }),
+      /has not been confirmed/i,
+    );
 
     const invoice = world.store.get(invoiceId) as unknown as Record<string, unknown>;
 
@@ -712,30 +735,36 @@ describe('paying', () => {
 
     const invoiceId = await invoke(renew, world.ctx, { agencyId: world.agencyId });
 
-    await invoke(recordPayment, world.ctx, {
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+    const subId = readSubscription()!._id as string;
+    const gatewayPayment = await invoke(initiatePayment, world.ctx, {
       input: {
-        agencyId: world.agencyId,
-        invoiceId,
+        purpose: 'agency-subscription',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: subId,
         amount: 150_000,
         currency: 'UGX',
-        provider: 'mtn-momo',
-        providerReference: 'MP260512.12345.A00002',
-        method: 'mobile-money',
+        idempotencyKey: 'sub-renew-001',
       },
     });
-
-    as(SUBSCRIPTION_SUBJECTS.platformAdmin);
-
-    const result = await invoke(verifyPayment, world.ctx, {
-      input: {
-        provider: 'mtn-momo',
-        providerReference: 'MP260512.12345.A00002',
-        digest: 'sha256-abcdefghijklmnop',
-        signatureValid: true,
-      },
+    const callback = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: gatewayPayment.reference,
+      status: 'succeeded',
+      amount: 150_000,
+      currency: 'UGX',
     });
+    const result = await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
-    assert.equal(result.status, 'verified');
+    assert.equal(result.status, 'succeeded');
 
     const invoice = world.store.get(invoiceId) as unknown as Record<string, unknown>;
     const subscription = readSubscription();
@@ -766,34 +795,44 @@ describe('paying', () => {
       currentPeriodEnd: START + 30 * DAY,
     });
 
-    const invoiceId = await invoke(renew, world.ctx, { agencyId: world.agencyId });
+    await invoke(renew, world.ctx, { agencyId: world.agencyId });
 
-    await invoke(recordPayment, world.ctx, {
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+    const subId = readSubscription()!._id as string;
+    const gatewayPayment = await invoke(initiatePayment, world.ctx, {
       input: {
-        agencyId: world.agencyId,
-        invoiceId,
+        purpose: 'agency-subscription',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: subId,
         amount: 150_000,
         currency: 'UGX',
-        provider: 'mtn-momo',
-        providerReference: 'MP260512.12345.A00003',
-        method: 'mobile-money',
+        idempotencyKey: 'sub-renew-002',
       },
     });
-
-    as(SUBSCRIPTION_SUBJECTS.platformAdmin);
-
-    const input = {
+    const callback = await buildSandboxCallback({
       provider: 'mtn-momo',
-      providerReference: 'MP260512.12345.A00003',
-      digest: 'sha256-abcdefghijklmnop',
-      signatureValid: true,
-    };
+      reference: gatewayPayment.reference,
+      status: 'succeeded',
+      amount: 150_000,
+      currency: 'UGX',
+    });
+    await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
 
-    await invoke(verifyPayment, world.ctx, { input });
+    const second = await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
-    const second = await invoke(verifyPayment, world.ctx, { input });
-
-    assert.equal(second.alreadySettled, true);
+    assert.equal(second.duplicate, true);
 
     const subscription = readSubscription();
 
@@ -820,34 +859,41 @@ describe('paying', () => {
       currentPeriodEnd: START + 30 * DAY,
     });
 
-    const invoiceId = await invoke(renew, world.ctx, { agencyId: world.agencyId });
+    await invoke(renew, world.ctx, { agencyId: world.agencyId });
 
-    await invoke(recordPayment, world.ctx, {
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+    const subId = readSubscription()!._id as string;
+    const gatewayPayment = await invoke(initiatePayment, world.ctx, {
       input: {
-        agencyId: world.agencyId,
-        invoiceId,
+        purpose: 'agency-subscription',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: subId,
         amount: 150_000,
         currency: 'UGX',
-        provider: 'mtn-momo',
-        providerReference: 'MP260512.12345.A00004',
-        method: 'mobile-money',
+        idempotencyKey: 'sub-renew-003',
       },
     });
-
-    as(SUBSCRIPTION_SUBJECTS.platformAdmin);
+    const callback = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: gatewayPayment.reference,
+      status: 'succeeded',
+      amount: 150_000,
+      currency: 'UGX',
+    });
 
     await assert.rejects(
       () =>
-        invoke(verifyPayment, world.ctx, {
-          input: {
-            provider: 'mtn-momo',
-            providerReference: 'MP260512.12345.A00004',
-            digest: 'sha256-abcdefghijklmnop',
-            signatureValid: false,
-          },
+        invoke(handleProviderCallback, world.ctx, {
+          provider: 'mtn-momo',
+          rawBody: callback.rawBody,
+          headers: { 'x-signature': 'tampered-signature' },
         }),
-      /could not be trusted/i,
+      /signature/i,
     );
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
   });
 
   test('the same payment reference cannot be recorded twice', async () => {
@@ -870,16 +916,48 @@ describe('paying', () => {
       currentPeriodEnd: START + 30 * DAY,
     });
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+    const subId = readSubscription()!._id as string;
+    const gatewayPayment = await invoke(initiatePayment, world.ctx, {
+      input: {
+        purpose: 'agency-subscription',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: subId,
+        amount: 150_000,
+        currency: 'UGX',
+        idempotencyKey: 'sub-renew-004',
+      },
+    });
+    const callback = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: gatewayPayment.reference,
+      status: 'succeeded',
+      amount: 150_000,
+      currency: 'UGX',
+    });
+    await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
+    const txDoc = world.store.get(gatewayPayment.id) as unknown as {
+      providerReference?: string;
+    };
+
     const input = {
       agencyId: world.agencyId,
       amount: 150_000,
       currency: 'UGX',
       provider: 'mtn-momo',
-      providerReference: 'MP260512.12345.A00005',
+      providerReference: txDoc?.providerReference ?? gatewayPayment.reference,
       method: 'mobile-money' as const,
+      paymentReference: gatewayPayment.reference,
     };
-
-    await invoke(recordPayment, world.ctx, { input });
 
     await assert.rejects(
       () => invoke(recordPayment, world.ctx, { input }),

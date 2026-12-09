@@ -21,6 +21,7 @@
  * what lets the customer walk straight to the door.
  */
 import { ConvexError, v } from 'convex/values';
+import { makeFunctionReference } from 'convex/server';
 
 import {
   isGuestEntitledToExactDirections,
@@ -35,9 +36,25 @@ import type { Currency } from '@webinfo-net/shared';
 import { getOptionalUser, now } from './lib/auth';
 import { notify } from './lib/notifications';
 import { assertAgentIsFree, type BookingDoc } from './lib/viewingBookings';
-import { asId, mutation, query, type Id, type MutationCtx, type QueryCtx } from './lib/types';
+import {
+  action,
+  asId,
+  internalMutation,
+  mutation,
+  query,
+  type Id,
+  type MutationCtx,
+  type QueryCtx,
+} from './lib/types';
 import { isScheduledRun } from './lib/sweeps';
-import { createPayment, presentTransaction } from './payments';
+import { findAdapter } from './lib/payments/registry';
+import {
+  beginPaymentTransaction,
+  presentTransaction,
+  recordCompletedPaymentInitiation,
+  recordFailedPaymentInitiation,
+  type ReadyPaymentInitiation,
+} from './payments';
 
 /**
  * Characters used to build a viewing reference.
@@ -76,9 +93,14 @@ function journeyKey(requestId: string, propertyId: string): string {
  *
  * Mobile money is the default because it is how a customer in Uganda actually
  * pays: no card, no account, no waiting.
+ *
+ * Flutterwave is the one that reaches a real mobile money rail. The direct
+ * MTN and Airtel adapters need a subscription of their own, and a deployment
+ * without one is sandboxed — so Flutterwave is what makes a viewing fee
+ * actually take money.
  */
 function providerFor(requested?: string): {
-  provider: 'mtn-momo' | 'airtel-money' | 'bank' | 'card';
+  provider: 'mtn-momo' | 'airtel-money' | 'bank' | 'card' | 'flutterwave';
   method: 'mobile-money' | 'bank-transfer' | 'card';
 } {
   switch (requested) {
@@ -88,6 +110,8 @@ function providerFor(requested?: string): {
       return { provider: 'bank', method: 'bank-transfer' };
     case 'card':
       return { provider: 'card', method: 'card' };
+    case 'flutterwave':
+      return { provider: 'flutterwave', method: 'mobile-money' };
     case 'mtn-momo':
     default:
       return { provider: 'mtn-momo', method: 'mobile-money' };
@@ -122,6 +146,15 @@ interface ViewingJourneyResult {
   agent: { id: string; name: string; phone: string | null };
   /** The payment, when there was one. */
   payment: ReturnType<typeof presentTransaction> | null;
+  /** The confirmed payment receipt, when the viewing payment has settled. */
+  receipt: {
+    receiptNumber: string;
+    reference: string;
+    providerLabel: string;
+    amount: number;
+    currency: string;
+    paidAt: number;
+  } | null;
 }
 
 /**
@@ -142,6 +175,16 @@ async function presentJourney(
   const payment = booking.paymentId
     ? await ctx.db.get(booking.paymentId as Id<'paymentTransactions'>)
     : null;
+
+  const storedReceipt =
+    payment && payment.status === 'succeeded'
+      ? await ctx.db
+          .query('paymentReceipts')
+          .withIndex('by_transaction', (q) => q.eq('transactionId', payment._id))
+          .first()
+      : null;
+
+  const presentedPayment = payment ? presentTransaction(payment) : null;
 
   const ownsBooking = Boolean(options.viewerId) && booking.userId === options.viewerId;
   const guestEntitled = isGuestEntitledToExactDirections(
@@ -174,7 +217,19 @@ async function presentJourney(
       name: agent?.fullName ?? 'the agent',
       phone: agent?.phone ?? null,
     },
-    payment: payment ? presentTransaction(payment) : null,
+    payment: presentedPayment,
+    receipt:
+      presentedPayment && payment?.status === 'succeeded'
+        ? {
+            receiptNumber:
+              storedReceipt?.receiptNumber ?? `REC-${payment.reference.replace(/^WIN-/, '')}`,
+            reference: payment.reference,
+            providerLabel: presentedPayment.providerLabel,
+            amount: payment.amount,
+            currency: payment.currency,
+            paidAt: storedReceipt?.paidAt ?? payment.settledAt ?? payment.updatedAt,
+          }
+        : null,
   };
 }
 
@@ -184,10 +239,19 @@ async function presentJourney(
  * This is the whole journey in one call. The customer is never asked to make
  * an account, and the amount is never taken from the request.
  */
-export const startViewing = mutation({
+const prepareViewingStartRef = makeFunctionReference<'mutation'>(
+  'viewingPayments:prepareViewingStart',
+);
+const failViewingPaymentStartRef = makeFunctionReference<'mutation'>(
+  'viewingPayments:failViewingPaymentStart',
+);
+const completeViewingPaymentStartRef = makeFunctionReference<'mutation'>(
+  'viewingPayments:completeViewingPaymentStart',
+);
+
+export const prepareViewingStart = internalMutation({
   args: {
     input: v.any(),
-    /** The session token, when the customer happens to have an account. */
     token: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -229,10 +293,13 @@ export const startViewing = mutation({
         (existing.guestPhone && existing.guestPhone === input.phone);
 
       if (sameCustomer) {
-        return presentJourney(ctx, existing, {
-          viewerId: viewer?._id,
-          accessCode: existing.accessCode,
-        });
+        return {
+          kind: 'done' as const,
+          journey: await presentJourney(ctx, existing, {
+            viewerId: viewer?._id,
+            accessCode: existing.accessCode,
+          }),
+        };
       }
 
       throw new ConvexError({
@@ -287,10 +354,13 @@ export const startViewing = mutation({
     if (fee === 0) {
       const booking = await ctx.db.get(bookingId);
 
-      return presentJourney(ctx, booking!, {
-        viewerId: viewer?._id,
-        accessCode,
-      });
+      return {
+        kind: 'done' as const,
+        journey: await presentJourney(ctx, booking!, {
+          viewerId: viewer?._id,
+          accessCode,
+        }),
+      };
     }
 
     const { provider, method } = providerFor(input.provider);
@@ -298,7 +368,7 @@ export const startViewing = mutation({
     // The payment is started after the booking is written, so the slot is
     // held while the money is in flight. If the payment fails, the booking is
     // cancelled and the slot goes back to the agency.
-    const transaction = await createPayment(ctx, {
+    const begun = await beginPaymentTransaction(ctx, {
       purpose: 'viewing-fee',
       provider: provider as never,
       method,
@@ -320,18 +390,160 @@ export const startViewing = mutation({
       }),
     });
 
+    if (begun.kind === 'existing') {
+      await ctx.db.patch(bookingId, {
+        paymentId: begun.transaction._id,
+        viewingFee: fee,
+        updatedAt: timestamp,
+      });
+
+      const booking = await ctx.db.get(bookingId);
+
+      return {
+        kind: 'done' as const,
+        journey: await presentJourney(ctx, booking!, {
+          viewerId: viewer?._id,
+          accessCode,
+        }),
+      };
+    }
+
     await ctx.db.patch(bookingId, {
-      paymentId: transaction._id,
+      paymentId: begun.transactionId,
       viewingFee: fee,
       updatedAt: timestamp,
     });
 
-    const booking = await ctx.db.get(bookingId);
-
-    return presentJourney(ctx, booking!, {
+    return {
+      kind: 'initiate' as const,
+      bookingId,
       viewerId: viewer?._id,
       accessCode,
+      begin: begun,
+    };
+  },
+});
+
+export const failViewingPaymentStart = internalMutation({
+  args: {
+    bookingId: v.id('viewingBookings'),
+    transactionId: v.id('paymentTransactions'),
+    provider: v.string(),
+    reference: v.string(),
+    reason: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const timestamp = now();
+    await recordFailedPaymentInitiation(ctx, {
+      transactionId: args.transactionId,
+      provider: args.provider,
+      reference: args.reference,
+      reason: args.reason,
     });
+
+    await ctx.db.patch(args.bookingId, {
+      status: 'cancelled',
+      cancelledAt: timestamp,
+      cancellationReason: args.reason,
+      updatedAt: timestamp,
+    });
+  },
+});
+
+export const completeViewingPaymentStart = internalMutation({
+  args: {
+    bookingId: v.id('viewingBookings'),
+    transactionId: v.id('paymentTransactions'),
+    viewerId: v.optional(v.id('users')),
+    accessCode: v.string(),
+    providerReference: v.optional(v.string()),
+    instruction: v.optional(v.any()),
+  },
+  handler: async (ctx, args) => {
+    await recordCompletedPaymentInitiation(ctx, {
+      transactionId: args.transactionId,
+      providerReference: args.providerReference,
+      instruction: args.instruction,
+    });
+
+    const booking = await ctx.db.get(args.bookingId);
+
+    return presentJourney(ctx, booking!, {
+      viewerId: args.viewerId,
+      accessCode: args.accessCode,
+    });
+  },
+});
+
+export const startViewing = action({
+  args: {
+    input: v.any(),
+    /** The session token, when the customer happens to have an account. */
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args): Promise<ViewingJourneyResult> => {
+    const prep = (await ctx.runMutation(prepareViewingStartRef, args)) as
+      | { kind: 'done'; journey: ViewingJourneyResult }
+      | {
+          kind: 'initiate';
+          bookingId: Id<'viewingBookings'>;
+          viewerId?: Id<'users'>;
+          accessCode: string;
+          begin: ReadyPaymentInitiation;
+        };
+
+    if (prep.kind === 'done') {
+      return prep.journey;
+    }
+
+    const adapter = findAdapter(prep.begin.provider);
+
+    if (!adapter) {
+      throw new ConvexError({
+        code: 'not-found',
+        message: 'That payment method is not available.',
+      });
+    }
+
+    let initiation;
+
+    try {
+      initiation = await adapter.initiate({
+        reference: prep.begin.reference,
+        amount: prep.begin.amount,
+        currency: prep.begin.currency as never,
+        method: prep.begin.method,
+        payerId: prep.begin.payer.key,
+        payerName: prep.begin.payer.name,
+        payerPhone: prep.begin.payer.phone,
+        payerEmail: prep.begin.payer.email,
+        narration: prep.begin.narration ?? 'Viewing fee',
+      });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+
+      await ctx.runMutation(failViewingPaymentStartRef, {
+        bookingId: prep.bookingId,
+        transactionId: prep.begin.transactionId,
+        provider: adapter.key,
+        reference: prep.begin.reference,
+        reason,
+      });
+
+      throw new ConvexError({
+        code: 'unavailable',
+        message: `The payment could not be started: ${reason}`,
+      });
+    }
+
+    return (await ctx.runMutation(completeViewingPaymentStartRef, {
+      bookingId: prep.bookingId,
+      transactionId: prep.begin.transactionId,
+      viewerId: prep.viewerId,
+      accessCode: prep.accessCode,
+      providerReference: initiation.providerReference,
+      instruction: initiation.instruction,
+    })) as ViewingJourneyResult;
   },
 });
 

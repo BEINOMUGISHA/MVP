@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AMENITY_LABELS } from '@webinfo-net/shared';
 
@@ -116,18 +116,58 @@ export default function PropertyDetailScreen() {
           <Button
             variant="outline"
             className="flex-1"
-            onPress={() => {
-              const address = listing.address ?? listingLocation(listing);
-
-              Linking.openURL(
-                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
-              ).catch(() => undefined);
+            onPress={async () => {
+              const shareText = `${listing.title} in ${listingLocation(listing)} — View photos free on WEB INFO-NET`;
+              const shareUrl = `https://webinfo-net.ug/listings/${listing.slug ?? listing.id}`;
+              try {
+                await Share.share({
+                  title: listing.title,
+                  message: `${shareText}\n${shareUrl}`,
+                  url: shareUrl,
+                });
+              } catch {
+                if (Platform.OS === 'web') {
+                  Linking.openURL(
+                    `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`,
+                  ).catch(() => undefined);
+                }
+              }
             }}
           >
-            <Feather name="map-pin" size={15} color={colors.foreground} />
-            <Text className="font-medium text-foreground">Map</Text>
+            <Feather name="share-2" size={15} color={colors.foreground} />
+            <Text className="font-medium text-foreground">Share</Text>
           </Button>
         </View>
+
+        <Card>
+          <CardContent className="gap-1.5">
+            <SectionTitle>Location</SectionTitle>
+            <Text className="text-sm font-medium text-foreground">
+              {listing.address ?? `${listingLocation(listing)} (approximate area)`}
+            </Text>
+            {listing.address &&
+            listing.latitude !== undefined &&
+            listing.longitude !== undefined ? (
+              <Button
+                variant="outline"
+                className="mt-2"
+                onPress={() => {
+                  Linking.openURL(
+                    `https://www.google.com/maps/search/?api=1&query=${listing.latitude},${listing.longitude}`,
+                  ).catch(() => undefined);
+                }}
+              >
+                <Feather name="map-pin" size={15} color={colors.foreground} />
+                <Text className="font-medium text-foreground">Open in Google Maps</Text>
+              </Button>
+            ) : (
+              <Caption>
+                Exact street address and Google Maps directions unlock once your physical viewing
+                fee is paid.
+              </Caption>
+            )}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="gap-1">

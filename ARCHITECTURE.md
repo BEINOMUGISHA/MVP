@@ -538,14 +538,35 @@ secret, and it is only used once the gate has passed.
 
 ### Two Google Maps keys
 
-| Key                               | Where it lives | What it may do                                                           |
-| --------------------------------- | -------------- | ------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | The browser    | Draw the map, put the pins on it, show the route it was already given    |
-| `GOOGLE_MAPS_SERVER_KEY`          | The server     | Work out the route to a listing — only for a caller the gate has cleared |
+| Key                               | Where it lives | What it may do                                                                   |
+| --------------------------------- | -------------- | -------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | The browser    | Draw the map, put the pins on it, and work out a route to the point it was given |
+| `GOOGLE_MAPS_SERVER_KEY`          | The server     | Work out the route to a listing — only for a caller the gate has cleared         |
 
 Without the browser key the map is replaced by a link to Google Maps. Without
 the server key the address is still shown to a confirmed viewing, but the
-turn-by-turn route is not worked out.
+turn-by-turn route is not worked out on the server.
+
+### Where the route is worked out
+
+The **destination** is always decided on the server, by the gate above. Where
+the route itself is computed depends on what the project has switched on:
+
+| Where       | What it calls                   | Needs                                      |
+| ----------- | ------------------------------- | ------------------------------------------ |
+| The browser | `google.maps.DirectionsService` | The Maps JavaScript API and the Routes API |
+| The server  | The Routes API, v2              | The Routes API                             |
+
+Both need the **Routes API**. The legacy Directions API is closed — Google
+answers it with `REQUEST_DENIED` for any project that has not migrated — and
+the JavaScript API's own Directions service is now backed by the Routes API
+too, so a project without it can draw the map but cannot draw a route.
+
+Neither path leaks anything the gate has not already allowed: the browser is
+only ever given the point it is allowed to know, and it routes to that point
+and no other. The link that opens Google Maps for turn-by-turn navigation is
+built from that same point, and works whether or not a route could be
+computed.
 
 ### The public map plots approximate positions too
 

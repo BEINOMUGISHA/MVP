@@ -11,6 +11,21 @@
  */
 import type { Doc, Id } from '../lib/types.js';
 import { authorizeModelCall, recordModelUsage } from '../ai/internal.js';
+import { resolveDirectionsContext } from '../maps.js';
+import {
+  applyPaymentStatusSync,
+  commitPaymentRefund,
+  completePaymentInitiation,
+  failPaymentInitiation,
+  preparePaymentInitiation,
+  preparePaymentRefund,
+  preparePaymentStatusSync,
+} from '../payments.js';
+import {
+  completeViewingPaymentStart,
+  failViewingPaymentStart,
+  prepareViewingStart,
+} from '../viewingPayments.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 import { createTestContext, createTestStore } from './harness.js';
 
@@ -29,6 +44,50 @@ export function registerInternalFunctions(store: ConvexTestStore): void {
   store.registerInternal(
     'ai/internal:recordModelUsage',
     recordModelUsage as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'maps:resolveDirectionsContext',
+    resolveDirectionsContext as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:preparePaymentInitiation',
+    preparePaymentInitiation as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:failPaymentInitiation',
+    failPaymentInitiation as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:completePaymentInitiation',
+    completePaymentInitiation as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:preparePaymentStatusSync',
+    preparePaymentStatusSync as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:applyPaymentStatusSync',
+    applyPaymentStatusSync as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:preparePaymentRefund',
+    preparePaymentRefund as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'payments:commitPaymentRefund',
+    commitPaymentRefund as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'viewingPayments:prepareViewingStart',
+    prepareViewingStart as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'viewingPayments:failViewingPaymentStart',
+    failViewingPaymentStart as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'viewingPayments:completeViewingPaymentStart',
+    completeViewingPaymentStart as unknown as Parameters<typeof store.registerInternal>[1],
   );
 }
 
@@ -57,6 +116,7 @@ export interface World {
  */
 export function createWorld(): World {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
 
   const timestamp = 1700000000000;
@@ -1022,6 +1082,7 @@ export interface ViewingWorld {
  */
 export function createViewingWorld(): ViewingWorld {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
 
   const timestamp = 1700000000000;
@@ -1394,6 +1455,7 @@ const ENTERPRISE_LIMITS = {
  */
 export function createSubscriptionWorld(): SubscriptionWorld {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
 
   const timestamp = 1700000000000;

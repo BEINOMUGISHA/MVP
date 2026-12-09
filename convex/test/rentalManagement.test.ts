@@ -14,7 +14,9 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { setTestClock } from '../lib/auth.js';
+import { buildSandboxCallback } from '../lib/payments/sandbox.js';
 import type { Id } from '../lib/types.js';
+import { handleProviderCallback, initiatePayment } from '../payments.js';
 
 import {
   activateLease,
@@ -59,6 +61,7 @@ import {
   registerLandlord,
 } from '../portfolio.js';
 
+import { registerInternalFunctions } from './fixtures.js';
 import { invoke } from './harness.js';
 import { createTestContext, createTestStore } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
@@ -104,6 +107,7 @@ interface RentalWorld {
 /** Build the world the rental tests run against. */
 function createRentalWorld(): RentalWorld {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
   const timestamp = NOW - 400 * DAY;
 
@@ -336,6 +340,59 @@ afterEach(() => {
 /** Sign in as somebody. */
 function as(subject: string): void {
   world.store.signIn(subject);
+}
+
+let rentPaymentCounter = 0;
+
+/** Start and settle an in-app payment, then record it against the lease. */
+async function payRent(input: {
+  leaseId: Id<'leases'>;
+  amount: number;
+  invoiceId?: Id<'rentInvoices'>;
+  periodKey?: string;
+  method: 'mobile-money' | 'bank-transfer' | 'card';
+  reference?: string;
+}) {
+  const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+  process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+  rentPaymentCounter += 1;
+
+  const provider =
+    input.method === 'bank-transfer' ? 'bank' : input.method === 'card' ? 'card' : 'mtn-momo';
+  const gatewayPayment = await invoke(initiatePayment, world.ctx, {
+    input: {
+      purpose: 'authorized-transaction',
+      provider,
+      method: input.method,
+      agencyId: world.agencyA,
+      amount: input.amount,
+      currency: 'UGX',
+      narration: 'Rent payment',
+      idempotencyKey: `rent-test-${rentPaymentCounter}`,
+    },
+  });
+
+  const callback = await buildSandboxCallback({
+    provider,
+    reference: gatewayPayment.reference,
+    status: 'succeeded',
+    amount: input.amount,
+    currency: 'UGX',
+  });
+
+  await invoke(handleProviderCallback, world.ctx, {
+    provider,
+    rawBody: callback.rawBody,
+    headers: callback.headers,
+  });
+
+  if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+  else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
+  return invoke(recordRentPayment, world.ctx, {
+    ...input,
+    paymentReference: gatewayPayment.reference,
+  });
 }
 
 /**
@@ -646,7 +703,7 @@ describe('recording rent', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -675,11 +732,11 @@ describe('recording rent', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
-      method: 'cash',
+      method: 'mobile-money',
     });
 
     const settled = world.store.get(january._id);
@@ -697,7 +754,7 @@ describe('recording rent', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -727,7 +784,8 @@ describe('recording rent', () => {
           leaseId,
           amount: 1_500_000,
           invoiceId: january._id as Id<'rentInvoices'>,
-          method: 'cash',
+          method: 'mobile-money',
+          paymentReference: 'RENT-OTHER-001',
         }),
       REFUSED,
     );
@@ -742,7 +800,7 @@ describe('recording rent', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -784,7 +842,7 @@ describe('arrears', () => {
         .all('rentInvoices')
         .find((candidate) => candidate.periodKey === periodKey)!;
 
-      await invoke(recordRentPayment, world.ctx, {
+      await payRent({
         leaseId,
         amount: 1_500_000,
         invoiceId: invoice._id as Id<'rentInvoices'>,
@@ -805,7 +863,7 @@ describe('arrears', () => {
     await invoke(generateRentInvoices, world.ctx, { leaseId });
 
     for (const invoice of world.store.all('rentInvoices')) {
-      await invoke(recordRentPayment, world.ctx, {
+      await payRent({
         leaseId,
         amount: 1_500_000,
         invoiceId: invoice._id as Id<'rentInvoices'>,
@@ -838,7 +896,7 @@ describe('arrears', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -1341,7 +1399,7 @@ describe('landlords', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -1373,7 +1431,7 @@ describe('landlords', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -1437,7 +1495,7 @@ describe('financial records', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -1473,7 +1531,7 @@ describe('financial records', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -1620,7 +1678,7 @@ describe('the tenant’s own view', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,
@@ -1644,7 +1702,7 @@ describe('the tenant’s own view', () => {
       .all('rentInvoices')
       .find((invoice) => invoice.periodKey === '2024-01')!;
 
-    await invoke(recordRentPayment, world.ctx, {
+    await payRent({
       leaseId,
       amount: 1_500_000,
       invoiceId: january._id as Id<'rentInvoices'>,

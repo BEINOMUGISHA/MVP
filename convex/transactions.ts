@@ -5,6 +5,7 @@ import { monthlyEquivalent, type CommissionBeneficiary } from '@webinfo-net/busi
 import { writeAudit } from './lib/audit';
 import { now, requireAgencyAccess, requireUser } from './lib/auth';
 import { recordCalculation, bindAgents } from './lib/commissionLedger';
+import { inAppPaymentMethodValidator, requireSettledInAppPayment } from './lib/inAppPayments';
 import { mutation, query, type Id, type MutationCtx } from './lib/types';
 /**
  * Transactions: the deal from the first offer to the last payment.
@@ -910,13 +911,22 @@ export const schedulePayment = mutation({
  *
  * A payment that is paid in full is marked paid; one that is paid in part is
  * marked partially paid, and the balance is still owed.
+ *
+ * The money was taken by the app, so this function is not told that a payment
+ * happened — it is shown one. The `paymentReference` names the payment the
+ * gateway took, and the gateway's own record has to confirm that the provider
+ * settled it, for this agency, for this amount, by this method. Without such a
+ * payment there is nothing to record, and the request is refused.
  */
 export const recordPayment = mutation({
   args: {
     agencyId: v.id('agencies'),
     paymentId: v.id('transactionPayments'),
     amount: v.number(),
-    method: v.optional(v.string()),
+    /** How the money was paid. Only the three methods the app takes itself. */
+    method: inAppPaymentMethodValidator,
+    /** The gateway's reference for the payment that was taken in the app. */
+    paymentReference: v.string(),
     reference: v.optional(v.string()),
     receivedAt: v.optional(v.number()),
     token: v.optional(v.string()),
@@ -940,6 +950,15 @@ export const recordPayment = mutation({
       });
     }
 
+    // The money has to be money the app took and the provider confirmed.
+    const settlement = await requireSettledInAppPayment(ctx, {
+      reference: args.paymentReference,
+      amount: args.amount,
+      agencyId: args.agencyId,
+      purposes: ['authorized-transaction'],
+      method: args.method,
+    });
+
     const amountPaid = payment.amountPaid + args.amount;
 
     if (amountPaid > payment.amount) {
@@ -957,7 +976,8 @@ export const recordPayment = mutation({
       status,
       paidAt: status === 'paid' ? (args.receivedAt ?? timestamp) : undefined,
       method: args.method,
-      reference: args.reference,
+      /** The provider's own reference, when the caller has one. */
+      reference: args.reference ?? settlement.providerReference,
       recordedByUserId: user._id,
       updatedAt: timestamp,
     });
@@ -1130,10 +1150,50 @@ export const completeTransaction = mutation({
       at: timestamp,
     });
 
+    let commissionTotal = 0;
+    if (calculated && calculated.commissionIds.length > 0) {
+      const commissionDocs = await Promise.all(
+        calculated.commissionIds.map((commissionId) => ctx.db.get(commissionId)),
+      );
+      commissionTotal = commissionDocs.reduce(
+        (sum, commission) => sum + (commission?.amount ?? 0),
+        0,
+      );
+    }
+
+    const landlordPayout = Math.max(0, transaction.dealValue - commissionTotal);
+
+    if (transaction.landlordId) {
+      await ctx.db.insert('landlordStatements', {
+        agencyId: args.agencyId,
+        landlordId: transaction.landlordId,
+        propertyId: transaction.propertyId,
+        periodStart: transaction.createdAt,
+        periodEnd: timestamp,
+        grossIncome: transaction.dealValue,
+        totalExpenses: 0,
+        netIncome: landlordPayout,
+        managementFee: commissionTotal,
+        currency: transaction.currency,
+        status: 'finalised',
+        lines: [
+          { label: `Final payment — ${transaction.title}`, amount: transaction.dealValue },
+          { label: 'Web Info-Net & agency commission', amount: -commissionTotal },
+          { label: 'Net landlord payout', amount: landlordPayout },
+        ],
+        generatedAt: timestamp,
+        generatedByUserId: user._id,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+    }
+
     return {
       transactionId: transaction._id,
       calculationId: calculated?.calculationId ?? null,
       commissionIds: calculated?.commissionIds ?? [],
+      commissionTotal,
+      landlordPayout,
     };
   },
 });
@@ -1309,5 +1369,205 @@ export const cancelTransaction = mutation({
     });
 
     return transaction._id;
+  },
+});
+
+/**
+ * The signed-in customer's own deals (after selecting "Ready to Pay" or
+ * negotiating an offer with an agency).
+ */
+export const listMyDeals = query({
+  args: {
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+
+    const customerRecords = await ctx.db
+      .query('customers')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
+
+    if (customerRecords.length === 0) return [];
+
+    const customerIds = new Set(customerRecords.map((customer) => customer._id));
+    const agencyIds = Array.from(new Set(customerRecords.map((customer) => customer.agencyId)));
+
+    const agencyDeals = (
+      await Promise.all(
+        agencyIds.map((agencyId) =>
+          ctx.db
+            .query('transactions')
+            .withIndex('by_agency', (q) => q.eq('agencyId', agencyId))
+            .collect(),
+        ),
+      )
+    )
+      .flat()
+      .filter((deal) => deal.customerId && customerIds.has(deal.customerId))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    return Promise.all(
+      agencyDeals.map(async (deal) => {
+        const [property, agency, payments] = await Promise.all([
+          deal.propertyId ? ctx.db.get(deal.propertyId) : Promise.resolve(null),
+          ctx.db.get(deal.agencyId),
+          ctx.db
+            .query('transactionPayments')
+            .withIndex('by_transaction', (q) => q.eq('transactionId', deal._id))
+            .collect(),
+        ]);
+
+        const paidTotal = payments.reduce((sum, item) => sum + item.amountPaid, 0);
+
+        return {
+          id: deal._id as string,
+          title: deal.title,
+          kind: deal.kind,
+          stage: deal.stage,
+          dealValue: deal.dealValue,
+          paidTotal,
+          currency: deal.currency,
+          propertyId: deal.propertyId ? (deal.propertyId as string) : null,
+          propertyTitle: property?.title ?? deal.title,
+          agencyId: deal.agencyId as string,
+          agencyName: agency?.name ?? 'Verified agency',
+          createdAt: deal.createdAt,
+          updatedAt: deal.updatedAt,
+          completedAt: deal.completedAt ?? null,
+        };
+      }),
+    );
+  },
+});
+
+/**
+ * Full details of one customer deal: agreed price, final-payment schedule,
+ * official payment receipts, and commission + landlord payout summary.
+ */
+export const getMyDeal = query({
+  args: {
+    transactionId: v.id('transactions'),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const deal = await ctx.db.get(args.transactionId);
+
+    if (!deal) {
+      throw new ConvexError({ code: 'not-found', message: 'That deal does not exist.' });
+    }
+
+    const customer = deal.customerId ? await ctx.db.get(deal.customerId) : null;
+    if (customer?.userId !== user._id) {
+      await requireAgencyAccess(ctx, user, deal.agencyId, 'offer:manage');
+    }
+
+    const [property, agency, agreement, payments, commissions] = await Promise.all([
+      deal.propertyId ? ctx.db.get(deal.propertyId) : Promise.resolve(null),
+      ctx.db.get(deal.agencyId),
+      deal.agreementId ? ctx.db.get(deal.agreementId) : Promise.resolve(null),
+      ctx.db
+        .query('transactionPayments')
+        .withIndex('by_transaction', (q) => q.eq('transactionId', deal._id))
+        .collect(),
+      ctx.db
+        .query('commissions')
+        .withIndex('by_transaction', (q) => q.eq('transactionId', deal._id))
+        .collect(),
+    ]);
+
+    const receiptRows = await Promise.all(
+      payments
+        .filter((payment) => payment.reference)
+        .map(async (payment) => {
+          const gatewayTx = await ctx.db
+            .query('paymentTransactions')
+            .withIndex('by_reference', (q) => q.eq('reference', payment.reference!))
+            .unique();
+          if (!gatewayTx) return null;
+          const stored = await ctx.db
+            .query('paymentReceipts')
+            .withIndex('by_transaction', (q) => q.eq('transactionId', gatewayTx._id))
+            .first();
+          if (!stored) return null;
+          return {
+            paymentId: payment._id as string,
+            receiptNumber: stored.receiptNumber,
+            reference: stored.reference,
+            amount: stored.amount,
+            currency: stored.currency,
+            provider: stored.provider,
+            paidAt: stored.paidAt,
+          };
+        }),
+    );
+
+    const commissionRate = agency?.commissionRate ?? 5;
+    const calculatedCommission = commissions.reduce((sum, item) => sum + item.amount, 0);
+    const estimatedCommission =
+      calculatedCommission > 0
+        ? calculatedCommission
+        : Math.round((deal.dealValue * commissionRate) / 100);
+    const landlordPayout = Math.max(0, deal.dealValue - estimatedCommission);
+
+    return {
+      deal: {
+        id: deal._id as string,
+        title: deal.title,
+        kind: deal.kind,
+        stage: deal.stage,
+        dealValue: deal.dealValue,
+        currency: deal.currency,
+        createdAt: deal.createdAt,
+        updatedAt: deal.updatedAt,
+        completedAt: deal.completedAt ?? null,
+      },
+      property: property
+        ? {
+            id: property._id as string,
+            slug: property.slug ?? null,
+            title: property.title,
+            area: property.area ?? null,
+            district: property.district,
+          }
+        : null,
+      agency: agency
+        ? {
+            id: agency._id as string,
+            name: agency.name,
+            phone: agency.contactPhone,
+          }
+        : null,
+      agreement: agreement
+        ? {
+            id: agreement._id as string,
+            status: agreement.status,
+            reference: agreement.title,
+          }
+        : null,
+      payments: payments
+        .sort((a, b) => a.createdAt - b.createdAt)
+        .map((payment) => ({
+          id: payment._id as string,
+          kind: payment.kind,
+          amount: payment.amount,
+          amountPaid: payment.amountPaid,
+          currency: payment.currency,
+          status: payment.status,
+          method: payment.method ?? null,
+          reference: payment.reference ?? null,
+          paidAt: payment.paidAt ?? null,
+          notes: payment.notes ?? null,
+        })),
+      receipts: receiptRows.filter((row): row is NonNullable<typeof row> => row !== null),
+      settlement: {
+        grossAmount: deal.dealValue,
+        commissionAmount: estimatedCommission,
+        commissionStatus: commissions.length > 0 ? 'settled' : 'pending-completion',
+        landlordPayout,
+        currency: deal.currency,
+      },
+    };
   },
 });

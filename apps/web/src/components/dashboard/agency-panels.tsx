@@ -933,10 +933,8 @@ export function PaymentReportPanel({ rows }: { rows: PaymentReportRow[] }) {
           key: 'method',
           label: 'Method',
           options: [
-            { value: 'cash', label: 'Cash' },
             { value: 'bank-transfer', label: 'Bank transfer' },
             { value: 'mobile-money', label: 'Mobile money' },
-            { value: 'cheque', label: 'Cheque' },
             { value: 'card', label: 'Card' },
           ],
           value: (row: PaymentReportRow) => row.method,

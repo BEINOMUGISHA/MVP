@@ -38,6 +38,8 @@ export default function AccountLayout() {
       <Stack.Screen name="viewings/index" />
       <Stack.Screen name="viewings/[id]" />
       <Stack.Screen name="viewings/book" />
+      <Stack.Screen name="deals/index" options={{ title: 'My deals' }} />
+      <Stack.Screen name="deals/[id]" options={{ title: 'Deal & final payment' }} />
       <Stack.Screen name="tenancy" />
       <Stack.Screen name="wallet" />
       <Stack.Screen name="notifications" />

@@ -49,6 +49,49 @@ export function SiteFooter() {
             <MapPin className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
             Plot 14, Ntinda Shopping Complex, Kampala, Uganda
           </p>
+
+          <div className="mt-5 flex flex-wrap gap-2 text-[12px] font-semibold text-ink-600">
+            <a
+              href="https://wa.me/256772184500"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              WhatsApp
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              Facebook
+            </a>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              Instagram
+            </a>
+            <a
+              href="https://tiktok.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              TikTok
+            </a>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              X
+            </a>
+          </div>
         </div>
 
         <nav aria-label="Buy and rent">

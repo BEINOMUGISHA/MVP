@@ -9,6 +9,7 @@ import { formatDate, formatDateTime, formatRelativeTime } from '@webinfo-net/sha
 
 import { DataTable, type DataTableColumn } from '@/components/dashboard/data-table';
 import { StatusBadge } from '@/components/dashboard/status-badge';
+import { InAppPayment } from '@/components/payments/in-app-payment';
 import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -640,9 +641,14 @@ export interface DealPaymentsPanelProps {
 /**
  * The payments on a deal.
  *
- * A payment that has not been received can be recorded here, because the
- * deal cannot be completed until the money is in. The amount is offered as
- * the balance first, because that is what is nearly always received.
+ * A payment that has not been received cannot be recorded by typing a number
+ * in, because a number an agent typed in is a number nobody can check. So the
+ * agency takes the money through the app first: it starts a payment, the
+ * customer follows the instruction on their own phone, the provider confirms
+ * it, and only then is the payment recorded against the deal.
+ *
+ * The amount is offered as the balance first, because that is what is nearly
+ * always received.
  */
 export function DealPaymentsPanel({ agencyId, transactionId, payments }: DealPaymentsPanelProps) {
   const router = useRouter();
@@ -650,27 +656,32 @@ export function DealPaymentsPanel({ agencyId, transactionId, payments }: DealPay
   const [message, setMessage] = React.useState<string | null>(null);
   const [editing, setEditing] = React.useState<string | null>(null);
   const [amount, setAmount] = React.useState('');
-  const [method, setMethod] = React.useState('mobile-money');
 
   const outstanding = payments.reduce(
     (total, payment) => total + Math.max(0, payment.amount - payment.amountPaid),
     0,
   );
 
-  async function record(payment: TransactionPaymentRecord): Promise<void> {
+  /**
+   * Record the payment, now that the provider has confirmed the money.
+   *
+   * The reference is the gateway's own, and the backend checks it against the
+   * gateway's record: the payment has to exist, it has to have settled, it
+   * has to be for this agency, for this amount and by this method.
+   */
+  async function record(
+    payment: TransactionPaymentRecord,
+    settled: { reference: string; method: string },
+  ): Promise<void> {
     const value = Number(amount);
-
-    if (!Number.isFinite(value) || value <= 0) {
-      setMessage('Enter the amount that was received.');
-      return;
-    }
 
     setBusy(payment.id);
     setMessage(null);
 
     const result = await recordPayment(agencyId, transactionId, payment.id, {
       amount: value,
-      method,
+      method: settled.method,
+      paymentReference: settled.reference,
     });
 
     setBusy(null);
@@ -702,6 +713,8 @@ export function DealPaymentsPanel({ agencyId, transactionId, payments }: DealPay
           {message}
         </p>
       ) : null}
+
+      {busy ? <p className="text-[13px] text-ink-500">Recording the payment…</p> : null}
 
       <div className="overflow-hidden rounded-xl border border-ink-100">
         <Table>
@@ -741,37 +754,37 @@ export function DealPaymentsPanel({ agencyId, transactionId, payments }: DealPay
                             placeholder={String(payment.amount - payment.amountPaid)}
                             aria-label="Amount received"
                           />
-                          <Select
-                            value={method}
-                            onChange={(event) => setMethod(event.target.value)}
-                            aria-label="How it was paid"
-                            options={[
-                              { value: 'mobile-money', label: 'Mobile money' },
-                              { value: 'cash', label: 'Cash' },
-                              { value: 'bank-transfer', label: 'Bank transfer' },
-                              { value: 'card', label: 'Card' },
-                              { value: 'cheque', label: 'Cheque' },
-                            ]}
-                          />
-                          <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              loading={busy === payment.id}
-                              onClick={() => void record(payment)}
-                            >
-                              Record
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => {
-                                setEditing(null);
-                                setAmount('');
-                              }}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
+                          {Number(amount) > 0 ? (
+                            <InAppPayment
+                              purpose="authorized-transaction"
+                              agencyId={agencyId}
+                              amount={Number(amount)}
+                              relatedId={payment.id}
+                              currency={payment.currency}
+                              label={`Take ${money(Number(amount), payment.currency)}`}
+                              onSettled={(settled) =>
+                                void record(payment, {
+                                  reference: settled.reference,
+                                  method: settled.method,
+                                })
+                              }
+                            />
+                          ) : (
+                            <p className="text-[12px] text-ink-500">
+                              Enter the amount that was received to continue.
+                            </p>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => {
+                              setEditing(null);
+                              setAmount('');
+                              setMessage(null);
+                            }}
+                          >
+                            Cancel
+                          </Button>
                         </div>
                       ) : (
                         <Button
@@ -779,7 +792,7 @@ export function DealPaymentsPanel({ agencyId, transactionId, payments }: DealPay
                           variant="outline"
                           onClick={() => {
                             setEditing(payment.id);
-                            setAmount('');
+                            setAmount(String(payment.amount - payment.amountPaid));
                             setMessage(null);
                           }}
                         >

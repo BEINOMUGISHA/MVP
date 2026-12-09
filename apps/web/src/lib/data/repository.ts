@@ -54,7 +54,6 @@ import type {
   ViewingProperty,
   ViewingSlotDay,
   ViewingSummary,
-  WalletPayment,
 } from './types';
 
 /**
@@ -711,18 +710,28 @@ export async function getAgencyPassPackages(agencyId: string): Promise<PassPacka
 }
 
 /**
- * The payments an agency is waiting to settle.
+ * The payments the platform took for an agency.
  *
- * A purchase is recorded the moment the customer pays; the credits are issued
- * when the payment is verified, so this list is what the agency looks at.
+ * These are the gateway's own records, so they are what the provider
+ * confirmed — there is no separate "pending for confirmation" list any more,
+ * because there is no longer a step in which somebody confirms that money
+ * arrived.
  */
-export async function getAgencyPassPayments(agencyId: string): Promise<WalletPayment[]> {
+export async function getAgencyPassPayments(agencyId: string): Promise<GatewayPayment[]> {
   if (!isConvexConfigured()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
 
-  return await convexQuery<WalletPayment[]>('passPayments:listPayments', { agencyId }, token);
+  const payments = await convexQuery<GatewayPayment[]>(
+    'payments:listPaymentHistory',
+    { agencyId, limit: 100 },
+    token,
+  );
+
+  // Only the passes this agency sold are the agency's business. The rest of
+  // the agency's money — its rent, its subscription — has its own screens.
+  return payments.filter((payment) => payment.purpose === 'viewing-pass');
 }
 
 /** The agencies an administrator may include in a package. */ export async function getPassAgencyOptions(): Promise<

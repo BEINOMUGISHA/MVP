@@ -51,6 +51,7 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@types/google.maps": "3.58.1",
     "@types/node": "22.20.7",
     "@types/react": "19.3.1",
     "eslint": "9.39.5",

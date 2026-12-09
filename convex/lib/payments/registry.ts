@@ -18,6 +18,7 @@ import type {
 import { createAirtelAdapter } from './airtel.js';
 import { createBankAdapter } from './bank.js';
 import { createCardAdapter } from './card.js';
+import { createFlutterwaveAdapter } from './flutterwave.js';
 import {
   PROVIDER_DEFINITIONS,
   providerNote,
@@ -100,5 +101,7 @@ function buildAdapter(definition: ProviderDefinition): PaymentProviderAdapter {
       return createBankAdapter(resolved);
     case 'card':
       return createCardAdapter(resolved);
+    case 'flutterwave':
+      return createFlutterwaveAdapter(resolved);
   }
 }

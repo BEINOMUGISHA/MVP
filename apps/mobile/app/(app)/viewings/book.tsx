@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,17 +9,28 @@ import { Button, FullWidthButton } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Caption, ScreenSubtitle, SectionTitle } from '@/components/ui/text';
+import { DirectionsPanel } from '@/features/map/directions-panel';
 import { getListing } from '@/lib/catalogue';
 import { colors } from '@/lib/colors';
 import { formatCurrency } from '@/lib/format';
 import {
+  getMobileMapLocation,
   getMobileNavigation,
   getMobileSlots,
   getMobileViewingAccess,
   startMobileViewing,
+  submitMobilePostViewingDecision,
   type MobileJourney,
+  type MobileMapLocation,
   type MobileSlot,
 } from '@/lib/viewings';
+
+function slotPeriodFromTimestamp(timestamp: number): 'morning' | 'afternoon' | 'evening' {
+  const hour = new Date(timestamp).getHours();
+  if (hour < 12) return 'morning';
+  if (hour < 17) return 'afternoon';
+  return 'evening';
+}
 
 /**
  * Booking a viewing on the phone.
@@ -52,11 +63,21 @@ export default function BookViewingScreen() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [provider, setProvider] = useState<'mtn-momo' | 'airtel-money'>('mtn-momo');
+  const [provider, setProvider] = useState<'flutterwave' | 'mtn-momo' | 'airtel-money'>(
+    'flutterwave',
+  );
 
   const [journey, setJourney] = useState<MobileJourney | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /**
+   * The map of the viewing.
+   *
+   * It is asked for with the customer's reference, so the server decides
+   * whether the pin is the true address or an approximate point.
+   */
+  const [map, setMap] = useState<MobileMapLocation | null>(null);
 
   /** The listing being viewed. */
   const [listing, setListing] = useState<{
@@ -130,6 +151,35 @@ export default function BookViewingScreen() {
     };
   }, [date, propertyId]);
 
+  /**
+   * Load the map of the viewing.
+   *
+   * The gate on the address lives on the server, and only on the server: the
+   * phone asks for the map view with the customer's reference, and the server
+   * decides whether that reference entitles them to the true address or only
+   * to an approximate point. Asking before the agent has confirmed is
+   * therefore safe — an unconfirmed customer gets the approximate point with
+   * the circle that shows how far it might be.
+   */
+  useEffect(() => {
+    if (!journey?.accessCode || !propertyId) return;
+
+    let cancelled = false;
+
+    getMobileMapLocation(String(propertyId), undefined, journey.accessCode)
+      .then((location) => {
+        if (!cancelled) setMap(location);
+      })
+      .catch(() => {
+        // The map is a convenience. The reference and the button below are
+        // still there either way.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [journey?.accessCode, propertyId]);
+
   /** Arrange the viewing, and start the payment where there is one. */
   async function arrange() {
     if (!slot || !propertyId) return;
@@ -141,7 +191,7 @@ export default function BookViewingScreen() {
       propertyId: String(propertyId),
       scheduledFor: slot.start,
       slotEnd: slot.end,
-      slot: 'morning',
+      slot: slotPeriodFromTimestamp(slot.start),
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim() || undefined,
@@ -183,6 +233,19 @@ export default function BookViewingScreen() {
     }
   }
 
+  /** Open the provider's checkout in the browser. */
+  async function openCheckout() {
+    const url = journey?.payment?.instruction?.url;
+
+    if (!url) return;
+
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setError('The checkout could not be opened. Check your connection and try again.');
+    }
+  }
+
   /** Open the route in Google Maps. */
   async function openDirections() {
     if (!propertyId || !journey) return;
@@ -195,7 +258,11 @@ export default function BookViewingScreen() {
         return;
       }
 
-      await Linking.openURL(navigation.deepLink || navigation.webUrl);
+      const targetUrl =
+        Platform.OS === 'web'
+          ? navigation.webUrl || navigation.deepLink
+          : navigation.deepLink || navigation.webUrl;
+      await Linking.openURL(targetUrl);
     } catch {
       setError('The directions could not be worked out. Check your connection and try again.');
     }
@@ -338,11 +405,16 @@ export default function BookViewingScreen() {
             />
 
             <Input
-              label="Email (optional)"
+              label={provider === 'flutterwave' ? 'Email' : 'Email (optional)'}
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
               autoComplete="email"
+              hint={
+                provider === 'flutterwave'
+                  ? 'Flutterwave sends your receipt to this address.'
+                  : undefined
+              }
               placeholder="you@example.com"
             />
 
@@ -352,6 +424,7 @@ export default function BookViewingScreen() {
 
                 <View className="flex-row gap-2">
                   {[
+                    { key: 'flutterwave' as const, label: 'Mobile money or card' },
                     { key: 'mtn-momo' as const, label: 'MTN Mobile Money' },
                     { key: 'airtel-money' as const, label: 'Airtel Money' },
                   ].map((option) => (
@@ -382,7 +455,12 @@ export default function BookViewingScreen() {
 
               <FullWidthButton
                 className="flex-1"
-                disabled={name.trim().length < 2 || phone.trim().length === 0 || busy}
+                disabled={
+                  name.trim().length < 2 ||
+                  phone.trim().length === 0 ||
+                  (provider === 'flutterwave' && email.trim().length === 0) ||
+                  busy
+                }
                 onPress={arrange}
               >
                 <Text className="font-medium text-primary-foreground">
@@ -403,7 +481,9 @@ export default function BookViewingScreen() {
             <View className="gap-1">
               <SectionTitle>Almost there</SectionTitle>
               <Caption>
-                Approve the payment on your phone. The slot is held for you while you do it.
+                {journey.payment.instruction?.kind === 'redirect'
+                  ? 'Pay on the secure checkout. The slot is held for you while you do it.'
+                  : 'Approve the payment on your phone. The slot is held for you while you do it.'}
               </Caption>
             </View>
 
@@ -428,6 +508,14 @@ export default function BookViewingScreen() {
                 ) : null}
               </CardContent>
             </Card>
+
+            {journey.payment.instruction?.kind === 'redirect' && journey.payment.instruction.url ? (
+              <FullWidthButton size="lg" onPress={openCheckout}>
+                <Text className="font-medium text-primary-foreground">
+                  Pay securely with {journey.payment.providerLabel}
+                </Text>
+              </FullWidthButton>
+            ) : null}
 
             <FullWidthButton size="lg" disabled={busy} onPress={checkPayment}>
               <Text className="font-medium text-primary-foreground">
@@ -464,6 +552,23 @@ export default function BookViewingScreen() {
               </View>
             </View>
 
+            {journey.receipt ? (
+              <Card>
+                <CardContent className="gap-1.5">
+                  <View className="flex-row items-center justify-between">
+                    <Badge tone="success">Receipt confirmed</Badge>
+                    <Caption>{journey.receipt.receiptNumber}</Caption>
+                  </View>
+                  <Text className="text-base font-bold text-foreground">
+                    {formatCurrency(journey.receipt.amount)}
+                  </Text>
+                  <Caption>
+                    {journey.receipt.providerLabel} · Ref {journey.receipt.reference}
+                  </Caption>
+                </CardContent>
+              </Card>
+            ) : null}
+
             <Card>
               <CardContent className="gap-1">
                 <Caption className="uppercase tracking-wide">Your reference</Caption>
@@ -494,11 +599,42 @@ export default function BookViewingScreen() {
               </CardContent>
             </Card>
 
-            {journey.directionsUnlocked ? (
-              <FullWidthButton size="lg" onPress={openDirections}>
-                <Feather name="navigation" size={16} color="#ffffff" />
-                <Text className="font-medium text-primary-foreground">Open directions</Text>
-              </FullWidthButton>
+            {map?.location ? (
+              <View className="gap-3">
+                <Card>
+                  <CardContent className="gap-3">
+                    {map.precision === 'approximate' ? (
+                      <Caption>
+                        The pin on the map is an approximate position — the circle around it shows
+                        the area the property may really be in. The exact address opens once{' '}
+                        {journey.isFree ? 'the agent confirms your slot' : 'your payment clears'}.
+                      </Caption>
+                    ) : null}
+
+                    <DirectionsPanel
+                      propertyId={String(propertyId)}
+                      location={map.location}
+                      meetingPoint={
+                        map.meetingPoint
+                          ? {
+                              latitude: map.meetingPoint.latitude,
+                              longitude: map.meetingPoint.longitude,
+                              label: map.meetingPoint.label,
+                            }
+                          : null
+                      }
+                      accessCode={journey.accessCode}
+                    />
+                  </CardContent>
+                </Card>
+
+                <FullWidthButton size="lg" onPress={openDirections}>
+                  <Feather name="navigation" size={16} color="#ffffff" />
+                  <Text className="font-medium text-primary-foreground">
+                    Open directions in Google Maps
+                  </Text>
+                </FullWidthButton>
+              </View>
             ) : (
               <Card>
                 <CardContent>
@@ -510,6 +646,54 @@ export default function BookViewingScreen() {
                 </CardContent>
               </Card>
             )}
+
+            {journey.confirmed ? (
+              <Card>
+                <CardContent className="gap-3">
+                  <SectionTitle>After your visit</SectionTitle>
+                  <Caption>
+                    Ready to rent or buy {journey.property.title}, or want to explore another
+                    property?
+                  </Caption>
+                  <FullWidthButton
+                    disabled={busy}
+                    onPress={async () => {
+                      setBusy(true);
+                      setError(null);
+                      try {
+                        const res = await submitMobilePostViewingDecision({
+                          bookingId: journey.bookingId,
+                          decision: 'ready-to-pay',
+                          accessCode: journey.accessCode,
+                        });
+                        if (res.transactionId) {
+                          router.push(`/deals/${res.transactionId}` as never);
+                        } else {
+                          setError(
+                            'Agent and landlord notified! Sign in anytime to make final payment.',
+                          );
+                        }
+                      } catch (err) {
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : 'Could not notify the agent right now.',
+                        );
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    <Text className="font-medium text-primary-foreground">Ready to Pay</Text>
+                  </FullWidthButton>
+                  <Button variant="outline" onPress={() => router.replace('/listings')}>
+                    <Text className="font-medium text-foreground">
+                      View Another Property — No extra fee with pass
+                    </Text>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : null}
 
             <Button variant="outline" onPress={() => router.back()}>
               <Text className="font-medium text-foreground">Done</Text>

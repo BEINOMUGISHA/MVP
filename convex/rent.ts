@@ -14,6 +14,7 @@ import {
 
 import { writeAudit } from './lib/audit';
 import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { inAppPaymentMethodValidator, requireSettledInAppPayment } from './lib/inAppPayments';
 import { notify } from './lib/notifications';
 import {
   leasePayments,
@@ -407,6 +408,15 @@ export const applyPaymentToInvoice = mutation({
  * against an invoice when one is named and against a period otherwise, and
  * the invoice is brought up to date in the same step — so the balance on an
  * invoice is never out of step with the payments against it.
+ *
+ * The money itself was taken by the app, not by the agent standing next to the
+ * tenant. That is why this function cannot simply be told that a payment
+ * happened: it has to be shown one. The `paymentReference` names the payment
+ * the gateway took, and the gateway's own record has to say that the provider
+ * confirmed it — for this agency, for this amount, by this method. A claim
+ * that is not backed by such a payment is refused, which is the whole point:
+ * money this platform cannot prove it received is money this platform will not
+ * pretend it received.
  */
 export const recordRentPayment = mutation({
   args: {
@@ -414,12 +424,17 @@ export const recordRentPayment = mutation({
     amount: v.number(),
     invoiceId: v.optional(v.id('rentInvoices')),
     periodKey: v.optional(v.string()),
-    method: v.union(
-      v.literal('cash'),
-      v.literal('bank-transfer'),
-      v.literal('mobile-money'),
-      v.literal('cheque'),
-    ),
+    /**
+     * How the money was paid.
+     *
+     * Only the three methods the app takes itself. There is no way to record
+     * a rent payment that was handed over in cash.
+     */
+    method: inAppPaymentMethodValidator,
+    /**
+     * The gateway's reference for the payment that was taken in the app.
+     */
+    paymentReference: v.string(),
     reference: v.optional(v.string()),
     kind: v.optional(
       v.union(
@@ -444,6 +459,21 @@ export const recordRentPayment = mutation({
         message: 'The payment amount must be greater than zero.',
       });
     }
+
+    // The money has to be money the app took and the provider confirmed.
+    //
+    // A bill that was paid through the gateway is a "rent" payment; a payment
+    // taken outside a particular bill — an arrear settled without an invoice
+    // against it — is an authorised transaction. Both are in-app payments by
+    // this agency for this amount, and the check below holds either of them to
+    // the same standard.
+    const payment = await requireSettledInAppPayment(ctx, {
+      reference: args.paymentReference,
+      amount: args.amount,
+      agencyId: lease.agencyId,
+      purposes: ['rent', 'property-management-fee', 'authorized-transaction'],
+      method: args.method,
+    });
 
     let invoice = null;
     if (args.invoiceId) {
@@ -488,7 +518,8 @@ export const recordRentPayment = mutation({
       periodStart: invoice?.periodStart ?? periodStartOf(periodKey),
       periodEnd: invoice?.periodEnd ?? periodStartOf(periodKey),
       method: args.method,
-      reference: args.reference,
+      /** The provider's own reference, when the caller has one. */
+      reference: args.reference ?? payment.providerReference,
       status: 'completed',
       invoiceId: invoice?._id,
       kind: args.kind ?? 'rent',

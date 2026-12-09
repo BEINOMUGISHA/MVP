@@ -11,6 +11,7 @@ import {
   LifeBuoy,
   type LucideIcon,
   Map,
+  MessageSquare,
   Percent,
   Receipt,
   Settings,
@@ -84,6 +85,7 @@ export const SECONDARY_NAV: NavItem[] = [
   { label: 'Multi-property passes', href: '/passes', icon: TicketCheck },
   { label: 'My wallet', href: '/wallet', icon: Wallet },
   { label: 'My viewings', href: '/viewings', icon: CalendarDays },
+  { label: 'My deals', href: '/deals', icon: FileText },
 ];
 
 /** Agency dashboard navigation, grouped into sections. */
@@ -111,6 +113,12 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         requires: 'customer:manage',
       },
       { label: 'Leads', href: '/dashboard/leads', icon: BarChart3, requires: 'report:read' },
+      {
+        label: 'Enquiries',
+        href: '/dashboard/enquiries',
+        icon: MessageSquare,
+        requires: 'inquiry:respond',
+      },
       {
         label: 'Landlords',
         href: '/dashboard/landlords',
