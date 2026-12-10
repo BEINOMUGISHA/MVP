@@ -547,6 +547,13 @@ export function validateArrangement(
     }
 
     if (beneficiary.shareType === 'percentage') {
+      if (beneficiary.share < 0) {
+        problems.push({
+          beneficiaryIndex: index,
+          message: 'A percentage share cannot be negative.',
+        });
+      }
+
       if (beneficiary.share > 100) {
         problems.push({
           beneficiaryIndex: index,
@@ -617,12 +624,41 @@ export function validateCommissionRule(rule: CommissionRule): ArrangementProblem
     problems.push({ message: 'A rate cannot be negative.' });
   }
 
+  // A rate is a percentage, so a hundred is the most it can be. Without
+  // this ceiling a rule of 5000% is accepted and every commission
+  // calculated under it is nonsense — and the nonsense pays out.
+  if (Number.isFinite(rule.rate) && rule.rate > 100) {
+    problems.push({ message: 'A rate cannot be more than 100%.' });
+  }
+
   if (rule.basis === 'fixed') {
     if (rule.fixedAmount === undefined || rule.fixedAmount <= 0) {
       problems.push({ message: 'A fixed rule needs an amount.' });
     }
   } else if (!Number.isFinite(rule.rate) || rule.rate <= 0) {
     problems.push({ message: 'A percentage rule needs a rate above zero.' });
+  }
+
+  // Money is counted in whole shillings. A rule that quotes three and a
+  // bit shillings cannot be settled, because there is no such amount.
+  if (rule.fixedAmount !== undefined && !Number.isInteger(rule.fixedAmount)) {
+    problems.push({ message: 'A fixed amount must be a whole number of shillings.' });
+  }
+
+  if (rule.minAmount !== undefined && !Number.isInteger(rule.minAmount)) {
+    problems.push({ message: 'The minimum must be a whole number of shillings.' });
+  }
+
+  if (rule.maxAmount !== undefined && !Number.isInteger(rule.maxAmount)) {
+    problems.push({ message: 'The maximum must be a whole number of shillings.' });
+  }
+
+  if (rule.minAmount !== undefined && rule.minAmount < 0) {
+    problems.push({ message: 'The minimum cannot be negative.' });
+  }
+
+  if (rule.maxAmount !== undefined && rule.maxAmount < 0) {
+    problems.push({ message: 'The maximum cannot be negative.' });
   }
 
   if (rule.minAmount !== undefined && rule.maxAmount !== undefined) {
@@ -637,6 +673,10 @@ export function validateCommissionRule(rule: CommissionRule): ArrangementProblem
 
   if (!Number.isFinite(rule.payoutDays) || rule.payoutDays < 0) {
     problems.push({ message: 'A payout period cannot be negative.' });
+  }
+
+  if (Number.isFinite(rule.payoutDays) && !Number.isInteger(rule.payoutDays)) {
+    problems.push({ message: 'A payout period must be a whole number of days.' });
   }
 
   if (rule.beneficiaries && rule.beneficiaries.length > 0) {
