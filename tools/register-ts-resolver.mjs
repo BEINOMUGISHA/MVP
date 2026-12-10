@@ -4,6 +4,5 @@
  * Loaded with `node --import ./tools/register-ts-resolver.mjs`.
  */
 import { register } from 'node:module';
-import { pathToFileURL } from 'node:url';
 
-register('./ts-resolver.mjs', pathToFileURL('./tools/'));
+register('./ts-resolver.mjs', import.meta.url);

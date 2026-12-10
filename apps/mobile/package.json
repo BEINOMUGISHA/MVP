@@ -11,6 +11,7 @@
     "build": "expo export --platform android --output-dir dist --clear",
     "export:web": "expo export --platform web --output-dir dist-web --clear",
     "start": "expo start",
+    "test": "pnpm --filter @webinfo-net/shared build && node --experimental-strip-types --import ../../tools/register-ts-resolver.mjs --test test/*.test.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\""
