@@ -54,6 +54,23 @@ strip — so the set reads like a specification sheet.
 | `25-design-system-buttons-mobile.png` | 390px  | Buttons, mobile                |
 | `26-design-system-states-mobile.png`  | 390px  | Empty and error states, mobile |
 
+## Motion and typography
+
+Captured from the production build while the motion layer was introduced.
+
+| File                              | Width  | Shows                                     |
+| --------------------------------- | ------ | ----------------------------------------- |
+| `27-home-desktop-motion.png`       | 1440px | Home page hero, desktop                   |
+| `28-home-featured-cards.png`       | 1440px | Featured property cards, desktop          |
+| `29-home-mobile-motion.png`        | 390px  | Home page, mobile                         |
+| `30-design-system-motion.png`      | 1440px | The motion section of the design system   |
+| `31-home-reduced-motion.png`       | 1440px | Home page with reduced motion asked for   |
+| `32-home-locations.png`            | 1440px | The popular locations band, desktop       |
+
+These are captured with headless Chrome against `next start`, the same way
+the set above is. They are kept apart from the design system previews because
+they show a page in motion rather than a section of the gallery.
+
 ## How the captures work
 
 Two details make them deterministic:

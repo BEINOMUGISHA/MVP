@@ -1,5 +1,5 @@
 import { Link, useLocalSearchParams } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { ListingList } from '@/components/listing/listing-list';
 import { Badge } from '@/components/ui/badge';
@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { getAgent, getAgentListings } from '@/lib/catalogue';
 

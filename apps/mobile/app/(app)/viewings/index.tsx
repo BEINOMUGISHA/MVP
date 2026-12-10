@@ -1,12 +1,12 @@
 import { Link } from 'expo-router';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Text as MutedText } from '@/components/ui/text';
+import { Text, Text as MutedText } from '@/components/ui/text';
 import { getMobileViewings, type MobileViewing } from '@/lib/viewings';
 
 /**

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
 import type { MaintenanceCategory, MobileLease } from '@/lib/tenancy';
 

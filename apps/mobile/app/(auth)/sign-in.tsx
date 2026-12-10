@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 
 import { Button, FullWidthButton } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { signIn } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 

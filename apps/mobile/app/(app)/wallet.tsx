@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link } from 'expo-router';
 
 import { Badge } from '@/components/ui/badge';
@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { CountUp } from '@/components/motion';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { getWallet } from '@/lib/catalogue';
 import { formatDate } from '@/lib/format';
@@ -93,15 +94,15 @@ export default function WalletScreen() {
                 </View>
                 <CardRow>
                   <Caption>Viewings left</Caption>
-                  <Text className="text-sm text-foreground">{pass.creditsAvailable}</Text>
+                  <CountUp value={pass.creditsAvailable} className="text-sm text-foreground" />
                 </CardRow>
                 <CardRow>
                   <Caption>Reserved</Caption>
-                  <Text className="text-sm text-foreground">{pass.creditsReserved}</Text>
+                  <CountUp value={pass.creditsReserved} className="text-sm text-foreground" />
                 </CardRow>
                 <CardRow>
                   <Caption>Used</Caption>
-                  <Text className="text-sm text-foreground">{pass.creditsConsumed}</Text>
+                  <CountUp value={pass.creditsConsumed} className="text-sm text-foreground" />
                 </CardRow>
                 <CardRow>
                   <Caption>Expires</Caption>

@@ -5,8 +5,14 @@ import { twMerge } from 'tailwind-merge';
 type Variant = 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive';
 type Size = 'default' | 'sm' | 'lg';
 
+/*
+ * The press feedback.
+ *
+ * The button dims and gives a little under the finger, and the transition
+ * is what turns that into a movement rather than a jump.
+ */
 const base =
-  'items-center justify-center rounded-md flex-row gap-2 active:opacity-80 disabled:opacity-50';
+  'items-center justify-center rounded-md flex-row gap-2 transition duration-150 active:opacity-80 active:scale-[0.97] disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
   default: 'bg-primary',

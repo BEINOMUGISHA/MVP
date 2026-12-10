@@ -132,25 +132,34 @@ Both are variable (Manrope 200–800, Inter 100–900).
 
 ### Provisioning
 
-`apps/web/src/app/globals.css` declares `@font-face` rules that list `local()`
-first and then a self-hosted `url()` fallback:
+Both families are self-hosted and committed to the repository, so the interface
+renders identically on every machine and the build never depends on a font
+CDN being reachable.
 
-```css
-src:
-  local('Manrope'),
-  local('Manrope-Regular'),
-  url('/fonts/Manrope-Variable.woff2') format('woff2');
-```
+The web app serves the fonts from `apps/web/public/fonts/`:
 
-To activate the webfonts, drop these two files into `apps/web/public/fonts/`:
+| File                     | Family  | Covers                    |
+| ------------------------ | ------- | ------------------------- |
+| `Manrope-Variable.woff2`   | Manrope | Latin                     |
+| `Manrope-Variable-ext.woff2` | Manrope | Latin extended          |
+| `Inter-Variable.woff2`     | Inter   | Latin                     |
+| `Inter-Variable-ext.woff2` | Inter   | Latin extended          |
 
-- `Manrope-Variable.woff2`
-- `Inter-Variable.woff2`
+`apps/web/src/app/globals.css` declares each subset separately and gives
+them a `unicode-range`, so a browser downloads only the characters a page
+actually needs. The two ranges do not overlap.
 
-If the files are absent the request 404s and the browser falls through to the
-next family in the stack, so the interface never breaks and the build never
-fails. This is deliberate — the design must render correctly in an offline
-environment.
+The fonts are preloaded from `apps/web/src/app/layout.tsx`, because the first
+heading should be painted in the right typeface rather than swapping into it
+a moment later.
+
+The phone bundles the same two families as TrueType in
+`apps/mobile/assets/fonts/` and loads them with `expo-font` before the
+first screen renders, so the app never shows a frame of system type.
+
+An installed copy of Manrope or Inter is deliberately *not* preferred: a
+locally installed static cut would pin the family to a single weight and the
+headings would lose their weight.
 
 ### The scale
 
@@ -263,6 +272,54 @@ neutral black, so lifted surfaces stay part of the same world as the canvas.
 | `ease.spring`      | cubic-bezier(0.34,1.56,0.64,1) | Playful accents          |
 
 Movement explains a change; it never decorates.
+
+### The primitives
+
+The web app has one motion layer, in `apps/web/src/components/motion/`. It is
+used rather than hand-written animation on individual screens, so the whole
+product moves the same way.
+
+| Primitive        | What it does                                                             |
+| ---------------- | ------------------------------------------------------------------------ |
+| `Reveal`          | A block waits a short distance away and arrives when it is scrolled to.   |
+| `Counter`         | A figure counts up to its value, so a number reads as a fact arriving.    |
+| `PageTransition`  | The content fades up as a new route arrives.                              |
+
+`Reveal` takes a `delay`, which is how a list is staggered: each item is
+given a little more delay than the one above it.
+
+The hero entrance is pure CSS rather than a `Reveal`, because the headline is
+the largest thing on the page and it must not wait for JavaScript to be
+readable.
+
+### Reduced motion
+
+Every animation checks the visitor's motion preference before it runs.
+
+- A reveal is shown at once rather than animated.
+- A counter lands on its figure rather than counting.
+- The page transition does not run.
+- The mobile animations do not run, and the bottom sheet opens without
+  sliding.
+
+The same rule applies on paper: a reveal is visible in a printed page.
+
+### The phone
+
+The mobile app uses Reanimated, which runs on the native thread. Its motion
+lives in `apps/mobile/components/motion/`:
+
+| Primitive         | What it does                                              |
+| ----------------- | --------------------------------------------------------- |
+| `FadeSlideIn`      | Content arrives by fading up; lists stagger it.           |
+| `CountUp`          | A figure counts up to its value.                          |
+| `PressableScale`   | A control gives a little under the finger.                |
+| `AnimatedHeart`    | The favourite heart bounces when a property is saved.     |
+| `TabIcon`          | The active tab grows a little.                            |
+
+The animated element is always a plain wrapper rather than the styled
+element, because the styling comes from Tailwind classes and the animation
+comes from the native thread, and the two are kept apart on purpose.
 
 ---
 

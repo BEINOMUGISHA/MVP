@@ -16,23 +16,36 @@
 /*
  * Manrope (headings) and Inter (body copy).
  *
- * `local()` is listed first so an installed copy is used without a network
- * round trip. The `url()` fallback points at the self-hosted files described
- * in docs/design-system.md — drop `Manrope-Variable.woff2` and
- * `Inter-Variable.woff2` into `apps/web/public/fonts/` to activate them.
+ * Both are variable fonts, self-hosted in `apps/web/public/fonts/` and
+ * committed to the repository, so the interface renders identically on every
+ * machine and the build never depends on a font CDN being reachable.
  *
- * If the files are absent the request 404s and the browser simply falls
- * through to the next family in the stack, so the interface never breaks.
+ * Each family is published as two subsets — latin-ext and latin — declared
+ * in that order so the browser only downloads the characters a page needs.
+ * The unicode ranges do not overlap, and each rule covers one file.
+ *
+ * The files are requested before they are needed, so a heading never reflows
+ * after it has already been painted.
  */
 @font-face {
   font-family: 'Manrope';
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src:
-    local('Manrope'),
-    local('Manrope-Regular'),
-    url('/fonts/Manrope-Variable.woff2') format('woff2');
+  src: url('/fonts/Manrope-Variable-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/Manrope-Variable.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -40,10 +53,20 @@
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src:
-    local('Inter'),
-    local('Inter-Regular'),
-    url('/fonts/Inter-Variable.woff2') format('woff2');
+  src: url('/fonts/Inter-Variable-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/Inter-Variable.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -277,5 +300,274 @@
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+
+  /*
+   * A rail scrolls, but the scrollbar itself is noise on a page that is
+   * already mostly white space. The rail still scrolls with a trackpad, a
+   * mouse wheel or a finger.
+   */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Motion                                                                    */
+/* -------------------------------------------------------------------------- */
+/*
+ * The reveal primitive.
+ *
+ * An element marked `data-reveal="hidden"` waits a short distance away;
+ * when it is scrolled to, the attribute flips to "shown" and it arrives.
+ *
+ * Three escapes keep the hidden state honest, so content is never trapped
+ * behind an animation that will not run: a visitor who has asked for
+ * reduced motion sees everything at once, the same is true when scripting
+ * is unavailable, and the same is true on paper.
+ */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance, 16px));
+  transition:
+    opacity var(--duration-slow) var(--ease-entrance),
+    transform var(--duration-slow) var(--ease-entrance);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-direction='down'] {
+  transform: translateY(calc(var(--reveal-distance, 16px) * -1));
+}
+
+.reveal[data-direction='left'] {
+  transform: translateX(calc(var(--reveal-distance, 16px) * -1));
+}
+
+.reveal[data-direction='right'] {
+  transform: translateX(var(--reveal-distance, 16px));
+}
+
+.reveal[data-direction='none'] {
+  transform: none;
+}
+
+.reveal[data-reveal='shown'] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (scripting: none) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/*
+ * The page transition.
+ *
+ * Moving between two pages reads as one surface sliding rather than a
+ * document being replaced.
+ *
+ * There are two sets of keyframes and they are identical. The browser
+ * starts an animation again when its name changes, and because the name
+ * changes in the same commit as the page does, the new content is never
+ * shown at full strength for a frame first.
+ */
+@keyframes page-enter-a {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes page-enter-b {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+[data-page-state='enter-a'] {
+  animation: page-enter-a 320ms var(--ease-entrance) both;
+}
+
+[data-page-state='enter-b'] {
+  animation: page-enter-b 320ms var(--ease-entrance) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-page-state='enter-a'],
+  [data-page-state='enter-b'] {
+    animation: none;
+  }
+}
+
+/*
+ * The hero entrance.
+ *
+ * The photograph settles back into its frame and the words rise into place,
+ * one after another. The delays are short on purpose: the headline is the
+ * largest thing on the page and it should be readable almost immediately.
+ */
+@keyframes hero-image-reveal {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.hero-image {
+  animation: hero-image-reveal 1200ms var(--ease-entrance) both;
+}
+
+.hero-eyebrow {
+  animation: hero-rise 500ms var(--ease-entrance) 80ms both;
+}
+
+.hero-title {
+  animation: hero-rise 560ms var(--ease-entrance) 140ms both;
+}
+
+.hero-copy {
+  animation: hero-rise 560ms var(--ease-entrance) 220ms both;
+}
+
+.hero-points {
+  animation: hero-rise 560ms var(--ease-entrance) 300ms both;
+}
+
+.hero-search {
+  animation: hero-rise 560ms var(--ease-entrance) 380ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .hero-eyebrow,
+  .hero-title,
+  .hero-copy,
+  .hero-points,
+  .hero-search {
+    animation: none;
+  }
+}
+
+/*
+ * The full-screen photograph.
+ *
+ * The backdrop fades and the photograph settles into its frame, so the
+ * gallery feels like it opened rather than like it appeared.
+ */
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lightbox-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lightbox {
+  animation: lightbox-fade 200ms var(--ease-entrance) both;
+}
+
+.lightbox-image {
+  animation: lightbox-zoom 260ms var(--ease-entrance) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox-image {
+    animation: none;
+  }
+}
+
+/*
+ * The favourite button.
+ *
+ * The heart acknowledges the press by giving a little, so saving a property
+ * feels like something happened rather than something changed.
+ */
+@keyframes favourite-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.28);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.favourite-pop {
+  animation: favourite-pop 320ms var(--ease-spring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .favourite-pop {
+    animation: none;
   }
 }

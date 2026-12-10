@@ -1,14 +1,32 @@
 import type { Metadata, Viewport } from 'next';
 import { Analytics } from '@vercel/analytics/react';
+import ReactDOM from 'react-dom';
 
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
+import { PageTransition } from '@/components/motion';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConvexClientProvider } from '@/providers/convex-provider';
 
 import './globals.css';
 
 const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+
+/*
+ * The two variable fonts the interface is built from. They are preloaded
+ * so the first heading is painted in the right typeface rather than
+ * swapping into it a moment later.
+ */
+ReactDOM.preload('/fonts/Manrope-Variable.woff2', {
+  as: 'font',
+  type: 'font/woff2',
+  crossOrigin: 'anonymous',
+});
+ReactDOM.preload('/fonts/Inter-Variable.woff2', {
+  as: 'font',
+  type: 'font/woff2',
+  crossOrigin: 'anonymous',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -80,11 +98,19 @@ export default function RootLayout({
   return (
     <html lang="en-UG" suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans">
+        {/*
+          Without scripting the reveal animations never run, so every
+          revealed element is forced visible. The content is never held
+          hostage by an effect that cannot happen.
+        */}
+        <noscript>
+          <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
+        </noscript>
         <ConvexClientProvider>
           <ToastProvider>
             <div className="flex min-h-screen flex-col">
               <SiteHeader />
-              <main className="flex-1">{children}</main>
+              <PageTransition>{children}</PageTransition>
               <SiteFooter />
             </div>
             {/*

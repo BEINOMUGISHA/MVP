@@ -1,8 +1,8 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { formatCurrency, formatDate } from '@/lib/format';
 import { listTransactions } from '@/lib/workspace';

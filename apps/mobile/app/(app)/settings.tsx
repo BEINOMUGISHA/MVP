@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, LoadingState } from '@/components/ui/state';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { convexMutation, convexQuery } from '@/lib/session';
 import { formatRelativeTime } from '@/lib/format';

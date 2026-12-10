@@ -1,12 +1,13 @@
 import { Link } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { ListingList } from '@/components/listing/listing-list';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { PullToRefresh } from '@/components/ui/refresh';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { getRecentlyViewed, getSavedListings } from '@/lib/catalogue';
 import { useSession } from '@/providers/session-provider';
@@ -86,7 +87,19 @@ export default function SavedScreen() {
 
   return (
     <Screen>
-      <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-4 p-4 pb-10"
+        refreshControl={
+          <PullToRefresh
+            refreshing={saved.loading && saved.data !== null}
+            onRefresh={() => {
+              saved.reload();
+              recent.reload();
+            }}
+          />
+        }
+      >
         <Text className="text-2xl font-bold text-foreground">Saved</Text>
 
         {listings.length > 0 ? (

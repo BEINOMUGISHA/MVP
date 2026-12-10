@@ -1,8 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { formatRelativeTime } from '@/lib/format';
 import { getAgencyId, listWorkflows, setWorkflowActive } from '@/lib/workspace';

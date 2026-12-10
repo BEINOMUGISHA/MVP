@@ -1,9 +1,9 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link } from 'expo-router';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 
 /**
  * About the platform.

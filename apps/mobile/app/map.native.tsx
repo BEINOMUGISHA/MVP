@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import type { MapListing } from '@webinfo-net/shared/catalogue';
 
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
 import { Screen } from '@/components/ui/screen';
 import { ErrorState, LoadingState } from '@/components/ui/state';
 import { MapFallback } from '@/features/map/map-fallback';

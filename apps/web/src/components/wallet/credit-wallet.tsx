@@ -2,6 +2,7 @@ import { CalendarClock, Clock, CreditCard, History, Ticket, Wallet } from 'lucid
 
 import { formatDate, formatDateTime } from '@webinfo-net/shared';
 
+import { Counter } from '@/components/motion';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -99,7 +100,7 @@ function CreditFigure({
           tone === 'gold' && 'text-gold-400',
         )}
       >
-        {value}
+        <Counter value={value} />
       </span>
       <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-white/50">
         {label}

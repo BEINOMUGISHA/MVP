@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import type { PropertyType, TransactionType } from '@webinfo-net/shared';
 
@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { useAsync } from '@/hooks/use-async';
 import { colors } from '@/lib/colors';

@@ -58,7 +58,17 @@ export function ProgressiveImage({
 
   return (
     <div
-      className={cn('relative overflow-hidden bg-ink-100', className)}
+      /*
+       * A filled image is absolutely positioned, so it needs a positioned
+       * frame to sit in. When the frame is the parent's own box, the root
+       * covers the parent outright; otherwise it holds the aspect ratio and
+       * the photographs sit inside it.
+       */
+      className={cn(
+        'overflow-hidden bg-ink-100',
+        fill ? 'absolute inset-0' : 'relative',
+        className,
+      )}
       style={
         fill ? undefined : { aspectRatio: width && height ? `${width} / ${height}` : undefined }
       }

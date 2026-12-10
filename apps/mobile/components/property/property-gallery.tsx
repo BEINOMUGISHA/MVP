@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Feather } from '@expo/vector-icons';
 
+import { PressableScale } from '@/components/motion';
 import { colors } from '@/lib/colors';
 import { mediaUrl } from '@/lib/media';
 
@@ -54,7 +56,7 @@ export function PropertyGallery({ urls, title }: { urls: readonly string[]; titl
       {photos.length > 1 ? (
         <View className="flex-row justify-center gap-1.5">
           {photos.map((photo, position) => (
-            <Pressable
+            <PressableScale
               key={photo}
               accessibilityRole="button"
               accessibilityLabel={`Show photograph ${position + 1}`}

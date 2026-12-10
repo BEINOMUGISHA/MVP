@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button, FullWidthButton } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Caption, ScreenSubtitle, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, ScreenSubtitle, SectionTitle } from '@/components/ui/text';
 import { getListing } from '@/lib/catalogue';
 import { colors } from '@/lib/colors';
 import { formatCurrency } from '@/lib/format';

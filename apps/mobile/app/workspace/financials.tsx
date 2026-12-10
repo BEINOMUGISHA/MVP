@@ -1,8 +1,8 @@
-import { Text } from 'react-native';
+
 
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Stat, StatRow } from '@/components/ui/layout';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { ErrorState, LoadingState } from '@/components/ui/state';
 import { formatCurrency } from '@/lib/format';
 import { getExpenseReport, getIncomeStatement } from '@/lib/workspace';

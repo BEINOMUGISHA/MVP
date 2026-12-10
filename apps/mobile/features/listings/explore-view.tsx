@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { describeResultSummary, parseListingFilters } from '@webinfo-net/shared';
@@ -8,9 +8,10 @@ import type { ListingFilters, ListingSummary } from '@webinfo-net/shared/catalog
 import { ListingList } from '@/components/listing/listing-list';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PullToRefresh } from '@/components/ui/refresh';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { getListings } from '@/lib/catalogue';
 import { colors } from '@/lib/colors';
@@ -118,7 +119,16 @@ export function ExploreView() {
             description="Try a wider search, or clear the filters to see everything."
           />
         ) : (
-          <ScrollView className="flex-1" contentContainerClassName="pb-10">
+          <ScrollView
+            className="flex-1"
+            contentContainerClassName="pb-10"
+            refreshControl={
+              <PullToRefresh
+                refreshing={results.loading && results.data !== null}
+                onRefresh={results.reload}
+              />
+            }
+          >
             <Caption className="pb-1">{summary}</Caption>
             <ListingList listings={shown} />
             {results.data && !results.data.isDone ? (

@@ -18,6 +18,7 @@ import * as React from 'react';
 import { Logo, LogoMark, Wordmark } from '@/components/brand/logo';
 import { StatCard, DashboardCard } from '@/components/dashboard/stat-card';
 import { Canvas, Section, Specimen, Swatch, TokenRow } from '@/components/design-system/primitives';
+import { Counter, Reveal } from '@/components/motion';
 import { PropertyCard } from '@/components/property/property-card';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -1146,6 +1147,38 @@ export function DesignSystemGallery({
               </div>
             </div>
           </Canvas>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Canvas>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
+                Reveal
+              </p>
+              <Reveal className="rounded-xl border border-ink-200 bg-surface-canvas p-4">
+                <p className="text-body-sm text-ink-700">
+                  This block arrives when it is scrolled into view. The distance is small on
+                  purpose — sixteen pixels reads as the page settling, forty reads as decoration.
+                </p>
+              </Reveal>
+              <p className="mt-3 text-[12px] leading-relaxed text-ink-400">
+                A reveal that has already been seen does not repeat, and a visitor who has asked
+                for reduced motion is given the content at once.
+              </p>
+            </Canvas>
+
+            <Canvas>
+              <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
+                Counter
+              </p>
+              <p className="font-display text-h2 font-extrabold tabular-nums text-emerald-900">
+                <Counter value={12480} />
+              </p>
+              <p className="text-body-sm text-ink-500">Live listings</p>
+              <p className="mt-3 text-[12px] leading-relaxed text-ink-400">
+                A figure that counts up reads as a fact arriving rather than as a table row. The
+                count is skipped for a visitor who has asked for reduced motion.
+              </p>
+            </Canvas>
+          </div>
         </Section>
       </div>
     </div>

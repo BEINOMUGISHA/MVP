@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AMENITY_LABELS } from '@webinfo-net/shared';
 
 import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-list';
+import { AnimatedHeart } from '@/components/motion';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import {
   getListing,
@@ -161,7 +162,7 @@ export default function PropertyDetailScreen() {
               }
             }}
           >
-            <Feather name="heart" size={15} color="#ffffff" />
+            <AnimatedHeart favourite={saved} size={15} color="#ffffff" favouriteColor="#ffffff" />
             <Text className="font-medium text-primary-foreground">
               {saved ? 'Saved' : saving ? 'Saving...' : 'Save'}
             </Text>

@@ -1,11 +1,11 @@
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Link } from 'expo-router';
 import type { MapListing } from '@webinfo-net/shared/catalogue';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { formatPrice } from '@/lib/format';
 
 /**

@@ -1,10 +1,10 @@
 import { Link, useRouter } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
 
 /**

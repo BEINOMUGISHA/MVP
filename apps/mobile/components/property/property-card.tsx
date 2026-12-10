@@ -1,12 +1,14 @@
 import { Image } from 'expo-image';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 import { Feather } from '@expo/vector-icons';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import type { ListingSummary } from '@webinfo-net/shared/catalogue';
 
 import { Badge } from '@/components/ui/badge';
 import { Text } from '@/components/ui/text';
+import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { colors } from '@/lib/colors';
 import { listingFacts, listingLocation, listingPrice, propertyTypeName } from '@/lib/format';
 import { mediaUrl } from '@/lib/media';
@@ -16,6 +18,8 @@ export interface PropertyCardProps extends Omit<ViewProps, 'children'> {
   listing: ListingSummary;
   /** Whether the card is the one being compared. */
   selected?: boolean;
+  /** Milliseconds to wait before the card arrives. */
+  entranceDelay?: number;
 }
 
 /**
@@ -28,13 +32,15 @@ export interface PropertyCardProps extends Omit<ViewProps, 'children'> {
 export function PropertyCard({
   listing,
   selected = false,
+  entranceDelay = 0,
   className,
   ...props
 }: PropertyCardProps) {
   const photo = mediaUrl(listing.imageUrls[0]);
   const facts = listingFacts(listing);
+  const reduced = usePrefersReducedMotion();
 
-  return (
+  const card = (
     <View
       className={twMerge(
         'overflow-hidden rounded-xl border border-border bg-card shadow-sm',
@@ -79,4 +85,24 @@ export function PropertyCard({
       </View>
     </View>
   );
+
+  /*
+   * The card arrives with the rest of the row rather than appearing on its
+   * own, so a list reads as a sequence instead of a wall.
+   */
+  if (reduced || entranceDelay <= 0) {
+    return card;
+  }
+
+  return (
+    <Animated.View entering={FadeInDown.duration(280).delay(entranceDelay)} style={styles.wrapper}>
+      {card}
+    </Animated.View>
+  );
 }
+
+const styles = StyleSheet.create({
+  wrapper: {
+    alignSelf: 'stretch',
+  },
+});

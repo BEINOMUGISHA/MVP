@@ -56,7 +56,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Total properties"
-            value={formatCount(properties.total)}
+            value={properties.total}
+            format={formatCount}
             icon={Home}
             tone="emerald"
             footnote={`${properties.published} published · ${properties.draft} in draft`}
@@ -64,7 +65,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
           <StatCard
             label="Available properties"
-            value={formatCount(properties.available)}
+            value={properties.available}
+            format={formatCount}
             icon={Building2}
             tone="green"
             footnote={`${formatPercent(properties.availabilityRate)} of the portfolio`}
@@ -72,7 +74,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
           <StatCard
             label="Occupied properties"
-            value={formatCount(properties.occupied)}
+            value={properties.occupied}
+            format={formatCount}
             icon={UserRoundCheck}
             tone="gold"
             footnote={`${formatPercent(properties.occupancyRate)} occupancy`}
@@ -80,7 +83,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
           <StatCard
             label="Total agents"
-            value={formatCount(agents.total)}
+            value={agents.total}
+            format={formatCount}
             icon={Users}
             tone="ink"
             footnote={
@@ -101,7 +105,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="New leads"
-            value={formatCount(leads.newLast30Days)}
+            value={leads.newLast30Days}
+            format={formatCount}
             icon={TrendingUp}
             tone="green"
             footnote={`${leads.newThisWeek} in the last 7 days · ${leads.openEnquiries} open enquiries`}
@@ -109,7 +114,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
           <StatCard
             label="Today's viewings"
-            value={formatCount(viewings.today)}
+            value={viewings.today}
+            format={formatCount}
             icon={CalendarCheck}
             tone="emerald"
             footnote={`${viewings.thisWeek} this week · ${viewings.completedThisMonth} completed this month`}
@@ -117,7 +123,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
           <StatCard
             label="Viewing-pass sales"
-            value={formatCount(passSales.thisMonth)}
+            value={passSales.thisMonth}
+            format={formatCount}
             icon={Handshake}
             tone="gold"
             footnote={`${formatCompactCurrency(passSales.revenueThisMonth)} this month`}
@@ -125,7 +132,8 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
           <StatCard
             label="Customers on file"
-            value={formatCount(leads.total)}
+            value={leads.total}
+            format={formatCount}
             icon={Users}
             tone="ink"
             footnote={`${leads.newThisMonth} added this month`}

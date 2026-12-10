@@ -1,6 +1,7 @@
 import { type LucideIcon, TrendingDown, TrendingUp } from 'lucide-react';
 import * as React from 'react';
 
+import { Counter } from '@/components/motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
@@ -13,7 +14,17 @@ import { cn } from '@/lib/utils';
  */
 export interface StatCardProps {
   label: string;
-  value: string;
+  /**
+   * The headline figure.
+   *
+   * A number is counted up to as the card comes into view — a portfolio
+   * that appears all at once reads as a table row, and one that counts
+   * reads as a figure. A string is shown exactly as it is given, which is
+   * what a currency or a percentage needs.
+   */
+  value: string | number;
+  /** Formats a numeric value while it counts up. */
+  format?: (value: number) => string;
   /** Percentage change, e.g. 12. */
   delta?: number;
   /** Label for the comparison period, e.g. "vs last month". */
@@ -35,6 +46,7 @@ const TONE_ICON = {
 export function StatCard({
   label,
   value,
+  format,
   delta,
   deltaLabel,
   icon: Icon,
@@ -64,7 +76,7 @@ export function StatCard({
 
         <div className="flex flex-col gap-2">
           <p className="font-display text-h3 font-extrabold leading-none tabular-nums text-ink-900">
-            {value}
+            {typeof value === 'number' ? <Counter value={value} format={format} /> : value}
           </p>
 
           {delta !== undefined ? (

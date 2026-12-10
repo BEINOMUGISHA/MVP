@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { formatCurrency, formatRelativeTime } from '@/lib/format';
 import { listMaintenanceRequests, updateMaintenanceRequest } from '@/lib/workspace';

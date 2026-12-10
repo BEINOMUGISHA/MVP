@@ -1,5 +1,18 @@
-import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import {
   ALL_DISTRICT_OPTIONS,
@@ -16,7 +29,8 @@ import {
 import type { ListingFilters } from '@webinfo-net/shared/catalogue';
 
 import { Button } from '@/components/ui/button';
-import { Caption } from '@/components/ui/text';
+import { Text, Caption } from '@/components/ui/text';
+import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { colors } from '@/lib/colors';
 
 /**
@@ -38,6 +52,88 @@ export function FilterSheet({
   onApply: (filters: ListingFilters) => void;
 }) {
   const [draft, setDraft] = useState<ListingFilters>(filters);
+
+  /*
+   * The sheet is animated here rather than by the platform, because the
+   * scrim and the sheet have to move together: the scrim fades as the sheet
+   * rises, which reads as one movement rather than two.
+   *
+   * The sheet stays mounted for the length of the exit, so it can be seen
+   * leaving.
+   */
+  const reduced = usePrefersReducedMotion();
+  const { height } = useWindowDimensions();
+  const [mounted, setMounted] = useState(visible);
+  const [closing, setClosing] = useState(false);
+  const [wasVisible, setWasVisible] = useState(visible);
+  const offset = useSharedValue(height);
+  const scrim = useSharedValue(0);
+
+  /*
+   * React's documented way of reacting to a prop that changes: adjust the
+   * state during the render, so React commits once instead of twice and the
+   * sheet mounts in the same commit that opens it.
+   */
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+
+    if (visible) {
+      setMounted(true);
+      setClosing(false);
+    } else {
+      setClosing(true);
+    }
+  }
+
+  // The sheet is kept mounted for the length of its exit, so it can be seen
+  // leaving.
+  useEffect(() => {
+    if (!closing) return;
+
+    const timer = setTimeout(() => {
+      setMounted(false);
+      setClosing(false);
+    }, 240);
+
+    return () => clearTimeout(timer);
+  }, [closing]);
+
+  /*
+   * The sheet rises as the scrim fades, which reads as one movement rather
+   * than two.
+   */
+  useEffect(() => {
+    if (visible) {
+      if (reduced) {
+        offset.value = 0;
+        scrim.value = 1;
+        return;
+      }
+
+      offset.value = withSpring(0, { damping: 24, stiffness: 220 });
+      scrim.value = withTiming(1, { duration: 180 });
+      return;
+    }
+
+    if (!closing) return;
+
+    if (reduced) {
+      offset.value = height;
+      scrim.value = 0;
+      return;
+    }
+
+    offset.value = withTiming(height, { duration: 200 });
+    scrim.value = withTiming(0, { duration: 160 });
+  }, [visible, closing, height, reduced, offset, scrim]);
+
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: offset.value }],
+  }));
+
+  const scrimStyle = useAnimatedStyle(() => ({
+    opacity: scrim.value,
+  }));
 
   // The sheet is opened with the filters in force, so a change that is then
   // abandoned leaves the results as they were.
@@ -72,9 +168,21 @@ export function FilterSheet({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose} transparent>
-      <View className="flex-1 justify-end bg-black/40">
-        <View className="max-h-[85%] rounded-t-2xl bg-background">
+    <Modal visible={mounted} animationType="none" onRequestClose={onClose} transparent>
+      <View className="flex-1 justify-end">
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, scrimStyle]}>
+          <View className="flex-1 bg-black/40" />
+        </Animated.View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close the filters"
+          onPress={onClose}
+          style={StyleSheet.absoluteFill}
+        />
+
+        <Animated.View style={sheetStyle}>
+          <View className="max-h-[85%] rounded-t-2xl bg-background">
           <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
             <Text className="text-base font-semibold text-foreground">Filters</Text>
             <Pressable
@@ -194,6 +302,7 @@ export function FilterSheet({
             </Button>
           </View>
         </View>
+        </Animated.View>
       </View>
     </Modal>
   );

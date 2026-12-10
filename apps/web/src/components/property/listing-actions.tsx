@@ -38,6 +38,17 @@ export function ListingActions({
   const [comparing, setComparing] = React.useState(isComparing);
   const [busy, setBusy] = React.useState(false);
 
+  /*
+   * The heart acknowledges the press.
+   *
+   * The counter is bumped only when the visitor saves something, never
+   * when the page opens on an already-saved listing — a heart that jumps
+   * about before anyone has touched it is noise. Remounting the icon on
+   * the counter is what restarts the animation.
+   */
+  const [popCount, setPopCount] = React.useState(0);
+  const [previousSaved, setPreviousSaved] = React.useState(isSaved);
+
   // When the server sends a different answer than the one on screen — the
   // listing was saved in another tab, say — the button follows it. The
   // adjustment happens during the render rather than in an effect, so the
@@ -48,6 +59,13 @@ export function ListingActions({
   if (isSaved !== previousIsSaved) {
     setPreviousIsSaved(isSaved);
     setSaved(isSaved);
+  }
+
+  if (saved !== previousSaved) {
+    setPreviousSaved(saved);
+    if (saved) {
+      setPopCount((count) => count + 1);
+    }
   }
 
   if (isComparing !== previousIsComparing) {
@@ -136,7 +154,11 @@ export function ListingActions({
             : 'border-ink-200 bg-white text-ink-700 hover:border-emerald-300 hover:bg-emerald-50',
         )}
       >
-        <Heart className={cn('size-3.5', saved && 'fill-current')} aria-hidden />
+        <Heart
+          key={popCount}
+          className={cn('size-3.5', saved && 'fill-current', popCount > 0 && 'favourite-pop')}
+          aria-hidden
+        />
         {compact ? null : saved ? 'Saved' : 'Save'}
       </button>
 

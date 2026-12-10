@@ -143,7 +143,7 @@ export function PropertyGallery({ images, title, className }: PropertyGalleryPro
           role="dialog"
           aria-modal="true"
           aria-label={`${title} photographs`}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-emerald-950/95 p-4"
+          className="lightbox fixed inset-0 z-[70] flex items-center justify-center bg-emerald-950/95 p-4"
         >
           <button
             type="button"
@@ -177,7 +177,7 @@ export function PropertyGallery({ images, title, className }: PropertyGalleryPro
             </>
           ) : null}
 
-          <div className="relative h-full max-h-[80vh] w-full max-w-5xl">
+          <div className="lightbox-image relative h-full max-h-[80vh] w-full max-w-5xl">
             <Image
               src={active}
               alt={`${title} — photograph ${activeIndex + 1}`}

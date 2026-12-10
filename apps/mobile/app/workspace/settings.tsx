@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { ErrorState, LoadingState } from '@/components/ui/state';
 import { useAsync } from '@/hooks/use-async';
 import { convexMutation } from '@/lib/session';

@@ -1,9 +1,9 @@
 import { Link } from 'expo-router';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Stat, StatRow } from '@/components/ui/layout';
-import { Caption, SectionTitle } from '@/components/ui/text';
+import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { ErrorState, LoadingState } from '@/components/ui/state';
 import { Button } from '@/components/ui/button';
 import { useAsync } from '@/hooks/use-async';

@@ -10,5 +10,22 @@ const preset = require('@webinfo-net/design-tokens/tailwind-preset.json');
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './components/**/*.{js,jsx,ts,tsx}'],
   presets: [preset],
+  theme: {
+    extend: {
+      /*
+       * React Native has no font stacks. A `fontFamily` is one family name
+       * and nothing else, so the CSS fallback lists the web preset carries
+       * are restated here as the two variable fonts bundled with the app.
+       *
+       * They are loaded in `app/_layout.tsx` before the first screen
+       * renders.
+       */
+      fontFamily: {
+        display: ['Manrope'],
+        sans: ['Inter'],
+        mono: ['monospace'],
+      },
+    },
+  },
   plugins: [],
 };

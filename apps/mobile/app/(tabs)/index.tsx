@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 
@@ -7,9 +7,11 @@ import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-
 import { CategoryTile, LocationTile } from '@/components/listing/tiles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { PullToRefresh } from '@/components/ui/refresh';
 import { Screen } from '@/components/ui/screen';
 import { Stat, StatRow } from '@/components/ui/layout';
-import { Caption } from '@/components/ui/text';
+import { CountUp } from '@/components/motion';
+import { Text, Caption } from '@/components/ui/text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { useAsync } from '@/hooks/use-async';
 import { colors } from '@/lib/colors';
@@ -67,7 +69,16 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
-      <ScrollView className="flex-1" contentContainerClassName="gap-6 p-4 pb-10">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="gap-6 p-4 pb-10"
+        refreshControl={
+          <PullToRefresh
+            refreshing={home.loading && home.data !== null}
+            onRefresh={home.reload}
+          />
+        }
+      >
         <View className="gap-1">
           <Text className="text-2xl font-bold text-foreground">WEB INFO-NET</Text>
           <Caption>Property agency and management, across Uganda.</Caption>
@@ -102,21 +113,25 @@ export default function HomeScreen() {
 
         <StatRow>
           <Stat>
-            <Text className="text-xl font-bold text-foreground">{stats.districts}+</Text>
+            <CountUp
+              value={stats.districts}
+              suffix="+"
+              className="text-xl font-bold text-foreground"
+            />
             <Caption>Districts covered</Caption>
           </Stat>
           <Stat>
-            <Text className="text-xl font-bold text-foreground">{stats.listings}</Text>
+            <CountUp value={stats.listings} className="text-xl font-bold text-foreground" />
             <Caption>Live listings</Caption>
           </Stat>
         </StatRow>
         <StatRow>
           <Stat>
-            <Text className="text-xl font-bold text-foreground">{stats.agencies}</Text>
+            <CountUp value={stats.agencies} className="text-xl font-bold text-foreground" />
             <Caption>Partner agencies</Caption>
           </Stat>
           <Stat>
-            <Text className="text-xl font-bold text-foreground">{stats.agents}</Text>
+            <CountUp value={stats.agents} className="text-xl font-bold text-foreground" />
             <Caption>Agents on the platform</Caption>
           </Stat>
         </StatRow>

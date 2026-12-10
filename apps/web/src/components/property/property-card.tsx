@@ -162,7 +162,7 @@ export function PropertyCard({
           className,
         )}
       >
-        <div className="relative aspect-[16/10] w-full shrink-0 bg-ink-100 sm:aspect-auto sm:w-56">
+        <div className="relative aspect-[16/10] w-full shrink-0 bg-ink-100 sm:w-56">
           {imageUrl ? (
             <ProgressiveImage
               src={imageUrl}
