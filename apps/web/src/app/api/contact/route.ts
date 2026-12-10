@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { contactMessageRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
+import { clientAddress } from '@/lib/api/client-address';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
 /**
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
   try {
     const messageId = await convexMutation<string>('contactMessages:createContactMessage', {
       input,
+      ipAddress: clientAddress(request),
     });
 
     return NextResponse.json({ id: messageId, ok: true });

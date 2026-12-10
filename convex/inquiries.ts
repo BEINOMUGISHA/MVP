@@ -3,6 +3,8 @@ import { v } from 'convex/values';
 import { createInquirySchema, publicInquirySchema } from '@webinfo-net/validation';
 
 import { getOptionalUser, now, requireUser } from './lib/auth';
+import { normalizeEmail } from './lib/crypto';
+import { assertPublicWriteAllowed, recordPublicWrite } from './lib/publicLimit';
 import { mutation, query } from './lib/types';
 
 /**
@@ -17,6 +19,7 @@ export const createPublicInquiry = mutation({
     token: v.optional(v.string()),
     propertyId: v.id('properties'),
     input: v.any(),
+    ipAddress: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const input = publicInquirySchema.parse({
@@ -31,6 +34,17 @@ export const createPublicInquiry = mutation({
     if (property.status !== 'published') {
       throw new Error('This listing is not available for enquiries.');
     }
+
+    // The enquiry is open to anybody, so it is counted. The email address
+    // is the identity it is counted against, and the address the request
+    // came from is the second counter beside it.
+    const identifier = normalizeEmail(input.email);
+
+    await assertPublicWriteAllowed(ctx, {
+      kind: 'inquiry',
+      identifier,
+      ipAddress: args.ipAddress,
+    });
 
     const timestamp = now();
     const inquiryId = await ctx.db.insert('inquiries', {
@@ -60,6 +74,12 @@ export const createPublicInquiry = mutation({
       href: `/dashboard/inquiries/${inquiryId}`,
       isRead: false,
       createdAt: timestamp,
+    });
+
+    await recordPublicWrite(ctx, {
+      kind: 'inquiry',
+      identifier,
+      ipAddress: args.ipAddress,
     });
 
     return inquiryId;

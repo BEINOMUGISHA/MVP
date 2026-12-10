@@ -2792,6 +2792,37 @@ export default defineSchema({
     .index('by_ip', ['ipAddress'])
     .index('by_created_at', ['createdAt']),
 
+  /**
+   * The counters that throttle the public forms.
+   *
+   * The contact form, the enquiry form and the view counter are the three
+   * places where a stranger can write to the database without an account.
+   * They are open on purpose, and an open door still needs a lock —
+   * without one, a script can fill the support inbox, bury an agent in
+   * enquiries, or inflate a listing's view count until the number means
+   * nothing.
+   *
+   * Two counters are counted from this table: one keyed by the identity the
+   * form names, which holds one person to a sensible number of messages,
+   * and one keyed by the address the request came from, which holds one
+   * host to a sensible number of messages however many names it uses.
+   */
+  publicWriteAttempts: defineTable({
+    /** Which form the write came from. */
+    kind: v.union(v.literal('contact'), v.literal('inquiry'), v.literal('view')),
+    /**
+     * The identity the write was made under, in its canonical form.
+     *
+     * Absent when the form asks for nothing that identifies the writer —
+     * a view, for instance, which is counted against the address alone.
+     */
+    identifier: v.optional(v.string()),
+    /** The address the write came from, when the caller said. */
+    ipAddress: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index('by_kind_identifier', ['kind', 'identifier'])
+    .index('by_kind_address', ['kind', 'ipAddress']),
 
   // -----------------------------------------------------------------------
   // Platform services

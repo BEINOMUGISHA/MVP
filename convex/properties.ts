@@ -36,6 +36,7 @@ import {
   type PropertyDoc,
 } from './lib/public';
 import { assertWithinLimit, requireWriteAccess } from './lib/subscriptions';
+import { assertPublicWriteAllowed, recordPublicWrite } from './lib/publicLimit';
 import { mutation, query, asId, type QueryCtx } from './lib/types';
 
 /**
@@ -603,12 +604,27 @@ export const getSearchFacets = query({
  * once per listing view, without waiting for the result.
  */
 export const recordPropertyView = mutation({
-  args: { propertyId: v.id('properties') },
+  args: {
+    propertyId: v.id('properties'),
+    ipAddress: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     const property = await ctx.db.get(args.propertyId);
     if (!property) return null;
 
+    // The counter is open to anybody, so it is counted by the address the
+    // request came from. The limit is generous — browsing a hundred
+    // listings is an ordinary afternoon — and exists only so that a
+    // script cannot inflate the number until it means nothing.
+    await assertPublicWriteAllowed(ctx, {
+      kind: 'view',
+      ipAddress: args.ipAddress,
+    });
+
     await ctx.db.patch(args.propertyId, { viewCount: property.viewCount + 1 });
+
+    await recordPublicWrite(ctx, { kind: 'view', ipAddress: args.ipAddress });
+
     return args.propertyId;
   },
 });

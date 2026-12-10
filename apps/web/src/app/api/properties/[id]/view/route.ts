@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { clientAddress } from '@/lib/api/client-address';
 import { getSessionToken } from '@/lib/auth/session';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
@@ -9,7 +10,7 @@ import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
  * Two things happen: the public view counter goes up, and — for a signed-in
  * visitor — the listing joins their recently-viewed history.
  */
-export async function POST(_request: Request, context: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
 
   if (!isConvexConfigured()) {
@@ -19,7 +20,10 @@ export async function POST(_request: Request, context: { params: Promise<{ id: s
   const token = await getSessionToken();
 
   try {
-    await convexMutation<string>('properties:recordPropertyView', { propertyId: id });
+    await convexMutation<string>('properties:recordPropertyView', {
+      propertyId: id,
+      ipAddress: clientAddress(request),
+    });
   } catch {
     // The counter is a nicety; a failure must not interrupt the page.
   }

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { publicInquiryRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
+import { clientAddress } from '@/lib/api/client-address';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
 /**
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
     const inquiryId = await convexMutation<string>('inquiries:createPublicInquiry', {
       propertyId,
       input,
+      ipAddress: clientAddress(request),
     });
 
     return NextResponse.json({ id: inquiryId, ok: true });
