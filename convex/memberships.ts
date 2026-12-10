@@ -1,6 +1,11 @@
 import { ConvexError, v } from 'convex/values';
 
-import { ASSIGNABLE_AGENCY_ROLES, type Permission } from '@webinfo-net/business-logic';
+import {
+  ASSIGNABLE_AGENCY_ROLES,
+  effectivePermissions,
+  PERMISSIONS,
+  type Permission,
+} from '@webinfo-net/business-logic';
 import { isCustomerRole, type AgencyRole } from '@webinfo-net/shared';
 
 import { listMemberships, now, requireAgencyAccess, requireUser } from './lib/auth';
@@ -46,6 +51,55 @@ function grantableRoles(callerRole: AgencyRole): readonly AgencyRole[] {
     default:
       return ['agent'];
   }
+}
+
+/**
+ * True when the string names a permission the platform knows.
+ *
+ * The list of permissions is the one in the shared rules, so a permission
+ * cannot be renamed in one place and left behind in another.
+ */
+function isPermission(value: string): value is Permission {
+  return (PERMISSIONS as readonly string[]).includes(value);
+}
+
+/**
+ * Read a list of permissions a caller asked for.
+ *
+ * The argument arrives as `v.any()`, so the list is whatever the client
+ * sent: it may not be a list at all, and its entries may not be
+ * permissions. Both are refused here rather than written to the database,
+ * because a permission that does not exist is not a permission, and one
+ * that does exist but was spelled wrongly would silently do nothing.
+ *
+ * `undefined` means the caller did not mention the field, which is not
+ * the same as asking for an empty list.
+ */
+function parsePermissionList(value: unknown, field: string): Permission[] | undefined {
+  if (value === undefined) return undefined;
+
+  if (!Array.isArray(value)) {
+    throw new ConvexError({
+      code: 'invalid-argument',
+      message: field + ' must be a list of permissions.',
+    });
+  }
+
+  const permissions: Permission[] = [];
+
+  for (const entry of value) {
+    if (typeof entry !== 'string' || !isPermission(entry)) {
+      throw new ConvexError({
+        code: 'invalid-argument',
+        message: '"' + String(entry) + '" is not a permission.',
+      });
+    }
+
+    // A permission granted twice is still one permission.
+    if (!permissions.includes(entry)) permissions.push(entry);
+  }
+
+  return permissions;
 }
 
 /**
@@ -428,6 +482,32 @@ export const updateMember = mutation({
       });
     }
 
+    // The permission lists arrive as `v.any()`, so the strings in them are
+    // whatever the client sent. A string that is not a real permission is
+    // not a permission, and writing one into the membership would leave a
+    // value in the database that no rule knows how to apply.
+    const extraPermissions = parsePermissionList(input.extraPermissions, 'extraPermissions');
+    const deniedPermissions = parsePermissionList(input.deniedPermissions, 'deniedPermissions');
+
+    // A permission may only be handed to somebody else if the caller holds
+    // it themselves. Without this ceiling an agency admin — who may manage
+    // the team — could grant themselves `subscription:manage` or
+    // `ai:configure`, permissions that only the agency owner holds. The
+    // role ceiling above stops the same trick through `agencyRole`; this
+    // stops it through the side door.
+    if (extraPermissions && extraPermissions.length > 0) {
+      const callerPermissions = effectivePermissions(access);
+
+      for (const permission of extraPermissions) {
+        if (!callerPermissions.has(permission)) {
+          throw new ConvexError({
+            code: 'forbidden',
+            message: 'You cannot grant a permission you do not hold yourself: ' + permission,
+          });
+        }
+      }
+    }
+
     // The last owner of an agency cannot be demoted or removed — otherwise
     // the agency could be left with nobody able to administer it.
     if ((input.agencyRole && input.agencyRole !== 'agency-owner') || input.isActive === false) {
@@ -458,8 +538,8 @@ export const updateMember = mutation({
     if (input.scope !== undefined) patch.scope = input.scope;
     if (input.canManageListings !== undefined) patch.canManageListings = input.canManageListings;
     if (input.canManageTeam !== undefined) patch.canManageTeam = input.canManageTeam;
-    if (input.extraPermissions !== undefined) patch.extraPermissions = input.extraPermissions;
-    if (input.deniedPermissions !== undefined) patch.deniedPermissions = input.deniedPermissions;
+    if (extraPermissions !== undefined) patch.extraPermissions = extraPermissions;
+    if (deniedPermissions !== undefined) patch.deniedPermissions = deniedPermissions;
     if (input.isActive !== undefined) patch.isActive = input.isActive;
 
     await ctx.db.patch(membership._id, patch);
