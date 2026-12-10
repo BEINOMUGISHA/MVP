@@ -523,7 +523,7 @@ These are honest, tracked items — not oversights:
 | No dependency scanning in CI                   | Vulnerabilities found late                                                                      | Add `pnpm audit --audit-level high` to CI                                                                        |
 | Live provider paths never exercised            | The HTTP calls to MTN, Airtel and the card gateway have never run, because no credentials exist | Test end to end against each provider's own sandbox with real credentials, then set `PAYMENT_GATEWAY_MODE=live`  |
 | The card gateway is a seam, not an integration | No card provider is wired up                                                                    | Implement the `POST {base}/sessions` call for the chosen gateway                                                 |
-| Sandbox callbacks share one default secret     | Anyone who knows the default could forge a sandbox callback                                     | `PAYMENT_SANDBOX_SECRET` on every deployment that is not a developer's own machine                               |
+| The sandbox had one shared default secret      | Anyone who knew the default could forge a sandbox callback                                      | Fixed — the default is gone, and a sandbox without a secret of its own is refused                                |
 | The public assistant is not throttled          | An anonymous caller can open many conversations and have the platform answer each one           | Convex rate limits on the public queries; the assistant's answer costs nothing to compose, but the writes add up |
 
 ---

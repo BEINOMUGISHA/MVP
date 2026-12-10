@@ -69,6 +69,15 @@ const PASS_PRICE = 50_000;
 /** The credits the viewing pass in the fixture world grants. */
 const PASS_CREDITS = 3;
 
+/**
+ * The secret the sandbox signs its callbacks with in these tests.
+ *
+ * The deployment chooses this; it is not written in the source, because a
+ * secret in the source is a published secret and a published secret lets
+ * anybody forge a payment that succeeded.
+ */
+const SANDBOX_SECRET = 'test-only-sandbox-secret';
+
 beforeEach(() => {
   world = createSecurityWorld();
 
@@ -78,12 +87,16 @@ beforeEach(() => {
   baseline.settlements = world.store.all('paymentSettlements').length;
 
   // The gateway runs in the sandbox for the whole suite: no provider has
-  // credentials here, and a sandbox payment never moves money.
+  // credentials here, and a sandbox payment never moves money. The sandbox
+  // still needs a secret of its own, because a callback that signs a payment
+  // as paid is worth forging.
   process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+  process.env.PAYMENT_SANDBOX_SECRET = SANDBOX_SECRET;
 });
 
 after(() => {
   delete process.env.PAYMENT_GATEWAY_MODE;
+  delete process.env.PAYMENT_SANDBOX_SECRET;
 });
 
 /** Sign in as somebody. */
@@ -956,7 +969,7 @@ describe('the callback signature', () => {
       settledAt: 1700000000000,
     });
 
-    const signature = await computeHmacSignature(body, 'webinfo-net-sandbox-secret');
+    const signature = await computeHmacSignature(body, SANDBOX_SECRET);
 
     const result = await invoke(handleProviderCallback, world.ctx, {
       provider: 'bank',
@@ -979,7 +992,7 @@ describe('the callback signature', () => {
       settledAt: 1700000000000,
     });
 
-    const signature = await computeHmacSignature(`${body} `, 'webinfo-net-sandbox-secret');
+    const signature = await computeHmacSignature(`${body} `, SANDBOX_SECRET);
 
     await assert.rejects(
       () =>

@@ -50,18 +50,15 @@ and `docs/`, plus the root manifests.
 
 **No live credentials are committed.**
 
-The only literal secret in the repository is
-`DEFAULT_SANDBOX_SECRET` at `convex/lib/payments/config.ts:36`, and the
-passwords in `convex/test/auth.test.ts`, which are test fixtures.
+There is no literal secret in the repository any more. The one that used to
+be there — `DEFAULT_SANDBOX_SECRET` at `convex/lib/payments/config.ts:36` —
+has been removed. The passwords in `convex/test/auth.test.ts` are test
+fixtures, and the test suites set their own sandbox secret at run time.
 
 ### The sandbox secret
 
-```ts
-export const DEFAULT_SANDBOX_SECRET = 'webinfo-net-sandbox-secret';
-```
-
-It is used as a provider's callback secret **only when that provider is in
-sandbox mode** (`convex/lib/payments/config.ts:218-223`):
+A sandbox provider's callback secret is read from the environment and from
+nowhere else (`convex/lib/payments/config.ts`):
 
 ```ts
 const callbackSecret =
@@ -72,15 +69,27 @@ const callbackSecret =
   (providerMode === 'sandbox' ? sandboxSecret() : undefined);
 ```
 
-A sandbox payment never moves money — the provider adapter answers locally
-and the settlement is simulated — so a forged callback in sandbox mode buys
-nothing. The condition that keeps this safe is that the gateway is **not** in
-sandbox mode in production.
+and `sandboxSecret()` returns `PAYMENT_SANDBOX_SECRET` — or nothing at all.
 
-That is why `PAYMENT_GATEWAY_MODE=live` matters. Under the default `auto`
-mode, a provider whose credentials are missing falls back to sandbox rather
-than being refused. A production deployment that has not set `live` is, for
-any provider it has not fully configured, running on the published secret.
+There is **no default**, and that is the whole point. A sandbox payment
+never moves money — the provider adapter answers locally and the settlement
+is simulated — but a sandbox callback still marks a payment as paid in the
+real database. With the secret published in the source, anybody could sign a
+callback that said a payment had succeeded, and the deployment would accept
+it. So the constant was removed, and a sandbox with no secret of its own is
+now **refused** rather than run on a guess:
+
+```ts
+if (providerMode === 'sandbox' && !callbackSecret) {
+  providerMode = 'disabled';
+  missing.push('PAYMENT_SANDBOX_SECRET');
+}
+```
+
+The `auto` gateway mode was changed to match. It used to downgrade a
+provider with missing credentials to the sandbox; it now **refuses** them.
+The sandbox is reached only by asking for it by name with
+`PAYMENT_GATEWAY_MODE=sandbox`, and by supplying a secret.
 
 **Recommendation:** set `PAYMENT_GATEWAY_MODE=live` on the production
 deployment, and set `PAYMENT_SANDBOX_SECRET` to something of its own for any
@@ -298,12 +307,12 @@ payment, settled or not.
 
 ## 6. Findings that were not fixed
 
-| Finding                                                                                   | Severity | Why it was left                                                                                                                            |
-| ----------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `recordPropertyView` increments a counter with no authentication.                         | Low      | It is a public counter. Inflating it has no value to anybody but the owner of the listing, who can see it is wrong.                        |
-| `getViewingPass` returns the `agencyId` and the property title to whoever holds the code. | Low      | The code is the credential. Returning the internal agency id is more than a visitor needs, but it is not a boundary.                       |
-| `DEFAULT_SANDBOX_SECRET` is published.                                                    | Medium   | Safe while a sandbox payment moves no money. The recommendation is to set `PAYMENT_GATEWAY_MODE=live` and give the sandbox its own secret. |
-| The `.env.example` is missing eight variables the code reads.                             | Medium   | Not a vulnerability — a documentation gap. Listed in [`ENVIRONMENT.md`](./ENVIRONMENT.md).                                                 |
+| Finding                                                                                   | Severity | Why it was left                                                                                                                                                                         |
+| ----------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recordPropertyView` increments a counter with no authentication.                         | Low      | It is a public counter. Inflating it has no value to anybody but the owner of the listing, who can see it is wrong.                                                                     |
+| `getViewingPass` returns the `agencyId` and the property title to whoever holds the code. | Low      | The code is the credential. Returning the internal agency id is more than a visitor needs, but it is not a boundary.                                                                    |
+| `DEFAULT_SANDBOX_SECRET` was published.                                                   | Fixed    | The constant is gone. The sandbox reads `PAYMENT_SANDBOX_SECRET` and is refused without one, and `auto` now refuses an unconfigured provider instead of downgrading it to a simulation. |
+| The `.env.example` is missing eight variables the code reads.                             | Medium   | Not a vulnerability — a documentation gap. Listed in [`ENVIRONMENT.md`](./ENVIRONMENT.md).                                                                                              |
 
 ---
 

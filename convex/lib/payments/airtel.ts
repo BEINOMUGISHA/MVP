@@ -14,6 +14,7 @@
 import { normalizeUgandanPhone } from '@webinfo-net/shared';
 
 import {
+  timingSafeEqual,
   type CallbackVerification,
   type PaymentProviderAdapter,
   type ProviderEvent,
@@ -114,7 +115,11 @@ export function createAirtelAdapter(provider: ResolvedProvider): PaymentProvider
 
       const authorization = request.headers.authorization ?? request.headers['x-authorization'];
 
-      if (!authorization || authorization.trim() !== secret.trim()) {
+      // Airtel authorises with the secret itself rather than a signature over
+      // the body, so the comparison is the only thing standing in the way of a
+      // forged notification — and it has to take the same time whatever the
+      // answer.
+      if (!authorization || !timingSafeEqual(authorization.trim(), secret.trim())) {
         return { ok: false, reason: 'The Airtel notification was not authorised.' };
       }
 

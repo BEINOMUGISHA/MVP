@@ -86,18 +86,20 @@ leaves the server.
 
 The mode is decided in one place, `convex/lib/payments/config.ts`:
 
-| `PAYMENT_GATEWAY_MODE` | What happens                                                            |
-| ---------------------- | ----------------------------------------------------------------------- |
-| `auto` (the default)   | A provider with credentials runs live; one without runs in the sandbox. |
-| `live`                 | A provider without credentials is **refused**, never downgraded.        |
-| `sandbox`              | Everything is simulated. No money moves.                                |
-| `disabled`             | Nothing is refused; no provider can be used.                            |
+| `PAYMENT_GATEWAY_MODE` | What happens                                                       |
+| ---------------------- | ------------------------------------------------------------------ |
+| `auto` (the default)   | A provider with credentials runs live; one without is **refused**. |
+| `live`                 | A provider without credentials is **refused**, never downgraded.   |
+| `sandbox`              | Everything is simulated. No money moves.                           |
+| `disabled`             | Everything is refused; no provider can be used.                    |
 
-**A deployment taking real money must set `live`.** Under `auto`, a provider
-whose credentials are missing falls back to the sandbox instead of refusing —
-which is the right default for development and the wrong one for production.
-The `live` mode exists precisely so that "no credentials" cannot quietly mean
-"pretend".
+**"No credentials" cannot quietly mean "pretend".** Under `auto`, a provider
+whose credentials are missing is refused rather than downgraded to a
+simulation. The sandbox is still available, but only when a deployment asks
+for it by name with `PAYMENT_GATEWAY_MODE=sandbox` — and even then it needs a
+secret of its own, because a callback that signs a payment as paid is worth
+forging. A deployment taking real money sets `live` and supplies each
+provider's credentials.
 
 ### The providers
 
@@ -127,11 +129,13 @@ Every one of these is a secret except the ones marked public.
 | `PAYMENT_CARD_RETURN_URL`      | no      | Where the card gateway sends the customer back to                     |
 | `PAYMENT_SANDBOX_SECRET`       | **no**  | What the sandbox signs its callbacks with                             |
 
-> **`PAYMENT_SANDBOX_SECRET` has a default.** If it is not set, the sandbox
-> signs with `webinfo-net-sandbox-secret`, which is written in the source. That
-> is safe only while a sandbox payment moves no money — and a sandbox payment
-> never does — but it is a published secret, so a deployment that runs the
-> sandbox in production should set its own. See
+> **`PAYMENT_SANDBOX_SECRET` has no default, and that is the point.** A
+> constant written in the source is a published secret, and a published secret
+> lets anybody sign a callback that says a payment succeeded. There used to be
+> one — `webinfo-net-sandbox-secret` — and it has been removed. A deployment
+> that runs the sandbox now sets its own, and a sandbox with no secret of its
+> own is refused rather than run on a guess. Generate one with
+> `openssl rand -hex 32`. See
 > [`SECURITY_AUDIT.md`](./SECURITY_AUDIT.md).
 
 ## Storage, email and the model

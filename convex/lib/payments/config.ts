@@ -25,16 +25,6 @@ import type { PaymentProviderKey, ProviderCapabilities, ProviderMode } from '@we
 /** How the deployment as a whole is configured. */
 export type GatewayMode = 'auto' | 'live' | 'sandbox' | 'disabled';
 
-/**
- * The shared secret the sandbox signs its callbacks with when the deployment
- * has not set one.
- *
- * This is a development convenience and it is safe only because a sandbox
- * payment never moves money. It is checked against `PAYMENT_SANDBOX_SECRET`
- * first, so a deployment that wants its own sandbox secret can have one.
- */
-export const DEFAULT_SANDBOX_SECRET = 'webinfo-net-sandbox-secret';
-
 /** How a provider is described. */
 export interface ProviderDefinition {
   /** The provider's key. */
@@ -167,10 +157,16 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
 /**
  * The mode the deployment is in.
  *
- * `auto` is the default: a provider with credentials runs live, a provider
- * without them runs in the sandbox. A deployment that is taking real money
- * should say so with `PAYMENT_GATEWAY_MODE=live`, which turns a missing
- * credential into a refusal instead of a simulation.
+ * `auto` is the default: a provider with credentials runs live, and a provider
+ * without them is REFUSED. It is not quietly downgraded to a simulation,
+ * because a deployment that thinks it is taking money must never be answering
+ * from a mock — and because a sandbox callback marks a real payment as paid.
+ *
+ * A developer who wants the sandbox asks for it by name with
+ * `PAYMENT_GATEWAY_MODE=sandbox`, and supplies `PAYMENT_SANDBOX_SECRET` so
+ * that its callbacks are signed with something only that deployment knows.
+ * `live` behaves like `auto` for the providers that have credentials and
+ * refuses the rest, and `disabled` refuses everything.
  */
 export function gatewayMode(): GatewayMode {
   const configured = readEnv('PAYMENT_GATEWAY_MODE')?.trim().toLowerCase();
@@ -188,9 +184,21 @@ export function gatewayMode(): GatewayMode {
 
 /**
  * The secret the sandbox signs its callbacks with.
+ *
+ * There is deliberately no default. A sandbox payment never moves money, but
+ * its callback still marks a payment as paid in the real database, so the
+ * secret that signs it has to be a secret. A constant written in the source is
+ * not a secret — it is published — and a published secret lets anybody forge
+ * a "payment succeeded" callback for every provider running in the sandbox.
+ *
+ * So the deployment supplies its own with `PAYMENT_SANDBOX_SECRET`, and a
+ * sandbox without one is refused rather than run on a guess.
+ *
+ * `undefined` when the deployment has not set one, which is the signal that
+ * the sandbox cannot be trusted to accept callbacks at all.
  */
-export function sandboxSecret(): string {
-  return readEnv('PAYMENT_SANDBOX_SECRET')?.trim() || DEFAULT_SANDBOX_SECRET;
+export function sandboxSecret(): string | undefined {
+  return readEnv('PAYMENT_SANDBOX_SECRET');
 }
 
 /**
@@ -212,7 +220,10 @@ export function resolveProvider(definition: ProviderDefinition): ResolvedProvide
     // simulation. Refusing is the only safe answer when the money is real.
     providerMode = credentialsPresent ? 'live' : 'disabled';
   } else {
-    providerMode = credentialsPresent ? 'live' : 'sandbox';
+    // `auto` refuses a provider it cannot trust rather than pretending to
+    // take the money. The sandbox is available, but only when a deployment
+    // asks for it by name.
+    providerMode = credentialsPresent ? 'live' : 'disabled';
   }
 
   const callbackSecret =
@@ -221,6 +232,15 @@ export function resolveProvider(definition: ProviderDefinition): ResolvedProvide
       ? readEnv(definition.callbackSecretFallbackEnv)
       : undefined) ??
     (providerMode === 'sandbox' ? sandboxSecret() : undefined);
+
+  // A provider that cannot verify a callback must not be offered as one that
+  // can. In the sandbox the callback secret is the only thing that separates a
+  // genuine notification from a forged one, and there is no default to fall
+  // back on, so a sandbox without its own secret is refused outright.
+  if (providerMode === 'sandbox' && !callbackSecret) {
+    providerMode = 'disabled';
+    missing.push('PAYMENT_SANDBOX_SECRET');
+  }
 
   const publicSettings: Record<string, string> = {};
 
@@ -257,7 +277,11 @@ export function providerNote(resolved: ResolvedProvider): string | undefined {
 
   if (resolved.mode === 'disabled') {
     if (resolved.missing.length > 0) {
-      return `Disabled: ${resolved.missing.join(', ')} ${resolved.missing.length === 1 ? 'is' : 'are'} not set.`;
+      return (
+        `Disabled: ${resolved.missing.join(', ')} ` +
+        `${resolved.missing.length === 1 ? 'is' : 'are'} not set, so this provider is refused ` +
+        'rather than simulated.'
+      );
     }
 
     return 'Disabled by the deployment configuration.';

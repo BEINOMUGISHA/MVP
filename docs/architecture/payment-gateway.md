@@ -297,15 +297,20 @@ seen it in the provider's books.
 
 | `PAYMENT_GATEWAY_MODE` | A provider with credentials | A provider without them |
 | ---------------------- | --------------------------- | ----------------------- |
-| `auto` (default)       | live                        | sandbox                 |
+| `auto` (default)       | live                        | **disabled**            |
 | `live`                 | live                        | **disabled**            |
 | `sandbox`              | sandbox                     | sandbox                 |
 | `disabled`             | disabled                    | disabled                |
 
-`live` is the posture for a deployment that is taking real money: a missing
-credential **disables** the provider rather than downgrading it to a
+A missing credential **disables** the provider rather than downgrading it to a
 simulation. A customer must never be told a payment succeeded when it did
-not, so "no credentials" is not allowed to quietly mean "pretend".
+not, so "no credentials" is not allowed to quietly mean "pretend", and the
+sandbox is reached only by asking for it by name.
+
+The sandbox needs a secret of its own. `PAYMENT_SANDBOX_SECRET` has no
+default, because a constant in the source is a published secret and a
+published secret lets anybody sign a callback that says a payment succeeded.
+A sandbox without a secret is refused.
 
 ---
 

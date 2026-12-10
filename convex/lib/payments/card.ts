@@ -12,7 +12,7 @@
  * live path expects.
  */
 import {
-  computeHmacSignature,
+  verifyHmacSignature,
   type CallbackVerification,
   type PaymentProviderAdapter,
   type ProviderEvent,
@@ -99,9 +99,16 @@ export function createCardAdapter(provider: ResolvedProvider): PaymentProviderAd
       }
 
       const signature = request.headers['x-signature'];
-      const expected = await computeHmacSignature(request.rawBody, secret);
 
-      if (!signature || signature.trim().toLowerCase() !== expected.toLowerCase()) {
+      // The comparison takes the same time whatever the answer, so a forged
+      // signature cannot be refined one character at a time.
+      const authentic = await verifyHmacSignature({
+        payload: request.rawBody,
+        signature,
+        secret,
+      });
+
+      if (!authentic) {
         return { ok: false, reason: 'The card notification signature did not match.' };
       }
 

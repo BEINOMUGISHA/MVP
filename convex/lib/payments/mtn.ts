@@ -11,7 +11,7 @@
  * correct rather than merely proving that a mock agrees with itself.
  */
 import {
-  computeHmacSignature,
+  verifyHmacSignature,
   type CallbackVerification,
   type PaymentProviderAdapter,
   type ProviderInitiateRequest,
@@ -105,9 +105,16 @@ export function createMtnAdapter(provider: ResolvedProvider): PaymentProviderAda
       }
 
       const signature = request.headers['x-signature'] ?? request.headers['x-mtn-signature'];
-      const expected = await computeHmacSignature(request.rawBody, secret);
 
-      if (!signature || signature.trim().toLowerCase() !== expected.toLowerCase()) {
+      // The comparison takes the same time whatever the answer, so a forged
+      // signature cannot be refined one character at a time.
+      const authentic = await verifyHmacSignature({
+        payload: request.rawBody,
+        signature,
+        secret,
+      });
+
+      if (!authentic) {
         return { ok: false, reason: 'The MTN notification signature did not match.' };
       }
 

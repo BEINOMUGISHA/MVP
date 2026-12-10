@@ -33,6 +33,15 @@ let world: ViewingWorld;
 /** What the agency charges for one viewing in these tests. */
 const VIEWING_FEE = 30_000;
 
+/**
+ * The secret the sandbox signs its callbacks with in these tests.
+ *
+ * The deployment chooses this; it is not written in the source, because a
+ * secret in the source is a published secret and a published secret lets
+ * anybody forge a payment that succeeded.
+ */
+const SANDBOX_SECRET = 'test-only-sandbox-secret';
+
 /** The customer who arranges the viewing. It is a guest, with no account. */
 const GUEST = {
   name: 'Beino Mugisha',
@@ -44,12 +53,16 @@ beforeEach(() => {
   world = createViewingWorld();
 
   // The gateway runs in the sandbox for the whole suite: no provider has
-  // credentials here, and a sandbox payment never moves money.
+  // credentials here, and a sandbox payment never moves money. The sandbox
+  // still needs a secret of its own, because a callback that signs a payment
+  // as paid is worth forging.
   process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+  process.env.PAYMENT_SANDBOX_SECRET = SANDBOX_SECRET;
 });
 
 after(() => {
   delete process.env.PAYMENT_GATEWAY_MODE;
+  delete process.env.PAYMENT_SANDBOX_SECRET;
 });
 
 /** A slot an hour into tomorrow. */

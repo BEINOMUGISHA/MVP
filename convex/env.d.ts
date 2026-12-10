@@ -17,9 +17,12 @@
  *    verification can be completed without a mail or SMS gateway. It must
  *    never be set on a production deployment.
  *  - `PAYMENT_GATEWAY_MODE` — how the payment gateway behaves: `auto`,
- *    `live`, `sandbox` or `disabled`.
+ *    `live`, `sandbox` or `disabled`. A provider without its credentials is
+ *    refused under `auto` and `live`; the sandbox is reached only by asking
+ *    for it by name.
  *  - `PAYMENT_SANDBOX_SECRET` — the secret the sandbox signs its callbacks
- *    with.
+ *    with. It has no default, because a secret in the source is a published
+ *    secret; a sandbox without one is refused.
  *  - `MTN_MOMO_*`, `AIRTEL_MONEY_*`, `BANK_PAYMENT_*`, `CARD_GATEWAY_*` —
  *    the provider credentials and settings. All of them are secrets and none
  *    of them is ever written to the database.
