@@ -404,28 +404,63 @@ Worth stating plainly, because it is a lot of correct work:
 Work on the findings above has been done in the working tree. What follows is
 what changed, and what is still open.
 
-| Finding                             | State     | What changed                                                                                                                                                                                                                                                                                    |
-| ----------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| C3 — the support inbox              | **Fixed** | `listContactMessages` now needs a signed-in caller and the `platform:read` permission, and its limit is clamped to 1–200 rather than trusted.                                                                                                                                                   |
-| C4 — permission escalation          | **Fixed** | `extraPermissions` and `deniedPermissions` are parsed against the real permission list, so a string that is not a permission is refused. An extra permission may only be granted by somebody who holds it themselves, which is the same ceiling the role already had.                           |
-| H1 — forged callbacks               | **Fixed** | The published default sandbox secret is gone. `auto` and `live` refuse a provider that has no credentials rather than downgrading it to a simulation, and a sandbox without a secret of its own is refused.                                                                                     |
-| H2 — constant-time signatures       | **Fixed** | The four providers use the `timingSafeEqual` helper that already existed in the shared package.                                                                                                                                                                                                 |
-| H3 — the brute-force limiter        | **Fixed** | A second counter, keyed by the address the request came from, sits beside the account counter, and the account key is the normalised identifier rather than the raw one.                                                                                                                        |
-| H4 — sample data in production      | **Fixed** | A production build refuses to be made without `NEXT_PUBLIC_CONVEX_URL`, a missing variable fails loudly at run time instead of falling through to the fixtures, and the banner is on every page that shows data.                                                                                |
-| M1 — unbounded commission rates     | **Fixed** | A rate above 100% is refused, money must be a whole number of shillings, a payout period must be a whole number of days, and a negative share is refused.                                                                                                                                       |
-| M2 — unbounded list scans           | **Fixed** | The public directory queries clamp their limit, use the agency index when an agency is named, and read the agencies and accounts in two batches rather than one pair at a time.                                                                                                                 |
-| M3 — no rate limit on public writes | **Fixed** | The contact form, the enquiry form and the view counter are counted against an identity and an address, in a table of their own so that a message is never counted as a failed sign-in.                                                                                                         |
-| M5 — unvalidated route bodies       | **Fixed** | The two routes that read a body without a schema now use one, and the body is checked before the deployment is consulted.                                                                                                                                                                       |
-| M11 — the image picker              | **Fixed** | The `expo-image-picker` config plugin is declared and the iOS usage strings are written, so the picker has something to ask for.                                                                                                                                                                |
-| Mobile: mutations called as queries | **Fixed** | `favorites:toggleFavorite` and `activity:recordPropertyViewed` were called through the query path, which Convex refuses, so saving a listing and the recently-viewed history did nothing on the phone. Both go through the mutation path now, and the saved state is read back from the server. |
+| Finding                             | State     | What changed                                                                                                                                                                                                                                                                                            |
+| ----------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1 — the deployed backend           | **Fixed** | The backend was redeployed from this repository. The deployment now serves exactly the 402 public functions and the 2 internal functions that the source defines, the fifteen stale `finance:*` duplicates are gone, and the fifth payment provider that existed in no commit is no longer in the code. |
+| C3 — the support inbox              | **Fixed** | `listContactMessages` now needs a signed-in caller and the `platform:read` permission, and its limit is clamped to 1–200 rather than trusted.                                                                                                                                                           |
+| C4 — permission escalation          | **Fixed** | `extraPermissions` and `deniedPermissions` are parsed against the real permission list, so a string that is not a permission is refused. An extra permission may only be granted by somebody who holds it themselves, which is the same ceiling the role already had.                                   |
+| H1 — forged callbacks               | **Fixed** | The published default sandbox secret is gone. `auto` and `live` refuse a provider that has no credentials rather than downgrading it to a simulation, and a sandbox without a secret of its own is refused.                                                                                             |
+| H2 — constant-time signatures       | **Fixed** | The four providers use the `timingSafeEqual` helper that already existed in the shared package.                                                                                                                                                                                                         |
+| H3 — the brute-force limiter        | **Fixed** | A second counter, keyed by the address the request came from, sits beside the account counter, and the account key is the normalised identifier rather than the raw one.                                                                                                                                |
+| H4 — sample data in production      | **Fixed** | A production build refuses to be made without `NEXT_PUBLIC_CONVEX_URL`, a missing variable fails loudly at run time instead of falling through to the fixtures, and the banner is on every page that shows data.                                                                                        |
+| M1 — unbounded commission rates     | **Fixed** | A rate above 100% is refused, money must be a whole number of shillings, a payout period must be a whole number of days, and a negative share is refused.                                                                                                                                               |
+| M2 — unbounded list scans           | **Fixed** | The public directory queries clamp their limit, use the agency index when an agency is named, and read the agencies and accounts in two batches rather than one pair at a time.                                                                                                                         |
+| M3 — no rate limit on public writes | **Fixed** | The contact form, the enquiry form and the view counter are counted against an identity and an address, in a table of their own so that a message is never counted as a failed sign-in.                                                                                                                 |
+| M5 — unvalidated route bodies       | **Fixed** | The two routes that read a body without a schema now use one, and the body is checked before the deployment is consulted.                                                                                                                                                                               |
+| M11 — the image picker              | **Fixed** | The `expo-image-picker` config plugin is declared and the iOS usage strings are written, so the picker has something to ask for.                                                                                                                                                                        |
+| Mobile: mutations called as queries | **Fixed** | `favorites:toggleFavorite` and `activity:recordPropertyViewed` were called through the query path, which Convex refuses, so saving a listing and the recently-viewed history did nothing on the phone. Both go through the mutation path now, and the saved state is read back from the server.         |
+
+### The deployment, 10 December 2026
+
+The backend was redeployed from the repository at `effe6fe`, with the Convex
+CLI signed in to the account that owns the deployment. The target was the
+production deployment `necessary-panther-721`, which is the one the live site
+and the phone both talk to.
+
+| Check                       | Before the deploy             | After the deploy                                   |
+| --------------------------- | ----------------------------- | -------------------------------------------------- |
+| Functions in the source     | 402 public, 2 internal        | 402 public, 2 internal — unchanged and all present |
+| Functions on the deployment | 417 public, 2 internal        | 402 public, 2 internal                             |
+| Stale duplicates            | 15 `finance:*` rent functions | gone; they answer with an error now                |
+| Payment providers           | 4 sandbox, 1 live             | 4 sandbox, and the live one is gone from the code  |
+| Tables                      | 86                            | 87 — `publicWriteAttempts` was added               |
+| Gateway mode                | `auto`                        | `sandbox`                                          |
+
+Two things changed on the deployment that are worth writing down.
+
+**The drift is closed.** The live backend had a fifth payment provider, in
+`live` mode, with real credentials, that exists in no commit of this
+repository. Deploying this repository's code removed it. The provider was
+never reproducible or auditable from here, and it was handling real money.
+
+**The payment path is live again.** The fail-closed change (H1) means that a
+provider with no credentials is refused rather than quietly simulated. With
+`auto` and no credentials on the deployment, every provider was disabled and
+the purchase path was dead. The deployment already carried a
+`PAYMENT_SANDBOX_SECRET`, so it was provisioned for the sandbox; the mode is
+now `sandbox` and all four providers answer `available: true` with no real
+money moving. Filling in the provider credentials and setting the mode to
+`live` is what turns the sandbox off.
+
+The deploy template named provider variables that the backend never reads —
+`MTN_MOMO_COLLECTION_API_KEY` and `BANK_TRANSFER_ACCOUNT_NUMBER` among them —
+so a provider could not have been enabled by following the template. The
+template now carries the names in `convex/lib/payments/config.ts`.
 
 ### Still open
 
 These need a decision, an account or a machine that is not this one:
 
-- **C1** — the deployed backend is not the code in this repository. Nothing in
-  the working tree can settle that; it needs the source of the deployment, or
-  a redeploy from a known commit.
 - **C2** — there is no restore script and no restore drill, so the nightly
   export is a copy rather than a backup.
 - **H5, H6** — the deploy still seeds by default, and CI still runs five of the
@@ -452,9 +487,9 @@ These need a decision, an account or a machine that is not this one:
 `format:check`, `test` — from the repository root, with an empty Turbo cache
 for typecheck and lint.
 
-**Not run:** the e2e suite (it needs a production build and a Playwright
-browser), the mobile build (needs the Android toolchain), and `convex deploy`
-(it would change production).
+**Not run:** the mobile build (it needs the Android toolchain). The e2e suite
+and `convex deploy` have both been run since — the browser suite is listed in
+the gates table above, and the deploy is written down in section 9.
 
 **Probed live:** `/api/health`, `/api/listings`, the homepage, security
 headers, `contactMessages:listContactMessages`, `payments:listPaymentProviders`
@@ -465,9 +500,9 @@ Convex `/version` endpoint, and DNS for `webinfo-net.ug`.
 the judgement that the sample-data path is a latent rather than a live
 failure.
 
-**One limit on C1:** the deployed function surface could not be enumerated
-directly — Convex returns an identical opaque `Server Error` for a
-non-existent function and for one called with wrong arguments, so the
-provider count is the conclusive evidence, not a function-by-function diff.
-The other four providers match the repository exactly, which is what makes
-the fifth one meaningful.
+**One limit on C1, now closed:** the deployed function surface could not be
+enumerated at the time — Convex returns an identical opaque `Server Error` for
+a non-existent function and for one called with wrong arguments, so the
+provider count was the conclusive evidence, not a function-by-function diff.
+The function surface has since been enumerated with the Convex CLI, and the
+diff against the source is in section 9.
