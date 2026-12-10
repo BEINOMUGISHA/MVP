@@ -39,6 +39,7 @@ import {
   occupiedSlots,
   presentBooking,
   slotWindow,
+  viewingPaymentState,
   type BookingDoc,
 } from './lib/viewingBookings';
 import { requireCapability } from './lib/subscriptions';
@@ -466,6 +467,8 @@ export const getViewingDetail = query({
 
     return {
       ...presentBooking(booking),
+      /** Whether the money for this viewing has arrived. */
+      paymentState: await viewingPaymentState(ctx, booking),
       feedback: feedback
         ? {
             id: feedback._id as string,
@@ -826,6 +829,19 @@ export const confirmViewing = mutation({
     const booking = await loadBookingForActor(ctx, args.bookingId, user, 'staff');
 
     assertStatusTransition(booking, 'confirmed');
+
+    // A paid viewing is confirmed by the money, not by the agency. Confirming
+    // one whose payment has not arrived would hand the exact address — and
+    // the route to it — to a customer who has not paid for it.
+    const paymentState = await viewingPaymentState(ctx, booking);
+
+    if (paymentState === 'unpaid') {
+      throw new ConvexError({
+        code: 'payment-pending',
+        message:
+          'This viewing has not been paid for yet, so it cannot be confirmed. It will be confirmed as soon as the payment arrives.',
+      });
+    }
 
     const timestamp = now();
 

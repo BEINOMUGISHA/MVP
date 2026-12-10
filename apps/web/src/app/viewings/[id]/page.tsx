@@ -178,8 +178,9 @@ export default async function ViewingDetailPage({ params }: { params: Promise<{ 
           <CardContent className="flex flex-col gap-4">
             {!isExact ? (
               <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
-                The exact address opens up once the agent has confirmed your appointment. The pin
-                below shows the area the property is in — the agent will meet you there.
+                {map?.reason === 'payment-pending'
+                  ? 'The exact address opens up once your payment has been confirmed. The pin below shows the area the property is in — the agent will meet you there.'
+                  : 'The exact address opens up once the agent has confirmed your appointment. The pin below shows the area the property is in — the agent will meet you there.'}
               </p>
             ) : (
               <p className="flex items-start gap-2 text-[13px] text-ink-700">

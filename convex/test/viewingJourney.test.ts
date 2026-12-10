@@ -20,8 +20,10 @@ import { after, beforeEach, describe, test } from 'node:test';
 import { buildSandboxCallback } from '../lib/payments/sandbox.js';
 import { getMapLocation } from '../maps.js';
 import { handleProviderCallback } from '../payments.js';
+import { confirmViewing } from '../viewings.js';
 import { getViewingAccess, expireUnpaidViewings, startViewing } from '../viewingPayments.js';
-import { createViewingWorld, type ViewingWorld } from './fixtures.js';
+import { type Id } from '../lib/types.js';
+import { createViewingWorld, VIEWING_SUBJECTS, type ViewingWorld } from './fixtures.js';
 import { invoke, SWEEP_SECRET } from './harness.js';
 
 /* -------------------------------------------------------------------------- */
@@ -439,5 +441,89 @@ describe('the address', () => {
 
     assert.equal(location.precision, 'approximate');
     assert.equal(location.address, null);
+  });
+
+  test('a booking that says it is confirmed does not give the address before the payment', async () => {
+    chargeViewingFee(VIEWING_FEE);
+
+    const journey = await arrange();
+
+    // The booking claims to be confirmed, but the money has not arrived.
+    world.store.patch(journey.bookingId, { status: 'confirmed' });
+
+    world.store.signOut();
+
+    const location = await invoke(getMapLocation, world.ctx, {
+      propertyId: world.propertyId,
+      accessCode: journey.accessCode,
+    });
+
+    assert.equal(location.precision, 'approximate', 'the money comes before the address');
+    assert.equal(location.reason, 'payment-pending');
+    assert.equal(location.address, null);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/* The money and the agency                                                    */
+/* -------------------------------------------------------------------------- */
+
+describe('the money and the agency', () => {
+  test('the agency cannot confirm a viewing that has not been paid for', async () => {
+    chargeViewingFee(VIEWING_FEE);
+
+    const journey = await arrange();
+
+    world.store.signIn(VIEWING_SUBJECTS.agent);
+
+    await assert.rejects(
+      () =>
+        invoke(confirmViewing, world.ctx, {
+          bookingId: journey.bookingId as Id<'viewingBookings'>,
+        }),
+      /not been paid/i,
+      'the address is not released for a viewing nobody has paid for',
+    );
+
+    const booking = bookings().find((row) => row._id === journey.bookingId)!;
+
+    assert.equal(booking.status, 'requested', 'and the booking is still waiting for the money');
+  });
+
+  test('the journey says the directions are locked until the money lands', async () => {
+    chargeViewingFee(VIEWING_FEE);
+
+    const journey = await arrange();
+
+    assert.equal(journey.paymentState, 'unpaid');
+    assert.equal(journey.directionsUnlocked, false, 'so there is nowhere to navigate to yet');
+
+    await deliver(journey.payment!.reference, 'succeeded');
+
+    const access = await invoke(getViewingAccess, world.ctx, {
+      input: { code: journey.accessCode },
+    });
+
+    assert.equal(access.paymentState, 'paid');
+    assert.equal(access.directionsUnlocked, true, 'and the route opens once it does');
+  });
+
+  test('a free viewing is confirmed by the agency, not by the money', async () => {
+    chargeViewingFee(undefined);
+
+    const journey = await arrange();
+
+    assert.equal(journey.paymentState, 'free');
+    assert.equal(journey.payment, null);
+
+    world.store.signIn(VIEWING_SUBJECTS.agent);
+
+    await invoke(confirmViewing, world.ctx, {
+      bookingId: journey.bookingId as Id<'viewingBookings'>,
+    });
+
+    const booking = bookings().find((row) => row._id === journey.bookingId)!;
+
+    assert.equal(booking.status, 'confirmed', 'so the agency can confirm it');
   });
 });

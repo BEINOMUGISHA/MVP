@@ -200,6 +200,35 @@ that settles a gateway payment both call it. There is no third path, so the
 promise — _a verified payment issues credits, exactly once_ — is only as good
 as the number of places that could break it, which is one.
 
+### The address waits for the money
+
+A paid viewing is confirmed by the payment, not by the agency. The booking is
+written _before_ the money moves, so that the agent's slot is held while the
+payment is in flight — which means "the customer pressed pay" is not "the
+customer paid", and the two must never be confused.
+
+The exact address of a listing, and the navigation to it, are released on the
+strength of a payment:
+
+| What the viewer holds                     | What they are shown  |
+| ----------------------------------------- | -------------------- |
+| A viewing credit from a pass they bought  | the exact address    |
+| A paid viewing whose payment has settled  | the exact address    |
+| A paid viewing whose payment is in flight | an approximate point |
+| A free viewing the agency has confirmed   | the exact address    |
+
+Two rules keep that true, and they are checked in different places on purpose.
+The **mutation** refuses: `confirmViewing` will not confirm a paid viewing
+whose payment has not arrived, so a booking cannot be marked as agreed before
+the money is there. The **map gate** refuses as well: `maps.ts` withholds the
+exact location from any paid viewing whose payment has not settled, so a
+booking that is marked `confirmed` by some other route still does not hand
+out the street address.
+
+The customer sees the same rule from their side. The journey answer carries a
+`paymentState` — `free`, `paid` or `unpaid` — and the directions stay
+locked until it is `paid`.
+
 ### Credentials never leave the backend
 
 Provider secrets are read from the environment at call time. They are never

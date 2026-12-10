@@ -461,6 +461,45 @@ export function isViewingFree(fee?: number | null): boolean {
 }
 
 /**
+ * Whether a viewing has been paid for.
+ *
+ * - `free` — the listing charges nothing, so there is no money to wait for.
+ *   The agency's confirmation is what releases the address.
+ * - `paid` — the money has arrived. Either the customer paid the viewing fee
+ *   and the gateway says so, or the viewing was booked with a credit from a
+ *   pass they bought: the credits only exist because that payment settled, so
+ *   the pass is the proof.
+ * - `unpaid` — the listing charges a fee and the money has not arrived. A
+ *   booking is written *before* the payment moves, so "the customer pressed
+ *   pay" is not "the customer paid".
+ */
+export type ViewingPaymentState = 'free' | 'paid' | 'unpaid';
+
+/**
+ * The state of the money behind a viewing.
+ *
+ * This is the rule that keeps the exact address behind the gate until the
+ * customer has paid for it: the address and the directions are released on
+ * the strength of a payment, never on the strength of a request.
+ */
+export function resolveViewingPaymentState(input: {
+  /** What the listing charges for the viewing. */
+  viewingFee?: number | null;
+  /** The status of the payment that paid for it, when there is one. */
+  paymentStatus?: string | null;
+  /** The pass the viewing was booked with, when there is one. */
+  entitlementId?: string | null;
+}): ViewingPaymentState {
+  // A credit from a pass is proof of payment: the credits are only ever
+  // issued by the settlement of a purchase.
+  if (input.entitlementId) return 'paid';
+
+  if (resolveViewingFee(input.viewingFee) === 0) return 'free';
+
+  return input.paymentStatus === 'succeeded' ? 'paid' : 'unpaid';
+}
+
+/**
  * The URL that hands a route to the Google Maps app on a phone.
  *
  * The `google.navigation:` scheme opens turn-by-turn navigation. It only

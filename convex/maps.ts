@@ -16,6 +16,7 @@ import type { MapLocation, MapLocationPrecision, RouteMode } from '@webinfo-net/
 import { getOptionalUser, now } from './lib/auth';
 import { hasAgencyPermission } from './lib/authorization';
 import { fetchDirections, googleMapsServerKey } from './lib/maps/google';
+import { viewingPaymentState } from './lib/viewingBookings';
 import { query, mutation, type Ctx, type Doc, type Id } from './lib/types';
 
 /**
@@ -35,6 +36,7 @@ import { query, mutation, type Ctx, type Doc, type Id } from './lib/types';
  * | A customer with a confirmed viewing     | the exact location     |
  * | A customer with a requested viewing     | an approximate point   |
  * | A customer whose pass has expired        | an approximate point   |
+ * | A customer whose payment has not arrived | an approximate point   |
  * | Anyone else, signed in or not           | an approximate point   |
  *
  * The gate is applied on the server, before any coordinate is written into a
@@ -75,6 +77,7 @@ export type MapAccessReason =
   | 'booking-not-confirmed'
   | 'booking-not-yours'
   | 'pass-expired'
+  | 'payment-pending'
   | 'no-coordinates';
 
 /** The decision the gate reached. */
@@ -236,6 +239,17 @@ async function resolveMapAccess(
 
     if (!usable.allowed) {
       return { precision: 'approximate', reason: 'pass-expired', booking };
+    }
+  }
+
+  // The money has to have arrived. A booking is written before the payment
+  // moves, so a paid viewing whose payment is still in flight is not a paid
+  // viewing — and the address stays behind the gate until the money settles.
+  if (booking && reason === 'confirmed-viewing') {
+    const paymentState = await viewingPaymentState(ctx, booking);
+
+    if (paymentState === 'unpaid') {
+      return { precision: 'approximate', reason: 'payment-pending', booking };
     }
   }
 

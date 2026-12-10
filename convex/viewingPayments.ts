@@ -27,6 +27,7 @@ import {
   localDateKey,
   resolveViewingFee,
   slotPeriod,
+  type ViewingPaymentState,
 } from '@webinfo-net/business-logic';
 import { hashToHex } from '@webinfo-net/payments';
 import { startViewingSchema, viewingAccessSchema } from '@webinfo-net/validation';
@@ -34,7 +35,7 @@ import type { Currency } from '@webinfo-net/shared';
 
 import { getOptionalUser, now } from './lib/auth';
 import { notify } from './lib/notifications';
-import { assertAgentIsFree, type BookingDoc } from './lib/viewingBookings';
+import { assertAgentIsFree, viewingPaymentState, type BookingDoc } from './lib/viewingBookings';
 import { asId, mutation, query, type Id, type MutationCtx, type QueryCtx } from './lib/types';
 import { isScheduledRun } from './lib/sweeps';
 import { createPayment, presentTransaction } from './payments';
@@ -102,6 +103,8 @@ interface ViewingJourneyResult {
   accessCode: string;
   /** Whether the viewing is confirmed and the address is known. */
   confirmed: boolean;
+  /** Whether the money for this viewing has arrived. */
+  paymentState: ViewingPaymentState;
   /** Whether the directions are unlocked for this customer. */
   directionsUnlocked: boolean;
   /** What the viewing cost. */
@@ -151,11 +154,17 @@ async function presentJourney(
 
   const confirmed = booking.status === 'confirmed' || booking.status === 'in-progress';
 
+  // The money has to have arrived before the directions are unlocked. A paid
+  // viewing whose payment is still in flight keeps its address to itself,
+  // however the booking itself is marked.
+  const paymentState = await viewingPaymentState(ctx, booking);
+
   return {
     bookingId: booking._id as string,
     accessCode: booking.accessCode ?? '',
     confirmed,
-    directionsUnlocked: confirmed && (ownsBooking || guestEntitled),
+    paymentState,
+    directionsUnlocked: confirmed && paymentState !== 'unpaid' && (ownsBooking || guestEntitled),
     fee: booking.viewingFee ?? 0,
     currency: payment?.currency ?? property?.currency ?? 'UGX',
     isFree: (booking.viewingFee ?? 0) === 0,

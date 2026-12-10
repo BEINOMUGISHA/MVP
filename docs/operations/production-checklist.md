@@ -147,7 +147,7 @@ one names where it is settled.
 | 5   | A customer can book multiple eligible properties | `convex/test/viewings.test.ts`                                            | ☐      |
 | 6   | A viewing consumes the correct credit            | `convex/test/viewings.test.ts`                                            | ☐      |
 | 7   | Eligible cancellations release reserved credits  | `convex/test/viewings.test.ts`                                            | ☐      |
-| 8   | Directions are protected                         | `convex/test/mapAccess.test.ts`                                           | ☐      |
+| 8   | Directions are protected                         | `convex/test/mapAccess.test.ts`, `convex/test/viewingJourney.test.ts`     | ☐      |
 | 9   | Agents can manage assigned properties            | `convex/test/agencyManagement.test.ts`                                    | ☐      |
 | 10  | Landlords can access authorized property records | `convex/test/properties.test.ts`, `convex/test/rentalManagement.test.ts`  | ☐      |
 | 11  | Tenants can view their own rental information    | `convex/test/tenantIsolation.test.ts`                                     | ☐      |
@@ -176,8 +176,9 @@ one names where it is settled.
 7. **Eligible cancellations release reserved credits.** A cancellation that
    is eligible returns the reserved credit; one that is not, does not.
 8. **Directions are protected.** The exact address of a property is not
-   public. It is released only to a customer with a confirmed viewing. A
-   public pin is never the true position.
+   public. It is released only to a customer with a confirmed viewing, and a
+   paid viewing is confirmed by its payment — the address stays hidden while
+   the money is still in flight. A public pin is never the true position.
 9. **Agents can manage assigned properties.** An agent manages the
    properties their agency has been given, and not the ones it has not.
 10. **Landlords can access authorized property records.** A landlord sees

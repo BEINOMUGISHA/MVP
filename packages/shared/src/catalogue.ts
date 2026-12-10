@@ -741,6 +741,15 @@ export interface WalletBooking {
 export type ViewingStatus =
   'requested' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'no-show' | 'rescheduled';
 
+/**
+ * Whether a viewing has been paid for.
+ *
+ * `free` means the listing charges nothing, `paid` means the money has
+ * arrived, and `unpaid` means it is still on its way — which is the state
+ * that keeps the exact address and the directions behind the gate.
+ */
+export type ViewingPaymentState = 'free' | 'paid' | 'unpaid';
+
 /** A slot a customer may choose. */
 export interface ViewingSlotOption {
   id: string;
@@ -780,6 +789,8 @@ export interface ViewingBooking {
   slot: 'morning' | 'afternoon' | 'evening';
   status: ViewingStatus;
   notes?: string;
+  /** Whether the money for this viewing has arrived. */
+  paymentState?: ViewingPaymentState;
   /** When the agent agreed to the slot. */
   agentConfirmedAt?: number;
   /** When the customer acknowledged the appointment. */

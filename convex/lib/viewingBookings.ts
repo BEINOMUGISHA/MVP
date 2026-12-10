@@ -13,7 +13,12 @@
  */
 import { ConvexError } from 'convex/values';
 
-import { canTransitionBooking, type SlotOccupancy } from '@webinfo-net/business-logic';
+import {
+  canTransitionBooking,
+  resolveViewingPaymentState,
+  type SlotOccupancy,
+  type ViewingPaymentState,
+} from '@webinfo-net/business-logic';
 import type { ViewingBookingStatus } from '@webinfo-net/shared';
 
 import { requireAgencyAccess } from './authorization.js';
@@ -121,6 +126,36 @@ export async function assertAgentIsFree(
       message: 'That slot has just been taken. Please choose another time.',
     });
   }
+}
+
+/**
+ * Whether a booking has been paid for.
+ *
+ * The fee comes from the listing and the payment from the booking, so the
+ * answer is read from the transaction the booking points at. A booking that
+ * holds a credit from a pass was paid for when that pass was bought, and a
+ * booking for a listing that charges nothing has nothing to wait for.
+ *
+ * A paid viewing whose payment is still in flight is `unpaid`, whatever the
+ * booking says about itself: the address stays behind the gate until the
+ * money settles.
+ */
+export async function viewingPaymentState(
+  ctx: Ctx,
+  booking: BookingDoc,
+): Promise<ViewingPaymentState> {
+  if (booking.entitlementId) return 'paid';
+
+  if ((booking.viewingFee ?? 0) <= 0) return 'free';
+
+  if (!booking.paymentId) return 'unpaid';
+
+  const payment = await ctx.db.get(booking.paymentId);
+
+  return resolveViewingPaymentState({
+    viewingFee: booking.viewingFee,
+    paymentStatus: payment?.status ?? null,
+  });
 }
 
 /**

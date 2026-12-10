@@ -22,17 +22,33 @@ export interface AgentViewingActionsProps {
     | 'cancelled'
     | 'no-show'
     | 'rescheduled';
+  /**
+   * Whether the money for this viewing has arrived.
+   *
+   * A paid viewing is confirmed by the money, so the agency cannot confirm
+   * one that has not been paid for. The button is held back rather than
+   * failing when it is pressed.
+   */
+  paymentState?: 'free' | 'paid' | 'unpaid';
   /** Called when a change has been made, so the page can refresh. */
   onChanged?: () => void;
 }
 
-export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewingActionsProps) {
+export function AgentViewingActions({
+  bookingId,
+  status,
+  paymentState,
+  onChanged,
+}: AgentViewingActionsProps) {
   const [panel, setPanel] = React.useState<'none' | 'follow-up'>('none');
   const [note, setNote] = React.useState('');
   const [busy, setBusy] = React.useState(false);
   const [message, setMessage] = React.useState<{ tone: 'error' | 'success'; text: string } | null>(
     null,
   );
+
+  /** A paid viewing waits for its money before it can be confirmed. */
+  const awaitingPayment = paymentState === 'unpaid';
 
   /** Send an action to the backend. */
   async function send(body: Record<string, unknown>, successText: string) {
@@ -75,17 +91,24 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {status === 'requested' || status === 'rescheduled' ? (
-          <Button
-            size="sm"
-            variant="action"
-            loading={busy}
-            onClick={() =>
-              send({ action: 'confirm' }, 'The customer has been told it is confirmed.')
-            }
-          >
-            <CheckCheck aria-hidden />
-            Confirm the viewing
-          </Button>
+          awaitingPayment ? (
+            <Button size="sm" variant="action" disabled>
+              <CheckCheck aria-hidden />
+              Confirm the viewing
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              variant="action"
+              loading={busy}
+              onClick={() =>
+                send({ action: 'confirm' }, 'The customer has been told it is confirmed.')
+              }
+            >
+              <CheckCheck aria-hidden />
+              Confirm the viewing
+            </Button>
+          )
         ) : null}
 
         {status === 'confirmed' ? (
@@ -145,6 +168,13 @@ export function AgentViewingActions({ bookingId, status, onChanged }: AgentViewi
           </Button>
         ) : null}
       </div>
+
+      {awaitingPayment ? (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+          The customer has not paid for this viewing yet, so it cannot be confirmed. The address and
+          the directions stay hidden from them until the payment arrives.
+        </p>
+      ) : null}
 
       {message ? (
         <p

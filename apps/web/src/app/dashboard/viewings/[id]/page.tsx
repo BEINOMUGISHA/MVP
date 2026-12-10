@@ -143,7 +143,11 @@ export default async function AgentViewingDetailPage({
               </p>
             ) : null}
 
-            <AgentViewingActions bookingId={viewing.id} status={viewing.status} />
+            <AgentViewingActions
+              bookingId={viewing.id}
+              status={viewing.status}
+              paymentState={viewing.paymentState}
+            />
           </CardContent>
         </Card>
 
