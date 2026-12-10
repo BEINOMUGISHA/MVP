@@ -974,10 +974,14 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'contactMessages:createContactMessage': {
     kind: 'mutation',
-    args: ['input'],
+    args: ['input', 'ipAddress'],
     required: ['input'],
   },
-  'contactMessages:listContactMessages': { kind: 'query', args: ['kind', 'limit'], required: [] },
+  'contactMessages:listContactMessages': {
+    kind: 'query',
+    args: ['kind', 'limit', 'token'],
+    required: [],
+  },
   'crm:assignProperty': {
     kind: 'mutation',
     args: ['propertyId', 'assigneeUserId', 'role', 'token'],
@@ -1107,7 +1111,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'inquiries:createPublicInquiry': {
     kind: 'mutation',
-    args: ['token', 'propertyId', 'input'],
+    args: ['token', 'propertyId', 'input', 'ipAddress'],
     required: ['propertyId', 'input'],
   },
   'inquiries:listMyInquiries': { kind: 'query', args: ['token', 'limit'], required: [] },
@@ -1763,7 +1767,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'properties:recordPropertyView': {
     kind: 'mutation',
-    args: ['propertyId'],
+    args: ['propertyId', 'ipAddress'],
     required: ['propertyId'],
   },
   'properties:restoreProperty': {
