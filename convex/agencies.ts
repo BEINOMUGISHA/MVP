@@ -51,7 +51,10 @@ export const listAgencies = query({
       return a.name.localeCompare(b.name);
     });
 
-    const limited = sorted.slice(0, args.limit ?? 50);
+    // The limit belongs to the caller, so it is clamped rather than trusted.
+    const limit = Math.min(Math.max(Math.trunc(args.limit ?? 50), 1), 100);
+
+    const limited = sorted.slice(0, limit);
 
     // Attach the listing count so the directory can show how big each
     // agency's portfolio is without a second round trip.

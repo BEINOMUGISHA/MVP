@@ -16,19 +16,43 @@ export const listAgents = query({
     search: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const profiles = await ctx.db.query('agentProfiles').collect();
+    // The limit belongs to the caller, so it is clamped rather than trusted.
+    const limit = Math.min(Math.max(Math.trunc(args.limit ?? 60), 1), 100);
+
+    // An agency is asked for by id, and the index answers it without reading
+    // the whole table.
+    const profiles = args.agencyId
+      ? await ctx.db
+          .query('agentProfiles')
+          .withIndex('by_agency', (q) => q.eq('agencyId', args.agencyId!))
+          .collect()
+      : await ctx.db.query('agentProfiles').collect();
+
+    const active = profiles.filter((profile) => profile.isActive);
+
+    // The agency and the account behind each profile are read together, in
+    // two batches, rather than one pair at a time. Reading them one at a
+    // time made the directory twice as slow as it needed to be.
+    const agencyIds = [...new Set(active.map((profile) => profile.agencyId))];
+    const userIds = [...new Set(active.map((profile) => profile.userId))];
+
+    const [agencies, users] = await Promise.all([
+      Promise.all(agencyIds.map((id) => ctx.db.get(id))),
+      Promise.all(userIds.map((id) => ctx.db.get(id))),
+    ]);
+
+    const agencyById = new Map(agencyIds.map((id, index) => [id, agencies[index]] as const));
+    const userById = new Map(userIds.map((id, index) => [id, users[index]] as const));
+
     const needle = args.search?.trim().toLowerCase();
 
     const agents: AgentSummary[] = [];
 
-    for (const profile of profiles) {
-      if (!profile.isActive) continue;
-      if (args.agencyId && profile.agencyId !== args.agencyId) continue;
-
-      const agency = await ctx.db.get(profile.agencyId);
+    for (const profile of active) {
+      const agency = agencyById.get(profile.agencyId);
       if (!agency || !agency.isActive) continue;
 
-      const user = await ctx.db.get(profile.userId);
+      const user = userById.get(profile.userId);
       if (!user || user.isSuspended) continue;
 
       if (needle) {
@@ -44,7 +68,7 @@ export const listAgents = query({
 
     return agents
       .sort((a, b) => Number(b.isVerified) - Number(a.isVerified) || a.name.localeCompare(b.name))
-      .slice(0, args.limit ?? 60);
+      .slice(0, limit);
   },
 });
 
