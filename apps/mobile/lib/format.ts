@@ -52,7 +52,7 @@ export function listingPrice(
  * is what a person searches for and the district is what they recognise.
  */
 export function listingLocation(
-  listing: Pick<ListingSummary, 'area' | 'city' | 'district'>,
+  listing: Partial<Pick<ListingSummary, 'area' | 'city' | 'district'>>,
 ): string {
   const area = listing.area ?? listing.city;
 

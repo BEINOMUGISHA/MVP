@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AMENITY_LABELS } from '@webinfo-net/shared';
@@ -14,6 +15,7 @@ import { Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import {
   getListing,
+  getSavedListings,
   getSimilarListings,
   recordPropertyView,
   toggleSavedListing,
@@ -27,6 +29,7 @@ import {
   listingSize,
   propertyTypeName,
 } from '@/lib/format';
+import { useSession } from '@/providers/session-provider';
 
 /**
  * A listing, on its own screen.
@@ -38,6 +41,18 @@ import {
 export default function PropertyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { signedIn } = useSession();
+
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Whether the listing is saved.
+  //
+  // The server's answer is the truth until the visitor changes it, so the
+  // button shows what the server said and what the last tap said, in that
+  // order. Holding it in one value rather than copying it from one place to
+  // another keeps the two from drifting apart.
+  const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
 
   const detail = useAsync(async () => {
     const listing = await getListing(String(id));
@@ -48,8 +63,19 @@ export default function PropertyDetailScreen() {
 
     const similar = await getSimilarListings(listing.slug, 6).catch(() => []);
 
-    return { listing, similar };
-  }, [id]);
+    // Whether the listing is already saved is only known to a signed-in
+    // visitor, so their saved list is read to find out. Anybody else is
+    // left at not-saved, which is the truth on an empty account.
+    const alreadySaved = signedIn
+      ? await getSavedListings()
+          .then((items) => items.some((item) => item.property.id === listing.id))
+          .catch(() => false)
+      : false;
+
+    return { listing, similar, alreadySaved };
+  }, [id, signedIn]);
+
+  const saved = savedOverride ?? detail.data?.alreadySaved ?? false;
 
   if (detail.loading) {
     return (
@@ -105,13 +131,40 @@ export default function PropertyDetailScreen() {
         <View className="flex-row gap-3">
           <Button
             className="flex-1"
+            disabled={saving}
             onPress={async () => {
-              await toggleSavedListing(listing.id).catch(() => undefined);
-              detail.reload();
+              // Saving belongs to an account, so a visitor who is not signed
+              // in is told what is needed rather than left with a button that
+              // quietly does nothing.
+              if (!signedIn) {
+                setNotice(
+                  'Sign in to save properties you like. Your saved list is there on every device you sign in on.',
+                );
+                return;
+              }
+
+              setSaving(true);
+              setNotice(null);
+
+              try {
+                const result = await toggleSavedListing(listing.id);
+
+                setSavedOverride(result.isFavorite);
+              } catch (error) {
+                setNotice(
+                  error instanceof Error
+                    ? error.message
+                    : 'The listing could not be saved. Please try again.',
+                );
+              } finally {
+                setSaving(false);
+              }
             }}
           >
             <Feather name="heart" size={15} color="#ffffff" />
-            <Text className="font-medium text-primary-foreground">Save</Text>
+            <Text className="font-medium text-primary-foreground">
+              {saved ? 'Saved' : saving ? 'Saving...' : 'Save'}
+            </Text>
           </Button>
           <Button
             variant="outline"
@@ -128,6 +181,19 @@ export default function PropertyDetailScreen() {
             <Text className="font-medium text-foreground">Map</Text>
           </Button>
         </View>
+
+        {notice ? (
+          <View className="gap-3 rounded-lg border border-border bg-muted p-4">
+            <Text className="text-sm text-muted-foreground">{notice}</Text>
+            {!signedIn ? (
+              <Link href="/sign-in" asChild>
+                <Button size="sm" variant="outline" className="self-start">
+                  <Text className="font-medium text-foreground">Sign in</Text>
+                </Button>
+              </Link>
+            ) : null}
+          </View>
+        ) : null}
 
         <Card>
           <CardContent className="gap-1">

@@ -24,7 +24,7 @@ import {
 } from '@webinfo-net/shared/catalogue';
 import type { District } from '@webinfo-net/shared';
 
-import { convexMutation, convexQuery } from './session';
+import { convexMutation, convexQuery, isSignedIn } from './session';
 
 /**
  * The catalogue the phone reads.
@@ -315,14 +315,39 @@ export async function getRecentlyViewed(): Promise<RecentlyViewedListing[]> {
   }));
 }
 
-/** Save a listing, or remove it from the saved list. */
-export async function toggleSavedListing(propertyId: string): Promise<{ saved: boolean }> {
-  return convexQuery<{ saved: boolean }>('favorites:toggleFavorite', { propertyId });
+/**
+ * Save a listing, or remove it from the saved list.
+ *
+ * The backend returns the state after the call, so the button can be
+ * updated without a second round trip.
+ */
+export async function toggleSavedListing(
+  propertyId: string,
+): Promise<{ isFavorite: boolean; favoriteCount: number }> {
+  return convexMutation<{ isFavorite: boolean; favoriteCount: number }>(
+    'favorites:toggleFavorite',
+    { propertyId },
+  );
 }
 
-/** Record that a listing was opened, so it can be shown again later. */
+/**
+ * Record that a listing was opened, so it can be shown again later.
+ *
+ * Two different things are recorded. The public view counter belongs to
+ * the listing and is open to anybody. The recently-viewed history belongs
+ * to the visitor, so it is only recorded for somebody who has signed in.
+ *
+ * Both are mutations. A Convex query cannot write, so a call that goes
+ * through the query path fails at runtime — and the failure is invisible,
+ * because these calls are made in the background and nobody is waiting
+ * for the answer.
+ */
 export async function recordPropertyView(propertyId: string): Promise<void> {
-  await convexQuery<{ ok: boolean }>('activity:recordPropertyViewed', { propertyId });
+  await convexMutation<string>('properties:recordPropertyView', { propertyId });
+
+  if (isSignedIn()) {
+    await convexMutation<{ ok: boolean }>('activity:recordPropertyViewed', { propertyId });
+  }
 }
 
 /* -------------------------------------------------------------------------- */

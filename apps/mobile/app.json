@@ -16,7 +16,10 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "UIUserInterfaceStyle": "Light",
-        "CFBundleDisplayName": "WEB INFO-NET"
+        "CFBundleDisplayName": "WEB INFO-NET",
+        "NSPhotoLibraryUsageDescription": "WEB INFO-NET needs access to your photographs so you can attach pictures of a fault or of a property to a report.",
+        "NSCameraUsageDescription": "WEB INFO-NET needs the camera so you can take a picture of a fault or of a property to attach to a report.",
+        "NSPhotoLibraryAddUsageDescription": "WEB INFO-NET saves photographs you attach to a report to your photo library, so you keep a copy."
       }
     },
     "android": {
@@ -88,7 +91,15 @@
       ],
       "expo-secure-store",
       "expo-image",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "WEB INFO-NET needs access to your photographs so you can attach pictures of a fault or of a property to a report.",
+          "cameraPermission": "WEB INFO-NET needs the camera so you can take a picture of a fault or of a property to attach to a report.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
