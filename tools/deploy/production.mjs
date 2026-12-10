@@ -61,6 +61,10 @@ const REQUIRED = [
  * cannot do yet.
  */
 const EXPECTED = [
+  [
+    'AUTH_PEPPER',
+    'the password hashes depend on the database alone, so a stolen database is enough to attack offline',
+  ],
   ['GOOGLE_MAPS_SERVER_KEY', 'the map and the distance matrix do not work'],
   ['STORAGE_BUCKET', 'photographs are served from the deployment, not from a bucket'],
   ['STORAGE_ACCESS_KEY_ID', 'as above'],
