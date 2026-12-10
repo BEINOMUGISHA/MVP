@@ -4,10 +4,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { ListingCard } from '@/components/property/listing-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getAgent, getAgentListings } from '@/lib/data/repository';
 
 interface PageProps {
@@ -59,6 +61,10 @@ export default async function AgentProfilePage({ params }: PageProps) {
 
   const listings = await getAgentListings(agent.id, 12);
 
+  // The banner says where the listings below came from, so an invented agent
+  // is never mistaken for a real one.
+  const source = mayUseSampleData() ? 'sample' : 'live';
+
   const facts = [
     { label: 'Listings published', value: String(agent.listingCount) },
     { label: 'With the agency since', value: formatDate(agent.createdAt) },
@@ -91,6 +97,8 @@ export default async function AgentProfilePage({ params }: PageProps) {
           </li>
         </ol>
       </nav>
+
+      {source === 'sample' ? <SampleDataNotice source={source} className="mb-8" /> : null}
 
       <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
         {/* Main column */}

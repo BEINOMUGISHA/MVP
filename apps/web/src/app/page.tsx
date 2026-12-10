@@ -28,7 +28,7 @@ import {
   getPublicStats,
   getRecentListings,
 } from '@/lib/data/repository';
-import { isConvexConfigured } from '@/lib/data/convex-client';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 
 /**
  * The WEB INFO-NET homepage.
@@ -40,7 +40,7 @@ import { isConvexConfigured } from '@/lib/data/convex-client';
  * how does it work, and why should they trust this place.
  */
 export default async function HomePage() {
-  const source = isConvexConfigured() ? 'live' : 'sample';
+  const source = mayUseSampleData() ? 'sample' : 'live';
 
   const [featured, recent, locations, agencies, stats] = await Promise.all([
     getFeaturedListings(6),

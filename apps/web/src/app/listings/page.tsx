@@ -6,7 +6,7 @@ import { ListingResults } from '@/components/property/listing-results';
 import { CompareTray } from '@/components/property/compare-tray';
 import { RecentlyViewedRail } from '@/components/property/recently-viewed-rail';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
-import { isConvexConfigured } from '@/lib/data/convex-client';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getAgencies, getComparison, getListings } from '@/lib/data/repository';
 import { describeResultSummary, parseListingFilters } from '@/lib/search-params';
 
@@ -46,7 +46,7 @@ export default async function ListingsPage({
     getListings({ ...filters, limit: 12 }),
     getComparison(),
   ]);
-  const source = isConvexConfigured() ? 'live' : 'sample';
+  const source = mayUseSampleData() ? 'sample' : 'live';
 
   // When the listing is an agency's own portfolio, the heading names them.
   const agency = filters.agencyId

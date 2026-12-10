@@ -10,7 +10,17 @@ import { acceptsSessionToken, type ConvexFunctionName } from '@webinfo-net/share
  * still there for the signed-in dashboard.
  */
 
-const CONVEX_URL = process.env.NEXT_PUBLIC_CONVEX_URL;
+/**
+ * The backend the site talks to.
+ *
+ * It is read when it is asked for rather than once when the module loads,
+ * because the value that matters is the one in force at the moment the site
+ * is answering — and because a value that is read once cannot be told apart
+ * from a value that was never set.
+ */
+function convexUrl(): string | undefined {
+  return process.env.NEXT_PUBLIC_CONVEX_URL;
+}
 
 /**
  * Is a Convex deployment configured?
@@ -19,15 +29,44 @@ const CONVEX_URL = process.env.NEXT_PUBLIC_CONVEX_URL;
  * clearly, on every page that shows data.
  */
 export function isConvexConfigured(): boolean {
-  return Boolean(CONVEX_URL);
+  return Boolean(convexUrl());
+}
+
+/**
+ * May the site serve the development fixtures?
+ *
+ * The fixtures are a thousand invented properties. They are the right answer
+ * on a developer's machine and the wrong answer everywhere else, so the two
+ * cases are told apart deliberately:
+ *
+ *  - **A backend is configured.** The site serves live records, and this is
+ *    never true.
+ *  - **The variable is set to an empty string.** That is the explicit "run on
+ *    the fixtures" switch. The browser test harness builds the site with it,
+ *    because a site with no backend is the most deterministic site to test.
+ *  - **The variable is missing entirely.** Nobody asked for the fixtures, so
+ *    this is a mistake rather than a choice. A development machine may still
+ *    render without a backend, but a production build refuses at the build
+ *    step (see `next.config.ts`), and at run time the site fails loudly
+ *    instead of quietly serving made-up listings to a real customer.
+ */
+export function mayUseSampleData(): boolean {
+  const url = convexUrl();
+
+  if (url) return false;
+  if (url === '') return true;
+
+  return process.env.NODE_ENV !== 'production';
 }
 
 /**
  * A Convex client for the current deployment, or `null` when none is set.
  */
 export function getConvexClient(): ConvexHttpClient | null {
-  if (!CONVEX_URL) return null;
-  return new ConvexHttpClient(CONVEX_URL, { logger: false });
+  const url = convexUrl();
+
+  if (!url) return null;
+  return new ConvexHttpClient(url, { logger: false });
 }
 
 /**

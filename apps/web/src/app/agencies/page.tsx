@@ -8,7 +8,7 @@ import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { isConvexConfigured } from '@/lib/data/convex-client';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getAgencies, getAgents } from '@/lib/data/repository';
 
 export const metadata: Metadata = {
@@ -39,7 +39,7 @@ export default async function AgenciesPage({
     getAgents({ limit: 12 }),
   ]);
 
-  const source = isConvexConfigured() ? 'live' : 'sample';
+  const source = mayUseSampleData() ? 'sample' : 'live';
   const verifiedCount = agencies.filter((agency) => agency.isVerified).length;
 
   return (

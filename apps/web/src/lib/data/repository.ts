@@ -14,7 +14,7 @@ import {
   type ConvexListing,
 } from '@webinfo-net/shared/catalogue';
 
-import { convexQuery, isConvexConfigured } from './convex-client';
+import { convexQuery, mayUseSampleData } from './convex-client';
 import {
   SAMPLE_AGENCIES,
   SAMPLE_AGENTS,
@@ -87,7 +87,7 @@ import type {
  * promote, newest first.
  */
 export async function getFeaturedListings(limit = 6): Promise<ListingSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_LISTINGS_VIEW.filter((listing) => listing.isFeatured)
       .slice(0, limit)
       .map((listing) => listing as ListingSummary);
@@ -105,7 +105,7 @@ export async function getFeaturedListings(limit = 6): Promise<ListingSummary[]> 
  * The most recently published listings.
  */
 export async function getRecentListings(limit = 6): Promise<ListingSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_LISTINGS_VIEW.slice(0, limit).map((listing) => listing as ListingSummary);
   }
 
@@ -129,7 +129,7 @@ export async function getListings(
 ): Promise<ListingPage> {
   const limit = filters.limit ?? 12;
 
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const matched = SAMPLE_LISTINGS_VIEW.filter((listing) =>
       matchesSampleFilters(listing, filters),
     );
@@ -169,7 +169,7 @@ export async function getListings(
  * A single listing, addressed by its slug or its document id.
  */
 export async function getListing(idOrSlug: string): Promise<ListingDetail | null> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const found = SAMPLE_LISTINGS_VIEW.find(
       (listing) => listing.slug === idOrSlug || listing.id === idOrSlug,
     );
@@ -193,7 +193,7 @@ export async function getListing(idOrSlug: string): Promise<ListingDetail | null
  * The listings belonging to one agency.
  */
 export async function getAgencyListings(agencyId: string, limit = 12): Promise<ListingSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_LISTINGS_VIEW.filter((listing) => listing.agency?.id === agencyId)
       .slice(0, limit)
       .map((listing) => listing as ListingSummary);
@@ -211,7 +211,7 @@ export async function getAgencyListings(agencyId: string, limit = 12): Promise<L
  * The listings published by one agent.
  */
 export async function getAgentListings(agentId: string, limit = 12): Promise<ListingSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_LISTINGS_VIEW.filter((listing) => listing.agent?.id === agentId)
       .slice(0, limit)
       .map((listing) => listing as ListingSummary);
@@ -236,7 +236,7 @@ export async function getAgencies(
     district?: string;
   } = {},
 ): Promise<AgencySummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const needle = options.search?.trim().toLowerCase();
 
     return SAMPLE_AGENCIES.filter((agency) => {
@@ -271,7 +271,7 @@ export async function getAgencies(
 export async function getAgency(
   slug: string,
 ): Promise<(AgencySummary & { agents: AgentSummary[] }) | null> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const agency = SAMPLE_AGENCIES.find((item) => item.slug === slug);
     if (!agency) return null;
 
@@ -300,7 +300,7 @@ export async function getAgency(
 export async function getAgents(
   options: { limit?: number; agencyId?: string; search?: string } = {},
 ): Promise<AgentSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const needle = options.search?.trim().toLowerCase();
 
     return SAMPLE_AGENTS.filter((agent) => {
@@ -329,7 +329,7 @@ export async function getAgents(
  * One agent, addressed by their slug or their document id.
  */
 export async function getAgent(idOrSlug: string): Promise<AgentSummary | null> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_AGENTS.find((agent) => agent.slug === idOrSlug || agent.id === idOrSlug) ?? null;
   }
 
@@ -341,7 +341,7 @@ export async function getAgent(idOrSlug: string): Promise<AgentSummary | null> {
  * The neighbourhoods with the most live listings.
  */
 export async function getPopularLocations(limit = 8): Promise<PopularLocation[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_POPULAR_LOCATIONS.slice(0, limit);
   }
 
@@ -361,7 +361,7 @@ export async function getPopularLocations(limit = 8): Promise<PopularLocation[]>
  * The headline numbers shown across the site.
  */
 export async function getPublicStats(): Promise<PublicStats> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_STATS;
   }
 
@@ -372,7 +372,7 @@ export async function getPublicStats(): Promise<PublicStats> {
  * The listing type groupings shown on the homepage, with live counts.
  */
 export async function getPropertyCategories(): Promise<PropertyCategory[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     return SAMPLE_CATEGORIES.map((category) => ({
       ...category,
       description: `${category.description} ${SAMPLE_CATEGORY_COUNTS[category.type] ?? 0} available now.`,
@@ -406,7 +406,7 @@ async function countListingsByType(): Promise<Record<string, number>> {
  * The listings most similar to the one a visitor is looking at.
  */
 export async function getSimilarListings(idOrSlug: string, limit = 6): Promise<ListingSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const source = SAMPLE_LISTINGS_VIEW.find(
       (listing) => listing.slug === idOrSlug || listing.id === idOrSlug,
     );
@@ -442,7 +442,7 @@ export async function getMapListings(
   bounds: MapBounds,
   filters: ListingFilters = {},
 ): Promise<MapListing[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const matched = SAMPLE_LISTINGS_VIEW.filter((listing) =>
       matchesSampleFilters(listing, { ...filters, bounds }),
     );
@@ -482,7 +482,7 @@ export async function getMapListings(
  * The counts behind the filter panel.
  */
 export async function getSearchFacets(filters: ListingFilters = {}): Promise<SearchFacets> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const matched = SAMPLE_LISTINGS_VIEW.filter((listing) =>
       matchesSampleFilters(listing, filters),
     );
@@ -519,7 +519,7 @@ export async function getSearchFacets(filters: ListingFilters = {}): Promise<Sea
  * The listings the visitor has saved.
  */
 export async function getSavedListings(): Promise<SavedListing[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
 
@@ -538,7 +538,7 @@ export async function getSavedListings(): Promise<SavedListing[]> {
  * The listings the visitor opened recently.
  */
 export async function getRecentlyViewed(): Promise<RecentlyViewedListing[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
 
@@ -568,7 +568,7 @@ export async function getComparison(): Promise<{
     same: boolean;
   }>;
 }> {
-  if (!isConvexConfigured()) return { id: null, properties: [], rows: [] };
+  if (mayUseSampleData()) return { id: null, properties: [], rows: [] };
 
   const token = await getSessionToken();
 
@@ -596,7 +596,7 @@ export async function getComparison(): Promise<{
  * The searches the visitor asked the platform to remember.
  */
 export async function getSavedSearches(): Promise<SavedSearchRecord[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
 
@@ -626,7 +626,7 @@ export async function getAgencyPortfolio(
   agencyId: string,
   options: { includeArchived?: boolean } = {},
 ): Promise<ListingSummary[]> {
-  if (!isConvexConfigured()) {
+  if (mayUseSampleData()) {
     const matched = SAMPLE_LISTINGS_VIEW.filter((listing) => listing.agency?.id === agencyId);
     return matched.map((listing) => listing as unknown as ListingSummary);
   }
@@ -659,7 +659,7 @@ export async function getAgencyPortfolio(
  * worse than no wallet at all.
  */
 export async function getPassWallet(): Promise<PassWallet | null> {
-  if (!isConvexConfigured()) return null;
+  if (mayUseSampleData()) return null;
 
   const token = await getSessionToken();
   if (!token) return null;
@@ -677,7 +677,7 @@ export async function getPassWallet(): Promise<PassWallet | null> {
  * before they pay.
  */
 export async function getPassCatalogue(): Promise<PassPackage[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   try {
     const packages = await convexQuery<PassPackage[]>('viewingPackages:listCatalogue', {});
@@ -696,7 +696,7 @@ export async function getPassCatalogue(): Promise<PassPackage[]> {
  * This is the administrator's list, so it needs the session.
  */
 export async function getAgencyPassPackages(agencyId: string): Promise<PassPackage[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -717,7 +717,7 @@ export async function getAgencyPassPackages(agencyId: string): Promise<PassPacka
  * when the payment is verified, so this list is what the agency looks at.
  */
 export async function getAgencyPassPayments(agencyId: string): Promise<WalletPayment[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -728,7 +728,7 @@ export async function getAgencyPassPayments(agencyId: string): Promise<WalletPay
 /** The agencies an administrator may include in a package. */ export async function getPassAgencyOptions(): Promise<
   PassAgencyOption[]
 > {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -742,7 +742,7 @@ export async function getAgencyPassPayments(agencyId: string): Promise<WalletPay
 
 /** The listings an administrator may include in a package. */
 export async function getPassPropertyOptions(agencyId?: string): Promise<PassPropertyOption[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -766,7 +766,7 @@ export async function getPassPropertyOptions(agencyId?: string): Promise<PassPro
  * credential — only a label, a mode and the names of any missing settings.
  */
 export async function getPaymentProviders(): Promise<GatewayProvider[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const result = await convexQuery<{ providers: GatewayProvider[] }>(
     'payments:listPaymentProviders',
@@ -783,7 +783,7 @@ export async function getPaymentProviders(): Promise<GatewayProvider[]> {
  * a permission problem rather than a missing deployment.
  */
 export async function getReconciliationSummary(): Promise<GatewayReconciliation | null> {
-  if (!isConvexConfigured()) return null;
+  if (mayUseSampleData()) return null;
 
   const token = await getSessionToken();
   if (!token) return null;
@@ -799,7 +799,7 @@ export async function getReconciliationSummary(): Promise<GatewayReconciliation 
  * The settled payments that nobody has signed off yet.
  */
 export async function getUnreconciledPayments(): Promise<GatewayPayment[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -815,7 +815,7 @@ export async function getUnreconciledPayments(): Promise<GatewayPayment[]> {
  * Every payment on record, newest first.
  */
 export async function getAllPayments(): Promise<GatewayPayment[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -827,7 +827,7 @@ export async function getAllPayments(): Promise<GatewayPayment[]> {
  * The refunds that were recorded but are still waiting for a person.
  */
 export async function getPendingRefunds(): Promise<GatewayPendingRefund[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -851,7 +851,7 @@ export async function getPendingRefunds(): Promise<GatewayPendingRefund[]> {
  * worse than no history at all.
  */
 export async function getViewingHistory(): Promise<ViewingSummary[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -866,7 +866,7 @@ export async function getViewingHistory(): Promise<ViewingSummary[]> {
  * backend decides which of them is asking.
  */
 export async function getViewingDetail(bookingId: string): Promise<ViewingDetail | null> {
-  if (!isConvexConfigured()) return null;
+  if (mayUseSampleData()) return null;
 
   const token = await getSessionToken();
   if (!token) return null;
@@ -885,7 +885,7 @@ export async function getViewingDetail(bookingId: string): Promise<ViewingDetail
  * from the customer's own passes rather than from the whole catalogue.
  */
 export async function getBookableProperties(): Promise<ViewingProperty[]> {
-  if (!isConvexConfigured()) return [];
+  if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
   if (!token) return [];
@@ -900,7 +900,7 @@ export async function getViewingSlots(
   propertyId: string,
   date: string,
 ): Promise<ViewingSlotDay | null> {
-  if (!isConvexConfigured()) return null;
+  if (mayUseSampleData()) return null;
 
   return await convexQuery<ViewingSlotDay>('viewings:listAvailableSlots', { propertyId, date });
 }
@@ -915,7 +915,7 @@ export async function getMapLocation(
   propertyId: string,
   bookingId?: string,
 ): Promise<MapLocation | null> {
-  if (!isConvexConfigured()) return null;
+  if (mayUseSampleData()) return null;
 
   const token = await getSessionToken();
 
@@ -930,7 +930,7 @@ export async function getMapLocation(
  * An agent's day.
  */
 export async function getAgentSchedule(date: string): Promise<AgentSchedule | null> {
-  if (!isConvexConfigured()) return null;
+  if (mayUseSampleData()) return null;
 
   const token = await getSessionToken();
   if (!token) return null;

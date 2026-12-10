@@ -1,5 +1,6 @@
 import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
+import { PHASE_PRODUCTION_BUILD, type PHASE_TYPE } from 'next/constants';
 
 /**
  * The security headers every response carries.
@@ -56,47 +57,78 @@ const securityHeaders = [
   },
 ];
 
-const nextConfig: NextConfig = {
-  reactStrictMode: true,
-  // The shared packages are published as compiled ESM, but their source maps
-  // point back at the workspace TypeScript, so the browser console shows the
-  // original file names.
-  productionBrowserSourceMaps: false,
-  // The development overlay sits on top of the interface and would appear in
-  // every design review screenshot.
-  devIndicators: false,
-  async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: securityHeaders,
-      },
-    ];
-  },
-  images: {
-    /**
-     * The allowlist of optimising qualities.
-     *
-     * Next.js 16 restricts this to an explicit list rather than allowing
-     * anything, so that a crafted request cannot make the optimiser work
-     * harder than it needs to. 72 is what the platform photography was
-     * encoded at; 75 is the framework default.
-     */
-    qualities: [72, 75],
-    /**
-     * Object storage hosts that agency photographs are served from.
-     *
-     * The bundled photography is local and needs no configuration. These
-     * patterns cover the object storage providers on the open decision list
-     * so a live deployment works without another change.
-     */
-    remotePatterns: [
-      { protocol: 'https', hostname: '**.r2.cloudflarestorage.com', pathname: '/**' },
-      { protocol: 'https', hostname: '**.s3.amazonaws.com', pathname: '/**' },
-      { protocol: 'https', hostname: '**.backblazeb2.com', pathname: '/**' },
-      { protocol: 'https', hostname: '*.convex.cloud', pathname: '/**' },
-    ],
-  },
+/**
+ * The backend the site talks to, checked before a production build.
+ *
+ * A production build without a backend would serve the development fixtures
+ * — a thousand invented properties — to real customers. A small banner in the
+ * corner does not make that acceptable, so the build stops instead.
+ *
+ * An empty value is not the same as a missing one. An empty string is the
+ * deliberate "build this on the fixtures" switch, which is what the browser
+ * test harness uses: a site with no backend at all is the most deterministic
+ * site to test against. A missing variable is nobody's choice — it is a
+ * mistake, and mistakes should stop a release.
+ */
+function assertBackendIsConfigured(phase: PHASE_TYPE): void {
+  if (phase !== PHASE_PRODUCTION_BUILD) return;
+
+  const url = process.env.NEXT_PUBLIC_CONVEX_URL;
+
+  if (url === undefined) {
+    throw new Error(
+      'NEXT_PUBLIC_CONVEX_URL is not set, so this build does not know which backend to serve. ' +
+        'Set it to the deployment URL — for example https://your-deployment.convex.cloud — or ' +
+        'set it to an empty string to build the site deliberately on its fixtures.',
+    );
+  }
+}
+
+const nextConfig = (phase: PHASE_TYPE): NextConfig => {
+  assertBackendIsConfigured(phase);
+
+  return {
+    reactStrictMode: true,
+    // The shared packages are published as compiled ESM, but their source maps
+    // point back at the workspace TypeScript, so the browser console shows the
+    // original file names.
+    productionBrowserSourceMaps: false,
+    // The development overlay sits on top of the interface and would appear in
+    // every design review screenshot.
+    devIndicators: false,
+    async headers() {
+      return [
+        {
+          source: '/:path*',
+          headers: securityHeaders,
+        },
+      ];
+    },
+    images: {
+      /**
+       * The allowlist of optimising qualities.
+       *
+       * Next.js 16 restricts this to an explicit list rather than allowing
+       * anything, so that a crafted request cannot make the optimiser work
+       * harder than it needs to. 72 is what the platform photography was
+       * encoded at; 75 is the framework default.
+       */
+      qualities: [72, 75],
+      /**
+       * Object storage hosts that agency photographs are served from.
+       *
+       * The bundled photography is local and needs no configuration. These
+       * patterns cover the object storage providers on the open decision list
+       * so a live deployment works without another change.
+       */
+      remotePatterns: [
+        { protocol: 'https', hostname: '**.r2.cloudflarestorage.com', pathname: '/**' },
+        { protocol: 'https', hostname: '**.s3.amazonaws.com', pathname: '/**' },
+        { protocol: 'https', hostname: '**.backblazeb2.com', pathname: '/**' },
+        { protocol: 'https', hostname: '*.convex.cloud', pathname: '/**' },
+      ],
+    },
+  };
 };
 
 /**

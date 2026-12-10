@@ -28,7 +28,7 @@ import { RecordVisit } from '@/components/property/record-visit';
 import { VideoTour } from '@/components/property/video-tour';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { isConvexConfigured } from '@/lib/data/convex-client';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getListing, getSimilarListings } from '@/lib/data/repository';
 import { listingPrice, locationLabel } from '@/lib/format';
 
@@ -77,7 +77,7 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
   }
 
   const price = listingPrice(listing);
-  const source = isConvexConfigured() ? 'live' : 'sample';
+  const source = mayUseSampleData() ? 'sample' : 'live';
   /** What the agency charges for one viewing of this property. */
   const viewingFee = listing.viewingFee ?? 0;
 

@@ -6,10 +6,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { AgentCard } from '@/components/agency/agent-card';
+import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { ListingCard } from '@/components/property/listing-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getAgency, getAgencyListings } from '@/lib/data/repository';
 
 interface PageProps {
@@ -66,6 +68,10 @@ export default async function AgencyProfilePage({ params }: PageProps) {
   }
 
   const listings = await getAgencyListings(agency.id, 12);
+
+  // The banner says where the listings below came from, so an invented
+  // agency is never mistaken for a real one.
+  const source = mayUseSampleData() ? 'sample' : 'live';
 
   const facts = [
     { icon: Building2, label: 'Active listings', value: String(agency.listingCount) },
@@ -147,6 +153,8 @@ export default async function AgencyProfilePage({ params }: PageProps) {
             </Button>
           </div>
         </header>
+
+        {source === 'sample' ? <SampleDataNotice source={source} className="mt-8" /> : null}
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.5fr_1fr] lg:gap-12">
           {/* Main column */}

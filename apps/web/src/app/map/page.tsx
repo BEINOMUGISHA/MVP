@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { Map as MapIcon } from 'lucide-react';
 
 import { MapView } from '@/components/property/map-view';
+import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
+import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getMapListings } from '@/lib/data/repository';
 
 export const metadata: Metadata = {
@@ -31,6 +33,10 @@ export default async function MapPage() {
     west: 29.5,
   });
 
+  // The pins below are either real listings or invented ones, and a visitor
+  // is entitled to know which.
+  const source = mayUseSampleData() ? 'sample' : 'live';
+
   return (
     <div className="container-page py-10 lg:py-14">
       <header className="mb-8">
@@ -44,6 +50,8 @@ export default async function MapPage() {
             : 'No listing on this deployment carries coordinates yet, so there is nothing to plot. An agency adds them when it registers a property.'}
         </p>
       </header>
+
+      {source === 'sample' ? <SampleDataNotice source={source} className="mb-8" /> : null}
 
       {listings.length > 0 ? (
         <MapView listings={listings} />
