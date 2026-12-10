@@ -2771,13 +2771,19 @@ export default defineSchema({
   /**
    * A record of one sign-in attempt, used to throttle brute force.
    *
-   * The counter is keyed by the identifier the caller supplied and by the
-   * address the request came from, so neither a single account nor a single
-   * host can be hammered without limit.
+   * Two counters are counted from this table: one keyed by the identifier,
+   * which locks a single account, and one keyed by the address the request
+   * came from, which locks a single host. The `by_ip` index is what makes
+   * the second one cheap.
    */
   loginAttempts: defineTable({
-    /** The email address or phone number that was tried. */
+    /**
+     * The email address or phone number that was tried.
+     *
+     * Stored in its canonical form, so one account has exactly one bucket.
+     */
     identifier: v.string(),
+    /** The address the request came from, when the caller said. */
     ipAddress: v.optional(v.string()),
     success: v.boolean(),
     createdAt: v.number(),
@@ -2785,6 +2791,7 @@ export default defineSchema({
     .index('by_identifier', ['identifier'])
     .index('by_ip', ['ipAddress'])
     .index('by_created_at', ['createdAt']),
+
 
   // -----------------------------------------------------------------------
   // Platform services

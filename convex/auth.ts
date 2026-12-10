@@ -119,6 +119,53 @@ function toPublicUser(user: UserDoc) {
 }
 
 /**
+ * An identifier in its canonical form.
+ *
+ * The key is both what the lockout counter is kept against and what the
+ * account lookup is made with, so one account has exactly one bucket.
+ */
+interface NormalisedIdentifier {
+  /** The canonical key: lower-case for an address, international for a number. */
+  key: string;
+  /** The channel the identifier belongs to. */
+  channel: 'email' | 'sms';
+  /** The number in international form, when the identifier is a usable one. */
+  phone: string | null;
+}
+
+/**
+ * The canonical form of an identifier.
+ *
+ * An identifier is either an email address or a phone number, and the two are
+ * told apart by the presence of an `@` — the same rule the account lookup
+ * uses, so the two can never disagree about what an identifier is.
+ *
+ * One account, one key. `User@x.com` and `user@x.com` are the same account
+ * and so are the same key, and `0772 123 456` and `+256772123456` are the
+ * same key too. The lockout counter is kept against the key, so an account
+ * cannot be given a second bucket by changing the case of its address or the
+ * way its number is written.
+ */
+function normaliseIdentifier(identifier: string): NormalisedIdentifier {
+  const trimmed = identifier.trim();
+
+  if (trimmed.includes('@')) {
+    return { key: normalizeEmail(trimmed), channel: 'email', phone: null };
+  }
+
+  const phone = normalizeUgandanPhone(trimmed);
+
+  return {
+    // A number that is not a Ugandan number names no account, so there is
+    // nothing to normalise it to: it is keyed by the text as typed. The
+    // address counter is what stops those being rotated.
+    key: phone ?? trimmed,
+    channel: 'sms',
+    phone,
+  };
+}
+
+/**
  * Find the account an identifier refers to.
  *
  * An identifier is either an email address or a phone number, and the two are
@@ -126,16 +173,21 @@ function toPublicUser(user: UserDoc) {
  * `0772 123 456` and `+256772123456` find the same account.
  */
 async function resolveAccount(ctx: Ctx, identifier: string): Promise<UserDoc | null> {
-  const trimmed = identifier.trim();
+  return findAccount(ctx, normaliseIdentifier(identifier));
+}
 
-  if (trimmed.includes('@')) {
+/**
+ * Find the account a normalised identifier refers to.
+ */
+async function findAccount(ctx: Ctx, normalised: NormalisedIdentifier): Promise<UserDoc | null> {
+  if (normalised.channel === 'email') {
     return ctx.db
       .query('users')
-      .withIndex('by_email', (q) => q.eq('email', normalizeEmail(trimmed)))
+      .withIndex('by_email', (q) => q.eq('email', normalised.key))
       .first();
   }
 
-  const phone = normalizeUgandanPhone(trimmed);
+  const phone = normalised.phone;
   if (!phone) return null;
 
   return ctx.db
@@ -316,7 +368,7 @@ export const signIn = mutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = signInSchema.parse(args.input);
-    return authenticate(ctx, input.email, input.password);
+    return authenticate(ctx, input.email, input.password, readIpAddress(args.input));
   },
 });
 
@@ -331,7 +383,7 @@ export const signInWithIdentifier = mutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = identifierSignInSchema.parse(args.input);
-    return authenticate(ctx, input.identifier, input.password);
+    return authenticate(ctx, input.identifier, input.password, readIpAddress(args.input));
   },
 });
 
@@ -363,21 +415,55 @@ export type SignInOutcome =
     };
 
 /**
+ * The address a sign-in request came from, when the caller supplied one.
+ *
+ * The address is read from the request rather than from the parsed input,
+ * because the shared sign-in schema keeps only the fields it knows about. It
+ * travels inside the sign-in payload rather than beside it, so that the
+ * function's own arguments — and the generated API surface that follows them
+ * — stay exactly as they were.
+ *
+ * The value is worth only as much as the caller is worth. A server-side route
+ * that reads the address from the HTTP request can be trusted with it; a
+ * browser that sends its own address can lie, and the account limit is what
+ * still holds. A caller that sends no address at all is counted only against
+ * the account limit.
+ */
+function readIpAddress(input: unknown): string | undefined {
+  if (typeof input !== 'object' || input === null) return undefined;
+
+  const value = (input as { ipAddress?: unknown }).ipAddress;
+  if (typeof value !== 'string') return undefined;
+
+  const trimmed = value.trim();
+  return trimmed === '' ? undefined : trimmed;
+}
+
+/**
  * The shared sign-in path.
  *
  * A wrong password, an unknown account and a suspended account all produce
  * the same refusal, and every attempt is counted so that repeated guessing
- * locks the account.
+ * locks the account. The account is counted by its canonical identifier and
+ * the request by its address, so neither one account nor one host can be
+ * hammered without limit.
  */
 async function authenticate(
   ctx: MutationCtx,
   identifier: string,
   password: string,
+  ipAddress?: string,
 ): Promise<SignInOutcome> {
   const trimmed = identifier.trim();
-  const channel = trimmed.includes('@') ? 'email' : 'sms';
 
-  if (await isRateLimited(ctx, trimmed)) {
+  // The identifier is normalised once, here, and the canonical form is used
+  // for the lockout counter and for the account lookup alike. One account,
+  // one bucket: `User@x.com` and `user@x.com` are not two accounts to the
+  // limiter, even though a browser may well type them differently.
+  const normalised = normaliseIdentifier(identifier);
+  const channel = normalised.channel;
+
+  if (await isRateLimited(ctx, normalised.key, ipAddress)) {
     return {
       ok: false,
       error: {
@@ -387,7 +473,7 @@ async function authenticate(
     };
   }
 
-  const user = await resolveAccount(ctx, trimmed);
+  const user = await findAccount(ctx, normalised);
 
   const invalid = {
     code: 'unauthenticated',
@@ -395,7 +481,7 @@ async function authenticate(
   };
 
   if (!user || !user.passwordHash) {
-    await recordAttempt(ctx, { identifier: trimmed, success: false });
+    await recordAttempt(ctx, { identifier: normalised.key, ipAddress, success: false });
     await recordAuthEvent(ctx, {
       userId: user?._id,
       event: 'sign-in-failed',
@@ -436,9 +522,9 @@ async function authenticate(
   const matches = await verifyPassword(password, user.passwordHash);
 
   if (!matches) {
-    await recordAttempt(ctx, { identifier: trimmed, success: false });
+    await recordAttempt(ctx, { identifier: normalised.key, ipAddress, success: false });
 
-    const failures = await countRecentFailures(ctx, trimmed);
+    const failures = await countRecentFailures(ctx, normalised.key);
 
     if (failures >= MAX_FAILED_ATTEMPTS) {
       await ctx.db.patch(user._id, {
@@ -467,8 +553,8 @@ async function authenticate(
     return { ok: false, error: invalid };
   }
 
-  await clearFailures(ctx, trimmed);
-  await recordAttempt(ctx, { identifier: trimmed, success: true });
+  await clearFailures(ctx, normalised.key);
+  await recordAttempt(ctx, { identifier: normalised.key, ipAddress, success: true });
 
   await ctx.db.patch(user._id, {
     failedLoginCount: 0,
