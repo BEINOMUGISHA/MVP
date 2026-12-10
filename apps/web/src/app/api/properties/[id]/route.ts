@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import { updatePropertySchema } from '@webinfo-net/validation';
+import { propertyActionRequestSchema, updatePropertySchema } from '@webinfo-net/validation';
 
-import { unavailable } from '@/lib/api/body';
+import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 
@@ -72,17 +72,12 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
 
-  let raw: unknown;
+  // The body is checked before the deployment is consulted, and before the
+  // session is read, so a request that names an action nobody supports is
+  // answered as a mistake in the request rather than as an outage.
+  const body = await readJsonBody(request, propertyActionRequestSchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as { action?: string; status?: string };
-
-  const action = body.action ?? 'status';
+  if (!body.ok) return body.response;
 
   if (!isConvexConfigured()) {
     return unavailable(
@@ -97,35 +92,31 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   try {
-    if (action === 'archive') {
+    if (body.data.action === 'archive') {
       await convexMutation<string>('properties:archiveProperty', { propertyId: id }, token);
       return NextResponse.json({ ok: true });
     }
 
-    if (action === 'restore') {
+    if (body.data.action === 'restore') {
       await convexMutation<string>('properties:restoreProperty', { propertyId: id }, token);
       return NextResponse.json({ ok: true });
     }
 
-    if (action === 'verify') {
+    if (body.data.action === 'verify') {
       await convexMutation<string>(
         'properties:setPropertyVerification',
-        { propertyId: id, isVerified: body.status === 'verified' },
+        { propertyId: id, isVerified: body.data.status === 'verified' },
         token,
       );
       return NextResponse.json({ ok: true });
     }
 
-    if (action === 'status' && typeof body.status === 'string') {
-      await convexMutation<string>(
-        'properties:changePropertyStatus',
-        { propertyId: id, status: body.status },
-        token,
-      );
-      return NextResponse.json({ ok: true });
-    }
-
-    return NextResponse.json({ error: 'That action is not supported.' }, { status: 400 });
+    await convexMutation<string>(
+      'properties:changePropertyStatus',
+      { propertyId: id, status: body.data.status },
+      token,
+    );
+    return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json(
       {

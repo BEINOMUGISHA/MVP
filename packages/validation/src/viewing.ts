@@ -386,3 +386,38 @@ export const viewingAccessSchema = z.object({
 });
 
 export type ViewingAccessInput = z.infer<typeof viewingAccessSchema>;
+
+/* -------------------------------------------------------------------------- */
+/* What a customer does with their own viewing                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The body the website posts when a customer acts on a viewing.
+ *
+ * Three actions, each with the fields it needs. A body that says
+ * \u2018reschedule\u2019 and gives no new time is refused here, with a message the
+ * customer can act on, rather than reaching the backend and failing there.
+ */
+export const viewingActionRequestSchema = z.discriminatedUnion(
+  'action',
+  [
+    z.object({ action: z.literal('acknowledge') }),
+    z.object({
+      action: z.literal('cancel'),
+      /** Why the viewing is being cancelled. */
+      reason: longTextSchema.optional(),
+    }),
+    z.object({
+      action: z.literal('reschedule'),
+      /** The new start of the slot. */
+      scheduledFor: timestampSchema,
+      /** The new end of the slot. */
+      slotEnd: timestampSchema,
+      slot: z.enum(['morning', 'afternoon', 'evening']).optional(),
+      reason: shortTextSchema.optional(),
+    }),
+  ],
+  { error: 'That action is not supported.' },
+);
+
+export type ViewingActionRequest = z.infer<typeof viewingActionRequestSchema>;

@@ -266,3 +266,46 @@ export type PriceRange = z.infer<typeof priceRangeSchema>;
  */
 export const bedroomFilterSchema = z.number().int().min(0).max(6);
 export const bathroomFilterSchema = z.number().int().min(0).max(5);
+
+/* -------------------------------------------------------------------------- */
+/* What an agent asks a listing to do                                          */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The body the website posts when an agent changes what a listing is doing.
+ *
+ * The action decides which fields matter, so the body is a union rather than a
+ * flat object: a request that asks to publish a listing and gives no state is
+ * refused here, with a message written for the person who pressed the button,
+ * rather than reaching the backend and failing there.
+ *
+ * The action defaults to `status`, which is what a body that names no action
+ * has always meant on this site.
+ */
+export const propertyActionRequestSchema = z.preprocess(
+  (value) => {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) return value;
+
+    const body = value as { action?: unknown };
+
+    return { ...body, action: body.action ?? 'status' };
+  },
+  z.discriminatedUnion(
+    'action',
+    [
+      z.object({
+        action: z.literal('status'),
+        status: z.enum(LISTING_STATUSES),
+      }),
+      z.object({ action: z.literal('archive') }),
+      z.object({ action: z.literal('restore') }),
+      z.object({
+        action: z.literal('verify'),
+        status: z.enum(['verified', 'unverified']).optional(),
+      }),
+    ],
+    { error: 'That action is not supported.' },
+  ),
+);
+
+export type PropertyActionRequest = z.infer<typeof propertyActionRequestSchema>;

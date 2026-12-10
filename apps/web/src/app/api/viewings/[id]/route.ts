@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
-import { moveViewingSchema } from '@webinfo-net/validation';
+import { moveViewingSchema, viewingActionRequestSchema } from '@webinfo-net/validation';
 
-import { unavailable } from '@/lib/api/body';
+import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
 import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
 import type { ViewingBooking } from '@/lib/data/types';
@@ -17,21 +17,12 @@ import type { ViewingBooking } from '@/lib/data/types';
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
 
-  let raw: unknown;
+  // The body is checked before the deployment is consulted, and before the
+  // session is read, so a request that names an action nobody supports is
+  // answered as a mistake in the request rather than as an outage.
+  const body = await readJsonBody(request, viewingActionRequestSchema);
 
-  try {
-    raw = await request.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const body = raw as {
-    action?: string;
-    scheduledFor?: number;
-    slotEnd?: number;
-    slot?: string;
-    reason?: string;
-  };
+  if (!body.ok) return body.response;
 
   if (!isConvexConfigured()) {
     return unavailable('Viewings cannot be changed on this deployment yet.');
@@ -43,7 +34,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   }
 
   try {
-    if (body.action === 'acknowledge') {
+    if (body.data.action === 'acknowledge') {
       const booking = await convexMutation<ViewingBooking>(
         'viewings:acknowledgeViewing',
         { bookingId: id },
@@ -52,38 +43,34 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       return NextResponse.json({ ok: true, booking });
     }
 
-    if (body.action === 'cancel') {
+    if (body.data.action === 'cancel') {
       const booking = await convexMutation<ViewingBooking>(
         'viewings:cancelBooking',
-        { input: { bookingId: id, reason: body.reason } },
+        { input: { bookingId: id, reason: body.data.reason } },
         token,
       );
       return NextResponse.json({ ok: true, booking });
     }
 
-    if (body.action === 'reschedule') {
-      const parsed = moveViewingSchema.safeParse({
-        bookingId: id,
-        scheduledFor: body.scheduledFor,
-        slotEnd: body.slotEnd,
-        slot: body.slot ?? 'afternoon',
-        reason: body.reason,
-      });
+    const parsed = moveViewingSchema.safeParse({
+      bookingId: id,
+      scheduledFor: body.data.scheduledFor,
+      slotEnd: body.data.slotEnd,
+      slot: body.data.slot ?? 'afternoon',
+      reason: body.data.reason,
+    });
 
-      if (!parsed.success) {
-        const message = parsed.error.issues[0]?.message ?? 'Please choose another time.';
-        return NextResponse.json({ error: message }, { status: 400 });
-      }
-
-      const booking = await convexMutation<ViewingBooking>(
-        'viewings:moveViewing',
-        { input: parsed.data },
-        token,
-      );
-      return NextResponse.json({ ok: true, booking });
+    if (!parsed.success) {
+      const message = parsed.error.issues[0]?.message ?? 'Please choose another time.';
+      return NextResponse.json({ error: message }, { status: 400 });
     }
 
-    return NextResponse.json({ error: 'That action is not supported.' }, { status: 400 });
+    const booking = await convexMutation<ViewingBooking>(
+      'viewings:moveViewing',
+      { input: parsed.data },
+      token,
+    );
+    return NextResponse.json({ ok: true, booking });
   } catch (error) {
     return NextResponse.json(
       {
