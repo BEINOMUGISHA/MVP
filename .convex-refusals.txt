@@ -10,6 +10,7 @@ commissions:listPlatformRules
 commissions:myCommissions
 comparisons:getComparison
 contactMessages:listContactMessages
+crm:myLandlordRecords
 favorites:listFavorites
 inquiries:listMyInquiries
 maintenance:myMaintenanceRequests
@@ -72,3 +73,4 @@ viewings:listBookableProperties
 viewings:myViewingHistory
 viewings:listAgentViewings
 viewings:listViewingFeedback
+viewings:listDueReminders

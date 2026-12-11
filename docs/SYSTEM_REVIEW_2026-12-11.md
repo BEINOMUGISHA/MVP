@@ -501,22 +501,60 @@ format, the full test suite, a build that refuses to run without a backend,
 and the browser suite in a real browser — 616 tests, all passing. No
 database migration is required, and no data is at risk.
 
-### What has to happen before it goes out
+### The backend is deployed
 
-1. **Push the backend.** The new `crm:myLandlordRecords` query and the
-   dashboard on the sign-in answers are backend functions, and they only exist
-   once `convex deploy` has run. **The backend first, then the website.**
-2. **If the website is deployed before the backend, it degrades safely.** The
-   sign-in response simply has no `dashboard` field, and the website sends
-   everybody to `/account`. Nobody sees anybody else's work and nothing
-   breaks — but everybody lands in the wrong place, so deploy the backend
-   first.
+`convex deploy` was run against the production deployment, and the CLI named
+the target before anything was pushed:
+
+```
+[Production] beinomugisha-innocent:mvp:production (prod)
+└─ https://necessary-panther-721.convex.cloud
+```
+
+A **dry run** came first — _"No indexes are deleted by this push"_, _"Schema
+validation complete"_ — and the push finished with _"✔ Deployed Convex
+functions to https://necessary-panther-721.convex.cloud"_.
+
+What it carried, and what was checked on the live deployment afterwards:
+
+| Check                                                            | Result                                                                                                                             |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| The deployed function spec                                       | **420 functions** — 209 queries, 210 mutations, 1 action                                                                           |
+| `crm:myLandlordRecords`                                          | **live** on production                                                                                                             |
+| Every zero-argument public query, called against the live origin | 89 called — **13 answered, 76 refused an anonymous caller, 0 broken**                                                              |
+| `viewings:listDueReminders` (the sign-in guard from `e78258c`)   | **refuses an anonymous caller on production**                                                                                      |
+| Data written                                                     | **none** — a deploy pushes functions, indexes and schema; the seed was not run (`--seed` was not passed) and no record was touched |
+
+**One check was not made:** the `dashboard` field on a _signed-in_
+account's own answer was not read back from production, because that would
+mean creating a real account on the production deployment, which this pass
+did not do. What was deployed is the repository's own code, and the
+repository's own tests hold the shape of that answer.
+
+One thing the evidence does **not** settle, and it is worth saying plainly:
+the refusals artefact (`.convex-refusals.txt`) was taken on 10 December,
+thirteen hours before the guard in `e78258c` was written, and it does not
+list `viewings:listDueReminders` among the refusals. Whether the production
+deployment was left exposed between the guard being written and today cannot
+be established from anything on this machine. What **is** established is that
+the production deployment is now in step with the repository, and that the
+guard holds on production today.
+
+### What is left
+
+1. **The website has to be built and deployed.** The backend answers with the
+   dashboard now; the **website that has to read that answer is the old
+   build** — the three commits of this pass are local, and `origin/main` is
+   still at `247f906`. Until the site is rebuilt and pushed, a visitor signs
+   in and lands on the public listings page, because the site code that knows
+   about the dashboard is not deployed. Nobody sees anybody else's work; the
+   platform simply behaves as it did before this pass.
+2. **The mobile application needs a store build.** The phone's changes are in
+   the application, not in the backend, so they need a store build. The
+   backend change alone fixes the website.
 3. **The deploy no longer seeds.** `node tools/deploy/production.mjs` writes
    the demonstration data only with `--seed`. On a deployment that already
    holds real customers, do not pass it.
-4. **The mobile application needs a new build.** The phone's changes are in
-   the application, not in the backend, so they need a store build. The
-   backend change alone fixes the website.
 
 ### The honest position
 
@@ -529,7 +567,9 @@ records, the tenant's own tenancy, the agency membership opening and closing
 the workspace, the mobile account shape, the mobile workspace guard, the web
 sign-out, the production seed default — and the repository's own 969 tests, a
 real typecheck, a real lint, a real format check and 616 browser tests in a
-real browser.
+real browser. The backend is deployed, and the deployed deployment was read
+back afterwards to confirm that it carries the landlord query and that it
+refuses an anonymous caller where it should.
 
 What has **not** been verified: the mobile application running on anything, a
 signed-in browser journey, the live payment providers, Google Maps, the AI
