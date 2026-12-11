@@ -1,0 +1,67 @@
+handlers probed: 60
+answered 500 or worse: 2
+
+  GET /api/ai/approvals -> 503  {"error":"Approvals are not available on this deployment yet."}
+  GET /api/cron/sweeps -> 503  {"error":"The scheduled job is not configured on this deployment."}
+
+--- every answer ---
+  400  POST /api/admin/subscriptions
+  400  POST /api/agency/branding
+  400  POST /api/agency/commission-settings
+  400  POST /api/agency/profile
+  400  POST /api/agency/verification
+  400  POST /api/ai/agency
+  503  GET /api/ai/approvals
+  404  POST /api/ai/approvals:id
+  400  POST /api/ai/compare
+  400  POST /api/ai/search
+  400  POST /api/ai/viewing
+  400  POST /api/auth/sign-in
+  200  POST /api/auth/sign-out
+  400  POST /api/auth/sign-up
+  400  POST /api/automation/run
+  400  POST /api/automation/workflows
+  400  POST /api/commissions
+  400  POST /api/commissions/partners
+  400  POST /api/commissions/rules
+  400  POST /api/commissions/settlements
+  200  GET /api/comparisons
+  400  POST /api/contact
+  503  GET /api/cron/sweeps
+  404  POST /api/dashboard/viewings:id
+  400  POST /api/favorites
+  200  GET /api/health
+  400  POST /api/inquiries
+  200  GET /api/listings
+  404  POST /api/payments/callback:provider
+  400  POST /api/payments/reconcile
+  400  POST /api/payments/settlements
+  400  POST /api/payments/simulate
+  400  POST /api/properties
+  404  POST /api/properties:id
+  404  PATCH /api/properties:id
+  404  POST /api/properties:id/media
+  404  POST /api/properties:id/media/register
+  404  POST /api/properties:id/view
+  400  POST /api/subscription/cancel
+  400  POST /api/subscription/change-plan
+  400  POST /api/subscription/payment
+  400  POST /api/subscription/register
+  400  POST /api/subscription/renew
+  400  POST /api/subscription/resume
+  400  POST /api/transactions
+  404  POST /api/transactions:id
+  400  POST /api/viewing-passes
+  400  POST /api/viewing-passes/packages
+  404  PATCH /api/viewing-passes/packages:id
+  404  POST /api/viewing-passes/payments:id
+  400  POST /api/viewing-passes/purchase
+  404  POST /api/viewings:id
+  404  POST /api/viewings:id/feedback
+  400  GET /api/viewings/access
+  400  POST /api/viewings/book
+  400  POST /api/viewings/directions
+  400  POST /api/viewings/journey
+  400  GET /api/viewings/map
+  400  GET /api/viewings/navigation
+  400  GET /api/viewings/slots

@@ -1,0 +1,92 @@
+{
+  "suites": [
+    {
+      "title": "links.spec.ts",
+      "file": "links.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "every link the site publishes",
+          "file": "links.spec.ts",
+          "line": 21,
+          "column": 6,
+          "specs": [
+            {
+              "title": "goes somewhere that answers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 64343,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:11:01.914Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f3986e67d50a5ed8c69e-c8d8537671e714fd8794",
+              "file": "links.spec.ts",
+              "line": 22,
+              "column": 3
+            },
+            {
+              "title": "are not placeholders",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 58265,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:11:01.666Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f3986e67d50a5ed8c69e-9dd0a2a7c65742f75062",
+              "file": "links.spec.ts",
+              "line": 58,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T06:10:58.397Z",
+    "duration": 69941.92899999999,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

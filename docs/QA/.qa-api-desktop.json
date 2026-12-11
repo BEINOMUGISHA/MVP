@@ -1,0 +1,4402 @@
+{
+  "suites": [
+    {
+      "title": "api.spec.ts",
+      "file": "api.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "every handler refuses a body it cannot understand",
+          "file": "api.spec.ts",
+          "line": 44,
+          "column": 6,
+          "specs": [
+            {
+              "title": "there are handlers to check",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 42,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:46.848Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-2dd9bee45a1be8144edb",
+              "file": "api.spec.ts",
+              "line": 47,
+              "column": 3
+            },
+            {
+              "title": "/api/admin/subscriptions does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 241,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:46.932Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3684dc84aa8fcb7b11f9",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/branding does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 517,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.068Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0a341b3e0221cac3ab0b",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/commission-settings does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 292,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.179Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5554c7f4bf3ab87ba5bf",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/profile does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 158,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.487Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3bd8dd8ef541b7bf8733",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/verification does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 54,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.548Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-db1086b20e6aa2d363b5",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/agency does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 107,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.723Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-1b0f4862a92102227c01",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/approvals:id does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 117,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.778Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-85ffb8716d84a46f9c69",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/compare does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 91,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.940Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3cc9fb1806f6238df044",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/search does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 49,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:47.940Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-56f0f214da9429703490",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/viewing does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 48,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.037Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e6f7f8c1314be5fc3047",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-in does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 224,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.134Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-11c890bb844fda906112",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-up does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 144,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.130Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-dfe6bfe18a03b573d204",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/automation/run does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 54,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.169Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0287f85cee008b8201c7",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/automation/workflows does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 49,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.259Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-b61fe85ec63104f140dd",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 191,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.308Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-2435f04a49e3836c6eb7",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions/partners does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 140,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.343Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-8007a1d7ac99d995ff2a",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions/rules does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 97,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.520Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-ced8d33c6e6f20544d57",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions/settlements does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 91,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.538Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5e2887ec3446b52faeb5",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/contact does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 84,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.542Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3de8e54c1ac4787e1e66",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/dashboard/viewings:id does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 59,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.672Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-1a3912c76ad048bef62f",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/favorites does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 49,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.680Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-4c804da32c0ca57d6314",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/inquiries does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 331,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.709Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-6f2a628d134d75bbcc83",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/reconcile does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 44,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.787Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c18cec2bcff44bd43997",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/settlements does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 73,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.792Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-54fe25b12554cb09f2e5",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/simulate does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 229,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:48.872Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-6bc15be92d8d31685e74",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/properties does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 87,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.026Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0eba385e0ace79b4b059",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 50,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.134Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-9b1b4ae4dc59cfce0156",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/media does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 298,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.149Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-d711bed64af4e49482c3",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/media/register does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.223Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3c5e47d5789f92c5214d",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/cancel does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 127,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.294Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-ed2e246b4847f3bb12ec",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/change-plan does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 49,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.286Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3400fa454fde5198013e",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/payment does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 73,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.366Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-608441f8522c62b50d69",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/register does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 108,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.475Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-16c9d7b5220947f6809b",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/renew does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 43,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.479Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e7cba4c821f2c9b9d01d",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/resume does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 150,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.485Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-023a2b94d4c509f86191",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/transactions does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 59,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.555Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-cb5e235acb4d7c70c2a6",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/transactions:id does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.644Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-650fa8ebe79377287677",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 228,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.641Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c626db0d963b172a6555",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/packages does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 115,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.698Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-608c89a001c1470ccd6e",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/purchase does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 61,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.706Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-f4fde1531a4636716568",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings:id does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 26,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.800Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-8cd33eb3bcbe66495199",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings:id/feedback does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 179,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.850Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-d629bf2850231e7915e6",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/book does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 53,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.859Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-03488782c0258bafb787",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/directions does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 39,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.896Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5cc7a7f4d6cec9157551",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/journey does not crash on a body that is not JSON",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 121,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.964Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-73aee765060e55c2b00c",
+              "file": "api.spec.ts",
+              "line": 52,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "every handler survives an empty form",
+          "file": "api.spec.ts",
+          "line": 80,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/api/admin/subscriptions does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 32,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:49.993Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-53fe8e9d6d9ce69100fe",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/branding does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 82,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.057Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-66a93772aea95cbeb96e",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/commission-settings does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.116Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-34068fb3069c3218fb8b",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/profile does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 66,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.178Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c6ae9070396eb7165ee6",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/agency/verification does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 136,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.206Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-8095242ce4c67196f0a9",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/agency does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 44,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.237Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-288f004a1277ceb564bb",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/approvals:id does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 104,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.310Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-54887c75b545859b8411",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/compare does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 38,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.313Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-d262e85ff0b4ce5248fd",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/search does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.379Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c4eac9d3486a24d737e5",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/viewing does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 37,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.427Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-d71700f704ca20baf3c7",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-in does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 42,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.440Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-dc604ef49ea48579bdb4",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-out does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 49,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.451Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-d3decebb9116582aba9a",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-up does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 59,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.505Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-bfbc1a4d363b0bdea020",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/automation/run does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 28,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.516Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-2edf0ad475aeb46db087",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/automation/workflows does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 35,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.537Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-9ae8cdce4d17c2d01e2b",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 38,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.577Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5f2e790011b69030811b",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions/partners does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 30,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.606Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5ba1196dd85e83821dd1",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions/rules does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 62,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.631Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-cddd15a79ca427cd310f",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/commissions/settlements does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 114,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.646Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-99e09591e9202c78ba6c",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/contact does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 106,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.664Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e1dff3a6aeec57a04afc",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/dashboard/viewings:id does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 67,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.722Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-f82285c7640ba0febf25",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/favorites does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 228,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.791Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-2bceb9c9580e42c1a9d6",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/inquiries does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 222,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.800Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0b170d213c5370140310",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/callback:provider does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 255,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:50.818Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-f107464f456f88a88158",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/reconcile does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 129,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.048Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-a9f272ca7d0f36525723",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/settlements does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 128,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.049Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0f01fe0c393df7441bb3",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/simulate does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 84,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.108Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-f54a274e6ebdba6d962f",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/properties does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 33,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.204Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3a9d0152556f96ae78ec",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 182,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.206Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-53a168b96bb3fcf6aa50",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/media does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 33,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.223Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-288395c0a72de90c6b22",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/media/register does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 29,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.269Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e3d0fcd7196a422f1851",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/view does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 33,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.287Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-fc903b48fb93f8863a60",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/cancel does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.326Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-a3e5d1f5a7cb19513bc7",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/change-plan does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 31,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.360Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5a32a718a99289b946ed",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/payment does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 51,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.405Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-240f00ddf0d9461c457b",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/register does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 58,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.417Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-b8c2a98948b94f1301de",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/renew does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 56,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.423Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-b2c28476c38c238f76fa",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/subscription/resume does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 32,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.487Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-ef48dc6f40ae97ef6fcf",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/transactions does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.509Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-1626becbed7c17630f5b",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/transactions:id does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.513Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0ec9ae32e3ce46796975",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 39,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.545Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-22a9eaee56ec598e82e1",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/packages does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 38,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.578Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-587cc79e846be7f9fc39",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/payments:id does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 39,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.583Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-bb3db3bce46ce1f65dd5",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/purchase does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 53,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.614Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e4315b78d1c8a470ead4",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings:id does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.657Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-be03946b79f3ed2b02c0",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings:id/feedback does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.657Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e2384a2483fd63a3bf58",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/book does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 35,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.702Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-edf9334796db851c0e0d",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/directions does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 46,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.733Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-550a8841370f6c459f5a",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/journey does not crash on an empty submission",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 46,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.743Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-5f4ff2621932296f00f9",
+              "file": "api.spec.ts",
+              "line": 82,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "every handler that needs a session refuses a stranger",
+          "file": "api.spec.ts",
+          "line": 103,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/api/ai/agency does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 30,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.769Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-25b94c707806d16901a4",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/approvals does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 41,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.818Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-be94b0d799f2d41cf83d",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/approvals:id does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 47,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.817Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-fa0c490708639f53232e",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/compare does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 204,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.838Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-11143953771f9ea73131",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/search does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 52,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.889Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-470a8bb98317ee54b2bd",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/ai/viewing does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 42,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.893Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-ad3f8f61f36a1c2acd01",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-in does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 38,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.969Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-1d199488740320c808dc",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-out does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 41,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:51.969Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-97efca4d3b326a56876a",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/auth/sign-up does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 42,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.039Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-3fe9be22037742dfcb42",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/automation/run does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 37,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.039Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c7261b18c57647811483",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/automation/workflows does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 42,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.107Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-b0bfa6fa3a768aaed130",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/comparisons does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 34,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.116Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-ffc995dd6fab23eb11d7",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/dashboard/viewings:id does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 32,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.156Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-d066097dc4caa034d9ba",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/favorites does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 46,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.179Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-60ba649af89d29a91e10",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/reconcile does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 46,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.177Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-2ddb401528667c526b6d",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/settlements does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 64,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.224Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e6c2d5d4a43c1fdc4328",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/payments/simulate does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 45,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.256Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-07409371273e0e272645",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/properties does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 28,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.272Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-ec2e8bc955f427cb42e1",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 43,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.331Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-1240bb875ddafa381f6c",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/media does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 45,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.328Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c2cea6c491f4727a7102",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/media/register does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 45,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.402Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-f610e1f9ce1f3f748c4f",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/properties:id/view does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 43,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.402Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-84f841bbca2de548d6ea",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/packages does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 41,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.474Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-c52ee1852f4022eebc04",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/packages:id does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 47,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.470Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-6a9f58a5a49289033cc1",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/payments:id does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 41,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.472Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-cd1e153b71d0181a6cf9",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewing-passes/purchase does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 192,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.542Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-78ffcb8f345045168270",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings:id does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.539Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-b94640d7a5ba96f74f69",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings:id/feedback does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 26,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.547Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-478b4c8e196dd8459bdf",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/access does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 37,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.608Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-947d33f5c1ff19a58c77",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/book does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 48,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.607Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-47c830aef0fe08250121",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/directions does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 29,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.674Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-75c9c9e24ec5af6a904d",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/journey does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 48,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.692Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-fe5502798ec65f0b00a8",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/map does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 30,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.737Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0bddae32e9ea0bf2298e",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/navigation does not answer a signed-out caller with records",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 38,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.796Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-0d3d1a302257f1a2b20a",
+              "file": "api.spec.ts",
+              "line": 105,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "every handler that reads nothing still answers",
+          "file": "api.spec.ts",
+          "line": 127,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/api/ai/approvals answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 28,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.832Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-bcae077a1d040ac58a1f",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/comparisons answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 134,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.981Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-1ee488f40b850b6a2ef9",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/cron/sweeps answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 36,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.867Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-9f2a68e45ca412d4b080",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/health answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 25,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.891Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-9fa4edb4906c3aceba92",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/listings answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 56,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.936Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-2ae430fd305402ced0cf",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/access answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 44,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:52.948Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-e5e8f5b46e247b3a4978",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/map answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 35,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:53.021Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-9f9d6a121b3d435b7658",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/navigation answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 35,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:53.021Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-521f05fafc12640e2574",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/api/viewings/slots answers without a body",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 41,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:53.086Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-26fcc322e3a814659112",
+              "file": "api.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "the health endpoint",
+          "file": "api.spec.ts",
+          "line": 141,
+          "column": 6,
+          "specs": [
+            {
+              "title": "answers, and says whether the backend is reachable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 46,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:53.087Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-74e44e6d3c9219359231",
+              "file": "api.spec.ts",
+              "line": 142,
+              "column": 3
+            },
+            {
+              "title": "does not describe the configuration of the deployment",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 45,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:53.158Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "1ea1b1599cbc08f16936-6c1bf85bb6e5bcac27dd",
+              "file": "api.spec.ts",
+              "line": 152,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T06:10:43.121Z",
+    "duration": 10265.591,
+    "expected": 140,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

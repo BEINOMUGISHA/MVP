@@ -1,0 +1,2557 @@
+{
+  "suites": [
+    {
+      "title": "routes.spec.ts",
+      "file": "routes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "every route answers",
+          "file": "routes.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14261,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:29.974Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-615ecb19d68557357750",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/about",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7986,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:29.849Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e523a43efb9363d97089",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5936,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:29.658Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b58a7714d7d137bd3672",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/agencies",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9704,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:36.374Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-12f8d446b521b4ff38d0",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/agents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7735,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:38.452Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-6f498d80146f2a594d69",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/analytics",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4615,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:45.509Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-619fa61554116a8cce5e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/approvals",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4324,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:46.127Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-11b32cfe86b96c28b8bc",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/audit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4727,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:46.263Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-fb9b3e197c7406b4b1ba",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/billing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4568,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:50.329Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f3b10da5fd9cd5f5ecfd",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/commissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 3747,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:50.492Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9ed98a66c4c378eab322",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/disputes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5751,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:51.049Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-98f7e0b472766355b9d4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/fraud",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 3954,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:54.283Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-6b7565ba94170a78cb27",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/landlords",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5390,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:54.948Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f482def295fcc730d481",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/listings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5644,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:56.855Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-df30304d27fad897f6b8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6003,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T05:59:58.274Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-95341fc3f3cf31887818",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/plans",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4942,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:00.383Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3d7af24f0c522499e3f5",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/refunds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5096,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:02.543Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-96f4b6946c5bf6e721ec",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/revenue",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4480,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:04.318Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-bf7190b44d3f2af82a56",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/security",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4745,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:05.368Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2ecb38cdab043c9bb968",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5430,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:07.705Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9bed11e69cfdd5645136",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/subscriptions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4288,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:08.846Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-ded06c2713e41f85cd1c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/users",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5650,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:10.150Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e343871b81f00481880e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/viewing-passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6809,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:13.168Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7f134831e94498745203",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/agencies",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8470,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:13.170Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-0e92624afe2e494c0ccf",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/assistant",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7073,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:15.840Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-21d6061475b62f5557dd",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/compare",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6335,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:20.011Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9af6a32d056c9f89e1f7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/contact",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7434,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:21.696Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-014d73eb770b5e7859fd",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6298,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:22.955Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-18507c0848fe5ff685db",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/agents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5741,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:26.386Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-80334d07518f5411958b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/ai",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4221,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:29.169Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-4da1b575bd5eea0d256e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/approvals",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4005,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:29.293Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2de55611f1932efa1ed0",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/automation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4288,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:32.162Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b6ac561d5b1197ebd7ed",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/commissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4192,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:33.334Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c70ada6b3282b9b37a8a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/commissions/rules",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5388,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:33.428Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c89c6b9d62f745ba7c9d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/customers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4700,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:36.486Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-78dee39081f1e8f99bb7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/financials",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4879,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:37.559Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a9707a9e919a98babaea",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/landlords",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5084,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:38.857Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-12048a16eb6ca602ab8b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/leads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4923,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:41.288Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a456682102b436c008f3",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/leases",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4337,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:42.489Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a8d8f5e5acec30b9c302",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/maintenance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5713,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:43.972Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b0890c0a5da20ef6f077",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6142,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:46.259Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9a4b0400c2a2c118f5ad",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5345,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:46.862Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a46a252b9854df65eedc",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties/new",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8384,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:49.719Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c3d926065c2f4b411a76",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/rent",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7421,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:52.245Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-fafbcf012063d393bdd5",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/reports",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7706,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:52.443Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-543baa280450e35c3f9d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9696,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:58.143Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-880c8bdf790a61498364",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/subscription",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10556,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:00:59.713Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-327d8eb8684a341f73a7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/team",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8520,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:00.222Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-abb59389c30be98d7ee8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/tenants",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8998,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:07.884Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c5970fd993b57651eaad",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/transactions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 9140,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:08.779Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-caf64daf7f95bd04909b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/viewing-passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6832,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:10.336Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7802191e5388c930fb9a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/viewings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10306,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:16.964Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3618cf2ceb5c1c96d19c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/workspace",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8078,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:17.363Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d85c553b4499c7a07dc0",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/design-system",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 16055,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:17.963Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d80ed92a3fddbdf91b73",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/listings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11260,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:25.504Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-39eeaa962f8e0a18eb1d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8720,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:27.320Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c0cc6058ba9ad8db8f05",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7356,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:34.123Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b6c3001225639d0d0c1b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4834,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:36.108Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-fbab72f078cb469ca0a8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/pricing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5950,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:36.884Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-687ba98c50f504251f56",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/privacy",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7669,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:41.005Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-8468bcd997905ed6cf3e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/register",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6152,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:41.530Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-227b8460e367273eabce",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/saved",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6528,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:42.878Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c43d1510a505bdc64df6",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/support",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8308,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:47.727Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-78c97c93ac3acd928853",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/terms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 11282,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:48.729Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cd037e83612760ce50c2",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewing-pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12780,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:49.449Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9d2a13dee647cccd2635",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10047,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:01:56.107Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-708e22f5ce485e220130",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewings/book",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10537,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:00.048Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2e317f914024543a3f5e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/wallet",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9175,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:02.298Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9a9479416c2a69f67857",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "routes with a record in them",
+          "file": "routes.spec.ts",
+          "line": 79,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a listing, an agency and an agent all open by their own identifier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 15405,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:06.202Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-8b5780d51fb7aca8ca70",
+              "file": "routes.spec.ts",
+              "line": 80,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "the protected areas, seen from outside",
+          "file": "routes.spec.ts",
+          "line": 112,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/dashboard does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6320,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:10.626Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-946867dfe11798c8df61",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8112,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:11.522Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1b995ce99716508ab47d",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/users does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5478,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:17.308Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-8bc9737f9dcd3f76db55",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/payments does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4962,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:19.724Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-182907184ee82ce45ea8",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/security does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5256,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:21.706Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-10e8d9189341caf9f784",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6826,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:22.831Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-efb63087b2c044fc81dc",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/team does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5930,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:24.731Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-bdc3e9f7d3e95e55da89",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/financials does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6061,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:27.080Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1ad8662c662bc03ef84e",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/wallet does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7098,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:29.698Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d0e024f1fc59d427cd65",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/saved does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6447,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:30.696Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-745e088028ea85c3a4a3",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/passes does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6338,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:33.179Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a7e80d4b54c02fe8408c",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/viewings does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5357,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:02:36.845Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-8527d23fdab5a654c444",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T05:59:25.061Z",
+    "duration": 214007.481,
+    "expected": 81,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

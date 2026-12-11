@@ -1,0 +1,1052 @@
+{
+  "measuredAt": "2026-12-11T06:54:39.397Z",
+  "base": "http://localhost:3000",
+  "pages": [
+    {
+      "condition": "normal",
+      "page": "home",
+      "route": "/",
+      "entry": {
+        "status": 200,
+        "ttfb": 31.5,
+        "domContentLoaded": 465,
+        "load": 645.0999999940395,
+        "transferSize": 36933,
+        "lcp": 1224,
+        "cls": 0.15827860331803517,
+        "longTaskMs": 410,
+        "jsCount": 20,
+        "jsBytes": 293442,
+        "jsDecodedBytes": 896477,
+        "requests": 61,
+        "transferBytes": 1003798
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "listings",
+      "route": "/listings",
+      "entry": {
+        "status": 200,
+        "ttfb": 64.5,
+        "domContentLoaded": 512.6999999880791,
+        "load": 1127.800000011921,
+        "transferSize": 23770,
+        "lcp": 1180,
+        "cls": 0.02723071550282922,
+        "longTaskMs": 444,
+        "jsCount": 22,
+        "jsBytes": 314710,
+        "jsDecodedBytes": 963137,
+        "requests": 68,
+        "transferBytes": 844712
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "listing detail",
+      "route": "/listings/1",
+      "entry": {
+        "status": 200,
+        "ttfb": 39.30000001192093,
+        "domContentLoaded": 378.09999999403954,
+        "load": 632.0999999940395,
+        "transferSize": 9299,
+        "lcp": 884,
+        "cls": 0.009338161574208033,
+        "longTaskMs": 241,
+        "jsCount": 21,
+        "jsBytes": 305277,
+        "jsDecodedBytes": 932319,
+        "requests": 57,
+        "transferBytes": 464916
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "agencies",
+      "route": "/agencies",
+      "entry": {
+        "status": 200,
+        "ttfb": 56.099999994039536,
+        "domContentLoaded": 746.5999999940395,
+        "load": 747,
+        "transferSize": 18559,
+        "lcp": 1216,
+        "cls": 0.15827860331803517,
+        "longTaskMs": 153,
+        "jsCount": 20,
+        "jsBytes": 293442,
+        "jsDecodedBytes": 896477,
+        "requests": 57,
+        "transferBytes": 543904
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "pricing",
+      "route": "/pricing",
+      "entry": {
+        "status": 200,
+        "ttfb": 15.400000005960464,
+        "domContentLoaded": 359.30000001192093,
+        "load": 646.5,
+        "transferSize": 9574,
+        "lcp": 428,
+        "cls": 0.000500825540257416,
+        "longTaskMs": 180,
+        "jsCount": 20,
+        "jsBytes": 293442,
+        "jsDecodedBytes": 896477,
+        "requests": 54,
+        "transferBytes": 449727
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "viewings",
+      "route": "/viewings",
+      "entry": {
+        "status": 200,
+        "ttfb": 44.5,
+        "domContentLoaded": 604.5999999940395,
+        "load": 605.5999999940395,
+        "transferSize": 18679,
+        "lcp": 808,
+        "cls": 0.024085316280998154,
+        "longTaskMs": 133,
+        "jsCount": 26,
+        "jsBytes": 328320,
+        "jsDecodedBytes": 1022025,
+        "requests": 85,
+        "transferBytes": 582684
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "dashboard",
+      "route": "/dashboard",
+      "entry": {
+        "status": 200,
+        "ttfb": 11.699999988079071,
+        "domContentLoaded": 351.69999998807907,
+        "load": 588.3999999761581,
+        "transferSize": 16211,
+        "lcp": 0,
+        "cls": 0,
+        "longTaskMs": 296,
+        "jsCount": 19,
+        "jsBytes": 277143,
+        "jsDecodedBytes": 879967,
+        "requests": 51,
+        "transferBytes": 473635
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "dashboard properties",
+      "route": "/dashboard/properties",
+      "entry": {
+        "status": 200,
+        "ttfb": 11.099999994039536,
+        "domContentLoaded": 330.09999999403954,
+        "load": 592,
+        "transferSize": 16316,
+        "lcp": 768,
+        "cls": 0,
+        "longTaskMs": 211,
+        "jsCount": 19,
+        "jsBytes": 277143,
+        "jsDecodedBytes": 879967,
+        "requests": 51,
+        "transferBytes": 473639
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "login",
+      "route": "/login",
+      "entry": {
+        "status": 200,
+        "ttfb": 35.5,
+        "domContentLoaded": 363.30000001192093,
+        "load": 615.2000000178814,
+        "transferSize": 12471,
+        "lcp": 756,
+        "cls": 0.000500825540257416,
+        "longTaskMs": 314,
+        "jsCount": 21,
+        "jsBytes": 302039,
+        "jsDecodedBytes": 919491,
+        "requests": 57,
+        "transferBytes": 499986
+      },
+      "failure": null
+    },
+    {
+      "condition": "normal",
+      "page": "contact",
+      "route": "/contact",
+      "entry": {
+        "status": 200,
+        "ttfb": 29.700000017881393,
+        "domContentLoaded": 324.90000000596046,
+        "load": 631.8000000119209,
+        "transferSize": 13308,
+        "lcp": 772,
+        "cls": 0.04764412704488704,
+        "longTaskMs": 343,
+        "jsCount": 21,
+        "jsBytes": 296546,
+        "jsDecodedBytes": 904487,
+        "requests": 49,
+        "transferBytes": 443938
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "home",
+      "route": "/",
+      "entry": {
+        "status": 200,
+        "ttfb": 403.10000002384186,
+        "domContentLoaded": 3040.9000000059605,
+        "load": 19549.40000000596,
+        "transferSize": 36933,
+        "lcp": 18188,
+        "cls": 0.15923508145053689,
+        "longTaskMs": 127,
+        "jsCount": 20,
+        "jsBytes": 293442,
+        "jsDecodedBytes": 896477,
+        "requests": 58,
+        "transferBytes": 868280
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "listings",
+      "route": "/listings",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.59999999403954,
+        "domContentLoaded": 2740.2999999821186,
+        "load": 16059.5,
+        "transferSize": 23770,
+        "lcp": 7412,
+        "cls": 0.17208992934992284,
+        "longTaskMs": 139,
+        "jsCount": 15,
+        "jsBytes": 263533,
+        "jsDecodedBytes": 821079,
+        "requests": 46,
+        "transferBytes": 738446
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "listing detail",
+      "route": "/listings/1",
+      "entry": {
+        "status": 200,
+        "ttfb": 403.69999998807907,
+        "domContentLoaded": 2826,
+        "load": 8277.800000011921,
+        "transferSize": 9299,
+        "lcp": 8560,
+        "cls": 0.009311996748810442,
+        "longTaskMs": 241,
+        "jsCount": 14,
+        "jsBytes": 254100,
+        "jsDecodedBytes": 790261,
+        "requests": 25,
+        "transferBytes": 347901
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "agencies",
+      "route": "/agencies",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.90000000596046,
+        "domContentLoaded": 2771.199999988079,
+        "load": 10117.5,
+        "transferSize": 18559,
+        "lcp": 8236,
+        "cls": 0.1593568644708076,
+        "longTaskMs": 137,
+        "jsCount": 14,
+        "jsBytes": 248354,
+        "jsDecodedBytes": 769520,
+        "requests": 29,
+        "transferBytes": 439095
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "pricing",
+      "route": "/pricing",
+      "entry": {
+        "status": 200,
+        "ttfb": 402,
+        "domContentLoaded": 2843.2999999821186,
+        "load": 8008.799999982119,
+        "transferSize": 9574,
+        "lcp": 3268,
+        "cls": 0.03937310081031914,
+        "longTaskMs": 133,
+        "jsCount": 13,
+        "jsBytes": 242265,
+        "jsDecodedBytes": 754419,
+        "requests": 24,
+        "transferBytes": 336065
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "viewings",
+      "route": "/viewings",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.59999999403954,
+        "domContentLoaded": 2775.0999999940395,
+        "load": 8053.699999988079,
+        "transferSize": 18679,
+        "lcp": 3276,
+        "cls": 0.024190501020769032,
+        "longTaskMs": 148,
+        "jsCount": 13,
+        "jsBytes": 242265,
+        "jsDecodedBytes": 754419,
+        "requests": 24,
+        "transferBytes": 336121
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "dashboard",
+      "route": "/dashboard",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.39999997615814,
+        "domContentLoaded": 2779,
+        "load": 8096.899999976158,
+        "transferSize": 16211,
+        "lcp": 3364,
+        "cls": 0.00026832883230452675,
+        "longTaskMs": 135,
+        "jsCount": 14,
+        "jsBytes": 243703,
+        "jsDecodedBytes": 756776,
+        "requests": 25,
+        "transferBytes": 337596
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "dashboard properties",
+      "route": "/dashboard/properties",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.80000001192093,
+        "domContentLoaded": 2749.4000000059605,
+        "load": 8451.40000000596,
+        "transferSize": 16316,
+        "lcp": 3228,
+        "cls": 0.00026832883230452675,
+        "longTaskMs": 131,
+        "jsCount": 16,
+        "jsBytes": 258730,
+        "jsDecodedBytes": 807843,
+        "requests": 27,
+        "transferBytes": 352623
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "login",
+      "route": "/login",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.5,
+        "domContentLoaded": 2788.600000023842,
+        "load": 9001,
+        "transferSize": 12471,
+        "lcp": 8268,
+        "cls": 0.009159135079089506,
+        "longTaskMs": 224,
+        "jsCount": 14,
+        "jsBytes": 250862,
+        "jsDecodedBytes": 777433,
+        "requests": 26,
+        "transferBytes": 384595
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow",
+      "page": "contact",
+      "route": "/contact",
+      "entry": {
+        "status": 200,
+        "ttfb": 401.60000002384186,
+        "domContentLoaded": 2776.100000023842,
+        "load": 8104.600000023842,
+        "transferSize": 13308,
+        "lcp": 3224,
+        "cls": 0.04785263305161715,
+        "longTaskMs": 135,
+        "jsCount": 14,
+        "jsBytes": 245369,
+        "jsDecodedBytes": 762429,
+        "requests": 25,
+        "transferBytes": 339182
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "home",
+      "route": "/",
+      "entry": {
+        "status": 200,
+        "ttfb": 1202.9000000059605,
+        "domContentLoaded": 4076.4000000059605,
+        "load": 18353.20000001788,
+        "transferSize": 36933,
+        "lcp": 18384,
+        "cls": 0.15923508145053689,
+        "longTaskMs": 129,
+        "jsCount": 14,
+        "jsBytes": 255503,
+        "jsDecodedBytes": 792196,
+        "requests": 31,
+        "transferBytes": 773621
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "listings",
+      "route": "/listings",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.7999999821186,
+        "domContentLoaded": 4117.199999988079,
+        "load": 17847.59999999404,
+        "transferSize": 23770,
+        "lcp": 9524,
+        "cls": 0.17208992934992284,
+        "longTaskMs": 139,
+        "jsCount": 15,
+        "jsBytes": 263533,
+        "jsDecodedBytes": 821079,
+        "requests": 34,
+        "transferBytes": 727507
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "listing detail",
+      "route": "/listings/1",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.5999999940395,
+        "domContentLoaded": 4232.5,
+        "load": 9898.799999982119,
+        "transferSize": 9299,
+        "lcp": 10176,
+        "cls": 0.009311996748810442,
+        "longTaskMs": 243,
+        "jsCount": 13,
+        "jsBytes": 253800,
+        "jsDecodedBytes": 790261,
+        "requests": 16,
+        "transferBytes": 343717
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "agencies",
+      "route": "/agencies",
+      "entry": {
+        "status": 200,
+        "ttfb": 1202,
+        "domContentLoaded": 4154.5999999940395,
+        "load": 12515.899999976158,
+        "transferSize": 18559,
+        "lcp": 10532,
+        "cls": 0.1593568644708076,
+        "longTaskMs": 219,
+        "jsCount": 14,
+        "jsBytes": 248354,
+        "jsDecodedBytes": 769520,
+        "requests": 25,
+        "transferBytes": 437042
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "pricing",
+      "route": "/pricing",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.5,
+        "domContentLoaded": 4246.5999999940395,
+        "load": 9615.299999982119,
+        "transferSize": 9574,
+        "lcp": 4664,
+        "cls": 0.03937310081031914,
+        "longTaskMs": 129,
+        "jsCount": 12,
+        "jsBytes": 241965,
+        "jsDecodedBytes": 754419,
+        "requests": 15,
+        "transferBytes": 331882
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "viewings",
+      "route": "/viewings",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.7000000178814,
+        "domContentLoaded": 4156.300000011921,
+        "load": 9611.700000017881,
+        "transferSize": 18679,
+        "lcp": 4596,
+        "cls": 0.024190501020769032,
+        "longTaskMs": 127,
+        "jsCount": 12,
+        "jsBytes": 241965,
+        "jsDecodedBytes": 754419,
+        "requests": 15,
+        "transferBytes": 331882
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "dashboard",
+      "route": "/dashboard",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.5999999940395,
+        "domContentLoaded": 4170.0999999940395,
+        "load": 9678,
+        "transferSize": 16211,
+        "lcp": 4624,
+        "cls": 0.00026832883230452675,
+        "longTaskMs": 138,
+        "jsCount": 13,
+        "jsBytes": 243403,
+        "jsDecodedBytes": 756776,
+        "requests": 16,
+        "transferBytes": 333320
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "dashboard properties",
+      "route": "/dashboard/properties",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.7000000178814,
+        "domContentLoaded": 4152.9000000059605,
+        "load": 10016.800000011921,
+        "transferSize": 16316,
+        "lcp": 4620,
+        "cls": 0.00026832883230452675,
+        "longTaskMs": 134,
+        "jsCount": 15,
+        "jsBytes": 258430,
+        "jsDecodedBytes": 807843,
+        "requests": 18,
+        "transferBytes": 348347
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "login",
+      "route": "/login",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.5,
+        "domContentLoaded": 4218.4000000059605,
+        "load": 11706.300000011921,
+        "transferSize": 12471,
+        "lcp": 10496,
+        "cls": 0.009159135079089506,
+        "longTaskMs": 129,
+        "jsCount": 14,
+        "jsBytes": 250862,
+        "jsDecodedBytes": 777433,
+        "requests": 22,
+        "transferBytes": 382654
+      },
+      "failure": null
+    },
+    {
+      "condition": "slow-high-latency",
+      "page": "contact",
+      "route": "/contact",
+      "entry": {
+        "status": 200,
+        "ttfb": 1201.5999999940395,
+        "domContentLoaded": 4219.299999982119,
+        "load": 9701.799999982119,
+        "transferSize": 13308,
+        "lcp": 4656,
+        "cls": 0.04785263305161715,
+        "longTaskMs": 130,
+        "jsCount": 13,
+        "jsBytes": 245069,
+        "jsDecodedBytes": 762429,
+        "requests": 16,
+        "transferBytes": 334986
+      },
+      "failure": null
+    }
+  ],
+  "api": [
+    {
+      "route": "/api/admin/subscriptions",
+      "status": 405,
+      "medianMs": 12.8,
+      "slowestMs": 69.1
+    },
+    {
+      "route": "/api/agency/branding",
+      "status": 405,
+      "medianMs": 7.8,
+      "slowestMs": 10.2
+    },
+    {
+      "route": "/api/agency/commission-settings",
+      "status": 405,
+      "medianMs": 11.2,
+      "slowestMs": 11.8
+    },
+    {
+      "route": "/api/agency/profile",
+      "status": 405,
+      "medianMs": 9.9,
+      "slowestMs": 11
+    },
+    {
+      "route": "/api/agency/verification",
+      "status": 405,
+      "medianMs": 8.4,
+      "slowestMs": 10.7
+    },
+    {
+      "route": "/api/ai/agency",
+      "status": 405,
+      "medianMs": 7.5,
+      "slowestMs": 10.6
+    },
+    {
+      "route": "/api/ai/approvals",
+      "status": 503,
+      "medianMs": 9.6,
+      "slowestMs": 17.5
+    },
+    {
+      "route": "/api/ai/approvals:id",
+      "status": 404,
+      "medianMs": 10.5,
+      "slowestMs": 15.6
+    },
+    {
+      "route": "/api/ai/compare",
+      "status": 405,
+      "medianMs": 8.2,
+      "slowestMs": 9.6
+    },
+    {
+      "route": "/api/ai/search",
+      "status": 405,
+      "medianMs": 9.1,
+      "slowestMs": 9.4
+    },
+    {
+      "route": "/api/ai/viewing",
+      "status": 405,
+      "medianMs": 6.6,
+      "slowestMs": 8.7
+    },
+    {
+      "route": "/api/auth/sign-in",
+      "status": 405,
+      "medianMs": 7.2,
+      "slowestMs": 10.4
+    },
+    {
+      "route": "/api/auth/sign-out",
+      "status": 405,
+      "medianMs": 7.9,
+      "slowestMs": 9.2
+    },
+    {
+      "route": "/api/auth/sign-up",
+      "status": 405,
+      "medianMs": 7.3,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/automation/run",
+      "status": 405,
+      "medianMs": 9.5,
+      "slowestMs": 9.5
+    },
+    {
+      "route": "/api/automation/workflows",
+      "status": 405,
+      "medianMs": 7,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/commissions",
+      "status": 405,
+      "medianMs": 8,
+      "slowestMs": 8.6
+    },
+    {
+      "route": "/api/commissions/partners",
+      "status": 405,
+      "medianMs": 7.2,
+      "slowestMs": 9.6
+    },
+    {
+      "route": "/api/commissions/rules",
+      "status": 405,
+      "medianMs": 6.5,
+      "slowestMs": 8.8
+    },
+    {
+      "route": "/api/commissions/settlements",
+      "status": 405,
+      "medianMs": 6.4,
+      "slowestMs": 7.9
+    },
+    {
+      "route": "/api/comparisons",
+      "status": 200,
+      "medianMs": 8,
+      "slowestMs": 10.7
+    },
+    {
+      "route": "/api/contact",
+      "status": 405,
+      "medianMs": 6.5,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/cron/reminders",
+      "status": 503,
+      "medianMs": 8.1,
+      "slowestMs": 9.8
+    },
+    {
+      "route": "/api/cron/sweeps",
+      "status": 503,
+      "medianMs": 8.1,
+      "slowestMs": 9.6
+    },
+    {
+      "route": "/api/dashboard/viewings:id",
+      "status": 404,
+      "medianMs": 10.3,
+      "slowestMs": 22.8
+    },
+    {
+      "route": "/api/favorites",
+      "status": 405,
+      "medianMs": 8.8,
+      "slowestMs": 9.8
+    },
+    {
+      "route": "/api/health",
+      "status": 200,
+      "medianMs": 8.2,
+      "slowestMs": 10.6
+    },
+    {
+      "route": "/api/inquiries",
+      "status": 405,
+      "medianMs": 7.7,
+      "slowestMs": 8.7
+    },
+    {
+      "route": "/api/listings",
+      "status": 200,
+      "medianMs": 8.3,
+      "slowestMs": 11.5
+    },
+    {
+      "route": "/api/payments/callback:provider",
+      "status": 404,
+      "medianMs": 9.1,
+      "slowestMs": 9.1
+    },
+    {
+      "route": "/api/payments/reconcile",
+      "status": 405,
+      "medianMs": 8.1,
+      "slowestMs": 8.7
+    },
+    {
+      "route": "/api/payments/settlements",
+      "status": 405,
+      "medianMs": 8.1,
+      "slowestMs": 8.7
+    },
+    {
+      "route": "/api/payments/simulate",
+      "status": 405,
+      "medianMs": 6.7,
+      "slowestMs": 8.3
+    },
+    {
+      "route": "/api/properties",
+      "status": 405,
+      "medianMs": 6.4,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/properties:id",
+      "status": 404,
+      "medianMs": 9.1,
+      "slowestMs": 9.2
+    },
+    {
+      "route": "/api/properties:id/media",
+      "status": 404,
+      "medianMs": 9,
+      "slowestMs": 9
+    },
+    {
+      "route": "/api/properties:id/media/register",
+      "status": 404,
+      "medianMs": 9.5,
+      "slowestMs": 10.8
+    },
+    {
+      "route": "/api/properties:id/view",
+      "status": 404,
+      "medianMs": 8.9,
+      "slowestMs": 8.9
+    },
+    {
+      "route": "/api/subscription/cancel",
+      "status": 405,
+      "medianMs": 6.6,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/subscription/change-plan",
+      "status": 405,
+      "medianMs": 7.3,
+      "slowestMs": 8.4
+    },
+    {
+      "route": "/api/subscription/payment",
+      "status": 405,
+      "medianMs": 6.7,
+      "slowestMs": 7.7
+    },
+    {
+      "route": "/api/subscription/register",
+      "status": 405,
+      "medianMs": 6.3,
+      "slowestMs": 9.7
+    },
+    {
+      "route": "/api/subscription/renew",
+      "status": 405,
+      "medianMs": 6,
+      "slowestMs": 8.1
+    },
+    {
+      "route": "/api/subscription/resume",
+      "status": 405,
+      "medianMs": 5.8,
+      "slowestMs": 8.3
+    },
+    {
+      "route": "/api/transactions",
+      "status": 405,
+      "medianMs": 6.4,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/transactions:id",
+      "status": 404,
+      "medianMs": 8.8,
+      "slowestMs": 10.1
+    },
+    {
+      "route": "/api/viewing-passes",
+      "status": 405,
+      "medianMs": 6.3,
+      "slowestMs": 7.5
+    },
+    {
+      "route": "/api/viewing-passes/packages",
+      "status": 405,
+      "medianMs": 5.9,
+      "slowestMs": 7.4
+    },
+    {
+      "route": "/api/viewing-passes/packages:id",
+      "status": 404,
+      "medianMs": 8.4,
+      "slowestMs": 8.6
+    },
+    {
+      "route": "/api/viewing-passes/payments:id",
+      "status": 404,
+      "medianMs": 8.2,
+      "slowestMs": 8.6
+    },
+    {
+      "route": "/api/viewing-passes/purchase",
+      "status": 405,
+      "medianMs": 7.7,
+      "slowestMs": 8.4
+    },
+    {
+      "route": "/api/viewings:id",
+      "status": 404,
+      "medianMs": 8.2,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/viewings:id/feedback",
+      "status": 404,
+      "medianMs": 8.1,
+      "slowestMs": 8.2
+    },
+    {
+      "route": "/api/viewings/access",
+      "status": 400,
+      "medianMs": 8.2,
+      "slowestMs": 12.4
+    },
+    {
+      "route": "/api/viewings/book",
+      "status": 405,
+      "medianMs": 6.2,
+      "slowestMs": 7.6
+    },
+    {
+      "route": "/api/viewings/directions",
+      "status": 405,
+      "medianMs": 6.1,
+      "slowestMs": 9.8
+    },
+    {
+      "route": "/api/viewings/journey",
+      "status": 405,
+      "medianMs": 6,
+      "slowestMs": 7.4
+    },
+    {
+      "route": "/api/viewings/map",
+      "status": 400,
+      "medianMs": 7.4,
+      "slowestMs": 8.7
+    },
+    {
+      "route": "/api/viewings/navigation",
+      "status": 400,
+      "medianMs": 7.1,
+      "slowestMs": 9
+    },
+    {
+      "route": "/api/viewings/slots",
+      "status": 400,
+      "medianMs": 7.6,
+      "slowestMs": 9
+    }
+  ],
+  "jsOnDisk": {
+    "fileCount": 62,
+    "totalBytes": 1971412,
+    "largest": [
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\0r9voskhp6ufa.js",
+        "bytes": 383015
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\2nc9p1p0s4fyy.js",
+        "bytes": 171804
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\3xfp9lx6-m21j.js",
+        "bytes": 168879
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\0cz1d0mv5g_q7.js",
+        "bytes": 112594
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\0g3d7n57t5iqv.js",
+        "bytes": 51292
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\0kcc0g4j9vcix.js",
+        "bytes": 47140
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\2s_6s1cwpo31i.js",
+        "bytes": 38655
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\2_snxquvila5w.js",
+        "bytes": 37777
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\04hc2rk6m1un8.js",
+        "bytes": 35842
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\1r7lzgwi32zn5.js",
+        "bytes": 35834
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\3ze2lzhh7uch-.js",
+        "bytes": 32229
+      },
+      {
+        "file": "apps\\web\\.next\\static\\chunks\\1g5vhms-rj3ck.js",
+        "bytes": 31807
+      }
+    ]
+  }
+}

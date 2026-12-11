@@ -1,0 +1,61 @@
+{
+  "suites": [
+    {
+      "title": "crawl.spec.ts",
+      "file": "crawl.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "the interaction inventory",
+          "file": "crawl.spec.ts",
+          "line": 63,
+          "column": 6,
+          "specs": [
+            {
+              "title": "every public page, every control",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 48079,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:16:09.909Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "bac3060bf23af28b23aa-9c6e27fa5b518565179a",
+              "file": "crawl.spec.ts",
+              "line": 64,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T06:15:55.450Z",
+    "duration": 65691.353,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

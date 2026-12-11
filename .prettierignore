@@ -19,3 +19,15 @@ apps/web/next-env.d.ts
 # git-ignored, and it fails the format check for the same reason: the
 # contents are the framework's, not ours.
 apps/mobile/expo-env.d.ts
+
+# The QA department's working files. They are the raw records the test run
+# produces — the crawl, the inventory, the permission map — and they are
+# written by the tools in `tools/qa`, not by hand. Their formatting is not
+# the repository's business.
+docs/QA/.crawl.json
+docs/QA/.inventory.json
+docs/QA/.permissions.json
+docs/QA/.role-matrix.md
+docs/QA/.qa-*.json
+docs/QA/.performance.json
+docs/QA/.gates-final.json

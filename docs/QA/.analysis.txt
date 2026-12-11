@@ -1,0 +1,30 @@
+TOTALS {"links":1175,"buttons":178,"inputs":55,"images":48,"tabs":3,"dialogs":1}
+PAGES CRAWLED 21
+FINDINGS BY KINDpassthrough
+{
+ "placeholder-link": 16,
+ "unnamed-control": 1,
+ "visible-disabled-button": 3
+}
+--- DETAIL ---
+{"kind":"placeholder-link","route":"/design-system","name":"Brand","href":"#brand"}
+{"kind":"placeholder-link","route":"/design-system","name":"Colour","href":"#colour"}
+{"kind":"placeholder-link","route":"/design-system","name":"Typography","href":"#typography"}
+{"kind":"placeholder-link","route":"/design-system","name":"Spacing","href":"#spacing"}
+{"kind":"placeholder-link","route":"/design-system","name":"Radius","href":"#radius"}
+{"kind":"placeholder-link","route":"/design-system","name":"Shadows","href":"#shadows"}
+{"kind":"placeholder-link","route":"/design-system","name":"Buttons","href":"#buttons"}
+{"kind":"placeholder-link","route":"/design-system","name":"Forms","href":"#forms"}
+{"kind":"placeholder-link","route":"/design-system","name":"Dropdowns","href":"#dropdowns"}
+{"kind":"placeholder-link","route":"/design-system","name":"Cards","href":"#cards"}
+{"kind":"placeholder-link","route":"/design-system","name":"Navigation","href":"#navigation"}
+{"kind":"placeholder-link","route":"/design-system","name":"Dialogs","href":"#dialogs"}
+{"kind":"placeholder-link","route":"/design-system","name":"Notifications","href":"#notifications"}
+{"kind":"placeholder-link","route":"/design-system","name":"Loading","href":"#loading"}
+{"kind":"placeholder-link","route":"/design-system","name":"Empty & error","href":"#states"}
+{"kind":"placeholder-link","route":"/design-system","name":"Change","href":"#"}
+{"kind":"unnamed-control","route":"/design-system","control":"button"}
+{"kind":"visible-disabled-button","route":"/design-system","name":"Saving…"}
+{"kind":"visible-disabled-button","route":"/design-system","name":"Disabled"}
+{"kind":"visible-disabled-button","route":"/design-system","name":"Disabled"}
+TOTAL FINDINGS 20

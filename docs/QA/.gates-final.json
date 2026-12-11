@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-10",
+  "branch": "qa/2026-12-10-system-qa",
+  "checkpoint": "42770d24032cca7c4f398fdc3231f47a26262b31",
+  "format": {
+    "status": "PASS",
+    "exitCode": 0,
+    "message": "All matched files use Prettier code style!"
+  },
+  "typecheck": {
+    "status": "PASS",
+    "exitCode": 0,
+    "message": "A real compile of 13 packages, 13 succeeded, 0 cached"
+  },
+  "lint": {
+    "status": "PASS",
+    "exitCode": 0,
+    "message": "A real lint of 13 packages, 13 succeeded, 0 cached"
+  },
+  "test": {
+    "status": "PASS",
+    "exitCode": 0,
+    "message": "944 tests, 190 suites, 0 failures"
+  },
+  "build": {
+    "status": "PASS",
+    "exitCode": 0,
+    "message": "The Next.js production build and the Expo export both succeeded"
+  },
+  "mobile": {
+    "status": "PASS",
+    "tests": 18,
+    "failures": 0,
+    "message": "18 tests, 0 failures"
+  },
+  "mobileAndroid": {
+    "status": "PASS",
+    "message": "A Hermes bundle of 5.6 MB"
+  },
+  "mobileIos": {
+    "status": "PASS",
+    "message": "A Hermes bundle of 5.6 MB"
+  },
+  "mobileBundle": "5.6 MB",
+  "backend": {
+    "tests": 944,
+    "suites": 190,
+    "failures": 0
+  },
+  "secCases": 11,
+  "roleCases": 9,
+  "providers": 4,
+  "defectsFound": 4,
+  "defectsFixed": 3,
+  "defectsOpen": 1,
+  "blocked": 5,
+  "notTested": 6,
+  "perfVerdict": "The measurements are of a production build served from this machine, with the browser cache switched off, over the local network. They describe the application; they do not describe the deployed origin under load, which was not measured."
+}

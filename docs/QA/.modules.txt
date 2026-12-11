@@ -1,0 +1,459 @@
+## activity
+  mutation recordPropertyViewed                 args[] guard=requireUser
+  query  listRecentlyViewed                   args[] guard=requireUser
+  mutation clearPropertyView                    args[] guard=requireUser
+  mutation saveSearch                           args[] guard=requireUser
+  query  listSavedSearches                    args[] guard=requireUser
+  mutation deleteSavedSearch                    args[] guard=requireUser
+  query  isSignedIn                           args[] guard=NONE
+## agencies
+  query  listAgencies                         args[] guard=requireUser
+  query  getAgencyBySlug                      args[] guard=requireUser
+  query  getAgencyForUser                     args[] guard=requireUser
+  mutation createAgency                         args[] guard=requireUser
+## agencyAdmin
+  query  getCommissionSettings                args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation updateCommissionSettings             args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  getAgencyProfile                     args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation updateAgencyProfile                  args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation updateAgencyBranding                 args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation requestVerification                  args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listVerifications                    args[] guard=requireUser/requirePlatformPermission
+  mutation reviewVerification                   args[] guard=requireUser/requirePlatformPermission
+## agencyDashboard
+  query  agencyOverview                       args[] guard=requireUser/requireAgencyAccess
+  query  agentPerformance                     args[] guard=requireUser/requireAgencyAccess
+## agencyRecords
+  query  listInventory                        args[] guard=requireUser/requireAgencyAccess
+  query  listLeads                            args[] guard=requireUser/requireAgencyAccess
+  query  listCommissionLedger                 args[] guard=requireUser/requireAgencyAccess
+## agents
+  query  listAgents                           args[] guard=NONE
+  query  getAgent                             args[] guard=NONE
+## agentWorkspace
+  query  agentWorkspace                       args[] guard=requireUser
+  query  getAgentPerformance                  args[] guard=requireUser
+## agreements
+  query  listAgreements                       args[] guard=requireUser/requireAgencyAccess
+  query  getAgreement                         args[] guard=requireUser/requireAgencyAccess
+  mutation generateAgreement                    args[] guard=requireUser/requireAgencyAccess
+  mutation addDocument                          args[] guard=requireUser/requireAgencyAccess
+  query  listDocuments                        args[] guard=requireUser/requireAgencyAccess
+  mutation requestSignature                     args[] guard=requireUser/requireAgencyAccess
+  mutation signAgreement                        args[] guard=requireUser/requireAgencyAccess
+  mutation declineSignature                     args[] guard=requireUser/requireAgencyAccess
+  query  listSignatures                       args[] guard=requireUser/requireAgencyAccess
+  mutation sendAgreement                        args[] guard=requireUser/requireAgencyAccess
+  query  listTransactionSummaries             args[] guard=requireUser/requireAgencyAccess
+  query  agreementParties                     args[] guard=requireUser/requireAgencyAccess
+## ai/approvals
+  mutation raiseApproval                        args[] guard=requireUser/requireAgencyAccess
+  query  listApprovals                        args[] guard=requireUser/requireAgencyAccess
+  query  countPendingApprovals                args[] guard=requireUser/requireAgencyAccess
+  mutation decideApproval                       args[] guard=requireUser/requireAgencyAccess
+## ai/assistant
+  mutation prepareCustomerSearch                args[] guard=requireUser/requireAgencyAccess
+  mutation requestViewing                       args[] guard=requireUser/requireAgencyAccess
+  query  compareListings                      args[] guard=requireUser/requireAgencyAccess
+  mutation prepareAgencyTask                    args[] guard=requireUser/requireAgencyAccess
+  action completeModel                        args[] guard=NONE
+  mutation finishTurn                           args[] guard=NONE
+  query  listConversation                     args[] guard=NONE
+## ai/internal
+  internalQuery authorizeModelCall                   args[] guard=NONE
+  internalMutation recordModelUsage                     args[] guard=NONE
+## audit
+  query  listAuditLogs                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listEntityHistory                    args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listPlatformAuditLogs                args[] guard=requireUser/requirePlatformPermission
+  query  listAuthEvents                       args[] guard=requireUser/requirePlatformPermission
+## auth
+  mutation signUp                               args[] guard=requireUser
+  mutation signIn                               args[] guard=requireUser
+  mutation signInWithIdentifier                 args[] guard=requireUser
+  mutation requestOtp                           args[] guard=requireUser
+  mutation verifyOtp                            args[] guard=requireUser
+  mutation requestPasswordReset                 args[] guard=requireUser
+  mutation resetPassword                        args[] guard=requireUser
+  mutation requestPasswordResetLink             args[] guard=requireUser
+  mutation resetPasswordWithToken               args[] guard=requireUser
+  mutation changePassword                       args[] guard=requireUser
+  query  currentUser                          args[] guard=requireUser
+  query  myAccount                            args[] guard=requireUser
+  query  listSessions                         args[] guard=requireUser
+  mutation revokeSession                        args[] guard=requireUser
+  mutation revokeAllSessions                    args[] guard=requireUser
+  mutation signOut                              args[] guard=NONE
+  mutation touchSession                         args[] guard=NONE
+## automation
+  query  listWorkflows                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation upsertWorkflow                       args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation deleteWorkflow                       args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listWorkflowRuns                     args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation runDueWorkflows                      args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation runWorkflow                          args[] guard=requireUser/requireAgencyAccess
+## branches
+  query  listBranches                         args[] guard=requireUser/requireAgencyAccess
+  mutation createBranch                         args[] guard=requireUser/requireAgencyAccess
+  mutation updateBranch                         args[] guard=requireUser/requireAgencyAccess
+  mutation closeBranch                          args[] guard=requireUser/requireAgencyAccess
+  mutation setHeadOffice                        args[] guard=requireUser/requireAgencyAccess
+## commissions
+  query  listRules                            args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listPlatformRules                    args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation createRule                           args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation updateRule                           args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation archiveRule                          args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listReferralPartners                 args[] guard=requireUser/requireAgencyAccess
+  mutation createReferralPartner                args[] guard=requireUser/requireAgencyAccess
+  mutation updateReferralPartner                args[] guard=requireUser/requireAgencyAccess
+  mutation calculateCommission                  args[] guard=requireUser/requireAgencyAccess
+  query  previewCommission                    args[] guard=requireUser/requireAgencyAccess
+  query  listCommissions                      args[] guard=requireUser/requireAgencyAccess
+  query  getCommission                        args[] guard=requireUser/requireAgencyAccess
+  query  listCalculations                     args[] guard=requireUser/requireAgencyAccess
+  query  getCalculation                       args[] guard=requireUser/requireAgencyAccess
+  mutation submitForApproval                    args[] guard=requireUser/requireAgencyAccess
+  mutation decideApproval                       args[] guard=requireUser/requireAgencyAccess
+  mutation reverseCommission                    args[] guard=requireUser/requireAgencyAccess
+  mutation createSettlement                     args[] guard=requireUser/requireAgencyAccess
+  query  listSettlements                      args[] guard=requireUser/requireAgencyAccess
+  query  getSettlement                        args[] guard=requireUser/requireAgencyAccess
+  mutation authorizeSettlement                  args[] guard=requireUser/requireAgencyAccess
+  mutation recordSettlementPayment              args[] guard=requireUser/requireAgencyAccess
+  mutation voidSettlement                       args[] guard=requireUser/requireAgencyAccess
+  query  commissionDashboard                  args[] guard=requireUser/requireAgencyAccess
+  query  beneficiaryStatement                 args[] guard=requireUser/requireAgencyAccess
+  query  myCommissions                        args[] guard=requireUser/requireAgencyAccess
+  query  listApprovals                        args[] guard=requireUser/requireAgencyAccess
+## comparisons
+  mutation addToComparison                      args[] guard=requireUser
+  mutation removeFromComparison                 args[] guard=requireUser
+  query  getComparison                        args[] guard=requireUser
+  mutation setComparison                        args[] guard=requireUser
+## contactMessages
+  mutation createContactMessage                 args[] guard=requireUser/requirePlatformPermission
+  query  listContactMessages                  args[] guard=requireUser/requirePlatformPermission
+## crm
+  query  listLandlords                        args[] guard=requireUser/requireAgencyAccess
+  query  getLandlord                          args[] guard=requireUser/requireAgencyAccess
+  mutation createLandlord                       args[] guard=requireUser/requireAgencyAccess
+  mutation updateLandlord                       args[] guard=requireUser/requireAgencyAccess
+  query  listCustomers                        args[] guard=requireUser/requireAgencyAccess
+  query  getCustomer                          args[] guard=requireUser/requireAgencyAccess
+  mutation createCustomer                       args[] guard=requireUser/requireAgencyAccess
+  mutation updateCustomer                       args[] guard=requireUser/requireAgencyAccess
+  mutation assignProperty                       args[] guard=requireUser/requireAgencyAccess
+  query  listAssignments                      args[] guard=requireUser/requireAgencyAccess
+  mutation removeAssignment                     args[] guard=requireUser/requireAgencyAccess
+## favorites
+  mutation toggleFavorite                       args[] guard=requireUser
+  query  listFavorites                        args[] guard=requireUser
+  query  listFavoriteIds                      args[] guard=NONE
+## finance
+  query  listExpenses                         args[] guard=requireUser/requireAgencyAccess
+  mutation recordExpense                        args[] guard=requireUser/requireAgencyAccess
+  mutation reviewExpense                        args[] guard=requireUser/requireAgencyAccess
+  query  listAgreements                       args[] guard=requireUser/requireAgencyAccess
+  mutation createAgreement                      args[] guard=requireUser/requireAgencyAccess
+  query  listOffers                           args[] guard=requireUser/requireAgencyAccess
+  mutation createOffer                          args[] guard=requireUser/requireAgencyAccess
+  mutation respondToOffer                       args[] guard=requireUser/requireAgencyAccess
+  query  listCommissions                      args[] guard=requireUser/requireAgencyAccess
+  mutation recordCommission                     args[] guard=requireUser/requireAgencyAccess
+## financials
+  query  getIncomeStatement                   args[] guard=requireUser/requireAgencyAccess
+  query  getExpenseReport                     args[] guard=requireUser/requireAgencyAccess
+  query  listLandlordStatements               args[] guard=requireUser/requireAgencyAccess
+  query  getLandlordStatement                 args[] guard=requireUser/requireAgencyAccess
+  mutation generateLandlordStatement            args[] guard=requireUser/requireAgencyAccess
+  mutation finaliseLandlordStatement            args[] guard=requireUser/requireAgencyAccess
+## inquiries
+  mutation createPublicInquiry                  args[] guard=requireUser
+  mutation createInquiry                        args[] guard=requireUser
+  query  listMyInquiries                      args[] guard=requireUser
+  mutation markInquiryRead                      args[] guard=requireUser
+  query  listMyNotifications                  args[] guard=NONE
+## leases
+  query  listLeases                           args[] guard=requireUser/requireAgencyAccess
+  query  getLease                             args[] guard=requireUser/requireAgencyAccess
+  query  listExpiringLeases                   args[] guard=requireUser/requireAgencyAccess
+  mutation createLease                          args[] guard=requireUser/requireAgencyAccess
+  mutation activateLease                        args[] guard=requireUser/requireAgencyAccess
+  mutation setRentSchedule                      args[] guard=requireUser/requireAgencyAccess
+  mutation proposeRenewal                       args[] guard=requireUser/requireAgencyAccess
+  mutation respondToRenewal                     args[] guard=requireUser/requireAgencyAccess
+  mutation terminateLease                       args[] guard=requireUser/requireAgencyAccess
+  mutation expireLeases                         args[] guard=requireUser/requireAgencyAccess
+## maintenance
+  query  listMaintenanceRequests              args[] guard=requireUser/requireAgencyAccess
+  query  myMaintenanceRequests                args[] guard=requireUser/requireAgencyAccess
+  query  getMaintenanceRequest                args[] guard=requireUser/requireAgencyAccess
+  mutation reportMaintenanceIssue               args[] guard=requireUser/requireAgencyAccess
+  mutation assignMaintenanceTask                args[] guard=requireUser/requireAgencyAccess
+  mutation updateMaintenanceRequest             args[] guard=requireUser/requireAgencyAccess
+  mutation addMaintenancePhotos                 args[] guard=requireUser/requireAgencyAccess
+  mutation completeMaintenance                  args[] guard=requireUser/requireAgencyAccess
+  mutation cancelMaintenance                    args[] guard=requireUser/requireAgencyAccess
+## maps
+  query  getMapLocation                       args[] guard=NONE
+  mutation getDirections                        args[] guard=NONE
+  query  getNavigationHandoff                 args[] guard=NONE
+  query  getMeetingPoint                      args[] guard=NONE
+  query  checkMapAccess                       args[] guard=NONE
+## memberships
+  query  listMembers                          args[] guard=requireUser/requireAgencyAccess
+  query  myMemberships                        args[] guard=requireUser/requireAgencyAccess
+  mutation inviteMember                         args[] guard=requireUser/requireAgencyAccess
+  mutation acceptInvitation                     args[] guard=requireUser/requireAgencyAccess
+  mutation updateMember                         args[] guard=requireUser/requireAgencyAccess
+  mutation deactivateMember                     args[] guard=requireUser/requireAgencyAccess
+## passBookings
+  mutation reserveViewing                       args[] guard=requireUser/requireAgencyAccess
+  mutation completeViewing                      args[] guard=requireUser/requireAgencyAccess
+  mutation cancelViewing                        args[] guard=requireUser/requireAgencyAccess
+  mutation rescheduleViewing                    args[] guard=requireUser/requireAgencyAccess
+  query  listBookings                         args[] guard=requireUser/requireAgencyAccess
+  query  myBookings                           args[] guard=requireUser
+## passPayments
+  mutation purchasePass                         args[] guard=requireUser/requireAgencyAccess
+  mutation verifyPayment                        args[] guard=requireUser/requireAgencyAccess
+  mutation recordPaymentFailure                 args[] guard=requireUser/requireAgencyAccess
+  mutation refundPass                           args[] guard=requireUser/requireAgencyAccess
+  query  listPayments                         args[] guard=requireUser/requireAgencyAccess
+  query  listMyPayments                       args[] guard=requireUser/requireAgencyAccess
+  query  getEntitlementBalance                args[] guard=requireUser/requireAgencyAccess
+## passWallet
+  mutation expireEntitlements                   args[] guard=requireUser/requireAgencyAccess
+  query  myWallet                             args[] guard=requireUser/requireAgencyAccess
+  query  myEntitlements                       args[] guard=requireUser/requireAgencyAccess
+  query  listLedger                           args[] guard=requireUser/requireAgencyAccess
+  query  listEntitlements                     args[] guard=requireUser/requireAgencyAccess
+  query  getBalance                           args[] guard=requireUser/requireAgencyAccess
+  query  verifyLedger                         args[] guard=requireUser/requireAgencyAccess
+## paymentReconciliation
+  query  reconciliationSummary                args[] guard=requireUser/requirePlatformPermission
+  query  listUnreconciledPayments             args[] guard=requireUser/requirePlatformPermission
+  query  listAllPayments                      args[] guard=requireUser/requirePlatformPermission
+  query  listPaymentEvents                    args[] guard=requireUser/requirePlatformPermission
+  query  listPendingRefunds                   args[] guard=requireUser/requirePlatformPermission
+  mutation markReconciled                       args[] guard=requireUser/requirePlatformPermission
+  mutation recordSettlement                     args[] guard=requireUser/requirePlatformPermission
+  mutation simulateProviderCallback             args[] guard=requireUser/requirePlatformPermission
+## payments
+  mutation initiatePayment                      args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listPaymentProviders                 args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  getPaymentStatus                     args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listPaymentHistory                   args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  getPaymentReceipt                    args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation handleProviderCallback               args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation syncPaymentStatus                    args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation requestRefund                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+## plans
+  query  listPlans                            args[] guard=requireUser/requirePlatformPermission
+  query  listAllPlans                         args[] guard=requireUser/requirePlatformPermission
+  query  getPlan                              args[] guard=requireUser/requirePlatformPermission
+  mutation createPlan                           args[] guard=requireUser/requirePlatformPermission
+  mutation updatePlan                           args[] guard=requireUser/requirePlatformPermission
+  mutation archivePlan                          args[] guard=requireUser/requirePlatformPermission
+  mutation reinstatePlan                        args[] guard=requireUser/requirePlatformPermission
+  mutation seedDefaultPlans                     args[] guard=requireUser/requirePlatformPermission
+## platform/agencies
+  query  listAgencies                         args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listApprovals                        args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation decideApproval                       args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation setAgencyActive                      args[] guard=requirePlatformReader/requirePlatformDecider
+  query  approvalCounts                       args[] guard=requirePlatformReader
+## platform/analytics
+  query  metrics                              args[] guard=requirePlatformReader
+  query  series                               args[] guard=requirePlatformReader
+  query  trends                               args[] guard=requirePlatformReader
+## platform/finance
+  query  listUnreconciled                     args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listPayments                         args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listRefundRequests                   args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation decideRefund                         args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listDisputes                         args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation openDispute                          args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation updateDispute                        args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listCommissions                      args[] guard=requirePlatformReader
+  query  listCommissionSettlements            args[] guard=requirePlatformReader
+  query  listCommissionApprovals              args[] guard=requirePlatformReader
+  query  financeSummary                       args[] guard=requirePlatformReader
+## platform/moderation
+  query  listListings                         args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation decideListing                        args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listViewingPasses                    args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listViewingPackages                  args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation setPackageActive                     args[] guard=requirePlatformReader/requirePlatformDecider
+  query  moderationCounts                     args[] guard=requirePlatformReader
+## platform/oversight
+  query  listAuditLogs                        args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listAuditActions                     args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listFraudSignals                     args[] guard=requirePlatformReader/requirePlatformDecider
+  query  scanFraud                            args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation raiseFraudSignal                     args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation updateFraudSignal                    args[] guard=requirePlatformReader/requirePlatformDecider
+  query  securityPosture                      args[] guard=requirePlatformReader/requirePlatformDecider
+  query  securityControl                      args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listConfig                           args[] guard=requirePlatformReader/requirePlatformDecider
+  query  getConfig                            args[] guard=requirePlatformDecider
+  mutation setConfig                            args[] guard=requirePlatformDecider
+## platform/overview
+  query  overview                             args[] guard=requirePlatformReader
+## platform/users
+  query  listUsers                            args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation setUserSuspended                     args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation setUserRole                          args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listAgentVerifications               args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation decideAgentVerification              args[] guard=requirePlatformReader/requirePlatformDecider
+  query  listLandlordVerifications            args[] guard=requirePlatformReader/requirePlatformDecider
+  mutation decideLandlordVerification           args[] guard=requirePlatformReader/requirePlatformDecider
+  query  userCounts                           args[] guard=requirePlatformReader
+## portfolio
+  mutation registerLandlord                     args[] guard=requireUser/requireAgencyAccess
+  mutation recordPropertyOwnership              args[] guard=requireUser/requireAgencyAccess
+  query  listPropertyOwnerships               args[] guard=requireUser/requireAgencyAccess
+  query  listLandlordOwnerships               args[] guard=requireUser/requireAgencyAccess
+  query  getLandlordPortfolio                 args[] guard=requireUser/requireAgencyAccess
+  query  myPortfolio                          args[] guard=requireUser
+## properties
+  query  listProperties                       args[] guard=requireUser/requireAgencyAccess
+  query  listPropertiesByAgency               args[] guard=requireUser/requireAgencyAccess
+  query  getProperty                          args[] guard=requireUser/requireAgencyAccess
+  query  getPropertyBySlug                    args[] guard=requireUser/requireAgencyAccess
+  query  listPropertiesByAgent                args[] guard=requireUser/requireAgencyAccess
+  query  listPopularLocations                 args[] guard=requireUser/requireAgencyAccess
+  query  getPublicStats                       args[] guard=requireUser/requireAgencyAccess
+  query  listPropertiesOnMap                  args[] guard=requireUser/requireAgencyAccess
+  query  listSimilarProperties                args[] guard=requireUser/requireAgencyAccess
+  query  getSearchFacets                      args[] guard=requireUser/requireAgencyAccess
+  mutation recordPropertyView                   args[] guard=requireUser/requireAgencyAccess
+  mutation createProperty                       args[] guard=requireUser/requireAgencyAccess
+  mutation updateProperty                       args[] guard=requireUser
+  mutation changePropertyStatus                 args[] guard=requireUser
+  mutation archiveProperty                      args[] guard=requireUser
+  mutation restoreProperty                      args[] guard=requireUser
+  mutation deleteProperty                       args[] guard=requireUser
+  mutation setPropertyVerification              args[] guard=requireUser
+## propertyMedia
+  mutation createUploadUrl                      args[] guard=requireUser
+  mutation attachMedia                          args[] guard=requireUser
+  mutation registerMedia                        args[] guard=requireUser
+  mutation detachMedia                          args[] guard=requireUser
+  mutation reorderMedia                         args[] guard=requireUser
+  query  listMedia                            args[] guard=NONE
+## rent
+  query  listRentInvoices                     args[] guard=requireUser/requireAgencyAccess
+  query  listMyInvoices                       args[] guard=requireUser/requireAgencyAccess
+  mutation issueRentInvoice                     args[] guard=requireUser/requireAgencyAccess
+  mutation generateRentInvoices                 args[] guard=requireUser/requireAgencyAccess
+  mutation voidRentInvoice                      args[] guard=requireUser/requireAgencyAccess
+  mutation applyPaymentToInvoice                args[] guard=requireUser/requireAgencyAccess
+  mutation recordRentPayment                    args[] guard=requireUser/requireAgencyAccess
+  query  listLeasePayments                    args[] guard=requireUser/requireAgencyAccess
+  query  listMyPayments                       args[] guard=requireUser/requireAgencyAccess
+  query  getLeaseLedger                       args[] guard=requireUser/requireAgencyAccess
+  query  getArrearsReport                     args[] guard=requireUser/requireAgencyAccess
+  query  myRentSummary                        args[] guard=requireUser/requireAgencyAccess
+  mutation recordDeposit                        args[] guard=requireUser/requireAgencyAccess
+  mutation settleDeposit                        args[] guard=requireUser/requireAgencyAccess
+  query  listRentReminders                    args[] guard=requireUser/requireAgencyAccess
+  mutation scheduleReminders                    args[] guard=requireUser/requireAgencyAccess
+  mutation sendReminder                         args[] guard=requireUser/requireAgencyAccess
+## reports
+  query  agencyPaymentReport                  args[] guard=requireUser/requireAgencyAccess
+## saas
+  query  listSubscriptions                    args[] guard=requireUser/requirePlatformPermission
+  query  overview                             args[] guard=requireUser/requirePlatformPermission
+  query  agencyUsage                          args[] guard=requireUser/requirePlatformPermission
+  mutation provisionMissing                     args[] guard=requireUser/requirePlatformPermission
+  query  listInvoices                         args[] guard=requireUser/requirePlatformPermission
+  query  listPayments                         args[] guard=requireUser/requirePlatformPermission
+## seed
+  mutation seedDemoData                         args[] guard=NONE
+## subscriptions
+  query  getSubscription                      args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  getAccess                            args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  getUsage                             args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listInvoices                         args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listPayments                         args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listEvents                           args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listOptions                          args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation register                             args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation changePlan                           args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation cancel                               args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation resume                               args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation renew                                args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation recordPayment                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation verifyPayment                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation sweep                                args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+## tenants
+  query  listTenants                          args[] guard=requireUser/requireAgencyAccess
+  query  getTenant                            args[] guard=requireUser/requireAgencyAccess
+  mutation onboardTenant                        args[] guard=requireUser/requireAgencyAccess
+  mutation updateTenant                         args[] guard=requireUser/requireAgencyAccess
+  query  myTenancy                            args[] guard=requireUser/requireAgencyAccess
+  query  myRenewals                           args[] guard=requireUser/requireAgencyAccess
+  query  myNotifications                      args[] guard=requireUser/requireAgencyAccess
+  mutation markNotificationsRead                args[] guard=requireUser/requireAgencyAccess
+  mutation notifyTenant                         args[] guard=requireUser/requireAgencyAccess
+## transactions
+  query  listTransactions                     args[] guard=requireUser/requireAgencyAccess
+  query  getTransaction                       args[] guard=requireUser/requireAgencyAccess
+  query  listOffers                           args[] guard=requireUser/requireAgencyAccess
+  query  getNegotiation                       args[] guard=requireUser/requireAgencyAccess
+  mutation createOffer                          args[] guard=requireUser/requireAgencyAccess
+  mutation counterOffer                         args[] guard=requireUser/requireAgencyAccess
+  mutation acceptOffer                          args[] guard=requireUser/requireAgencyAccess
+  mutation respondToOffer                       args[] guard=requireUser/requireAgencyAccess
+  mutation commentOnOffer                       args[] guard=requireUser/requireAgencyAccess
+  mutation schedulePayment                      args[] guard=requireUser/requireAgencyAccess
+  mutation recordPayment                        args[] guard=requireUser/requireAgencyAccess
+  mutation completeTransaction                  args[] guard=requireUser/requireAgencyAccess
+  mutation cancelTransaction                    args[] guard=requireUser/requireAgencyAccess
+## users
+  query  me                                   args[] guard=requireUser
+  query  myAgencies                           args[] guard=requireUser
+  mutation updateProfile                        args[] guard=requireUser
+  query  getPublicProfile                     args[] guard=NONE
+## viewingPackages
+  query  listCatalogue                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  getPackage                           args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listPackages                         args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation createPackage                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation updatePackage                        args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  mutation setPackageState                      args[] guard=requireUser/requirePlatformPermission/requireAgencyAccess
+  query  listParticipatingAgencies            args[] guard=requireUser/requireAgencyAccess
+  query  listEligibleProperties               args[] guard=requireUser/requireAgencyAccess
+## viewingPasses
+  mutation requestViewingPass                   args[] guard=requireUser/requireAgencyAccess
+  query  getViewingPass                       args[] guard=requireUser/requireAgencyAccess
+  mutation confirmViewingPass                   args[] guard=requireUser/requireAgencyAccess
+## viewingPayments
+  mutation startViewing                         args[] guard=NONE
+  mutation expireUnpaidViewings                 args[] guard=NONE
+  query  getViewingAccess                     args[] guard=NONE
+## viewings
+  query  listAvailableSlots                   args[] guard=requireUser/requireAgencyAccess
+  query  listBookableProperties               args[] guard=requireUser/requireAgencyAccess
+  query  myViewingHistory                     args[] guard=requireUser/requireAgencyAccess
+  query  listAgentViewings                    args[] guard=requireUser/requireAgencyAccess
+  query  agentSchedule                        args[] guard=requireUser/requireAgencyAccess
+  query  getViewingDetail                     args[] guard=requireUser/requireAgencyAccess
+  query  listViewingFeedback                  args[] guard=requireUser/requireAgencyAccess
+  mutation bookViewings                         args[] guard=requireUser/requireAgencyAccess
+  mutation confirmViewing                       args[] guard=requireUser/requireAgencyAccess
+  mutation acknowledgeViewing                   args[] guard=requireUser/requireAgencyAccess
+  mutation startViewing                         args[] guard=requireUser/requireAgencyAccess
+  mutation recordAttendance                     args[] guard=requireUser/requireAgencyAccess
+  mutation moveViewing                          args[] guard=requireUser/requireAgencyAccess
+  mutation cancelBooking                        args[] guard=requireUser/requireAgencyAccess
+  mutation submitViewingFeedback                args[] guard=requireUser/requireAgencyAccess
+  mutation addViewingFollowUp                   args[] guard=requireUser/requireAgencyAccess
+  mutation completeViewingFollowUp              args[] guard=requireUser/requireAgencyAccess
+  mutation setViewingAvailability               args[] guard=requireUser/requireAgencyAccess
+  mutation setViewingMeetingPoint               args[] guard=requireUser/requireAgencyAccess
+  mutation runViewingReminders                  args[] guard=NONE
+  query  listDueReminders                     args[] guard=NONE
+  query  describeSlot                         args[] guard=NONE

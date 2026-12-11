@@ -1,0 +1,2557 @@
+{
+  "suites": [
+    {
+      "title": "routes.spec.ts",
+      "file": "routes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "every route answers",
+          "file": "routes.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 24660,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:16.768Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-071bfa188b1567f3719f",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/about",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 16415,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:16.680Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-ac1529f998094b21580b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8363,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:16.874Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-0617d7e34d7569662101",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/agencies",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 12006,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:26.034Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-4b1dfbc140baad0c63e7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/agents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8614,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:35.821Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-ea3a1e03ce1b37972426",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/analytics",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 12201,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:38.259Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cd0b2e5bdab1f1df8751",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/approvals",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8152,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:42.362Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-aa4962366671d1429599",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/audit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 11234,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:44.908Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f58b16d744f396593137",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/billing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9386,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:50.515Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-07cdb4720b2da909fe82",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/commissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8728,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:50.633Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-aa0ef0b652fdbe68dba2",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/disputes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7495,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:56.418Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-464e2c4346371198e5da",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/fraud",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7320,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:59.438Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-efcb2cc08f9bf8b505c8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/landlords",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8972,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:06:59.964Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-53c8b12764021bd92a78",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/listings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8929,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:03.982Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2c55fa58378888bb9965",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8178,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:06.907Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d848945fcb84655d6b5d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/plans",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8676,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:08.989Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-dccde1ac466f36c6e0b6",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/refunds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7302,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:12.994Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d08df7ccf41eff9859b0",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/revenue",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7247,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:15.127Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2aa730d31a1d561f12b4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/security",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10252,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:17.718Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-bfffd2eceb7ec53238d4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8150,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:20.343Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3b796ff27df5f13bfe1f",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/subscriptions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9544,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:22.426Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1e2a035461afbd0fada8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/users",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5118,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:28.021Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a67ac3e9b715aef5d387",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/viewing-passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6128,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:28.537Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-50d67e9fd019b6f4e0a2",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/agencies",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 17141,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:32.022Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-992a1bf39c930301ac1a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/assistant",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5295,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:33.184Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-0bddaba5f84d8e3b27cc",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/compare",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 11927,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:34.705Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-74d336c5047edfcf6190",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/contact",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9864,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:38.516Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1f6992d654e654b6d816",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5395,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:46.684Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-bb3c5b8d316c32adedfb",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/agents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4283,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:48.516Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-709af6f081e9aac84eef",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/ai",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4776,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:49.367Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2f4a7ebf04082f78b849",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/approvals",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3496,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:52.127Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-be300236067451b4021e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/automation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4425,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:52.842Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-87423f52335301591011",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/commissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4351,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:54.188Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-808c61d5456812e9569a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/commissions/rules",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4748,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:55.660Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e81805b3e6a3805da65a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/customers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4345,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:57.315Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e30c0a3a1690a1b6ab82",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/financials",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5282,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:07:58.600Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cd94b49a8859729b744a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/landlords",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4726,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:00.452Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-84d287db2b23c38db7b2",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/leads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8056,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:01.694Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2e3cc1edbf700055b466",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/leases",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7103,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:03.915Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-48d2cd5fba7385653ee0",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/maintenance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6415,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:05.221Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-edbc097b00f2141786ea",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4218,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:09.787Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-6181c3b60f727e3abc6e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4814,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:11.049Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a7aa60f3281e9a8c29f4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties/new",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3560,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:11.689Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-bd563c9bb794dece6259",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/rent",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4773,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:14.046Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3c8e65404e8065e0b4f5",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/reports",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3807,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:15.285Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e613d78d2220e8c05de3",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4779,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:15.891Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b2b261e2255599c21ca4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/subscription",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 3835,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:18.850Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3bbbb7154166f77ba724",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/team",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3999,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:19.127Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-83c9be7b1ddc2427ddd7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/tenants",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5454,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:20.725Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-6a75a07e198e99d3b225",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/transactions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4854,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:22.716Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-ba620052519bd9616f22",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/viewing-passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5668,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:23.159Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e9a9c90cb868271bb120",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/viewings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4063,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:26.280Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7c6e455a0b988107764a",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/workspace",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4720,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:27.599Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-6ecb239613b311295688",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/design-system",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 30229,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:28.872Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d6221f244d27ac76da53",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/listings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 24542,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:30.560Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7d4bd26a29101eb079db",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 17739,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:32.360Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f10315c8a8c28e6a0827",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10020,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:50.163Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1b537b4e2c10ae563804",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8990,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:55.151Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-69c83f43233eeebf7425",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/pricing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7645,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:08:59.151Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2946be4518649d2d6029",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/privacy",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 10372,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:00.235Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b3199c094bcfe812f14c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/register",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7990,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:04.217Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-52f7abc35e191c858577",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/saved",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7512,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:06.842Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2cb4b571c6448f5cff13",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/support",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7590,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:10.649Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-bc96e9c3a380553cd411",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/terms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10837,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:12.252Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f39ac4dc853eba8fb792",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewing-pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 11106,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:14.392Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d6007fd03cb1a8784d1c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8012,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:18.284Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7ccf3294bc6b810b4b1c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewings/book",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6810,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:23.122Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-da6cbeeee747b88dedbd",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/wallet",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8592,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:25.530Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-0f37207bc28686c0218c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "routes with a record in them",
+          "file": "routes.spec.ts",
+          "line": 79,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a listing, an agency and an agent all open by their own identifier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 12832,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:26.358Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a49bed7f5991bc7054c4",
+              "file": "routes.spec.ts",
+              "line": 80,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "the protected areas, seen from outside",
+          "file": "routes.spec.ts",
+          "line": 112,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/dashboard does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7574,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:29.969Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b97162fe461f30d0922e",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8385,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:34.186Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-116b2e603f34e33fd06a",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/users does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8724,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:37.586Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7122d04a0095d7f1c9c3",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/payments does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 11840,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:39.236Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-74ad4a1543d5710a3d72",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/security does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 14894,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:42.616Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-12569fd74e06db309126",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13964,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:46.344Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7145455d169269e94d3c",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/team does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 11441,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:51.162Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3bdb09e8ebef1cb0c6b0",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/financials does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5214,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:09:57.812Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-817fcd65aa4223e8d38f",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/wallet does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5802,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:00.377Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-58be4e76eda1a825dfce",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/saved does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5774,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:02.789Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1f0c3050f7a7273e54b0",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/passes does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7198,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:03.075Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-107ba701b095de6db190",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/viewings does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-mobile",
+                  "projectName": "qa-mobile",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5453,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:10:06.252Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-ea6035e962d89746808a",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T06:06:12.630Z",
+    "duration": 263993.336,
+    "expected": 81,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

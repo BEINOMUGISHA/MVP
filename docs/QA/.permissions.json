@@ -1,0 +1,2389 @@
+[
+  {
+    "full": "activity:clearPropertyView",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "activity:deleteSavedSearch",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "activity:listRecentlyViewed",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "activity:listSavedSearches",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "activity:recordPropertyViewed",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "activity:saveSearch",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencies:createAgency",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:getAgencyProfile",
+    "kind": "query",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:getCommissionSettings",
+    "kind": "query",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:listVerifications",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:requestVerification",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:reviewVerification",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:updateAgencyBranding",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:updateAgencyProfile",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyAdmin:updateCommissionSettings",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyDashboard:agencyOverview",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyDashboard:agentPerformance",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyRecords:listCommissionLedger",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyRecords:listInventory",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agencyRecords:listLeads",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agentWorkspace:agentWorkspace",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agentWorkspace:getAgentPerformance",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:addDocument",
+    "kind": "mutation",
+    "permission": "document:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:agreementParties",
+    "kind": "query",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:declineSignature",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:generateAgreement",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:getAgreement",
+    "kind": "query",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:listAgreements",
+    "kind": "query",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:listDocuments",
+    "kind": "query",
+    "permission": "document:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:listSignatures",
+    "kind": "query",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:listTransactionSummaries",
+    "kind": "query",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:requestSignature",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:sendAgreement",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "agreements:signAgreement",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "ai/approvals:countPendingApprovals",
+    "kind": "query",
+    "permission": "ai:approve",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "ai/approvals:decideApproval",
+    "kind": "mutation",
+    "permission": "ai:approve",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "ai/approvals:listApprovals",
+    "kind": "query",
+    "permission": "ai:approve",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "ai/approvals:raiseApproval",
+    "kind": "mutation",
+    "permission": "ai:use",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "ai/assistant:prepareAgencyTask",
+    "kind": "mutation",
+    "permission": "ai:use",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "audit:listAuditLogs",
+    "kind": "query",
+    "permission": "audit:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "audit:listAuthEvents",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "audit:listEntityHistory",
+    "kind": "query",
+    "permission": "audit:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "audit:listPlatformAuditLogs",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "auth:changePassword",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "auth:listSessions",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "auth:myAccount",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "auth:revokeAllSessions",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "auth:revokeSession",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "automation:deleteWorkflow",
+    "kind": "mutation",
+    "permission": "automation:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "automation:listWorkflowRuns",
+    "kind": "query",
+    "permission": "automation:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "automation:listWorkflows",
+    "kind": "query",
+    "permission": "automation:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "automation:runDueWorkflows",
+    "kind": "mutation",
+    "permission": "automation:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "automation:runWorkflow",
+    "kind": "mutation",
+    "permission": "automation:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "automation:upsertWorkflow",
+    "kind": "mutation",
+    "permission": "automation:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "branches:closeBranch",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "branches:createBranch",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "branches:listBranches",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "branches:setHeadOffice",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "branches:updateBranch",
+    "kind": "mutation",
+    "permission": "agency:update",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:archiveRule",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:authorizeSettlement",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:beneficiaryStatement",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:calculateCommission",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:commissionDashboard",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:createReferralPartner",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:createRule",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:createSettlement",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:decideApproval",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:getCalculation",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:getCommission",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:getSettlement",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listApprovals",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listCalculations",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listCommissions",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listPlatformRules",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listReferralPartners",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listRules",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:listSettlements",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:myCommissions",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:previewCommission",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:recordSettlementPayment",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:reverseCommission",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:submitForApproval",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:updateReferralPartner",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:updateRule",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "commissions:voidSettlement",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "comparisons:addToComparison",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "comparisons:getComparison",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "comparisons:removeFromComparison",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "comparisons:setComparison",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "contactMessages:listContactMessages",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:assignProperty",
+    "kind": "mutation",
+    "permission": "property:assign",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:createCustomer",
+    "kind": "mutation",
+    "permission": "customer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:createLandlord",
+    "kind": "mutation",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:getCustomer",
+    "kind": "query",
+    "permission": "customer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:getLandlord",
+    "kind": "query",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:listAssignments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:listCustomers",
+    "kind": "query",
+    "permission": "customer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:listLandlords",
+    "kind": "query",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:removeAssignment",
+    "kind": "mutation",
+    "permission": "property:assign",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:updateCustomer",
+    "kind": "mutation",
+    "permission": "customer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "crm:updateLandlord",
+    "kind": "mutation",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "favorites:listFavorites",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "favorites:toggleFavorite",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:createAgreement",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:createOffer",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:listAgreements",
+    "kind": "query",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:listCommissions",
+    "kind": "query",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:listExpenses",
+    "kind": "query",
+    "permission": "expense:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:listOffers",
+    "kind": "query",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:recordCommission",
+    "kind": "mutation",
+    "permission": "commission:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:recordExpense",
+    "kind": "mutation",
+    "permission": "expense:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:respondToOffer",
+    "kind": "mutation",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "finance:reviewExpense",
+    "kind": "mutation",
+    "permission": "expense:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "financials:finaliseLandlordStatement",
+    "kind": "mutation",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "financials:generateLandlordStatement",
+    "kind": "mutation",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "financials:getExpenseReport",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "financials:getIncomeStatement",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "financials:getLandlordStatement",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "financials:listLandlordStatements",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "inquiries:createInquiry",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "inquiries:listMyInquiries",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "inquiries:markInquiryRead",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:activateLease",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:createLease",
+    "kind": "mutation",
+    "permission": "lease:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:expireLeases",
+    "kind": "mutation",
+    "permission": "lease:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:getLease",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:listExpiringLeases",
+    "kind": "query",
+    "permission": "lease:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:listLeases",
+    "kind": "query",
+    "permission": "lease:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:proposeRenewal",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:respondToRenewal",
+    "kind": "mutation",
+    "permission": "lease:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:setRentSchedule",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "leases:terminateLease",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:addMaintenancePhotos",
+    "kind": "mutation",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:assignMaintenanceTask",
+    "kind": "mutation",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:cancelMaintenance",
+    "kind": "mutation",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:completeMaintenance",
+    "kind": "mutation",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:getMaintenanceRequest",
+    "kind": "query",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:listMaintenanceRequests",
+    "kind": "query",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:myMaintenanceRequests",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:reportMaintenanceIssue",
+    "kind": "mutation",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "maintenance:updateMaintenanceRequest",
+    "kind": "mutation",
+    "permission": "maintenance:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "memberships:acceptInvitation",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "memberships:deactivateMember",
+    "kind": "mutation",
+    "permission": "team:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "memberships:inviteMember",
+    "kind": "mutation",
+    "permission": "team:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "memberships:listMembers",
+    "kind": "query",
+    "permission": "team:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "memberships:myMemberships",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "memberships:updateMember",
+    "kind": "mutation",
+    "permission": "team:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passBookings:cancelViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passBookings:completeViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passBookings:listBookings",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passBookings:myBookings",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passBookings:rescheduleViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passBookings:reserveViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:getEntitlementBalance",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:listMyPayments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:listPayments",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:purchasePass",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:recordPaymentFailure",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:refundPass",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passPayments:verifyPayment",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:expireEntitlements",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:getBalance",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:listEntitlements",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:listLedger",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:myEntitlements",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:myWallet",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "passWallet:verifyLedger",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:listAllPayments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:listPaymentEvents",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:listPendingRefunds",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:listUnreconciledPayments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:markReconciled",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:reconciliationSummary",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:recordSettlement",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "paymentReconciliation:simulateProviderCallback",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "payments:getPaymentReceipt",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "payments:getPaymentStatus",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "payments:initiatePayment",
+    "kind": "mutation",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "payments:listPaymentHistory",
+    "kind": "query",
+    "permission": "payment:record",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "payments:requestRefund",
+    "kind": "mutation",
+    "permission": "payment:record",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "payments:syncPaymentStatus",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:archivePlan",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:createPlan",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:getPlan",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:listAllPlans",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:listPlans",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:reinstatePlan",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:seedDefaultPlans",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "plans:updatePlan",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "platform/agencies:approvalCounts",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/agencies:decideApproval",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/agencies:listAgencies",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/agencies:listApprovals",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/agencies:setAgencyActive",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/analytics:metrics",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/analytics:series",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/analytics:trends",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:decideRefund",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:financeSummary",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listCommissionApprovals",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listCommissions",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listCommissionSettlements",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listDisputes",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listPayments",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listRefundRequests",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:listUnreconciled",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:openDispute",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/finance:updateDispute",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/moderation:decideListing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/moderation:listListings",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/moderation:listViewingPackages",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/moderation:listViewingPasses",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/moderation:moderationCounts",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/moderation:setPackageActive",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:listAuditActions",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:listAuditLogs",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:listConfig",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:listFraudSignals",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:raiseFraudSignal",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:scanFraud",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:setConfig",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/oversight:updateFraudSignal",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/overview:overview",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:decideAgentVerification",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:decideLandlordVerification",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:listAgentVerifications",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:listLandlordVerifications",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:listUsers",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:setUserRole",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:setUserSuspended",
+    "kind": "mutation",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "platform/users:userCounts",
+    "kind": "query",
+    "permission": null,
+    "platform": true,
+    "signedIn": false
+  },
+  {
+    "full": "portfolio:getLandlordPortfolio",
+    "kind": "query",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "portfolio:listLandlordOwnerships",
+    "kind": "query",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "portfolio:listPropertyOwnerships",
+    "kind": "query",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "portfolio:myPortfolio",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "portfolio:recordPropertyOwnership",
+    "kind": "mutation",
+    "permission": "landlord:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "portfolio:registerLandlord",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:archiveProperty",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:changePropertyStatus",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:createProperty",
+    "kind": "mutation",
+    "permission": "property:create",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:deleteProperty",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:restoreProperty",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:setPropertyVerification",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "properties:updateProperty",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "propertyMedia:attachMedia",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "propertyMedia:createUploadUrl",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "propertyMedia:detachMedia",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "propertyMedia:registerMedia",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "propertyMedia:reorderMedia",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:applyPaymentToInvoice",
+    "kind": "mutation",
+    "permission": "invoice:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:generateRentInvoices",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:getArrearsReport",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:getLeaseLedger",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:issueRentInvoice",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:listLeasePayments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:listMyInvoices",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:listMyPayments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:listRentInvoices",
+    "kind": "query",
+    "permission": "invoice:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:listRentReminders",
+    "kind": "query",
+    "permission": "invoice:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:myRentSummary",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:recordDeposit",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:recordRentPayment",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:scheduleReminders",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:sendReminder",
+    "kind": "mutation",
+    "permission": "invoice:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:settleDeposit",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "rent:voidRentInvoice",
+    "kind": "mutation",
+    "permission": "invoice:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "reports:agencyPaymentReport",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "saas:agencyUsage",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "saas:listInvoices",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "saas:listPayments",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "saas:listSubscriptions",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "saas:overview",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "saas:provisionMissing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:cancel",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:changePlan",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:getAccess",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:getSubscription",
+    "kind": "query",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:getUsage",
+    "kind": "query",
+    "permission": "report:read",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:listEvents",
+    "kind": "query",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:listInvoices",
+    "kind": "query",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:listOptions",
+    "kind": "query",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:listPayments",
+    "kind": "query",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:recordPayment",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:register",
+    "kind": "mutation",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:renew",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:resume",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:sweep",
+    "kind": "mutation",
+    "permission": "subscription:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "subscriptions:verifyPayment",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:getTenant",
+    "kind": "query",
+    "permission": "tenant:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:listTenants",
+    "kind": "query",
+    "permission": "tenant:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:markNotificationsRead",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:myNotifications",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:myRenewals",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:myTenancy",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:notifyTenant",
+    "kind": "mutation",
+    "permission": "tenant:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:onboardTenant",
+    "kind": "mutation",
+    "permission": "tenant:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "tenants:updateTenant",
+    "kind": "mutation",
+    "permission": "tenant:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:acceptOffer",
+    "kind": "mutation",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:cancelTransaction",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:commentOnOffer",
+    "kind": "mutation",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:completeTransaction",
+    "kind": "mutation",
+    "permission": "agreement:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:counterOffer",
+    "kind": "mutation",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:createOffer",
+    "kind": "mutation",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:getNegotiation",
+    "kind": "query",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:getTransaction",
+    "kind": "query",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:listOffers",
+    "kind": "query",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:listTransactions",
+    "kind": "query",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:recordPayment",
+    "kind": "mutation",
+    "permission": "payment:record",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:respondToOffer",
+    "kind": "mutation",
+    "permission": "offer:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "transactions:schedulePayment",
+    "kind": "mutation",
+    "permission": "payment:record",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "users:me",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "users:myAgencies",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "users:updateProfile",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:createPackage",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:getPackage",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:listEligibleProperties",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:listPackages",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:listParticipatingAgencies",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:setPackageState",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPackages:updatePackage",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewingPasses:confirmViewingPass",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:acknowledgeViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:addViewingFollowUp",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:agentSchedule",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:bookViewings",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:cancelBooking",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:completeViewingFollowUp",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:confirmViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:getViewingDetail",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:listAgentViewings",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:listBookableProperties",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:listDueReminders",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:listViewingFeedback",
+    "kind": "query",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:moveViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:myViewingHistory",
+    "kind": "query",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:recordAttendance",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:setViewingAvailability",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:setViewingMeetingPoint",
+    "kind": "mutation",
+    "permission": "viewing:manage",
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:startViewing",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  },
+  {
+    "full": "viewings:submitViewingFeedback",
+    "kind": "mutation",
+    "permission": null,
+    "platform": false,
+    "signedIn": true
+  }
+]

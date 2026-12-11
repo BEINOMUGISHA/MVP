@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "piece": "routes-desktop",
+      "project": "qa-desktop",
+      "spec": "e2e/qa/routes.spec.ts",
+      "exitCode": 0,
+      "seconds": 219
+    },
+    {
+      "piece": "routes-tablet",
+      "project": "qa-tablet",
+      "spec": "e2e/qa/routes.spec.ts",
+      "exitCode": 0,
+      "seconds": 187
+    },
+    {
+      "piece": "routes-mobile",
+      "project": "qa-mobile",
+      "spec": "e2e/qa/routes.spec.ts",
+      "exitCode": 0,
+      "seconds": 271
+    },
+    {
+      "piece": "api-desktop",
+      "project": "qa-desktop",
+      "spec": "e2e/qa/api.spec.ts",
+      "exitCode": 0,
+      "seconds": 15
+    },
+    {
+      "piece": "links-desktop",
+      "project": "qa-desktop",
+      "spec": "e2e/qa/links.spec.ts",
+      "exitCode": 0,
+      "seconds": 75
+    },
+    {
+      "piece": "responsive-desktop",
+      "project": "qa-desktop",
+      "spec": "e2e/qa/responsive.spec.ts",
+      "exitCode": 0,
+      "seconds": 220
+    },
+    {
+      "piece": "crawl-desktop",
+      "project": "qa-desktop",
+      "spec": "e2e/qa/crawl.spec.ts",
+      "exitCode": 0,
+      "seconds": 72
+    }
+  ],
+  "total": 450,
+  "passed": 450,
+  "failed": 0,
+  "failures": []
+}

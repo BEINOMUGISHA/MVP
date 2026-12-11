@@ -1,0 +1,7702 @@
+{
+  "generatedAt": "2026-12-10T17:28:19.983Z",
+  "webPages": [
+    {
+      "route": "/about",
+      "groups": [],
+      "file": "about/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": true
+    },
+    {
+      "route": "/admin/agencies",
+      "groups": [],
+      "file": "admin/agencies/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/agents",
+      "groups": [],
+      "file": "admin/agents/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/analytics",
+      "groups": [],
+      "file": "admin/analytics/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/approvals",
+      "groups": [],
+      "file": "admin/approvals/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/audit",
+      "groups": [],
+      "file": "admin/audit/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/billing",
+      "groups": [],
+      "file": "admin/billing/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/commissions",
+      "groups": [],
+      "file": "admin/commissions/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/disputes",
+      "groups": [],
+      "file": "admin/disputes/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/fraud",
+      "groups": [],
+      "file": "admin/fraud/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/landlords",
+      "groups": [],
+      "file": "admin/landlords/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/listings",
+      "groups": [],
+      "file": "admin/listings/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin",
+      "groups": [],
+      "file": "admin/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/payments",
+      "groups": [],
+      "file": "admin/payments/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/plans",
+      "groups": [],
+      "file": "admin/plans/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/refunds",
+      "groups": [],
+      "file": "admin/refunds/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/revenue",
+      "groups": [],
+      "file": "admin/revenue/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/security",
+      "groups": [],
+      "file": "admin/security/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/settings",
+      "groups": [],
+      "file": "admin/settings/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/subscriptions",
+      "groups": [],
+      "file": "admin/subscriptions/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/users",
+      "groups": [],
+      "file": "admin/users/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/admin/viewing-passes",
+      "groups": [],
+      "file": "admin/viewing-passes/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/agencies",
+      "groups": [],
+      "file": "agencies/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/agencies:slug",
+      "groups": [],
+      "file": "agencies/[slug]/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/agents:id",
+      "groups": [],
+      "file": "agents/[id]/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/assistant",
+      "groups": [],
+      "file": "assistant/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/compare",
+      "groups": [],
+      "file": "compare/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/contact",
+      "groups": [],
+      "file": "contact/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": true
+    },
+    {
+      "route": "/dashboard/agents",
+      "groups": [],
+      "file": "dashboard/agents/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/agents:id",
+      "groups": [],
+      "file": "dashboard/agents/[id]/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/ai",
+      "groups": [],
+      "file": "dashboard/ai/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/approvals",
+      "groups": [],
+      "file": "dashboard/approvals/page.tsx",
+      "markers": [
+        "session-read",
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/automation",
+      "groups": [],
+      "file": "dashboard/automation/page.tsx",
+      "markers": [
+        "session-read",
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/commissions",
+      "groups": [],
+      "file": "dashboard/commissions/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/commissions/rules",
+      "groups": [],
+      "file": "dashboard/commissions/rules/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/customers",
+      "groups": [],
+      "file": "dashboard/customers/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/financials",
+      "groups": [],
+      "file": "dashboard/financials/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/landlords",
+      "groups": [],
+      "file": "dashboard/landlords/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/leads",
+      "groups": [],
+      "file": "dashboard/leads/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/leases",
+      "groups": [],
+      "file": "dashboard/leases/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/maintenance",
+      "groups": [],
+      "file": "dashboard/maintenance/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard",
+      "groups": [],
+      "file": "dashboard/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/payments",
+      "groups": [],
+      "file": "dashboard/payments/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/properties/new",
+      "groups": [],
+      "file": "dashboard/properties/new/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/properties",
+      "groups": [],
+      "file": "dashboard/properties/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/properties:id/edit",
+      "groups": [],
+      "file": "dashboard/properties/[id]/edit/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/rent",
+      "groups": [],
+      "file": "dashboard/rent/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/reports",
+      "groups": [],
+      "file": "dashboard/reports/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/settings",
+      "groups": [],
+      "file": "dashboard/settings/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/subscription",
+      "groups": [],
+      "file": "dashboard/subscription/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/team",
+      "groups": [],
+      "file": "dashboard/team/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/tenants",
+      "groups": [],
+      "file": "dashboard/tenants/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/transactions",
+      "groups": [],
+      "file": "dashboard/transactions/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/transactions:id",
+      "groups": [],
+      "file": "dashboard/transactions/[id]/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/viewing-passes",
+      "groups": [],
+      "file": "dashboard/viewing-passes/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/viewings",
+      "groups": [],
+      "file": "dashboard/viewings/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/viewings:id",
+      "groups": [],
+      "file": "dashboard/viewings/[id]/page.tsx",
+      "markers": [],
+      "isPublic": false
+    },
+    {
+      "route": "/dashboard/workspace",
+      "groups": [],
+      "file": "dashboard/workspace/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": false
+    },
+    {
+      "route": "/design-system",
+      "groups": [],
+      "file": "design-system/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/listings",
+      "groups": [],
+      "file": "listings/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/listings:id/book",
+      "groups": [],
+      "file": "listings/[id]/book/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/listings:id",
+      "groups": [],
+      "file": "listings/[id]/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/login",
+      "groups": [],
+      "file": "login/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/map",
+      "groups": [],
+      "file": "map/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/",
+      "groups": [],
+      "file": "page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/passes",
+      "groups": [],
+      "file": "passes/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/pricing",
+      "groups": [],
+      "file": "pricing/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/privacy",
+      "groups": [],
+      "file": "privacy/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/register",
+      "groups": [],
+      "file": "register/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/saved",
+      "groups": [],
+      "file": "saved/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/support",
+      "groups": [],
+      "file": "support/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/terms",
+      "groups": [],
+      "file": "terms/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/viewing-pass",
+      "groups": [],
+      "file": "viewing-pass/page.tsx",
+      "markers": [
+        "permission-check"
+      ],
+      "isPublic": true
+    },
+    {
+      "route": "/viewings/book",
+      "groups": [],
+      "file": "viewings/book/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/viewings",
+      "groups": [],
+      "file": "viewings/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/viewings:id",
+      "groups": [],
+      "file": "viewings/[id]/page.tsx",
+      "markers": [],
+      "isPublic": true
+    },
+    {
+      "route": "/wallet",
+      "groups": [],
+      "file": "wallet/page.tsx",
+      "markers": [],
+      "isPublic": true
+    }
+  ],
+  "webLayouts": [
+    {
+      "route": "/admin",
+      "groups": [],
+      "file": "admin/layout.tsx"
+    },
+    {
+      "route": "/",
+      "groups": [],
+      "file": "layout.tsx"
+    }
+  ],
+  "apiRoutes": [
+    {
+      "route": "/api/admin/subscriptions",
+      "groups": [],
+      "file": "api/admin/subscriptions/route.ts"
+    },
+    {
+      "route": "/api/agency/branding",
+      "groups": [],
+      "file": "api/agency/branding/route.ts"
+    },
+    {
+      "route": "/api/agency/commission-settings",
+      "groups": [],
+      "file": "api/agency/commission-settings/route.ts"
+    },
+    {
+      "route": "/api/agency/profile",
+      "groups": [],
+      "file": "api/agency/profile/route.ts"
+    },
+    {
+      "route": "/api/agency/verification",
+      "groups": [],
+      "file": "api/agency/verification/route.ts"
+    },
+    {
+      "route": "/api/ai/agency",
+      "groups": [],
+      "file": "api/ai/agency/route.ts"
+    },
+    {
+      "route": "/api/ai/approvals",
+      "groups": [],
+      "file": "api/ai/approvals/route.ts"
+    },
+    {
+      "route": "/api/ai/approvals:id",
+      "groups": [],
+      "file": "api/ai/approvals/[id]/route.ts"
+    },
+    {
+      "route": "/api/ai/compare",
+      "groups": [],
+      "file": "api/ai/compare/route.ts"
+    },
+    {
+      "route": "/api/ai/search",
+      "groups": [],
+      "file": "api/ai/search/route.ts"
+    },
+    {
+      "route": "/api/ai/viewing",
+      "groups": [],
+      "file": "api/ai/viewing/route.ts"
+    },
+    {
+      "route": "/api/auth/sign-in",
+      "groups": [],
+      "file": "api/auth/sign-in/route.ts"
+    },
+    {
+      "route": "/api/auth/sign-out",
+      "groups": [],
+      "file": "api/auth/sign-out/route.ts"
+    },
+    {
+      "route": "/api/auth/sign-up",
+      "groups": [],
+      "file": "api/auth/sign-up/route.ts"
+    },
+    {
+      "route": "/api/automation/run",
+      "groups": [],
+      "file": "api/automation/run/route.ts"
+    },
+    {
+      "route": "/api/automation/workflows",
+      "groups": [],
+      "file": "api/automation/workflows/route.ts"
+    },
+    {
+      "route": "/api/commissions/partners",
+      "groups": [],
+      "file": "api/commissions/partners/route.ts"
+    },
+    {
+      "route": "/api/commissions",
+      "groups": [],
+      "file": "api/commissions/route.ts"
+    },
+    {
+      "route": "/api/commissions/rules",
+      "groups": [],
+      "file": "api/commissions/rules/route.ts"
+    },
+    {
+      "route": "/api/commissions/settlements",
+      "groups": [],
+      "file": "api/commissions/settlements/route.ts"
+    },
+    {
+      "route": "/api/comparisons",
+      "groups": [],
+      "file": "api/comparisons/route.ts"
+    },
+    {
+      "route": "/api/contact",
+      "groups": [],
+      "file": "api/contact/route.ts"
+    },
+    {
+      "route": "/api/cron/reminders",
+      "groups": [],
+      "file": "api/cron/reminders/route.ts"
+    },
+    {
+      "route": "/api/cron/sweeps",
+      "groups": [],
+      "file": "api/cron/sweeps/route.ts"
+    },
+    {
+      "route": "/api/dashboard/viewings:id",
+      "groups": [],
+      "file": "api/dashboard/viewings/[id]/route.ts"
+    },
+    {
+      "route": "/api/favorites",
+      "groups": [],
+      "file": "api/favorites/route.ts"
+    },
+    {
+      "route": "/api/health",
+      "groups": [],
+      "file": "api/health/route.ts"
+    },
+    {
+      "route": "/api/inquiries",
+      "groups": [],
+      "file": "api/inquiries/route.ts"
+    },
+    {
+      "route": "/api/listings",
+      "groups": [],
+      "file": "api/listings/route.ts"
+    },
+    {
+      "route": "/api/payments/callback:provider",
+      "groups": [],
+      "file": "api/payments/callback/[provider]/route.ts"
+    },
+    {
+      "route": "/api/payments/reconcile",
+      "groups": [],
+      "file": "api/payments/reconcile/route.ts"
+    },
+    {
+      "route": "/api/payments/settlements",
+      "groups": [],
+      "file": "api/payments/settlements/route.ts"
+    },
+    {
+      "route": "/api/payments/simulate",
+      "groups": [],
+      "file": "api/payments/simulate/route.ts"
+    },
+    {
+      "route": "/api/properties",
+      "groups": [],
+      "file": "api/properties/route.ts"
+    },
+    {
+      "route": "/api/properties:id/media/register",
+      "groups": [],
+      "file": "api/properties/[id]/media/register/route.ts"
+    },
+    {
+      "route": "/api/properties:id/media",
+      "groups": [],
+      "file": "api/properties/[id]/media/route.ts"
+    },
+    {
+      "route": "/api/properties:id",
+      "groups": [],
+      "file": "api/properties/[id]/route.ts"
+    },
+    {
+      "route": "/api/properties:id/view",
+      "groups": [],
+      "file": "api/properties/[id]/view/route.ts"
+    },
+    {
+      "route": "/api/subscription/cancel",
+      "groups": [],
+      "file": "api/subscription/cancel/route.ts"
+    },
+    {
+      "route": "/api/subscription/change-plan",
+      "groups": [],
+      "file": "api/subscription/change-plan/route.ts"
+    },
+    {
+      "route": "/api/subscription/payment",
+      "groups": [],
+      "file": "api/subscription/payment/route.ts"
+    },
+    {
+      "route": "/api/subscription/register",
+      "groups": [],
+      "file": "api/subscription/register/route.ts"
+    },
+    {
+      "route": "/api/subscription/renew",
+      "groups": [],
+      "file": "api/subscription/renew/route.ts"
+    },
+    {
+      "route": "/api/subscription/resume",
+      "groups": [],
+      "file": "api/subscription/resume/route.ts"
+    },
+    {
+      "route": "/api/transactions",
+      "groups": [],
+      "file": "api/transactions/route.ts"
+    },
+    {
+      "route": "/api/transactions:id",
+      "groups": [],
+      "file": "api/transactions/[id]/route.ts"
+    },
+    {
+      "route": "/api/viewing-passes/packages",
+      "groups": [],
+      "file": "api/viewing-passes/packages/route.ts"
+    },
+    {
+      "route": "/api/viewing-passes/packages:id",
+      "groups": [],
+      "file": "api/viewing-passes/packages/[id]/route.ts"
+    },
+    {
+      "route": "/api/viewing-passes/payments:id",
+      "groups": [],
+      "file": "api/viewing-passes/payments/[id]/route.ts"
+    },
+    {
+      "route": "/api/viewing-passes/purchase",
+      "groups": [],
+      "file": "api/viewing-passes/purchase/route.ts"
+    },
+    {
+      "route": "/api/viewing-passes",
+      "groups": [],
+      "file": "api/viewing-passes/route.ts"
+    },
+    {
+      "route": "/api/viewings/access",
+      "groups": [],
+      "file": "api/viewings/access/route.ts"
+    },
+    {
+      "route": "/api/viewings/book",
+      "groups": [],
+      "file": "api/viewings/book/route.ts"
+    },
+    {
+      "route": "/api/viewings/directions",
+      "groups": [],
+      "file": "api/viewings/directions/route.ts"
+    },
+    {
+      "route": "/api/viewings/journey",
+      "groups": [],
+      "file": "api/viewings/journey/route.ts"
+    },
+    {
+      "route": "/api/viewings/map",
+      "groups": [],
+      "file": "api/viewings/map/route.ts"
+    },
+    {
+      "route": "/api/viewings/navigation",
+      "groups": [],
+      "file": "api/viewings/navigation/route.ts"
+    },
+    {
+      "route": "/api/viewings/slots",
+      "groups": [],
+      "file": "api/viewings/slots/route.ts"
+    },
+    {
+      "route": "/api/viewings:id/feedback",
+      "groups": [],
+      "file": "api/viewings/[id]/feedback/route.ts"
+    },
+    {
+      "route": "/api/viewings:id",
+      "groups": [],
+      "file": "api/viewings/[id]/route.ts"
+    }
+  ],
+  "mobileRoutes": [
+    {
+      "route": "/notifications",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/notifications.tsx"
+    },
+    {
+      "route": "/settings",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/settings.tsx"
+    },
+    {
+      "route": "/tenancy",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/tenancy.tsx"
+    },
+    {
+      "route": "/viewings/book",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/viewings/book.tsx"
+    },
+    {
+      "route": "/viewings/index",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/viewings/index.tsx"
+    },
+    {
+      "route": "/viewings:id",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/viewings/[id].tsx"
+    },
+    {
+      "route": "/wallet",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/wallet.tsx"
+    },
+    {
+      "route": "/_layout",
+      "groups": [
+        "(app)"
+      ],
+      "file": "(app)/_layout.tsx"
+    },
+    {
+      "route": "/forgot-password",
+      "groups": [
+        "(auth)"
+      ],
+      "file": "(auth)/forgot-password.tsx"
+    },
+    {
+      "route": "/sign-in",
+      "groups": [
+        "(auth)"
+      ],
+      "file": "(auth)/sign-in.tsx"
+    },
+    {
+      "route": "/sign-up",
+      "groups": [
+        "(auth)"
+      ],
+      "file": "(auth)/sign-up.tsx"
+    },
+    {
+      "route": "/_layout",
+      "groups": [
+        "(auth)"
+      ],
+      "file": "(auth)/_layout.tsx"
+    },
+    {
+      "route": "/explore",
+      "groups": [
+        "(tabs)"
+      ],
+      "file": "(tabs)/explore.tsx"
+    },
+    {
+      "route": "/index",
+      "groups": [
+        "(tabs)"
+      ],
+      "file": "(tabs)/index.tsx"
+    },
+    {
+      "route": "/profile",
+      "groups": [
+        "(tabs)"
+      ],
+      "file": "(tabs)/profile.tsx"
+    },
+    {
+      "route": "/saved",
+      "groups": [
+        "(tabs)"
+      ],
+      "file": "(tabs)/saved.tsx"
+    },
+    {
+      "route": "/_layout",
+      "groups": [
+        "(tabs)"
+      ],
+      "file": "(tabs)/_layout.tsx"
+    },
+    {
+      "route": "/about",
+      "groups": [],
+      "file": "about.tsx"
+    },
+    {
+      "route": "/agencies",
+      "groups": [],
+      "file": "agencies.tsx"
+    },
+    {
+      "route": "/agency:slug",
+      "groups": [],
+      "file": "agency/[slug].tsx"
+    },
+    {
+      "route": "/agent:id",
+      "groups": [],
+      "file": "agent/[id].tsx"
+    },
+    {
+      "route": "/compare",
+      "groups": [],
+      "file": "compare.tsx"
+    },
+    {
+      "route": "/contact",
+      "groups": [],
+      "file": "contact.tsx"
+    },
+    {
+      "route": "/listings",
+      "groups": [],
+      "file": "listings.tsx"
+    },
+    {
+      "route": "/map.native",
+      "groups": [],
+      "file": "map.native.tsx"
+    },
+    {
+      "route": "/map",
+      "groups": [],
+      "file": "map.tsx"
+    },
+    {
+      "route": "/passes",
+      "groups": [],
+      "file": "passes.tsx"
+    },
+    {
+      "route": "/pricing",
+      "groups": [],
+      "file": "pricing.tsx"
+    },
+    {
+      "route": "/property:id",
+      "groups": [],
+      "file": "property/[id].tsx"
+    },
+    {
+      "route": "/support",
+      "groups": [],
+      "file": "support.tsx"
+    },
+    {
+      "route": "/workspace/approvals",
+      "groups": [],
+      "file": "workspace/approvals.tsx"
+    },
+    {
+      "route": "/workspace/automation",
+      "groups": [],
+      "file": "workspace/automation.tsx"
+    },
+    {
+      "route": "/workspace/commissions",
+      "groups": [],
+      "file": "workspace/commissions.tsx"
+    },
+    {
+      "route": "/workspace/customers",
+      "groups": [],
+      "file": "workspace/customers.tsx"
+    },
+    {
+      "route": "/workspace/diary",
+      "groups": [],
+      "file": "workspace/diary.tsx"
+    },
+    {
+      "route": "/workspace/financials",
+      "groups": [],
+      "file": "workspace/financials.tsx"
+    },
+    {
+      "route": "/workspace/index",
+      "groups": [],
+      "file": "workspace/index.tsx"
+    },
+    {
+      "route": "/workspace/landlords",
+      "groups": [],
+      "file": "workspace/landlords.tsx"
+    },
+    {
+      "route": "/workspace/leads",
+      "groups": [],
+      "file": "workspace/leads.tsx"
+    },
+    {
+      "route": "/workspace/leases",
+      "groups": [],
+      "file": "workspace/leases.tsx"
+    },
+    {
+      "route": "/workspace/maintenance",
+      "groups": [],
+      "file": "workspace/maintenance.tsx"
+    },
+    {
+      "route": "/workspace/payments",
+      "groups": [],
+      "file": "workspace/payments.tsx"
+    },
+    {
+      "route": "/workspace/properties/index",
+      "groups": [],
+      "file": "workspace/properties/index.tsx"
+    },
+    {
+      "route": "/workspace/properties/new",
+      "groups": [],
+      "file": "workspace/properties/new.tsx"
+    },
+    {
+      "route": "/workspace/properties:id",
+      "groups": [],
+      "file": "workspace/properties/[id].tsx"
+    },
+    {
+      "route": "/workspace/rent",
+      "groups": [],
+      "file": "workspace/rent.tsx"
+    },
+    {
+      "route": "/workspace/reports",
+      "groups": [],
+      "file": "workspace/reports.tsx"
+    },
+    {
+      "route": "/workspace/settings",
+      "groups": [],
+      "file": "workspace/settings.tsx"
+    },
+    {
+      "route": "/workspace/subscription",
+      "groups": [],
+      "file": "workspace/subscription.tsx"
+    },
+    {
+      "route": "/workspace/team",
+      "groups": [],
+      "file": "workspace/team.tsx"
+    },
+    {
+      "route": "/workspace/tenants",
+      "groups": [],
+      "file": "workspace/tenants.tsx"
+    },
+    {
+      "route": "/workspace/transactions/index",
+      "groups": [],
+      "file": "workspace/transactions/index.tsx"
+    },
+    {
+      "route": "/workspace/_layout",
+      "groups": [],
+      "file": "workspace/_layout.tsx"
+    },
+    {
+      "route": "/_layout",
+      "groups": [],
+      "file": "_layout.tsx"
+    }
+  ],
+  "convexFunctions": [
+    {
+      "module": "activity",
+      "name": "recordPropertyViewed",
+      "full": "activity:recordPropertyViewed",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5856
+    },
+    {
+      "module": "activity",
+      "name": "listRecentlyViewed",
+      "full": "activity:listRecentlyViewed",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4423
+    },
+    {
+      "module": "activity",
+      "name": "clearPropertyView",
+      "full": "activity:clearPropertyView",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2929
+    },
+    {
+      "module": "activity",
+      "name": "saveSearch",
+      "full": "activity:saveSearch",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2374
+    },
+    {
+      "module": "activity",
+      "name": "listSavedSearches",
+      "full": "activity:listSavedSearches",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1724
+    },
+    {
+      "module": "activity",
+      "name": "deleteSavedSearch",
+      "full": "activity:deleteSavedSearch",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1040
+    },
+    {
+      "module": "activity",
+      "name": "isSignedIn",
+      "full": "activity:isSignedIn",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 219
+    },
+    {
+      "module": "agencies",
+      "name": "listAgencies",
+      "full": "agencies:listAgencies",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7368
+    },
+    {
+      "module": "agencies",
+      "name": "getAgencyBySlug",
+      "full": "agencies:getAgencyBySlug",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5224
+    },
+    {
+      "module": "agencies",
+      "name": "getAgencyForUser",
+      "full": "agencies:getAgencyForUser",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3866
+    },
+    {
+      "module": "agencies",
+      "name": "createAgency",
+      "full": "agencies:createAgency",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2448
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "getCommissionSettings",
+      "full": "agencyAdmin:getCommissionSettings",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 16369
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "updateCommissionSettings",
+      "full": "agencyAdmin:updateCommissionSettings",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15569
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "getAgencyProfile",
+      "full": "agencyAdmin:getAgencyProfile",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 12370
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "updateAgencyProfile",
+      "full": "agencyAdmin:updateAgencyProfile",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10251
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "updateAgencyBranding",
+      "full": "agencyAdmin:updateAgencyBranding",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8201
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "requestVerification",
+      "full": "agencyAdmin:requestVerification",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5791
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "listVerifications",
+      "full": "agencyAdmin:listVerifications",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3578
+    },
+    {
+      "module": "agencyAdmin",
+      "name": "reviewVerification",
+      "full": "agencyAdmin:reviewVerification",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1805
+    },
+    {
+      "module": "agencyDashboard",
+      "name": "agencyOverview",
+      "full": "agencyDashboard:agencyOverview",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17599
+    },
+    {
+      "module": "agencyDashboard",
+      "name": "agentPerformance",
+      "full": "agencyDashboard:agentPerformance",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3531
+    },
+    {
+      "module": "agencyRecords",
+      "name": "listInventory",
+      "full": "agencyRecords:listInventory",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8140
+    },
+    {
+      "module": "agencyRecords",
+      "name": "listLeads",
+      "full": "agencyRecords:listLeads",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5971
+    },
+    {
+      "module": "agencyRecords",
+      "name": "listCommissionLedger",
+      "full": "agencyRecords:listCommissionLedger",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1961
+    },
+    {
+      "module": "agents",
+      "name": "listAgents",
+      "full": "agents:listAgents",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 3290
+    },
+    {
+      "module": "agents",
+      "name": "getAgent",
+      "full": "agents:getAgent",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 946
+    },
+    {
+      "module": "agentWorkspace",
+      "name": "agentWorkspace",
+      "full": "agentWorkspace:agentWorkspace",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18276
+    },
+    {
+      "module": "agentWorkspace",
+      "name": "getAgentPerformance",
+      "full": "agentWorkspace:getAgentPerformance",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3862
+    },
+    {
+      "module": "agreements",
+      "name": "listAgreements",
+      "full": "agreements:listAgreements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 25922
+    },
+    {
+      "module": "agreements",
+      "name": "getAgreement",
+      "full": "agreements:getAgreement",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 25225
+    },
+    {
+      "module": "agreements",
+      "name": "generateAgreement",
+      "full": "agreements:generateAgreement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 22120
+    },
+    {
+      "module": "agreements",
+      "name": "addDocument",
+      "full": "agreements:addDocument",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17583
+    },
+    {
+      "module": "agreements",
+      "name": "listDocuments",
+      "full": "agreements:listDocuments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14703
+    },
+    {
+      "module": "agreements",
+      "name": "requestSignature",
+      "full": "agreements:requestSignature",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13554
+    },
+    {
+      "module": "agreements",
+      "name": "signAgreement",
+      "full": "agreements:signAgreement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10536
+    },
+    {
+      "module": "agreements",
+      "name": "declineSignature",
+      "full": "agreements:declineSignature",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6913
+    },
+    {
+      "module": "agreements",
+      "name": "listSignatures",
+      "full": "agreements:listSignatures",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4814
+    },
+    {
+      "module": "agreements",
+      "name": "sendAgreement",
+      "full": "agreements:sendAgreement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3942
+    },
+    {
+      "module": "agreements",
+      "name": "listTransactionSummaries",
+      "full": "agreements:listTransactionSummaries",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1664
+    },
+    {
+      "module": "agreements",
+      "name": "agreementParties",
+      "full": "agreements:agreementParties",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 773
+    },
+    {
+      "module": "ai/approvals",
+      "name": "raiseApproval",
+      "full": "ai/approvals:raiseApproval",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6994
+    },
+    {
+      "module": "ai/approvals",
+      "name": "listApprovals",
+      "full": "ai/approvals:listApprovals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5537
+    },
+    {
+      "module": "ai/approvals",
+      "name": "countPendingApprovals",
+      "full": "ai/approvals:countPendingApprovals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4520
+    },
+    {
+      "module": "ai/approvals",
+      "name": "decideApproval",
+      "full": "ai/approvals:decideApproval",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3487
+    },
+    {
+      "module": "ai/assistant",
+      "name": "prepareCustomerSearch",
+      "full": "ai/assistant:prepareCustomerSearch",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 39001
+    },
+    {
+      "module": "ai/assistant",
+      "name": "requestViewing",
+      "full": "ai/assistant:requestViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 34171
+    },
+    {
+      "module": "ai/assistant",
+      "name": "compareListings",
+      "full": "ai/assistant:compareListings",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 31557
+    },
+    {
+      "module": "ai/assistant",
+      "name": "prepareAgencyTask",
+      "full": "ai/assistant:prepareAgencyTask",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 30316
+    },
+    {
+      "module": "ai/assistant",
+      "name": "completeModel",
+      "full": "ai/assistant:completeModel",
+      "kind": "action",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 7073
+    },
+    {
+      "module": "ai/assistant",
+      "name": "finishTurn",
+      "full": "ai/assistant:finishTurn",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 4162
+    },
+    {
+      "module": "ai/assistant",
+      "name": "listConversation",
+      "full": "ai/assistant:listConversation",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 724
+    },
+    {
+      "module": "ai/internal",
+      "name": "authorizeModelCall",
+      "full": "ai/internal:authorizeModelCall",
+      "kind": "internalQuery",
+      "publicFacing": false,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 2099
+    },
+    {
+      "module": "ai/internal",
+      "name": "recordModelUsage",
+      "full": "ai/internal:recordModelUsage",
+      "kind": "internalMutation",
+      "publicFacing": false,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 919
+    },
+    {
+      "module": "audit",
+      "name": "listAuditLogs",
+      "full": "audit:listAuditLogs",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4850
+    },
+    {
+      "module": "audit",
+      "name": "listEntityHistory",
+      "full": "audit:listEntityHistory",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3677
+    },
+    {
+      "module": "audit",
+      "name": "listPlatformAuditLogs",
+      "full": "audit:listPlatformAuditLogs",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2510
+    },
+    {
+      "module": "audit",
+      "name": "listAuthEvents",
+      "full": "audit:listAuthEvents",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1516
+    },
+    {
+      "module": "auth",
+      "name": "signUp",
+      "full": "auth:signUp",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 28410
+    },
+    {
+      "module": "auth",
+      "name": "signIn",
+      "full": "auth:signIn",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 26031
+    },
+    {
+      "module": "auth",
+      "name": "signInWithIdentifier",
+      "full": "auth:signInWithIdentifier",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 25498
+    },
+    {
+      "module": "auth",
+      "name": "requestOtp",
+      "full": "auth:requestOtp",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 19462
+    },
+    {
+      "module": "auth",
+      "name": "verifyOtp",
+      "full": "auth:verifyOtp",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18041
+    },
+    {
+      "module": "auth",
+      "name": "requestPasswordReset",
+      "full": "auth:requestPasswordReset",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15471
+    },
+    {
+      "module": "auth",
+      "name": "resetPassword",
+      "full": "auth:resetPassword",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14040
+    },
+    {
+      "module": "auth",
+      "name": "requestPasswordResetLink",
+      "full": "auth:requestPasswordResetLink",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11682
+    },
+    {
+      "module": "auth",
+      "name": "resetPasswordWithToken",
+      "full": "auth:resetPasswordWithToken",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10577
+    },
+    {
+      "module": "auth",
+      "name": "changePassword",
+      "full": "auth:changePassword",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8813
+    },
+    {
+      "module": "auth",
+      "name": "currentUser",
+      "full": "auth:currentUser",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6919
+    },
+    {
+      "module": "auth",
+      "name": "myAccount",
+      "full": "auth:myAccount",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6637
+    },
+    {
+      "module": "auth",
+      "name": "listSessions",
+      "full": "auth:listSessions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5616
+    },
+    {
+      "module": "auth",
+      "name": "revokeSession",
+      "full": "auth:revokeSession",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5012
+    },
+    {
+      "module": "auth",
+      "name": "revokeAllSessions",
+      "full": "auth:revokeAllSessions",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3945
+    },
+    {
+      "module": "auth",
+      "name": "signOut",
+      "full": "auth:signOut",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 3387
+    },
+    {
+      "module": "auth",
+      "name": "touchSession",
+      "full": "auth:touchSession",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 2751
+    },
+    {
+      "module": "automation",
+      "name": "listWorkflows",
+      "full": "automation:listWorkflows",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 24444
+    },
+    {
+      "module": "automation",
+      "name": "upsertWorkflow",
+      "full": "automation:upsertWorkflow",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 23963
+    },
+    {
+      "module": "automation",
+      "name": "deleteWorkflow",
+      "full": "automation:deleteWorkflow",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 22274
+    },
+    {
+      "module": "automation",
+      "name": "listWorkflowRuns",
+      "full": "automation:listWorkflowRuns",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 21602
+    },
+    {
+      "module": "automation",
+      "name": "runDueWorkflows",
+      "full": "automation:runDueWorkflows",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 20126
+    },
+    {
+      "module": "automation",
+      "name": "runWorkflow",
+      "full": "automation:runWorkflow",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17169
+    },
+    {
+      "module": "branches",
+      "name": "listBranches",
+      "full": "branches:listBranches",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6005
+    },
+    {
+      "module": "branches",
+      "name": "createBranch",
+      "full": "branches:createBranch",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5367
+    },
+    {
+      "module": "branches",
+      "name": "updateBranch",
+      "full": "branches:updateBranch",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3676
+    },
+    {
+      "module": "branches",
+      "name": "closeBranch",
+      "full": "branches:closeBranch",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2051
+    },
+    {
+      "module": "branches",
+      "name": "setHeadOffice",
+      "full": "branches:setHeadOffice",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1086
+    },
+    {
+      "module": "commissions",
+      "name": "listRules",
+      "full": "commissions:listRules",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 52946
+    },
+    {
+      "module": "commissions",
+      "name": "listPlatformRules",
+      "full": "commissions:listPlatformRules",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 52025
+    },
+    {
+      "module": "commissions",
+      "name": "createRule",
+      "full": "commissions:createRule",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 51417
+    },
+    {
+      "module": "commissions",
+      "name": "updateRule",
+      "full": "commissions:updateRule",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 47405
+    },
+    {
+      "module": "commissions",
+      "name": "archiveRule",
+      "full": "commissions:archiveRule",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 43110
+    },
+    {
+      "module": "commissions",
+      "name": "listReferralPartners",
+      "full": "commissions:listReferralPartners",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 41772
+    },
+    {
+      "module": "commissions",
+      "name": "createReferralPartner",
+      "full": "commissions:createReferralPartner",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 41209
+    },
+    {
+      "module": "commissions",
+      "name": "updateReferralPartner",
+      "full": "commissions:updateReferralPartner",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 39971
+    },
+    {
+      "module": "commissions",
+      "name": "calculateCommission",
+      "full": "commissions:calculateCommission",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 37804
+    },
+    {
+      "module": "commissions",
+      "name": "previewCommission",
+      "full": "commissions:previewCommission",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 33907
+    },
+    {
+      "module": "commissions",
+      "name": "listCommissions",
+      "full": "commissions:listCommissions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 32280
+    },
+    {
+      "module": "commissions",
+      "name": "getCommission",
+      "full": "commissions:getCommission",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 30143
+    },
+    {
+      "module": "commissions",
+      "name": "listCalculations",
+      "full": "commissions:listCalculations",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 28702
+    },
+    {
+      "module": "commissions",
+      "name": "getCalculation",
+      "full": "commissions:getCalculation",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 27825
+    },
+    {
+      "module": "commissions",
+      "name": "submitForApproval",
+      "full": "commissions:submitForApproval",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 26497
+    },
+    {
+      "module": "commissions",
+      "name": "decideApproval",
+      "full": "commissions:decideApproval",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 24853
+    },
+    {
+      "module": "commissions",
+      "name": "reverseCommission",
+      "full": "commissions:reverseCommission",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 22540
+    },
+    {
+      "module": "commissions",
+      "name": "createSettlement",
+      "full": "commissions:createSettlement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 20771
+    },
+    {
+      "module": "commissions",
+      "name": "listSettlements",
+      "full": "commissions:listSettlements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 16459
+    },
+    {
+      "module": "commissions",
+      "name": "getSettlement",
+      "full": "commissions:getSettlement",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15748
+    },
+    {
+      "module": "commissions",
+      "name": "authorizeSettlement",
+      "full": "commissions:authorizeSettlement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14775
+    },
+    {
+      "module": "commissions",
+      "name": "recordSettlementPayment",
+      "full": "commissions:recordSettlementPayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13031
+    },
+    {
+      "module": "commissions",
+      "name": "voidSettlement",
+      "full": "commissions:voidSettlement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8702
+    },
+    {
+      "module": "commissions",
+      "name": "commissionDashboard",
+      "full": "commissions:commissionDashboard",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6477
+    },
+    {
+      "module": "commissions",
+      "name": "beneficiaryStatement",
+      "full": "commissions:beneficiaryStatement",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4266
+    },
+    {
+      "module": "commissions",
+      "name": "myCommissions",
+      "full": "commissions:myCommissions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1291
+    },
+    {
+      "module": "commissions",
+      "name": "listApprovals",
+      "full": "commissions:listApprovals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 615
+    },
+    {
+      "module": "comparisons",
+      "name": "addToComparison",
+      "full": "comparisons:addToComparison",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5657
+    },
+    {
+      "module": "comparisons",
+      "name": "removeFromComparison",
+      "full": "comparisons:removeFromComparison",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3879
+    },
+    {
+      "module": "comparisons",
+      "name": "getComparison",
+      "full": "comparisons:getComparison",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2939
+    },
+    {
+      "module": "comparisons",
+      "name": "setComparison",
+      "full": "comparisons:setComparison",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1011
+    },
+    {
+      "module": "contactMessages",
+      "name": "createContactMessage",
+      "full": "contactMessages:createContactMessage",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2392
+    },
+    {
+      "module": "contactMessages",
+      "name": "listContactMessages",
+      "full": "contactMessages:listContactMessages",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 750
+    },
+    {
+      "module": "crm",
+      "name": "listLandlords",
+      "full": "crm:listLandlords",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15012
+    },
+    {
+      "module": "crm",
+      "name": "getLandlord",
+      "full": "crm:getLandlord",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14303
+    },
+    {
+      "module": "crm",
+      "name": "createLandlord",
+      "full": "crm:createLandlord",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13567
+    },
+    {
+      "module": "crm",
+      "name": "updateLandlord",
+      "full": "crm:updateLandlord",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11484
+    },
+    {
+      "module": "crm",
+      "name": "listCustomers",
+      "full": "crm:listCustomers",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9820
+    },
+    {
+      "module": "crm",
+      "name": "getCustomer",
+      "full": "crm:getCustomer",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8992
+    },
+    {
+      "module": "crm",
+      "name": "createCustomer",
+      "full": "crm:createCustomer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8043
+    },
+    {
+      "module": "crm",
+      "name": "updateCustomer",
+      "full": "crm:updateCustomer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6152
+    },
+    {
+      "module": "crm",
+      "name": "assignProperty",
+      "full": "crm:assignProperty",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4435
+    },
+    {
+      "module": "crm",
+      "name": "listAssignments",
+      "full": "crm:listAssignments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2477
+    },
+    {
+      "module": "crm",
+      "name": "removeAssignment",
+      "full": "crm:removeAssignment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 819
+    },
+    {
+      "module": "favorites",
+      "name": "toggleFavorite",
+      "full": "favorites:toggleFavorite",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3907
+    },
+    {
+      "module": "favorites",
+      "name": "listFavorites",
+      "full": "favorites:listFavorites",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2274
+    },
+    {
+      "module": "favorites",
+      "name": "listFavoriteIds",
+      "full": "favorites:listFavoriteIds",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 508
+    },
+    {
+      "module": "finance",
+      "name": "listExpenses",
+      "full": "finance:listExpenses",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14683
+    },
+    {
+      "module": "finance",
+      "name": "recordExpense",
+      "full": "finance:recordExpense",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14042
+    },
+    {
+      "module": "finance",
+      "name": "reviewExpense",
+      "full": "finance:reviewExpense",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11970
+    },
+    {
+      "module": "finance",
+      "name": "listAgreements",
+      "full": "finance:listAgreements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10791
+    },
+    {
+      "module": "finance",
+      "name": "createAgreement",
+      "full": "finance:createAgreement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10244
+    },
+    {
+      "module": "finance",
+      "name": "listOffers",
+      "full": "finance:listOffers",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7921
+    },
+    {
+      "module": "finance",
+      "name": "createOffer",
+      "full": "finance:createOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6952
+    },
+    {
+      "module": "finance",
+      "name": "respondToOffer",
+      "full": "finance:respondToOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4607
+    },
+    {
+      "module": "finance",
+      "name": "listCommissions",
+      "full": "finance:listCommissions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2689
+    },
+    {
+      "module": "finance",
+      "name": "recordCommission",
+      "full": "finance:recordCommission",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2136
+    },
+    {
+      "module": "financials",
+      "name": "getIncomeStatement",
+      "full": "financials:getIncomeStatement",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17040
+    },
+    {
+      "module": "financials",
+      "name": "getExpenseReport",
+      "full": "financials:getExpenseReport",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 12655
+    },
+    {
+      "module": "financials",
+      "name": "listLandlordStatements",
+      "full": "financials:listLandlordStatements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9670
+    },
+    {
+      "module": "financials",
+      "name": "getLandlordStatement",
+      "full": "financials:getLandlordStatement",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8680
+    },
+    {
+      "module": "financials",
+      "name": "generateLandlordStatement",
+      "full": "financials:generateLandlordStatement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7513
+    },
+    {
+      "module": "financials",
+      "name": "finaliseLandlordStatement",
+      "full": "financials:finaliseLandlordStatement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1700
+    },
+    {
+      "module": "inquiries",
+      "name": "createPublicInquiry",
+      "full": "inquiries:createPublicInquiry",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5195
+    },
+    {
+      "module": "inquiries",
+      "name": "createInquiry",
+      "full": "inquiries:createInquiry",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3102
+    },
+    {
+      "module": "inquiries",
+      "name": "listMyInquiries",
+      "full": "inquiries:listMyInquiries",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1542
+    },
+    {
+      "module": "inquiries",
+      "name": "markInquiryRead",
+      "full": "inquiries:markInquiryRead",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1021
+    },
+    {
+      "module": "inquiries",
+      "name": "listMyNotifications",
+      "full": "inquiries:listMyNotifications",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 375
+    },
+    {
+      "module": "leases",
+      "name": "listLeases",
+      "full": "leases:listLeases",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 26821
+    },
+    {
+      "module": "leases",
+      "name": "getLease",
+      "full": "leases:getLease",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 25498
+    },
+    {
+      "module": "leases",
+      "name": "listExpiringLeases",
+      "full": "leases:listExpiringLeases",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 24742
+    },
+    {
+      "module": "leases",
+      "name": "createLease",
+      "full": "leases:createLease",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 23382
+    },
+    {
+      "module": "leases",
+      "name": "activateLease",
+      "full": "leases:activateLease",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18471
+    },
+    {
+      "module": "leases",
+      "name": "setRentSchedule",
+      "full": "leases:setRentSchedule",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 16737
+    },
+    {
+      "module": "leases",
+      "name": "proposeRenewal",
+      "full": "leases:proposeRenewal",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13511
+    },
+    {
+      "module": "leases",
+      "name": "respondToRenewal",
+      "full": "leases:respondToRenewal",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10407
+    },
+    {
+      "module": "leases",
+      "name": "terminateLease",
+      "full": "leases:terminateLease",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6637
+    },
+    {
+      "module": "leases",
+      "name": "expireLeases",
+      "full": "leases:expireLeases",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2399
+    },
+    {
+      "module": "maintenance",
+      "name": "listMaintenanceRequests",
+      "full": "maintenance:listMaintenanceRequests",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17875
+    },
+    {
+      "module": "maintenance",
+      "name": "myMaintenanceRequests",
+      "full": "maintenance:myMaintenanceRequests",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 16250
+    },
+    {
+      "module": "maintenance",
+      "name": "getMaintenanceRequest",
+      "full": "maintenance:getMaintenanceRequest",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15678
+    },
+    {
+      "module": "maintenance",
+      "name": "reportMaintenanceIssue",
+      "full": "maintenance:reportMaintenanceIssue",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14502
+    },
+    {
+      "module": "maintenance",
+      "name": "assignMaintenanceTask",
+      "full": "maintenance:assignMaintenanceTask",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10744
+    },
+    {
+      "module": "maintenance",
+      "name": "updateMaintenanceRequest",
+      "full": "maintenance:updateMaintenanceRequest",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7929
+    },
+    {
+      "module": "maintenance",
+      "name": "addMaintenancePhotos",
+      "full": "maintenance:addMaintenancePhotos",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5320
+    },
+    {
+      "module": "maintenance",
+      "name": "completeMaintenance",
+      "full": "maintenance:completeMaintenance",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4005
+    },
+    {
+      "module": "maintenance",
+      "name": "cancelMaintenance",
+      "full": "maintenance:cancelMaintenance",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1321
+    },
+    {
+      "module": "maps",
+      "name": "getMapLocation",
+      "full": "maps:getMapLocation",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 10040
+    },
+    {
+      "module": "maps",
+      "name": "getDirections",
+      "full": "maps:getDirections",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 7138
+    },
+    {
+      "module": "maps",
+      "name": "getNavigationHandoff",
+      "full": "maps:getNavigationHandoff",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 4385
+    },
+    {
+      "module": "maps",
+      "name": "getMeetingPoint",
+      "full": "maps:getMeetingPoint",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 2406
+    },
+    {
+      "module": "maps",
+      "name": "checkMapAccess",
+      "full": "maps:checkMapAccess",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 752
+    },
+    {
+      "module": "memberships",
+      "name": "listMembers",
+      "full": "memberships:listMembers",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17798
+    },
+    {
+      "module": "memberships",
+      "name": "myMemberships",
+      "full": "memberships:myMemberships",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 16544
+    },
+    {
+      "module": "memberships",
+      "name": "inviteMember",
+      "full": "memberships:inviteMember",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15530
+    },
+    {
+      "module": "memberships",
+      "name": "acceptInvitation",
+      "full": "memberships:acceptInvitation",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10816
+    },
+    {
+      "module": "memberships",
+      "name": "updateMember",
+      "full": "memberships:updateMember",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7903
+    },
+    {
+      "module": "memberships",
+      "name": "deactivateMember",
+      "full": "memberships:deactivateMember",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2734
+    },
+    {
+      "module": "passBookings",
+      "name": "reserveViewing",
+      "full": "passBookings:reserveViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 12463
+    },
+    {
+      "module": "passBookings",
+      "name": "completeViewing",
+      "full": "passBookings:completeViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7457
+    },
+    {
+      "module": "passBookings",
+      "name": "cancelViewing",
+      "full": "passBookings:cancelViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5057
+    },
+    {
+      "module": "passBookings",
+      "name": "rescheduleViewing",
+      "full": "passBookings:rescheduleViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3005
+    },
+    {
+      "module": "passBookings",
+      "name": "listBookings",
+      "full": "passBookings:listBookings",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1257
+    },
+    {
+      "module": "passBookings",
+      "name": "myBookings",
+      "full": "passBookings:myBookings",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 384
+    },
+    {
+      "module": "passPayments",
+      "name": "purchasePass",
+      "full": "passPayments:purchasePass",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13165
+    },
+    {
+      "module": "passPayments",
+      "name": "verifyPayment",
+      "full": "passPayments:verifyPayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10804
+    },
+    {
+      "module": "passPayments",
+      "name": "recordPaymentFailure",
+      "full": "passPayments:recordPaymentFailure",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6936
+    },
+    {
+      "module": "passPayments",
+      "name": "refundPass",
+      "full": "passPayments:refundPass",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5107
+    },
+    {
+      "module": "passPayments",
+      "name": "listPayments",
+      "full": "passPayments:listPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2062
+    },
+    {
+      "module": "passPayments",
+      "name": "listMyPayments",
+      "full": "passPayments:listMyPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1224
+    },
+    {
+      "module": "passPayments",
+      "name": "getEntitlementBalance",
+      "full": "passPayments:getEntitlementBalance",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 733
+    },
+    {
+      "module": "passWallet",
+      "name": "expireEntitlements",
+      "full": "passWallet:expireEntitlements",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13314
+    },
+    {
+      "module": "passWallet",
+      "name": "myWallet",
+      "full": "passWallet:myWallet",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9412
+    },
+    {
+      "module": "passWallet",
+      "name": "myEntitlements",
+      "full": "passWallet:myEntitlements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5436
+    },
+    {
+      "module": "passWallet",
+      "name": "listLedger",
+      "full": "passWallet:listLedger",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4610
+    },
+    {
+      "module": "passWallet",
+      "name": "listEntitlements",
+      "full": "passWallet:listEntitlements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3703
+    },
+    {
+      "module": "passWallet",
+      "name": "getBalance",
+      "full": "passWallet:getBalance",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2639
+    },
+    {
+      "module": "passWallet",
+      "name": "verifyLedger",
+      "full": "passWallet:verifyLedger",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1645
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "reconciliationSummary",
+      "full": "paymentReconciliation:reconciliationSummary",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13207
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "listUnreconciledPayments",
+      "full": "paymentReconciliation:listUnreconciledPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11671
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "listAllPayments",
+      "full": "paymentReconciliation:listAllPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10957
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "listPaymentEvents",
+      "full": "paymentReconciliation:listPaymentEvents",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10033
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "listPendingRefunds",
+      "full": "paymentReconciliation:listPendingRefunds",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9169
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "markReconciled",
+      "full": "paymentReconciliation:markReconciled",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7921
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "recordSettlement",
+      "full": "paymentReconciliation:recordSettlement",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6270
+    },
+    {
+      "module": "paymentReconciliation",
+      "name": "simulateProviderCallback",
+      "full": "paymentReconciliation:simulateProviderCallback",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3310
+    },
+    {
+      "module": "payments",
+      "name": "initiatePayment",
+      "full": "payments:initiatePayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 42073
+    },
+    {
+      "module": "payments",
+      "name": "listPaymentProviders",
+      "full": "payments:listPaymentProviders",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 33435
+    },
+    {
+      "module": "payments",
+      "name": "getPaymentStatus",
+      "full": "payments:getPaymentStatus",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 33132
+    },
+    {
+      "module": "payments",
+      "name": "listPaymentHistory",
+      "full": "payments:listPaymentHistory",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 32316
+    },
+    {
+      "module": "payments",
+      "name": "getPaymentReceipt",
+      "full": "payments:getPaymentReceipt",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 31074
+    },
+    {
+      "module": "payments",
+      "name": "handleProviderCallback",
+      "full": "payments:handleProviderCallback",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 28180
+    },
+    {
+      "module": "payments",
+      "name": "syncPaymentStatus",
+      "full": "payments:syncPaymentStatus",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 24283
+    },
+    {
+      "module": "payments",
+      "name": "requestRefund",
+      "full": "payments:requestRefund",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 22179
+    },
+    {
+      "module": "plans",
+      "name": "listPlans",
+      "full": "plans:listPlans",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8199
+    },
+    {
+      "module": "plans",
+      "name": "listAllPlans",
+      "full": "plans:listAllPlans",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7349
+    },
+    {
+      "module": "plans",
+      "name": "getPlan",
+      "full": "plans:getPlan",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6957
+    },
+    {
+      "module": "plans",
+      "name": "createPlan",
+      "full": "plans:createPlan",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6112
+    },
+    {
+      "module": "plans",
+      "name": "updatePlan",
+      "full": "plans:updatePlan",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4433
+    },
+    {
+      "module": "plans",
+      "name": "archivePlan",
+      "full": "plans:archivePlan",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2632
+    },
+    {
+      "module": "plans",
+      "name": "reinstatePlan",
+      "full": "plans:reinstatePlan",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1855
+    },
+    {
+      "module": "plans",
+      "name": "seedDefaultPlans",
+      "full": "plans:seedDefaultPlans",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 676
+    },
+    {
+      "module": "platform/agencies",
+      "name": "listAgencies",
+      "full": "platform/agencies:listAgencies",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 10867
+    },
+    {
+      "module": "platform/agencies",
+      "name": "listApprovals",
+      "full": "platform/agencies:listApprovals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 7402
+    },
+    {
+      "module": "platform/agencies",
+      "name": "decideApproval",
+      "full": "platform/agencies:decideApproval",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 4475
+    },
+    {
+      "module": "platform/agencies",
+      "name": "setAgencyActive",
+      "full": "platform/agencies:setAgencyActive",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 2180
+    },
+    {
+      "module": "platform/agencies",
+      "name": "approvalCounts",
+      "full": "platform/agencies:approvalCounts",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 1012
+    },
+    {
+      "module": "platform/analytics",
+      "name": "metrics",
+      "full": "platform/analytics:metrics",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 9052
+    },
+    {
+      "module": "platform/analytics",
+      "name": "series",
+      "full": "platform/analytics:series",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 5683
+    },
+    {
+      "module": "platform/analytics",
+      "name": "trends",
+      "full": "platform/analytics:trends",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 3456
+    },
+    {
+      "module": "platform/finance",
+      "name": "listUnreconciled",
+      "full": "platform/finance:listUnreconciled",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 25692
+    },
+    {
+      "module": "platform/finance",
+      "name": "listPayments",
+      "full": "platform/finance:listPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 23522
+    },
+    {
+      "module": "platform/finance",
+      "name": "listRefundRequests",
+      "full": "platform/finance:listRefundRequests",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 21030
+    },
+    {
+      "module": "platform/finance",
+      "name": "decideRefund",
+      "full": "platform/finance:decideRefund",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 18242
+    },
+    {
+      "module": "platform/finance",
+      "name": "listDisputes",
+      "full": "platform/finance:listDisputes",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 15454
+    },
+    {
+      "module": "platform/finance",
+      "name": "openDispute",
+      "full": "platform/finance:openDispute",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 12542
+    },
+    {
+      "module": "platform/finance",
+      "name": "updateDispute",
+      "full": "platform/finance:updateDispute",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 10384
+    },
+    {
+      "module": "platform/finance",
+      "name": "listCommissions",
+      "full": "platform/finance:listCommissions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 7834
+    },
+    {
+      "module": "platform/finance",
+      "name": "listCommissionSettlements",
+      "full": "platform/finance:listCommissionSettlements",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 5744
+    },
+    {
+      "module": "platform/finance",
+      "name": "listCommissionApprovals",
+      "full": "platform/finance:listCommissionApprovals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 3384
+    },
+    {
+      "module": "platform/finance",
+      "name": "financeSummary",
+      "full": "platform/finance:financeSummary",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 1685
+    },
+    {
+      "module": "platform/moderation",
+      "name": "listListings",
+      "full": "platform/moderation:listListings",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 10232
+    },
+    {
+      "module": "platform/moderation",
+      "name": "decideListing",
+      "full": "platform/moderation:decideListing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 7573
+    },
+    {
+      "module": "platform/moderation",
+      "name": "listViewingPasses",
+      "full": "platform/moderation:listViewingPasses",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 5762
+    },
+    {
+      "module": "platform/moderation",
+      "name": "listViewingPackages",
+      "full": "platform/moderation:listViewingPackages",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 3456
+    },
+    {
+      "module": "platform/moderation",
+      "name": "setPackageActive",
+      "full": "platform/moderation:setPackageActive",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 2051
+    },
+    {
+      "module": "platform/moderation",
+      "name": "moderationCounts",
+      "full": "platform/moderation:moderationCounts",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 963
+    },
+    {
+      "module": "platform/oversight",
+      "name": "listAuditLogs",
+      "full": "platform/oversight:listAuditLogs",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 27477
+    },
+    {
+      "module": "platform/oversight",
+      "name": "listAuditActions",
+      "full": "platform/oversight:listAuditActions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 25038
+    },
+    {
+      "module": "platform/oversight",
+      "name": "listFraudSignals",
+      "full": "platform/oversight:listFraudSignals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 24072
+    },
+    {
+      "module": "platform/oversight",
+      "name": "scanFraud",
+      "full": "platform/oversight:scanFraud",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 21482
+    },
+    {
+      "module": "platform/oversight",
+      "name": "raiseFraudSignal",
+      "full": "platform/oversight:raiseFraudSignal",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 18548
+    },
+    {
+      "module": "platform/oversight",
+      "name": "updateFraudSignal",
+      "full": "platform/oversight:updateFraudSignal",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 16558
+    },
+    {
+      "module": "platform/oversight",
+      "name": "securityPosture",
+      "full": "platform/oversight:securityPosture",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 8310
+    },
+    {
+      "module": "platform/oversight",
+      "name": "securityControl",
+      "full": "platform/oversight:securityControl",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 7948
+    },
+    {
+      "module": "platform/oversight",
+      "name": "listConfig",
+      "full": "platform/oversight:listConfig",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 4758
+    },
+    {
+      "module": "platform/oversight",
+      "name": "getConfig",
+      "full": "platform/oversight:getConfig",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformDecider",
+      "hasHandler": true,
+      "bodyLength": 3749
+    },
+    {
+      "module": "platform/oversight",
+      "name": "setConfig",
+      "full": "platform/oversight:setConfig",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformDecider",
+      "hasHandler": true,
+      "bodyLength": 2651
+    },
+    {
+      "module": "platform/overview",
+      "name": "overview",
+      "full": "platform/overview:overview",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 3956
+    },
+    {
+      "module": "platform/users",
+      "name": "listUsers",
+      "full": "platform/users:listUsers",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 14993
+    },
+    {
+      "module": "platform/users",
+      "name": "setUserSuspended",
+      "full": "platform/users:setUserSuspended",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 11723
+    },
+    {
+      "module": "platform/users",
+      "name": "setUserRole",
+      "full": "platform/users:setUserRole",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 9611
+    },
+    {
+      "module": "platform/users",
+      "name": "listAgentVerifications",
+      "full": "platform/users:listAgentVerifications",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 7673
+    },
+    {
+      "module": "platform/users",
+      "name": "decideAgentVerification",
+      "full": "platform/users:decideAgentVerification",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 5658
+    },
+    {
+      "module": "platform/users",
+      "name": "listLandlordVerifications",
+      "full": "platform/users:listLandlordVerifications",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 3985
+    },
+    {
+      "module": "platform/users",
+      "name": "decideLandlordVerification",
+      "full": "platform/users:decideLandlordVerification",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader",
+        "requirePlatformDecider"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 2073
+    },
+    {
+      "module": "platform/users",
+      "name": "userCounts",
+      "full": "platform/users:userCounts",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requirePlatformReader"
+      ],
+      "guard": "requirePlatformReader",
+      "hasHandler": true,
+      "bodyLength": 802
+    },
+    {
+      "module": "portfolio",
+      "name": "registerLandlord",
+      "full": "portfolio:registerLandlord",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17292
+    },
+    {
+      "module": "portfolio",
+      "name": "recordPropertyOwnership",
+      "full": "portfolio:recordPropertyOwnership",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14700
+    },
+    {
+      "module": "portfolio",
+      "name": "listPropertyOwnerships",
+      "full": "portfolio:listPropertyOwnerships",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10695
+    },
+    {
+      "module": "portfolio",
+      "name": "listLandlordOwnerships",
+      "full": "portfolio:listLandlordOwnerships",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9905
+    },
+    {
+      "module": "portfolio",
+      "name": "getLandlordPortfolio",
+      "full": "portfolio:getLandlordPortfolio",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6928
+    },
+    {
+      "module": "portfolio",
+      "name": "myPortfolio",
+      "full": "portfolio:myPortfolio",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3811
+    },
+    {
+      "module": "properties",
+      "name": "listProperties",
+      "full": "properties:listProperties",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 24057
+    },
+    {
+      "module": "properties",
+      "name": "listPropertiesByAgency",
+      "full": "properties:listPropertiesByAgency",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 21431
+    },
+    {
+      "module": "properties",
+      "name": "getProperty",
+      "full": "properties:getProperty",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 20637
+    },
+    {
+      "module": "properties",
+      "name": "getPropertyBySlug",
+      "full": "properties:getPropertyBySlug",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 19786
+    },
+    {
+      "module": "properties",
+      "name": "listPropertiesByAgent",
+      "full": "properties:listPropertiesByAgent",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18976
+    },
+    {
+      "module": "properties",
+      "name": "listPopularLocations",
+      "full": "properties:listPopularLocations",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18265
+    },
+    {
+      "module": "properties",
+      "name": "getPublicStats",
+      "full": "properties:getPublicStats",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17464
+    },
+    {
+      "module": "properties",
+      "name": "listPropertiesOnMap",
+      "full": "properties:listPropertiesOnMap",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15941
+    },
+    {
+      "module": "properties",
+      "name": "listSimilarProperties",
+      "full": "properties:listSimilarProperties",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13904
+    },
+    {
+      "module": "properties",
+      "name": "getSearchFacets",
+      "full": "properties:getSearchFacets",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 12924
+    },
+    {
+      "module": "properties",
+      "name": "recordPropertyView",
+      "full": "properties:recordPropertyView",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11130
+    },
+    {
+      "module": "properties",
+      "name": "createProperty",
+      "full": "properties:createProperty",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10067
+    },
+    {
+      "module": "properties",
+      "name": "updateProperty",
+      "full": "properties:updateProperty",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7226
+    },
+    {
+      "module": "properties",
+      "name": "changePropertyStatus",
+      "full": "properties:changePropertyStatus",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5119
+    },
+    {
+      "module": "properties",
+      "name": "archiveProperty",
+      "full": "properties:archiveProperty",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3285
+    },
+    {
+      "module": "properties",
+      "name": "restoreProperty",
+      "full": "properties:restoreProperty",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2634
+    },
+    {
+      "module": "properties",
+      "name": "deleteProperty",
+      "full": "properties:deleteProperty",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1888
+    },
+    {
+      "module": "properties",
+      "name": "setPropertyVerification",
+      "full": "properties:setPropertyVerification",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 625
+    },
+    {
+      "module": "propertyMedia",
+      "name": "createUploadUrl",
+      "full": "propertyMedia:createUploadUrl",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9968
+    },
+    {
+      "module": "propertyMedia",
+      "name": "attachMedia",
+      "full": "propertyMedia:attachMedia",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8256
+    },
+    {
+      "module": "propertyMedia",
+      "name": "registerMedia",
+      "full": "propertyMedia:registerMedia",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6172
+    },
+    {
+      "module": "propertyMedia",
+      "name": "detachMedia",
+      "full": "propertyMedia:detachMedia",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3652
+    },
+    {
+      "module": "propertyMedia",
+      "name": "reorderMedia",
+      "full": "propertyMedia:reorderMedia",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2153
+    },
+    {
+      "module": "propertyMedia",
+      "name": "listMedia",
+      "full": "propertyMedia:listMedia",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 1147
+    },
+    {
+      "module": "rent",
+      "name": "listRentInvoices",
+      "full": "rent:listRentInvoices",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 37227
+    },
+    {
+      "module": "rent",
+      "name": "listMyInvoices",
+      "full": "rent:listMyInvoices",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 36140
+    },
+    {
+      "module": "rent",
+      "name": "issueRentInvoice",
+      "full": "rent:issueRentInvoice",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 35343
+    },
+    {
+      "module": "rent",
+      "name": "generateRentInvoices",
+      "full": "rent:generateRentInvoices",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 33192
+    },
+    {
+      "module": "rent",
+      "name": "voidRentInvoice",
+      "full": "rent:voidRentInvoice",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 29278
+    },
+    {
+      "module": "rent",
+      "name": "applyPaymentToInvoice",
+      "full": "rent:applyPaymentToInvoice",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 27725
+    },
+    {
+      "module": "rent",
+      "name": "recordRentPayment",
+      "full": "rent:recordRentPayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 25525
+    },
+    {
+      "module": "rent",
+      "name": "listLeasePayments",
+      "full": "rent:listLeasePayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 21314
+    },
+    {
+      "module": "rent",
+      "name": "listMyPayments",
+      "full": "rent:listMyPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 20690
+    },
+    {
+      "module": "rent",
+      "name": "getLeaseLedger",
+      "full": "rent:getLeaseLedger",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 19733
+    },
+    {
+      "module": "rent",
+      "name": "getArrearsReport",
+      "full": "rent:getArrearsReport",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17701
+    },
+    {
+      "module": "rent",
+      "name": "myRentSummary",
+      "full": "rent:myRentSummary",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15229
+    },
+    {
+      "module": "rent",
+      "name": "recordDeposit",
+      "full": "rent:recordDeposit",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13182
+    },
+    {
+      "module": "rent",
+      "name": "settleDeposit",
+      "full": "rent:settleDeposit",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10345
+    },
+    {
+      "module": "rent",
+      "name": "listRentReminders",
+      "full": "rent:listRentReminders",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6270
+    },
+    {
+      "module": "rent",
+      "name": "scheduleReminders",
+      "full": "rent:scheduleReminders",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5444
+    },
+    {
+      "module": "rent",
+      "name": "sendReminder",
+      "full": "rent:sendReminder",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2209
+    },
+    {
+      "module": "reports",
+      "name": "agencyPaymentReport",
+      "full": "reports:agencyPaymentReport",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 6147
+    },
+    {
+      "module": "saas",
+      "name": "listSubscriptions",
+      "full": "saas:listSubscriptions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11383
+    },
+    {
+      "module": "saas",
+      "name": "overview",
+      "full": "saas:overview",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7857
+    },
+    {
+      "module": "saas",
+      "name": "agencyUsage",
+      "full": "saas:agencyUsage",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4573
+    },
+    {
+      "module": "saas",
+      "name": "provisionMissing",
+      "full": "saas:provisionMissing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3635
+    },
+    {
+      "module": "saas",
+      "name": "listInvoices",
+      "full": "saas:listInvoices",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2538
+    },
+    {
+      "module": "saas",
+      "name": "listPayments",
+      "full": "saas:listPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1063
+    },
+    {
+      "module": "seed",
+      "name": "seedDemoData",
+      "full": "seed:seedDemoData",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 8225
+    },
+    {
+      "module": "subscriptions",
+      "name": "getSubscription",
+      "full": "subscriptions:getSubscription",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 43360
+    },
+    {
+      "module": "subscriptions",
+      "name": "getAccess",
+      "full": "subscriptions:getAccess",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 41951
+    },
+    {
+      "module": "subscriptions",
+      "name": "getUsage",
+      "full": "subscriptions:getUsage",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 41161
+    },
+    {
+      "module": "subscriptions",
+      "name": "listInvoices",
+      "full": "subscriptions:listInvoices",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 40427
+    },
+    {
+      "module": "subscriptions",
+      "name": "listPayments",
+      "full": "subscriptions:listPayments",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 39206
+    },
+    {
+      "module": "subscriptions",
+      "name": "listEvents",
+      "full": "subscriptions:listEvents",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 38003
+    },
+    {
+      "module": "subscriptions",
+      "name": "listOptions",
+      "full": "subscriptions:listOptions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 36843
+    },
+    {
+      "module": "subscriptions",
+      "name": "register",
+      "full": "subscriptions:register",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 34148
+    },
+    {
+      "module": "subscriptions",
+      "name": "changePlan",
+      "full": "subscriptions:changePlan",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 30018
+    },
+    {
+      "module": "subscriptions",
+      "name": "cancel",
+      "full": "subscriptions:cancel",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 23938
+    },
+    {
+      "module": "subscriptions",
+      "name": "resume",
+      "full": "subscriptions:resume",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 22380
+    },
+    {
+      "module": "subscriptions",
+      "name": "renew",
+      "full": "subscriptions:renew",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 20289
+    },
+    {
+      "module": "subscriptions",
+      "name": "recordPayment",
+      "full": "subscriptions:recordPayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18030
+    },
+    {
+      "module": "subscriptions",
+      "name": "verifyPayment",
+      "full": "subscriptions:verifyPayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14726
+    },
+    {
+      "module": "subscriptions",
+      "name": "sweep",
+      "full": "subscriptions:sweep",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7899
+    },
+    {
+      "module": "tenants",
+      "name": "listTenants",
+      "full": "tenants:listTenants",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13172
+    },
+    {
+      "module": "tenants",
+      "name": "getTenant",
+      "full": "tenants:getTenant",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11848
+    },
+    {
+      "module": "tenants",
+      "name": "onboardTenant",
+      "full": "tenants:onboardTenant",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 11072
+    },
+    {
+      "module": "tenants",
+      "name": "updateTenant",
+      "full": "tenants:updateTenant",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7717
+    },
+    {
+      "module": "tenants",
+      "name": "myTenancy",
+      "full": "tenants:myTenancy",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4814
+    },
+    {
+      "module": "tenants",
+      "name": "myRenewals",
+      "full": "tenants:myRenewals",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3352
+    },
+    {
+      "module": "tenants",
+      "name": "myNotifications",
+      "full": "tenants:myNotifications",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2708
+    },
+    {
+      "module": "tenants",
+      "name": "markNotificationsRead",
+      "full": "tenants:markNotificationsRead",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2242
+    },
+    {
+      "module": "tenants",
+      "name": "notifyTenant",
+      "full": "tenants:notifyTenant",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1123
+    },
+    {
+      "module": "transactions",
+      "name": "listTransactions",
+      "full": "transactions:listTransactions",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 34388
+    },
+    {
+      "module": "transactions",
+      "name": "getTransaction",
+      "full": "transactions:getTransaction",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 33380
+    },
+    {
+      "module": "transactions",
+      "name": "listOffers",
+      "full": "transactions:listOffers",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 30848
+    },
+    {
+      "module": "transactions",
+      "name": "getNegotiation",
+      "full": "transactions:getNegotiation",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 29872
+    },
+    {
+      "module": "transactions",
+      "name": "createOffer",
+      "full": "transactions:createOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 28456
+    },
+    {
+      "module": "transactions",
+      "name": "counterOffer",
+      "full": "transactions:counterOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 24319
+    },
+    {
+      "module": "transactions",
+      "name": "acceptOffer",
+      "full": "transactions:acceptOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 20823
+    },
+    {
+      "module": "transactions",
+      "name": "respondToOffer",
+      "full": "transactions:respondToOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 17967
+    },
+    {
+      "module": "transactions",
+      "name": "commentOnOffer",
+      "full": "transactions:commentOnOffer",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 16153
+    },
+    {
+      "module": "transactions",
+      "name": "schedulePayment",
+      "full": "transactions:schedulePayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 14702
+    },
+    {
+      "module": "transactions",
+      "name": "recordPayment",
+      "full": "transactions:recordPayment",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 12265
+    },
+    {
+      "module": "transactions",
+      "name": "completeTransaction",
+      "full": "transactions:completeTransaction",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9005
+    },
+    {
+      "module": "transactions",
+      "name": "cancelTransaction",
+      "full": "transactions:cancelTransaction",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1272
+    },
+    {
+      "module": "users",
+      "name": "me",
+      "full": "users:me",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5753
+    },
+    {
+      "module": "users",
+      "name": "myAgencies",
+      "full": "users:myAgencies",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5257
+    },
+    {
+      "module": "users",
+      "name": "updateProfile",
+      "full": "users:updateProfile",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 4406
+    },
+    {
+      "module": "users",
+      "name": "getPublicProfile",
+      "full": "users:getPublicProfile",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 562
+    },
+    {
+      "module": "viewingPackages",
+      "name": "listCatalogue",
+      "full": "viewingPackages:listCatalogue",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10905
+    },
+    {
+      "module": "viewingPackages",
+      "name": "getPackage",
+      "full": "viewingPackages:getPackage",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10112
+    },
+    {
+      "module": "viewingPackages",
+      "name": "listPackages",
+      "full": "viewingPackages:listPackages",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9047
+    },
+    {
+      "module": "viewingPackages",
+      "name": "createPackage",
+      "full": "viewingPackages:createPackage",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 7665
+    },
+    {
+      "module": "viewingPackages",
+      "name": "updatePackage",
+      "full": "viewingPackages:updatePackage",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5189
+    },
+    {
+      "module": "viewingPackages",
+      "name": "setPackageState",
+      "full": "viewingPackages:setPackageState",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requirePlatformPermission",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 2729
+    },
+    {
+      "module": "viewingPackages",
+      "name": "listParticipatingAgencies",
+      "full": "viewingPackages:listParticipatingAgencies",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1316
+    },
+    {
+      "module": "viewingPackages",
+      "name": "listEligibleProperties",
+      "full": "viewingPackages:listEligibleProperties",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 813
+    },
+    {
+      "module": "viewingPasses",
+      "name": "requestViewingPass",
+      "full": "viewingPasses:requestViewingPass",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 3757
+    },
+    {
+      "module": "viewingPasses",
+      "name": "getViewingPass",
+      "full": "viewingPasses:getViewingPass",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 1608
+    },
+    {
+      "module": "viewingPasses",
+      "name": "confirmViewingPass",
+      "full": "viewingPasses:confirmViewingPass",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 615
+    },
+    {
+      "module": "viewingPayments",
+      "name": "startViewing",
+      "full": "viewingPayments:startViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 9519
+    },
+    {
+      "module": "viewingPayments",
+      "name": "expireUnpaidViewings",
+      "full": "viewingPayments:expireUnpaidViewings",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 3731
+    },
+    {
+      "module": "viewingPayments",
+      "name": "getViewingAccess",
+      "full": "viewingPayments:getViewingAccess",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 1315
+    },
+    {
+      "module": "viewings",
+      "name": "listAvailableSlots",
+      "full": "viewings:listAvailableSlots",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 48018
+    },
+    {
+      "module": "viewings",
+      "name": "listBookableProperties",
+      "full": "viewings:listBookableProperties",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 45790
+    },
+    {
+      "module": "viewings",
+      "name": "myViewingHistory",
+      "full": "viewings:myViewingHistory",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 43341
+    },
+    {
+      "module": "viewings",
+      "name": "listAgentViewings",
+      "full": "viewings:listAgentViewings",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 42761
+    },
+    {
+      "module": "viewings",
+      "name": "agentSchedule",
+      "full": "viewings:agentSchedule",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 41746
+    },
+    {
+      "module": "viewings",
+      "name": "getViewingDetail",
+      "full": "viewings:getViewingDetail",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 38678
+    },
+    {
+      "module": "viewings",
+      "name": "listViewingFeedback",
+      "full": "viewings:listViewingFeedback",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 35727
+    },
+    {
+      "module": "viewings",
+      "name": "bookViewings",
+      "full": "viewings:bookViewings",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 33987
+    },
+    {
+      "module": "viewings",
+      "name": "confirmViewing",
+      "full": "viewings:confirmViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 26059
+    },
+    {
+      "module": "viewings",
+      "name": "acknowledgeViewing",
+      "full": "viewings:acknowledgeViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 23377
+    },
+    {
+      "module": "viewings",
+      "name": "startViewing",
+      "full": "viewings:startViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 22168
+    },
+    {
+      "module": "viewings",
+      "name": "recordAttendance",
+      "full": "viewings:recordAttendance",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 21043
+    },
+    {
+      "module": "viewings",
+      "name": "moveViewing",
+      "full": "viewings:moveViewing",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 18192
+    },
+    {
+      "module": "viewings",
+      "name": "cancelBooking",
+      "full": "viewings:cancelBooking",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 15754
+    },
+    {
+      "module": "viewings",
+      "name": "submitViewingFeedback",
+      "full": "viewings:submitViewingFeedback",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 13090
+    },
+    {
+      "module": "viewings",
+      "name": "addViewingFollowUp",
+      "full": "viewings:addViewingFollowUp",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 10818
+    },
+    {
+      "module": "viewings",
+      "name": "completeViewingFollowUp",
+      "full": "viewings:completeViewingFollowUp",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 9728
+    },
+    {
+      "module": "viewings",
+      "name": "setViewingAvailability",
+      "full": "viewings:setViewingAvailability",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 8189
+    },
+    {
+      "module": "viewings",
+      "name": "setViewingMeetingPoint",
+      "full": "viewings:setViewingMeetingPoint",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [
+        "requireUser",
+        "requireAgencyAccess"
+      ],
+      "guard": "requireUser",
+      "hasHandler": true,
+      "bodyLength": 5903
+    },
+    {
+      "module": "viewings",
+      "name": "runViewingReminders",
+      "full": "viewings:runViewingReminders",
+      "kind": "mutation",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 3401
+    },
+    {
+      "module": "viewings",
+      "name": "listDueReminders",
+      "full": "viewings:listDueReminders",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 1405
+    },
+    {
+      "module": "viewings",
+      "name": "describeSlot",
+      "full": "viewings:describeSlot",
+      "kind": "query",
+      "publicFacing": true,
+      "args": [],
+      "required": [],
+      "guards": [],
+      "guard": null,
+      "hasHandler": true,
+      "bodyLength": 527
+    }
+  ],
+  "roles": [
+    "platform-super-admin",
+    "platform-support-admin",
+    "platform-admin",
+    "agency-owner",
+    "agency-admin",
+    "agency-manager",
+    "property-manager",
+    "agent",
+    "landlord",
+    "tenant",
+    "buyer",
+    "property-seeker",
+    "customer"
+  ],
+  "agencyRoles": [
+    "agent",
+    "property-manager",
+    "agency-manager",
+    "agency-admin",
+    "agency-owner"
+  ],
+  "tables": [
+    "users",
+    "agencies",
+    "agencySettings",
+    "agencyVerifications",
+    "agentProfiles",
+    "profiles",
+    "agencyMemberships",
+    "agencyInvitations",
+    "properties",
+    "propertyMedia",
+    "propertyComparisons",
+    "propertyViews",
+    "savedSearches",
+    "propertyDocuments",
+    "inquiries",
+    "favorites",
+    "tenants",
+    "leases",
+    "payments",
+    "maintenanceRequests",
+    "propertyOwnerships",
+    "rentSchedules",
+    "leaseRenewals",
+    "deposits",
+    "rentReminders",
+    "landlordStatements",
+    "landlords",
+    "customers",
+    "propertyAssignments",
+    "rentInvoices",
+    "expenses",
+    "agreements",
+    "offerThreads",
+    "offerEvents",
+    "offers",
+    "commissions",
+    "referralPartners",
+    "commissionRules",
+    "commissionCalculations",
+    "commissionApprovals",
+    "commissionSettlements",
+    "commissionPayments",
+    "transactions",
+    "agreementDocuments",
+    "agreementSignatures",
+    "transactionPayments",
+    "agencyBranches",
+    "plans",
+    "subscriptions",
+    "subscriptionInvoices",
+    "subscriptionPayments",
+    "subscriptionEvents",
+    "sessions",
+    "authOtpCodes",
+    "passwordResetTokens",
+    "authEvents",
+    "loginAttempts",
+    "publicWriteAttempts",
+    "viewingPasses",
+    "viewingPackages",
+    "passPayments",
+    "paymentTransactions",
+    "paymentEvents",
+    "paymentSettlements",
+    "paymentRefunds",
+    "paymentReceipts",
+    "passEntitlements",
+    "viewingCreditLedger",
+    "viewingBookings",
+    "viewingAvailability",
+    "viewingMeetingPoints",
+    "viewingFeedback",
+    "viewingFollowUps",
+    "viewingReminders",
+    "contactMessages",
+    "notifications",
+    "auditLogs",
+    "aiConversations",
+    "aiMessages",
+    "aiUsage",
+    "aiCostControls",
+    "aiApprovals",
+    "automationWorkflows",
+    "automationRuns",
+    "disputes",
+    "fraudSignals",
+    "platformConfig"
+  ]
+}

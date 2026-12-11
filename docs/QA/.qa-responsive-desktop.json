@@ -1,0 +1,2014 @@
+{
+  "suites": [
+    {
+      "title": "responsive.spec.ts",
+      "file": "responsive.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "the layout at every width",
+          "file": "responsive.spec.ts",
+          "line": 27,
+          "column": 6,
+          "specs": [
+            {
+              "title": "the home page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8512,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:20.676Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-ab5970a21bc49a83a7ce",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10462,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:20.411Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-70e397d4df55c58aa5c2",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7616,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:19.911Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-b526011a649a002e658c",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7440,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:29.537Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-4297c8f071d1414c61e4",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8631,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:30.902Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-fa02e9c3468e823fdf4c",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6458,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:32.873Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-e815408b29da813c1f43",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9560,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:37.065Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-f464ce084bb95422e7d5",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 360px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6556,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:39.394Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-acd639e3d78104962515",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4766,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:39.586Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-aa821c900548c53c0774",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 12423,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:44.431Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-0cccb103c0ed544ad468",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 13190,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:46.016Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-f2447f93f7095d5cf47c",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 15102,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:46.694Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-5594c248f4f3a63d2bab",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7623,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:57.741Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-2e81ff71d8d83cbe4b45",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6171,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:12:59.279Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-22fd8ef3661c21373de0",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7022,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:01.974Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-3f6b3eab7bf4582542f9",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 390px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8931,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:05.812Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-e84acce91dcfb6b203b2",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7071,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:05.882Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-260fdd811ed54a1e882a",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8170,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:09.043Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-5cd5fb7a3dcf004a3058",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7257,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:13.008Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-39371976338525530015",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7496,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:14.790Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-88ddca6ac7689baaab15",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8091,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:17.261Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-1257dd399dff4237aaea",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4965,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:20.318Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-4264f5b994d28b5044b9",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5943,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:22.332Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-94ba7136cb3caa978dbd",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 430px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4465,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:25.328Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-5bc2c5b120050b0e61a9",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8257,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:25.399Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-0d41d3fe12288c065d50",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8292,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:28.327Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-c4c636f34923126f4712",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10257,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:29.842Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-b2cf8c988ea0b410b8f2",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9938,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:33.708Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-60aefce619c556733b7f",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10102,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:36.707Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-155e17a5d6531ce6c835",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8299,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:40.151Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-c45205d3d20599828588",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7107,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:43.690Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-48d9b1cb951854b91487",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 768px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8329,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:46.890Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-7cc5cccff3871241b56f",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 18471,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:48.498Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-f5a01303f34ff0391816",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 19987,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:50.852Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-483e3975950851c230a9",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 19345,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:13:55.317Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-67343869b6f13c6867bf",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9089,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:07.028Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-5a8155380b9e09ed573d",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9473,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:10.898Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-6b653ace3cc1188f8fd6",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4915,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:15.024Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-d4f0470768e8db2e7651",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5376,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:16.170Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-e7c7a4a4b44ed0379d3c",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 1024px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10043,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:19.992Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-98f52836efe0779ce108",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8608,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:20.426Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-384bf353651a46d46d41",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8643,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:21.594Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-1d1b43aea218542e5403",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8151,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:29.082Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-129a0d7e759597f25403",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4885,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:30.083Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-34ccfafe68357f25bb7a",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4550,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:30.282Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-90c2ca87306061bdbff4",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4504,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:34.876Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-e0d5078c476e14a290a6",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6193,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:35.026Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-d0ea9fe2e58fe7808f73",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 1280px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6941,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:37.327Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-a61dfece1306c363388b",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7847,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:39.445Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-a0a138c5474e52d69792",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10601,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:41.270Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-5472cfdfc3ce3234d06d",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8618,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:44.321Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-daa42c6364d152b29351",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8061,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:47.343Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-0fe6d06bbd81c5376123",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8469,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:51.925Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-481a0bac4e7ea2002fae",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5764,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:53.079Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-2b309d6bfcfb73be39f4",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13082,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:55.445Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-76b05135404d7628be37",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 1440px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 15103,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:14:58.896Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-ab96087c5ab37c92c46c",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the home page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 17748,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:00.486Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-ee8940d7ede10c29b768",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the results page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11070,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:08.649Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-dccca3d6dfe244152608",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "a property page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 8239,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:14.057Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-3b3611115ab7f227ea67",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the agencies page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8805,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:18.282Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-3a73338f547cb5d3411d",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the pricing page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9129,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:20.239Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-cbd00d30c1b741733582",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the contact page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9664,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:22.345Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-72a31f722dfbfa7fd4ad",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the sign-in page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8317,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:27.148Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-e846aeab5817a79010a7",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            },
+            {
+              "title": "the map page at 1920px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-desktop",
+                  "projectName": "qa-desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6087,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:15:29.423Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "e0223b006feb3d306446-2a6870abdb7b684f1c73",
+              "file": "responsive.spec.ts",
+              "line": 30,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T06:12:13.799Z",
+    "duration": 214599.468,
+    "expected": 64,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

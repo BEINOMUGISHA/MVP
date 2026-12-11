@@ -5,6 +5,7 @@ node_modules/
 # --- Build output -----------------------------------------------------------
 dist/
 dist-web/
+dist-ios/
 build/
 out/
 .next/
@@ -85,3 +86,21 @@ backups/
 .doh-proxy.log
 .doh-proxy.err.log
 .next-start.log
+
+# --- Local QA working copies ------------------------------------------------
+# The QA pass copied two files out of the desktop application's own session
+# state, so that the brief it was given could be read. They are not part of
+# this project and must never be committed. The machine's safety policy does
+# not allow the agent to delete them, so they are ignored here and have to be
+# removed by hand.
+docs/QA/.snapshot.jsonl
+docs/QA/.brief.txt
+docs/QA/.qa-results.json
+tools/qa/find-brief.mjs
+
+# The raw console logs of the superseded browser runs. The authoritative
+# record is the per-piece Playwright result file and the summary built from
+# them; these are the scroll-back from the runs before the suite was split.
+docs/QA/.qa-suite.txt
+docs/QA/.qa-suite2.txt
+docs/QA/.api-probe2.txt

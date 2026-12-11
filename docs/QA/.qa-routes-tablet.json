@@ -1,0 +1,2557 @@
+{
+  "suites": [
+    {
+      "title": "routes.spec.ts",
+      "file": "routes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "every route answers",
+          "file": "routes.spec.ts",
+          "line": 22,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13143,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:14.998Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-266162569391110292b7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/about",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 13810,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:15.245Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-598ed21a2a4874b5c285",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 12170,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:15.368Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3e470679a0b9fef1ecb2",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/agencies",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 9213,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:29.546Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cb724b97c9561eebea05",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/agents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6579,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:30.404Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-4c45ad0d8741371fc265",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/analytics",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5985,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:31.662Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e215662f4bff38e1b200",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/approvals",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6013,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:37.052Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-2ab37529a8493787c092",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/audit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5261,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:37.705Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-249d4ec8e329f6821531",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/billing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4925,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:39.108Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-148437c3b556b80218e7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/commissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3624,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:43.014Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-941745591e77588ec6c4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/disputes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5469,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:43.310Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-28ab1d65c13ecec0be36",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/fraud",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6513,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:44.093Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-01449db52911abd87358",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/landlords",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 8251,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:46.680Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a735bbeab3af35662d18",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/listings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8379,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:48.816Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-309519fe029b2457e534",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6603,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:50.652Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-140e6e9bc2eb1d8321b5",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/plans",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5561,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:54.963Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-0a478a31f3408ad118a8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/refunds",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3302,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:57.260Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-01dc0fbd472b5ad7fd92",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/revenue",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5015,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:03:57.325Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-858912c304b77862e040",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/security",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5010,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:00.605Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a38c1e777e4368f6ed58",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5571,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:00.603Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1d3be993161f39ba6417",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/subscriptions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5255,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:02.378Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e2d217676afce2ce436c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/users",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8095,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:05.658Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-580c0d190932e352e02d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/admin/viewing-passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6124,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:06.245Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cd951aef5383595a9b35",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/agencies",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7397,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:07.699Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-aff1a5f4442251152180",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/assistant",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4520,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:12.433Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-93b06e89335dfe7f482b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/compare",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6297,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:13.799Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-fcc52d4f00fce1c1426e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/contact",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7607,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:15.145Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1150c3a3931b3a8d2e00",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7388,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:16.989Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-612670e3f34ea3554505",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/agents",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6254,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:20.132Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d3de314637ec5fefc072",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/ai",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4657,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:22.803Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-8881c8b9467291417a9e",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/approvals",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4026,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:24.415Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-42cffe1b0ed195977955",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/automation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5016,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:26.431Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-206f53025fa67780dbd4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/commissions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5656,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:27.532Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cb744428445d733b43ed",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/commissions/rules",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4951,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:28.481Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-06aaf3ac795572d9ac19",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/customers",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5393,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:31.496Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c333b4327092c283aa4c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/financials",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4557,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:33.230Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f7750a533544bef2b72b",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/landlords",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4366,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:33.470Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e512ecbcc67732d656cb",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/leads",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4686,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:36.934Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7089fd868b78bc73b20c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/leases",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4103,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:37.820Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-eec4c2f318b6663abd12",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/maintenance",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3996,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:37.867Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-5d26e4bb705da2a227a4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/payments",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4599,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:41.659Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-76c459a0711583bec045",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4819,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:41.899Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-af5c961c5da100d40b76",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties/new",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4273,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:41.966Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-117e26dae6db5e2bdaff",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/rent",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4721,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:46.274Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-63f56d976654ad1642fa",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/reports",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2937,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:46.293Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-403dcfce2ff876a259f8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/settings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4827,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:46.757Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b3b9eb84f017f41e82b6",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/subscription",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4957,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:49.269Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e1b0f848b43fe27a5f24",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/team",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7348,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:51.031Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-8bb7b5009e5deaf40708",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/tenants",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6840,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:51.635Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-0e4d4e278bc7a0d4913d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/transactions",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6524,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:54.259Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-c659870f3ea933159289",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/viewing-passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4870,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:58.414Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a8e8e6453be055a75fd1",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/viewings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4669,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:04:58.511Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-ef6de4a5d4ba2003e580",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/workspace",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5237,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:00.819Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-222c93662f101b1d717c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/design-system",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 10972,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:03.220Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3dde0110c85e11fdb5c4",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/listings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7999,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:03.326Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-9f14e2dd2aaedf9a980c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 8953,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:06.101Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d741042bc72c08690a02",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/map",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 7133,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:11.383Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-b52c462f9e13f3479d30",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/passes",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4039,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:14.235Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-e48e42aa2f9a132c5aa7",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/pricing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7246,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:15.092Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-f40925caa63f26f5e87c",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/privacy",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4777,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:18.307Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-d6249fa8f1305570f35d",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/register",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5907,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:18.550Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a12286a0d095afa9a7ed",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/saved",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4370,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:22.385Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-92ab84f391b82dee2d9f",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/support",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3869,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:23.122Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-fcd8e41e8cc3c391b495",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/terms",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 6596,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:24.496Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-62e8f92227fd3007a1d0",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewing-pass",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6137,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:26.826Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-4ac76e6785a9f01fd083",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewings",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 4937,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:27.022Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-acd4c07c223558f4edd8",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/viewings/book",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5320,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:31.123Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-238b0d7af8dcbd585a19",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            },
+            {
+              "title": "/wallet",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7062,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:31.992Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3fb09b1870602c6abc93",
+              "file": "routes.spec.ts",
+              "line": 24,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "routes with a record in them",
+          "file": "routes.spec.ts",
+          "line": 79,
+          "column": 6,
+          "specs": [
+            {
+              "title": "a listing, an agency and an agent all open by their own identifier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 13006,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:32.998Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-895632b39462fb79ec45",
+              "file": "routes.spec.ts",
+              "line": 80,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "the protected areas, seen from outside",
+          "file": "routes.spec.ts",
+          "line": 112,
+          "column": 6,
+          "specs": [
+            {
+              "title": "/dashboard does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5968,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:36.495Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-7c72ce7289bd8b61ef1d",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5935,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:39.085Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-a4cf02a6469792d298d6",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/users does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4266,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:42.504Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-fdf469e460a575c49979",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/payments does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5054,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:45.069Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-746ef9d7d3574b1b307d",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/admin/security does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4577,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:46.050Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-33df46df0ba9eb37b682",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/properties does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 5079,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:46.810Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-01f0d64e4f0d2cd4d3df",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/team does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 3790,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:50.157Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-21b8181b4e37ec833f31",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/dashboard/financials does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3705,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:50.673Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-3b8f899d05c1ae1413d8",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/wallet does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4291,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:51.931Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-835b2f24e6f2bbc99335",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/saved does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 5091,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:53.983Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-1492157bc1850903dad2",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/passes does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4355,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:54.433Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-92b44d97341deeb57f5a",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            },
+            {
+              "title": "/viewings does not leak records to a stranger",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "qa-tablet",
+                  "projectName": "qa-tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 4833,
+                      "errors": [],
+                      "retry": 0,
+                      "startTime": "2026-12-11T06:05:56.265Z",
+                      "annotations": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "598fdabf36083b33787e-cb4a2ca74ea431670c33",
+              "file": "routes.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-11T06:03:07.030Z",
+    "duration": 179865.485,
+    "expected": 81,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
