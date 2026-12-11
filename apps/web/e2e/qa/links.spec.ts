@@ -20,6 +20,22 @@ const PUBLIC_ROUTES = QA_ROUTES.filter(
 
 test.describe('every link the site publishes', () => {
   test('goes somewhere that answers', async ({ page, request }) => {
+    /**
+     * This test does two sweeps' worth of work: it renders every public page
+     * to collect the links, and then it requests every one of them and waits
+     * for each answer. The default budget — one page load — is smaller than
+     * the work, so on a busy machine the test was failing on time, before it
+     * had asked a single link whether it answers.
+     *
+     * The judgement is not loosened by this. Every link is still requested,
+     * and a link that answers with an error still fails the test. Only the
+     * time the work is given has been made to match what the work takes:
+     * the sweep alone runs to about seventy seconds here, and the sweep with
+     * the requests on top of it to about eighty. The sibling inventory
+     * spec, which sweeps the same pages, has always budgeted for this.
+     */
+    test.setTimeout(10 * 60_000);
+
     const hrefs = new Set<string>();
 
     for (const route of PUBLIC_ROUTES) {
@@ -56,6 +72,13 @@ test.describe('every link the site publishes', () => {
   });
 
   test('are not placeholders', async ({ page }) => {
+    /**
+     * The same sweep, for the same reason: it renders every public page and
+     * reads every control on it, which takes longer than the default budget
+     * allows on a machine that is doing anything else at the time.
+     */
+    test.setTimeout(10 * 60_000);
+
     const placeholders: string[] = [];
 
     // The design-system page is a reference sheet: its links point at the

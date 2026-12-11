@@ -309,6 +309,7 @@ guards are unchanged.
 | `apps/mobile/app/(tabs)/profile.tsx`                                                    | The agency menu is decided by the central table.                                |
 | `apps/mobile/app/workspace/_layout.tsx`                                                 | The guard the customer's screens already had.                                   |
 | `tools/deploy/production.mjs`                                                           | The seed is opt-in.                                                             |
+| `apps/web/e2e/qa/links.spec.ts`                                                         | The link sweep is given the time the sweep takes.                               |
 | `ARCHITECTURE.md`, `docs/QA/ROLE_PERMISSION_MATRIX.md`, `docs/operations/deployment.md` | The documentation follows the code.                                             |
 
 ---
@@ -357,13 +358,13 @@ risk.** The only thing that has to be pushed is the code.
 
 Every gate was run on this machine.
 
-| Gate          | Command                 | Result                                        |
-| ------------- | ----------------------- | --------------------------------------------- |
-| Typecheck     | `pnpm run typecheck`    | **13/13 successful**, 0 errors                |
-| Lint          | `pnpm run lint`         | **13/13 successful**, 0 warnings              |
-| Format        | `pnpm run format:check` | **All matched files use Prettier code style** |
-| Tests         | `pnpm run test`         | **969 passing, 0 failing**, 196 suites        |
-| Browser tests | `pnpm run test:e2e`     | **Not run** — see §9                          |
+| Gate          | Command                 | Result                                                  |
+| ------------- | ----------------------- | ------------------------------------------------------- |
+| Typecheck     | `pnpm run typecheck`    | **13/13 successful**, 0 errors                          |
+| Lint          | `pnpm run lint`         | **13/13 successful**, 0 warnings                        |
+| Format        | `pnpm run format:check` | **All matched files use Prettier code style**           |
+| Tests         | `pnpm run test`         | **969 passing, 0 failing**, 196 suites                  |
+| Browser tests | `pnpm run test:e2e`     | **616 passing, 0 failing** (desktop + mobile), 26.2 min |
 
 The baseline before this pass was **944 passing, 0 failing, 190 suites**. This
 pass adds **25 tests in 6 suites**, all passing:
@@ -373,6 +374,54 @@ pass adds **25 tests in 6 suites**, all passing:
 | `convex/test/dashboardRouting.test.ts`       | 12    | The backend's answer for every role; the agency membership opening and closing the workspace; the refusal of a self-made administrator; the landlord records a person may see; the refusal of an anonymous caller. |
 | `apps/web/test/dashboard-routing.test.ts`    | 8     | The table itself; that every role has somewhere to go; that a customer cannot be landed in the agency workspace or the platform console; that a path off this site is refused.                                     |
 | `apps/mobile/test/dashboard-routing.test.ts` | 5     | The screens the phone opens for each role, and the fallback when the role is unknown.                                                                                                                              |
+
+### The browser suite
+
+`pnpm run test:e2e` drives a **production build** of the site in a real
+browser, across the desktop and the phone project. Its result is recorded in
+§8, and the one failure it produced is worth taking apart rather than
+re-running until it went green.
+
+- **`[desktop] › e2e/qa/links.spec.ts` — "every link the site publishes ›
+  goes somewhere that answers"** failed with a 45-second timeout
+  (`apiRequestContext.get: Target page, context or browser has been closed`)
+  **during the request phase** — not with a broken link, and no assertion
+  about a broken link was ever reached.
+
+That test renders every public page to collect the links and then requests
+every one of them. That is two sweeps' worth of work inside a budget sized
+for one page load. To find out whether this pass had caused it, the same spec
+was run again against the **pre-change baseline** (`247f906`, with the
+dashboard shell restored) under the **default 45-second budget**: **both**
+tests in that file timed out there as well, at 49.1 seconds each. The failure
+was already in the suite; it was never about the links.
+
+Given the time the work actually takes, the same spec passes and reports
+**no broken links** — the sweep alone runs to about 72 seconds on this
+machine, and the sweep with the requests on top of it to about 78.
+
+The fix belongs to the harness, not to the product: both tests in
+`links.spec.ts` now declare the budget their work needs
+(`test.setTimeout(10 * 60_000)`), which is what the sibling inventory spec
+(`crawl.spec.ts`) has always done for the same sweep. **The judgement was
+not loosened** — every link is still requested, and a link that answers with
+an error still fails the test.
+
+The whole suite was then run again from the top, with the default
+configuration and no overrides:
+**616 tests, 616 passing, 0 failing, in 26 minutes and 12 seconds** — 308 on
+the desktop project and 308 on the phone project. The four link tests now
+read:
+
+| Project | Test                                                        | Result           |
+| ------- | ----------------------------------------------------------- | ---------------- |
+| desktop | every link the site publishes › goes somewhere that answers | **ok** (1.4 min) |
+| desktop | every link the site publishes › are not placeholders        | **ok** (32.3 s)  |
+| mobile  | every link the site publishes › goes somewhere that answers | **ok** (42.9 s)  |
+| mobile  | every link the site publishes › are not placeholders        | **ok** (17.7 s)  |
+
+**No broken links and no placeholder links were found:** every link the site
+publishes answers, and none of them points at nothing.
 
 Two of these tests found real defects during this pass, which is the point of
 writing them: the deep-link rule was refusing `/listings`, which would have
@@ -448,8 +497,9 @@ and are still open today.
 ### The code is ready
 
 Every gate the repository defines passes on this machine: typecheck, lint,
-format, the full test suite, and a build that refuses to run without a
-backend. No database migration is required, and no data is at risk.
+format, the full test suite, a build that refuses to run without a backend,
+and the browser suite in a real browser — 616 tests, all passing. No
+database migration is required, and no data is at risk.
 
 ### What has to happen before it goes out
 
@@ -478,7 +528,8 @@ backend's answer for every role, the deep-link rule, the landlord's own
 records, the tenant's own tenancy, the agency membership opening and closing
 the workspace, the mobile account shape, the mobile workspace guard, the web
 sign-out, the production seed default — and the repository's own 969 tests, a
-real typecheck, a real lint and a real format check.
+real typecheck, a real lint, a real format check and 616 browser tests in a
+real browser.
 
 What has **not** been verified: the mobile application running on anything, a
 signed-in browser journey, the live payment providers, Google Maps, the AI
