@@ -540,15 +540,37 @@ be established from anything on this machine. What **is** established is that
 the production deployment is now in step with the repository, and that the
 guard holds on production today.
 
+### The website was pushed
+
+`git push origin main` → `247f906..e8b8d08`. Every check the repository
+defines then ran on GitHub's own runners, and every one of them passed:
+
+| Check                                        | Result      |
+| -------------------------------------------- | ----------- |
+| Typecheck, lint and test                     | **success** |
+| The browser tests (the 616 Playwright tests) | **success** |
+| Vercel build                                 | **success** |
+| Vercel deploy                                | **success** |
+| report-build-status                          | **success** |
+
+The browser suite passing **on GitHub's runners** is a second, independent
+confirmation of the result this report records: the same 616 tests, on
+different hardware, from the pushed commit.
+
+The GitHub Pages mirror was rebuilt from the same commit — its asset URLs
+carry `?v=e8b8d08…` — but it serves the **project documentation**, not the
+application.
+
 ### What is left
 
-1. **The website has to be built and deployed.** The backend answers with the
-   dashboard now; the **website that has to read that answer is the old
-   build** — the three commits of this pass are local, and `origin/main` is
-   still at `247f906`. Until the site is rebuilt and pushed, a visitor signs
-   in and lands on the public listings page, because the site code that knows
-   about the dashboard is not deployed. Nobody sees anybody else's work; the
-   platform simply behaves as it did before this pass.
+1. **The domain has to be pointed.** The site was built and deployed by
+   Vercel, but **the address this project is configured to serve,
+   `webinfo-net.ug`, does not resolve in DNS**, and the Vercel project's own
+   URL answers `DEPLOYMENT_NOT_FOUND`. The site is deployed and unreachable:
+   a visitor gets nothing at all, so the routing this pass built cannot be
+   seen until the domain resolves. This is the item the December audit
+   recorded, it is not the code, and it is the one thing standing between
+   this work and a platform a customer can actually use.
 2. **The mobile application needs a store build.** The phone's changes are in
    the application, not in the backend, so they need a store build. The
    backend change alone fixes the website.
