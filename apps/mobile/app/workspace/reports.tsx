@@ -1,5 +1,3 @@
-
-
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Stat, StatRow } from '@/components/ui/layout';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';

@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -183,125 +176,127 @@ export function FilterSheet({
 
         <Animated.View style={sheetStyle}>
           <View className="max-h-[85%] rounded-t-2xl bg-background">
-          <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
-            <Text className="text-base font-semibold text-foreground">Filters</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close the filters"
-              onPress={onClose}
-            >
-              <Feather name="x" size={20} color={colors.mutedForeground} />
-            </Pressable>
-          </View>
-
-          <ScrollView className="gap-5 p-4" contentContainerClassName="pb-8">
-            <ChoiceGroup
-              title="Buy or rent"
-              options={TRANSACTION_OPTIONS}
-              value={draft.transactionType ?? ''}
-              onChange={(value) =>
-                update({
-                  transactionType: value === '' ? undefined : (value as 'sale' | 'rent'),
-                  minPrice: undefined,
-                  maxPrice: undefined,
-                  minRent: undefined,
-                  maxRent: undefined,
-                })
-              }
-            />
-
-            <ChoiceGroup
-              title="District"
-              options={ALL_DISTRICT_OPTIONS}
-              value={draft.district ?? ''}
-              onChange={(value) =>
-                update({ district: value === '' ? undefined : (value as never) })
-              }
-            />
-
-            <ChoiceGroup
-              title="Property type"
-              options={PROPERTY_TYPE_OPTIONS}
-              value={draft.propertyType ?? ''}
-              onChange={(value) =>
-                update({ propertyType: value === '' ? undefined : (value as never) })
-              }
-            />
-
-            <ChoiceGroup
-              title={draft.transactionType === 'sale' ? 'Price' : 'Monthly rent'}
-              options={bands}
-              value={band}
-              onChange={chooseBand}
-            />
-
-            <ChoiceGroup
-              title="Bedrooms"
-              options={BEDROOM_FILTER_OPTIONS}
-              value={draft.bedrooms === undefined ? '' : String(draft.bedrooms)}
-              onChange={(value) => update({ bedrooms: value === '' ? undefined : Number(value) })}
-            />
-
-            <ChoiceGroup
-              title="Bathrooms"
-              options={BATHROOM_FILTER_OPTIONS}
-              value={draft.bathrooms === undefined ? '' : String(draft.bathrooms)}
-              onChange={(value) => update({ bathrooms: value === '' ? undefined : Number(value) })}
-            />
-
-            <ChoiceGroup
-              title="Furnishing"
-              options={FURNISHING_OPTIONS}
-              value={draft.furnishing ?? ''}
-              onChange={(value) =>
-                update({ furnishing: value === '' ? undefined : (value as never) })
-              }
-            />
-
-            <ChoiceGroup
-              title="Order"
-              options={SORT_OPTIONS}
-              value={draft.sort ?? ''}
-              onChange={(value) => update({ sort: value === '' ? undefined : (value as never) })}
-            />
-
-            <View className="flex-row items-center gap-3">
-              <Button
-                variant="outline"
-                className="flex-1"
-                onPress={() => update({ verifiedOnly: undefined, availableNow: undefined })}
+            <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
+              <Text className="text-base font-semibold text-foreground">Filters</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Close the filters"
+                onPress={onClose}
               >
-                <Caption className="font-medium text-foreground">Clear the extras</Caption>
+                <Feather name="x" size={20} color={colors.mutedForeground} />
+              </Pressable>
+            </View>
+
+            <ScrollView className="gap-5 p-4" contentContainerClassName="pb-8">
+              <ChoiceGroup
+                title="Buy or rent"
+                options={TRANSACTION_OPTIONS}
+                value={draft.transactionType ?? ''}
+                onChange={(value) =>
+                  update({
+                    transactionType: value === '' ? undefined : (value as 'sale' | 'rent'),
+                    minPrice: undefined,
+                    maxPrice: undefined,
+                    minRent: undefined,
+                    maxRent: undefined,
+                  })
+                }
+              />
+
+              <ChoiceGroup
+                title="District"
+                options={ALL_DISTRICT_OPTIONS}
+                value={draft.district ?? ''}
+                onChange={(value) =>
+                  update({ district: value === '' ? undefined : (value as never) })
+                }
+              />
+
+              <ChoiceGroup
+                title="Property type"
+                options={PROPERTY_TYPE_OPTIONS}
+                value={draft.propertyType ?? ''}
+                onChange={(value) =>
+                  update({ propertyType: value === '' ? undefined : (value as never) })
+                }
+              />
+
+              <ChoiceGroup
+                title={draft.transactionType === 'sale' ? 'Price' : 'Monthly rent'}
+                options={bands}
+                value={band}
+                onChange={chooseBand}
+              />
+
+              <ChoiceGroup
+                title="Bedrooms"
+                options={BEDROOM_FILTER_OPTIONS}
+                value={draft.bedrooms === undefined ? '' : String(draft.bedrooms)}
+                onChange={(value) => update({ bedrooms: value === '' ? undefined : Number(value) })}
+              />
+
+              <ChoiceGroup
+                title="Bathrooms"
+                options={BATHROOM_FILTER_OPTIONS}
+                value={draft.bathrooms === undefined ? '' : String(draft.bathrooms)}
+                onChange={(value) =>
+                  update({ bathrooms: value === '' ? undefined : Number(value) })
+                }
+              />
+
+              <ChoiceGroup
+                title="Furnishing"
+                options={FURNISHING_OPTIONS}
+                value={draft.furnishing ?? ''}
+                onChange={(value) =>
+                  update({ furnishing: value === '' ? undefined : (value as never) })
+                }
+              />
+
+              <ChoiceGroup
+                title="Order"
+                options={SORT_OPTIONS}
+                value={draft.sort ?? ''}
+                onChange={(value) => update({ sort: value === '' ? undefined : (value as never) })}
+              />
+
+              <View className="flex-row items-center gap-3">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onPress={() => update({ verifiedOnly: undefined, availableNow: undefined })}
+                >
+                  <Caption className="font-medium text-foreground">Clear the extras</Caption>
+                </Button>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onPress={() => {
+                    update({ verifiedOnly: !draft.verifiedOnly });
+                  }}
+                >
+                  <Caption className="font-medium text-foreground">
+                    {draft.verifiedOnly ? 'Verified only ✓' : 'Verified only'}
+                  </Caption>
+                </Button>
+              </View>
+            </ScrollView>
+
+            <View className="flex-row gap-3 border-t border-border p-4">
+              <Button variant="outline" className="flex-1" onPress={onClose}>
+                <Caption className="font-medium text-foreground">Cancel</Caption>
               </Button>
               <Button
-                variant="outline"
                 className="flex-1"
                 onPress={() => {
-                  update({ verifiedOnly: !draft.verifiedOnly });
+                  onApply(draft);
+                  onClose();
                 }}
               >
-                <Caption className="font-medium text-foreground">
-                  {draft.verifiedOnly ? 'Verified only ✓' : 'Verified only'}
-                </Caption>
+                <Text className="font-medium text-primary-foreground">Show results</Text>
               </Button>
             </View>
-          </ScrollView>
-
-          <View className="flex-row gap-3 border-t border-border p-4">
-            <Button variant="outline" className="flex-1" onPress={onClose}>
-              <Caption className="font-medium text-foreground">Cancel</Caption>
-            </Button>
-            <Button
-              className="flex-1"
-              onPress={() => {
-                onApply(draft);
-                onClose();
-              }}
-            >
-              <Text className="font-medium text-primary-foreground">Show results</Text>
-            </Button>
           </View>
-        </View>
         </Animated.View>
       </View>
     </Modal>

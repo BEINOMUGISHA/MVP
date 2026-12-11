@@ -22,7 +22,10 @@ export function Text({ className, ...props }: TextProps) {
  */
 export function ScreenTitle({ className, ...props }: TextProps) {
   return (
-    <RNText className={twMerge('font-display text-2xl font-bold text-foreground', className)} {...props} />
+    <RNText
+      className={twMerge('font-display text-2xl font-bold text-foreground', className)}
+      {...props}
+    />
   );
 }
 
@@ -40,7 +43,10 @@ export function ScreenSubtitle({ className, ...props }: TextProps) {
  */
 export function SectionTitle({ className, ...props }: TextProps) {
   return (
-    <RNText className={twMerge('font-display text-lg font-semibold text-foreground', className)} {...props} />
+    <RNText
+      className={twMerge('font-display text-lg font-semibold text-foreground', className)}
+      {...props}
+    />
   );
 }
 

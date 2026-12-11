@@ -64,10 +64,7 @@ for (const root of ROOTS) {
         .map((n) => n.trim())
         .filter(Boolean);
       if (!list.includes('Text')) list.unshift('Text');
-      after = after.replace(
-        existing[0],
-        `import { ${list.join(', ')} } from '${SHARED}';`,
-      );
+      after = after.replace(existing[0], `import { ${list.join(', ')} } from '${SHARED}';`);
     } else {
       // Put it after the React Native import, which is where it reads best.
       after = after.replace(

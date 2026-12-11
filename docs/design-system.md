@@ -138,12 +138,12 @@ CDN being reachable.
 
 The web app serves the fonts from `apps/web/public/fonts/`:
 
-| File                     | Family  | Covers                    |
-| ------------------------ | ------- | ------------------------- |
-| `Manrope-Variable.woff2`   | Manrope | Latin                     |
-| `Manrope-Variable-ext.woff2` | Manrope | Latin extended          |
-| `Inter-Variable.woff2`     | Inter   | Latin                     |
-| `Inter-Variable-ext.woff2` | Inter   | Latin extended          |
+| File                         | Family  | Covers         |
+| ---------------------------- | ------- | -------------- |
+| `Manrope-Variable.woff2`     | Manrope | Latin          |
+| `Manrope-Variable-ext.woff2` | Manrope | Latin extended |
+| `Inter-Variable.woff2`       | Inter   | Latin          |
+| `Inter-Variable-ext.woff2`   | Inter   | Latin extended |
 
 `apps/web/src/app/globals.css` declares each subset separately and gives
 them a `unicode-range`, so a browser downloads only the characters a page
@@ -157,7 +157,7 @@ The phone bundles the same two families as TrueType in
 `apps/mobile/assets/fonts/` and loads them with `expo-font` before the
 first screen renders, so the app never shows a frame of system type.
 
-An installed copy of Manrope or Inter is deliberately *not* preferred: a
+An installed copy of Manrope or Inter is deliberately _not_ preferred: a
 locally installed static cut would pin the family to a single weight and the
 headings would lose their weight.
 
@@ -279,11 +279,11 @@ The web app has one motion layer, in `apps/web/src/components/motion/`. It is
 used rather than hand-written animation on individual screens, so the whole
 product moves the same way.
 
-| Primitive        | What it does                                                             |
-| ---------------- | ------------------------------------------------------------------------ |
-| `Reveal`          | A block waits a short distance away and arrives when it is scrolled to.   |
-| `Counter`         | A figure counts up to its value, so a number reads as a fact arriving.    |
-| `PageTransition`  | The content fades up as a new route arrives.                              |
+| Primitive        | What it does                                                            |
+| ---------------- | ----------------------------------------------------------------------- |
+| `Reveal`         | A block waits a short distance away and arrives when it is scrolled to. |
+| `Counter`        | A figure counts up to its value, so a number reads as a fact arriving.  |
+| `PageTransition` | The content fades up as a new route arrives.                            |
 
 `Reveal` takes a `delay`, which is how a list is staggered: each item is
 given a little more delay than the one above it.
@@ -309,13 +309,13 @@ The same rule applies on paper: a reveal is visible in a printed page.
 The mobile app uses Reanimated, which runs on the native thread. Its motion
 lives in `apps/mobile/components/motion/`:
 
-| Primitive         | What it does                                              |
-| ----------------- | --------------------------------------------------------- |
-| `FadeSlideIn`      | Content arrives by fading up; lists stagger it.           |
-| `CountUp`          | A figure counts up to its value.                          |
-| `PressableScale`   | A control gives a little under the finger.                |
-| `AnimatedHeart`    | The favourite heart bounces when a property is saved.     |
-| `TabIcon`          | The active tab grows a little.                            |
+| Primitive        | What it does                                          |
+| ---------------- | ----------------------------------------------------- |
+| `FadeSlideIn`    | Content arrives by fading up; lists stagger it.       |
+| `CountUp`        | A figure counts up to its value.                      |
+| `PressableScale` | A control gives a little under the finger.            |
+| `AnimatedHeart`  | The favourite heart bounces when a property is saved. |
+| `TabIcon`        | The active tab grows a little.                        |
 
 The animated element is always a plain wrapper rather than the styled
 element, because the styling comes from Tailwind classes and the animation

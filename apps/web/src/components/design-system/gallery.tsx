@@ -1155,13 +1155,13 @@ export function DesignSystemGallery({
               </p>
               <Reveal className="rounded-xl border border-ink-200 bg-surface-canvas p-4">
                 <p className="text-body-sm text-ink-700">
-                  This block arrives when it is scrolled into view. The distance is small on
-                  purpose — sixteen pixels reads as the page settling, forty reads as decoration.
+                  This block arrives when it is scrolled into view. The distance is small on purpose
+                  — sixteen pixels reads as the page settling, forty reads as decoration.
                 </p>
               </Reveal>
               <p className="mt-3 text-[12px] leading-relaxed text-ink-400">
-                A reveal that has already been seen does not repeat, and a visitor who has asked
-                for reduced motion is given the content at once.
+                A reveal that has already been seen does not repeat, and a visitor who has asked for
+                reduced motion is given the content at once.
               </p>
             </Canvas>
 

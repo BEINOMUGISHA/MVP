@@ -329,8 +329,12 @@ export default async function HomePage() {
                     />
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-5">
-                    <h3 className="font-display text-h5 font-bold text-ink-900">{category.title}</h3>
-                    <p className="text-[13px] leading-relaxed text-ink-500">{category.description}</p>
+                    <h3 className="font-display text-h5 font-bold text-ink-900">
+                      {category.title}
+                    </h3>
+                    <p className="text-[13px] leading-relaxed text-ink-500">
+                      {category.description}
+                    </p>
                     <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-[13px] font-semibold text-emerald-700">
                       Browse
                       <ArrowRight

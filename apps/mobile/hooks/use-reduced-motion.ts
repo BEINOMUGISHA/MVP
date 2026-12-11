@@ -18,12 +18,9 @@ export function usePrefersReducedMotion(): boolean {
       if (active) setReduced(enabled);
     });
 
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      (enabled) => {
-        setReduced(enabled);
-      },
-    );
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
+      setReduced(enabled);
+    });
 
     return () => {
       active = false;

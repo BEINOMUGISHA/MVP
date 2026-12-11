@@ -73,10 +73,7 @@ export default function HomeScreen() {
         className="flex-1"
         contentContainerClassName="gap-6 p-4 pb-10"
         refreshControl={
-          <PullToRefresh
-            refreshing={home.loading && home.data !== null}
-            onRefresh={home.reload}
-          />
+          <PullToRefresh refreshing={home.loading && home.data !== null} onRefresh={home.reload} />
         }
       >
         <View className="gap-1">
