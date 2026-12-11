@@ -1,3 +1,4 @@
+export * from './constants/dashboard.js';
 export * from './constants/property.js';
 export * from './constants/uganda.js';
 export * from './convex/registry.js';

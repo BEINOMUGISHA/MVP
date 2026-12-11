@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { SessionUser } from '@webinfo-net/shared';
+import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
-import { getAccount, signOut as endSession } from '@/lib/auth';
+import { getAccountState, signOut as endSession } from '@/lib/auth';
 import { isSignedIn, restoreSession } from '@/lib/session';
 
 /**
@@ -16,6 +16,14 @@ import { isSignedIn, restoreSession } from '@/lib/session';
 export interface SessionContextValue {
   /** The signed-in account, or null when nobody is signed in. */
   user: SessionUser | null;
+  /**
+   * The dashboard the account belongs to.
+   *
+   * Worked out by the backend from the role and the memberships, and used to
+   * open the right screen after signing in and to keep one person out of
+   * another person's area.
+   */
+  dashboard: DashboardDestination | null;
   /** Whether the session is still being restored. */
   restoring: boolean;
   /** Whether somebody is signed in. */
@@ -30,10 +38,14 @@ const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [dashboard, setDashboard] = useState<DashboardDestination | null>(null);
   const [restoring, setRestoring] = useState(true);
 
   const refresh = useCallback(async () => {
-    setUser(await getAccount());
+    const state = await getAccountState();
+
+    setUser(state?.user ?? null);
+    setDashboard(state?.dashboard ?? null);
   }, []);
 
   useEffect(() => {
@@ -44,10 +56,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         if (!isSignedIn()) return;
 
-        const account = await getAccount();
+        const state = await getAccountState();
         if (cancelled) return;
 
-        setUser(account);
+        setUser(state?.user ?? null);
+        setDashboard(state?.dashboard ?? null);
       })
       .finally(() => {
         if (cancelled) return;
@@ -67,12 +80,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const value = useMemo<SessionContextValue>(
     () => ({
       user,
+      dashboard,
       restoring,
       signedIn: user !== null,
       signOut,
       refresh,
     }),
-    [user, restoring, signOut, refresh],
+    [user, dashboard, restoring, signOut, refresh],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import type { DashboardDestination } from '@webinfo-net/shared';
 import { signInRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     const result = await convexMutation<{
       token?: string;
       user?: { id: string; email: string; fullName: string; role: string };
+      dashboard?: DashboardDestination | null;
       error?: { code: string; message: string };
     }>('auth:signIn', { input });
 
@@ -46,7 +48,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = NextResponse.json({ user: result.user, ok: true });
+    const response = NextResponse.json({
+      user: result.user,
+      dashboard: result.dashboard ?? null,
+      ok: true,
+    });
     response.cookies.set(SESSION_COOKIE, result.token, sessionCookieOptions);
 
     return response;

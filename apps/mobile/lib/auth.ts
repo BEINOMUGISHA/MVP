@@ -5,9 +5,11 @@ import {
   passwordResetRequestSchema,
   registerSchema,
 } from '@webinfo-net/validation';
-import type { SessionUser } from '@webinfo-net/shared';
+import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
 import { clearSession, convexMutation, convexQuery, persistSession } from './session';
+
+export { mobileRouteFor, type MobileRoute } from './destination';
 
 /**
  * Signing in and signing up on the phone.
@@ -24,6 +26,8 @@ export interface SignInResult {
   error?: string;
   /** The account, when the attempt succeeded. */
   user?: SessionUser | null;
+  /** The dashboard the account belongs to. */
+  dashboard?: DashboardDestination | null;
   /** Whether the account still has to verify an email address or a number. */
   verificationRequired?: string[];
 }
@@ -53,6 +57,7 @@ export async function signIn(identifier: string, password: string): Promise<Sign
       error?: string;
       token?: string;
       user?: SessionUser | null;
+      dashboard?: DashboardDestination | null;
       verificationRequired?: string[];
     }>('auth:signInWithIdentifier', { input: input.data });
 
@@ -65,6 +70,7 @@ export async function signIn(identifier: string, password: string): Promise<Sign
     return {
       ok: true,
       user: result.user ?? null,
+      dashboard: result.dashboard ?? null,
       verificationRequired: result.verificationRequired,
     };
   } catch (error) {
@@ -98,6 +104,7 @@ export async function signUp(input: {
     const result = await convexMutation<{
       token: string;
       user?: SessionUser | null;
+      dashboard?: DashboardDestination | null;
       verificationRequired?: string[];
     }>('auth:signUp', { input: parsed.data });
 
@@ -107,6 +114,7 @@ export async function signUp(input: {
       ok: true,
       token: result.token,
       user: result.user ?? null,
+      dashboard: result.dashboard ?? null,
       verificationRequired: result.verificationRequired,
     };
   } catch (error) {
@@ -114,13 +122,37 @@ export async function signUp(input: {
   }
 }
 
-/** The signed-in account, or null when nobody is signed in. */
-export async function getAccount(): Promise<SessionUser | null> {
+/**
+ * The signed-in account and the dashboard it belongs to.
+ *
+ * The backend answers with the account inside an envelope — the profile, the
+ * memberships and the sessions travel with it — so the account is taken out
+ * of the envelope here. Reading the envelope as though it were the account
+ * is what made the phone show a blank name and hide the agency menu.
+ */
+export async function getAccountState(): Promise<{
+  user: SessionUser;
+  dashboard: DashboardDestination | null;
+} | null> {
   try {
-    return await convexQuery<SessionUser | null>('auth:myAccount');
+    const result = await convexQuery<{
+      account: SessionUser;
+      dashboard?: DashboardDestination | null;
+    }>('auth:myAccount');
+
+    if (!result?.account) return null;
+
+    return { user: result.account, dashboard: result.dashboard ?? null };
   } catch {
     return null;
   }
+}
+
+/** The signed-in account, or null when nobody is signed in. */
+export async function getAccount(): Promise<SessionUser | null> {
+  const state = await getAccountState();
+
+  return state?.user ?? null;
 }
 
 /** End this session. */

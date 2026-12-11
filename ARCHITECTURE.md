@@ -103,7 +103,10 @@ Holds everything both platforms must agree on:
 - **Domain types** (`types/domain.ts`) mirror the Convex schema one-to-one, so
   a Convex document can be passed straight to a React component.
 - **Constants** (`constants/`) hold the Uganda vocabulary: districts, property
-  types, amenities, payment periods, currency, phone prefixes.
+  types, amenities, payment periods, currency, phone prefixes — and the one
+  table that says which dashboard each role belongs to
+  (`constants/dashboard.ts`), so the backend, the website and the phone cannot
+  disagree about it.
 - **Utilities** (`utils/`) hold the formatting rules: UGX currency, East
   Africa Time dates, Ugandan phone normalisation, slugs.
 
@@ -1118,5 +1121,52 @@ running is the kind of thing nobody notices until a customer complains.
 
 See [`docs/architecture/ai-assistants.md`](./docs/architecture/ai-assistants.md)
 for the detail.
+
+## 18. Where each role lands
+
+The platform's promise is that a signed-in person opens their own dashboard
+and nobody else's. That promise needs one answer, written down once and obeyed
+everywhere, and that answer is
+[`packages/shared/src/constants/dashboard.ts`](./packages/shared/src/constants/dashboard.ts).
+
+| Role                     | Dashboard | Website             | Phone        |
+| ------------------------ | --------- | ------------------- | ------------ |
+| `platform-super-admin`   | Platform  | `/admin`            | `/profile`   |
+| `platform-support-admin` | Platform  | `/admin`            | `/profile`   |
+| `platform-admin`         | Platform  | `/admin`            | `/profile`   |
+| `agency-owner`           | Agency    | `/dashboard`        | `/workspace` |
+| `agency-admin`           | Agency    | `/dashboard`        | `/workspace` |
+| `agency-manager`         | Agency    | `/dashboard`        | `/workspace` |
+| `property-manager`       | Agency    | `/dashboard`        | `/workspace` |
+| `agent`                  | Agency    | `/dashboard`        | `/workspace` |
+| `landlord`               | Landlord  | `/account/landlord` | `/profile`   |
+| `tenant`                 | Tenant    | `/account/tenancy`  | `/tenancy`   |
+| `buyer`                  | Customer  | `/account`          | `/saved`     |
+| `property-seeker`        | Customer  | `/account`          | `/saved`     |
+| `customer`               | Customer  | `/account`          | `/saved`     |
+
+**The destination is decided on the server.** `auth:signIn`, `auth:signUp`,
+`auth:myAccount` and `auth:currentUser` all answer with the dashboard the
+account belongs to, worked out from the role in the database and the live
+memberships in it. The browser and the phone are told where to go; they never
+decide for themselves, because a client that could pick its own destination
+could pick somebody else's.
+
+**Two rules sit behind the table.** A platform role goes to the platform's
+area, because that is the work they came for. An agency role goes to the
+agency workspace only when the account holds a live membership in an agency —
+a person who registers as an agent and has not been invited yet lands on their
+own account screen, which says so and says what to do about it.
+
+**A deep link is a convenience, not a door.** A signed-out visitor who clicks
+"save this property" is returned to the listing they were on, but only when
+that path lies inside the signed-in person's own dashboard. The rule is
+`mayLandOn()`, in the same table, and it refuses anything that is not a path
+on this site.
+
+The screens themselves are the ones the platform already had for each kind of
+person: the agency workspace at `/dashboard`, the platform console at
+`/admin`, and the customer's own area at `/account`, `/account/tenancy` and
+`/account/landlord`.
 
 ---

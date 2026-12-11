@@ -18,14 +18,13 @@ import { useSession } from '@/providers/session-provider';
  * not signed in at all.
  */
 export default function ProfileScreen() {
-  const { user, signedIn, restoring, signOut } = useSession();
+  const { user, dashboard, signedIn, restoring, signOut } = useSession();
   const router = useRouter();
 
-  const isAgencyStaff =
-    user?.role === 'agent' ||
-    user?.role === 'agency-admin' ||
-    user?.role === 'agency_owner' ||
-    user?.role === 'platform-admin';
+  // The dashboard the backend chose says whether this person works for an
+  // agency. Reading the role off the account instead got the role names
+  // wrong, and hid the workspace from the people who work in it.
+  const isAgencyStaff = dashboard?.kind === 'agency';
 
   return (
     <Screen>

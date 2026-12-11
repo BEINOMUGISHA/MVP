@@ -89,6 +89,91 @@ export const getLandlord = query({
 });
 
 /**
+ * The landlord records linked to the signed-in account.
+ *
+ * A landlord is normally an agency's counterparty rather than a user of the
+ * platform, and most have no account at all. When one does, the link is the
+ * `userId` on the record — and this query finds it, so that the person can
+ * see the properties they own without having to be a member of the agency.
+ *
+ * Only records whose `userId` is this account come back. A landlord record
+ * belonging to somebody else is never returned, however its id was learned,
+ * and the sensitive fields are the landlord's own, so they are kept.
+ */
+export const myLandlordRecords = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+
+    const records = await ctx.db
+      .query('landlords')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
+
+    const results = [];
+
+    for (const record of records) {
+      const agency = await ctx.db.get(record.agencyId);
+
+      const ownerships = await ctx.db
+        .query('propertyOwnerships')
+        .withIndex('by_landlord', (q) => q.eq('landlordId', record._id))
+        .collect();
+
+      // An ownership that has ended is a sale. It is kept on the record, but
+      // it is no longer a property the landlord holds.
+      const held = ownerships.filter((ownership) => !ownership.endedOn);
+
+      const properties = await Promise.all(
+        held.map(async (ownership) => {
+          const property = await ctx.db.get(ownership.propertyId);
+          if (!property) return null;
+
+          return {
+            ownershipId: ownership._id,
+            ownershipType: ownership.ownershipType,
+            sharePercent: ownership.sharePercent,
+            isPrimary: ownership.isPrimary,
+            property: {
+              id: property._id,
+              title: property.title,
+              slug: property.slug,
+              address: property.address,
+              district: property.district,
+              area: property.area,
+              city: property.city,
+              status: property.status,
+              imageUrl: property.imageUrls[0] ?? null,
+              rentAmount: property.rentAmount,
+              price: property.price,
+              currency: property.currency,
+            },
+          };
+        }),
+      );
+
+      results.push({
+        landlord: {
+          id: record._id,
+          fullName: record.fullName,
+          companyName: record.companyName,
+          email: record.email,
+          phone: record.phone,
+          district: record.district,
+          isVerified: record.isVerified,
+        },
+        agency: agency ? { id: agency._id, name: agency.name, slug: agency.slug } : null,
+        properties: properties.filter(
+          (entry): entry is NonNullable<typeof entry> => entry !== null,
+        ),
+      });
+    }
+
+    return results;
+  },
+});
+
+/**
  * Record a landlord.
  */
 export const createLandlord = mutation({

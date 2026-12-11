@@ -16,14 +16,20 @@
  *   3. **Deploy.** The functions, the indexes and the schema are pushed.
  *
  *   4. **Seed.** The demonstration data is written, through the one mutation
- *      that is allowed to write it.
+ *      that is allowed to write it — **only when `--seed` is given**.
+ *
+ * The seed is opt-in. A deployment that quietly writes a thousand invented
+ * properties into a production database is a worse accident than a database
+ * with nothing in it, and the person running the deploy should have to say
+ * out loud that they mean it. `--no-seed` is still accepted, so a runbook
+ * written before this change keeps working; it simply does nothing.
  *
  * Usage:
  *
  *   node tools/deploy/production.mjs --check
  *   node tools/deploy/production.mjs --env-only
  *   node tools/deploy/production.mjs
- *   node tools/deploy/production.mjs --no-seed
+ *   node tools/deploy/production.mjs --seed
  */
 
 import { spawn } from 'node:child_process';
@@ -182,7 +188,9 @@ async function main() {
 
   const checkOnly = args.includes('--check');
   const envOnly = args.includes('--env-only');
-  const noSeed = args.includes('--no-seed');
+  // The seed is opt-in: writing the demonstration marketplace into a
+  // production database has to be asked for, not inherited.
+  const seed = args.includes('--seed');
 
   if (!existsSync(ENV_FILE)) {
     console.error(`\nThere is no environment file at ${ENV_FILE}.`);
@@ -221,11 +229,11 @@ async function main() {
   console.log('\nDeploying the functions, the indexes and the schema…');
   await run('npx', ['convex', 'deploy']);
 
-  if (!noSeed) {
+  if (seed) {
     console.log('\nWriting the demonstration data…');
     await run('pnpm', ['seed:convex'], { SEED_TOKEN: values.SEED_TOKEN });
   } else {
-    console.log('\nThe seed was skipped.');
+    console.log('\nThe seed was skipped. Pass --seed to write the demonstration data.');
   }
 
   console.log('\nChecking the deployment answers…');

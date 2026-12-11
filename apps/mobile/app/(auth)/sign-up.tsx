@@ -6,7 +6,7 @@ import { FullWidthButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
-import { signUp } from '@/lib/auth';
+import { mobileRouteFor, signUp } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 
 /**
@@ -41,7 +41,10 @@ export default function SignUpScreen() {
     }
 
     await refresh();
-    router.replace('/(tabs)');
+
+    // A new account opens on the dashboard that belongs to the role it was
+    // created with.
+    router.replace(mobileRouteFor(result.dashboard));
   };
 
   return (

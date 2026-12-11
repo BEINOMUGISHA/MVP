@@ -67,3 +67,62 @@ It runs against the two-agency world in `convex/test/fixtures.ts`:
 | tenant                         | `tenant`                  |
 | platform super administrator   | `platform-super-admin`    |
 | platform support administrator | `platform-support-admin`  |
+
+---
+
+## 5. The dashboard each role is sent to
+
+The matrix above says what each role may _do_. This says where each role
+_lands_ — the screen they open after signing in, and the screen they are kept
+out of.
+
+The table is written down once, in
+[`packages/shared/src/constants/dashboard.ts`](../../packages/shared/src/constants/dashboard.ts),
+and the backend, the website and the phone all read it from there. The
+destination is worked out on the server, from the role in the database and the
+memberships in it, and handed to the client — a client that could pick its own
+destination could pick somebody else's.
+
+| Role                     | Dashboard | Website             | Phone        |
+| ------------------------ | --------- | ------------------- | ------------ |
+| `platform-super-admin`   | Platform  | `/admin`            | `/profile`   |
+| `platform-support-admin` | Platform  | `/admin`            | `/profile`   |
+| `platform-admin`         | Platform  | `/admin`            | `/profile`   |
+| `agency-owner`           | Agency    | `/dashboard`        | `/workspace` |
+| `agency-admin`           | Agency    | `/dashboard`        | `/workspace` |
+| `agency-manager`         | Agency    | `/dashboard`        | `/workspace` |
+| `property-manager`       | Agency    | `/dashboard`        | `/workspace` |
+| `agent`                  | Agency    | `/dashboard`        | `/workspace` |
+| `landlord`               | Landlord  | `/account/landlord` | `/profile`   |
+| `tenant`                 | Tenant    | `/account/tenancy`  | `/tenancy`   |
+| `buyer`                  | Customer  | `/account`          | `/saved`     |
+| `property-seeker`        | Customer  | `/account`          | `/saved`     |
+| `customer`               | Customer  | `/account`          | `/saved`     |
+
+Two rules sit behind it:
+
+1. **A platform role goes to the platform's area.** Staff of the platform
+   administer the platform, and that is what they came for.
+2. **An agency role goes to the agency workspace only when they are a member
+   of an agency.** Somebody may register as an agent and hold no membership at
+   all until an agency invites them; until then they land on their own account
+   screen, which says so and tells them what to do about it.
+
+### The deep link
+
+A signed-out visitor who clicks "save this property" is sent back to where
+they were after signing in. That path is honoured only when it lies inside
+the signed-in person's own dashboard — so a customer cannot be carried into
+the agency workspace, and an agent cannot be carried into the platform
+console. The rule is `mayLandOn()` in the same table, and it refuses
+anything that is not a path on this site.
+
+### The tests
+
+- `convex/test/dashboardRouting.test.ts` — the backend's answer for every
+  role, the agency membership opening and closing the agency workspace, the
+  refusal of a self-made administrator, and the landlord records a person may
+  see.
+- `apps/web/test/dashboard-routing.test.ts` — the table itself, and the deep
+  link rule.
+- `apps/mobile/test/dashboard-routing.test.ts` — the screens the phone opens.

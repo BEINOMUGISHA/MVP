@@ -141,6 +141,7 @@ export type ConvexFunctionName =
   | 'crm:listAssignments'
   | 'crm:listCustomers'
   | 'crm:listLandlords'
+  | 'crm:myLandlordRecords'
   | 'crm:removeAssignment'
   | 'crm:updateCustomer'
   | 'crm:updateLandlord'
@@ -1002,6 +1003,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'crm:listAssignments': { kind: 'query', args: ['propertyId', 'token'], required: ['propertyId'] },
   'crm:listCustomers': { kind: 'query', args: ['agencyId', 'token'], required: ['agencyId'] },
   'crm:listLandlords': { kind: 'query', args: ['agencyId', 'token'], required: ['agencyId'] },
+  'crm:myLandlordRecords': { kind: 'query', args: ['token'], required: [] },
   'crm:removeAssignment': {
     kind: 'mutation',
     args: ['assignmentId', 'token'],

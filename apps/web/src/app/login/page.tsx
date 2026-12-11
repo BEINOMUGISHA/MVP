@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
+import { landingPathFor } from '@webinfo-net/shared';
+
 import { LoginForm } from '@/components/forms/login-form';
 import { Logo } from '@/components/brand/logo';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -28,11 +30,15 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const redirectTo =
-    typeof params.next === 'string' && params.next.startsWith('/') ? params.next : '/listings';
+    typeof params.next === 'string' && params.next.startsWith('/') ? params.next : undefined;
 
   const user = await getCurrentUser();
   if (user) {
-    redirect(redirectTo);
+    // Somebody who is already signed in has no business on this page: they
+    // belong on the dashboard their account gives them.
+    redirect(
+      user.dashboard ? landingPathFor(user.dashboard, redirectTo) : (redirectTo ?? '/account'),
+    );
   }
 
   return (

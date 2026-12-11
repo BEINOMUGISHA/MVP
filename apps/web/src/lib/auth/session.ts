@@ -1,10 +1,22 @@
 import { cookies } from 'next/headers';
 
-import type { SessionUser } from '@webinfo-net/shared';
+import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
 import { convexQuery } from '@/lib/data/convex-client';
 
 export type { SessionUser };
+
+/**
+ * The signed-in account, with the dashboard it belongs to.
+ *
+ * The dashboard is worked out by the backend from the role and the
+ * memberships in the database, and travels with the account. The browser is
+ * told where to go; it never decides for itself.
+ */
+export interface SessionAccount extends SessionUser {
+  /** The dashboard this account belongs to. */
+  dashboard?: DashboardDestination;
+}
 
 /**
  * The signed-in session.
@@ -33,15 +45,30 @@ export async function getSessionToken(): Promise<string | undefined> {
  * Returns null when no backend is configured, so the pages that show a
  * signed-in state keep working in development.
  */
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export async function getCurrentUser(): Promise<SessionAccount | null> {
   const token = await getSessionToken();
   if (!token) return null;
 
   try {
-    return await convexQuery<SessionUser | null>('auth:currentUser', { token });
+    return await convexQuery<SessionAccount | null>('auth:currentUser', { token });
   } catch {
     return null;
   }
+}
+
+/**
+ * The dashboard the signed-in account belongs to.
+ *
+ * `null` when nobody is signed in, when the backend cannot be reached, or
+ * when the account carries no destination — which is the case when the
+ * deployment is running a build of the backend that predates this rule. The
+ * callers treat that as "send them to their own account", which is the
+ * answer that never shows somebody else's work.
+ */
+export async function getCurrentDashboard(): Promise<DashboardDestination | null> {
+  const user = await getCurrentUser();
+
+  return user?.dashboard ?? null;
 }
 
 /**

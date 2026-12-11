@@ -1,15 +1,15 @@
-import { Bell, Search } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import Link from 'next/link';
 import * as React from 'react';
 
 import type { Permission } from '@webinfo-net/business-logic';
 
 import { Logo } from '@/components/brand/logo';
+import { AccountMenu } from '@/components/layout/account-menu';
 import { DASHBOARD_NAV, MOBILE_TABS, visibleDashboardNav } from '@/components/layout/nav-config';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 /**
@@ -152,37 +152,25 @@ export function TopBar({
           ) : null}
         </div>
 
-        <div className="hidden max-w-xs flex-1 lg:block">
-          <Input
-            type="search"
-            placeholder="Search properties, tenants…"
-            aria-label="Search"
-            prefix={<Search className="size-4" />}
-            className="h-10"
-          />
-        </div>
-
         <div className="flex items-center gap-2">
           {actions}
-          <button
-            type="button"
-            aria-label="Notifications, 3 unread"
+          {/*
+            The agency's live activity. It used to be a bell carrying a made-up
+            "3 unread" that opened nothing; it is now the enquiries list, and
+            it says what it is.
+          */}
+          <Link
+            href="/dashboard/leads"
+            aria-label="Enquiries"
             className={cn(
-              'relative flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-600',
+              'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-600',
               'transition-colors hover:bg-ink-50 hover:text-ink-900',
               'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30',
             )}
           >
             <Bell className="size-[18px]" aria-hidden />
-            <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-green-600 ring-2 ring-white" />
-          </button>
-          <button
-            type="button"
-            aria-label="Account menu"
-            className="rounded-full focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
-          >
-            <Avatar name={userName} size="sm" verified />
-          </button>
+          </Link>
+          <AccountMenu userName={userName} />
         </div>
       </div>
     </header>

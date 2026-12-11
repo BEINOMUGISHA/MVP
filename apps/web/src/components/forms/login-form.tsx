@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
+import { landingPathFor, type DashboardDestination } from '@webinfo-net/shared';
+
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +19,7 @@ import { Input } from '@/components/ui/input';
  * understand why they are being asked to sign in here rather than on the
  * search results.
  */
-export function LoginForm({ redirectTo = '/listings' }: { redirectTo?: string }) {
+export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
 
   const [email, setEmail] = React.useState('');
@@ -39,13 +41,23 @@ export function LoginForm({ redirectTo = '/listings' }: { redirectTo?: string })
         body: JSON.stringify({ input: { email, password } }),
       });
 
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as {
+        error?: string;
+        dashboard?: DashboardDestination | null;
+      };
 
       if (!response.ok) {
         throw new Error(payload.error ?? 'We could not sign you in.');
       }
 
-      router.push(redirectTo);
+      // The backend says where this account belongs. A requested path is
+      // honoured only when it lies inside that account's own dashboard, so a
+      // deep link can never send somebody into an area that is not theirs.
+      router.push(
+        payload.dashboard
+          ? landingPathFor(payload.dashboard, redirectTo)
+          : (redirectTo ?? '/account'),
+      );
       router.refresh();
     } catch (caught) {
       setStatus('error');

@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
-import { signIn } from '@/lib/auth';
+import { mobileRouteFor, signIn } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 
 /**
@@ -40,7 +40,11 @@ export default function SignInScreen() {
     }
 
     await refresh();
-    router.replace('/(tabs)');
+
+    // The backend says which dashboard this account belongs to. Opening the
+    // public tabs instead would put a platform administrator and a buyer on
+    // the same screen.
+    router.replace(mobileRouteFor(result.dashboard));
   };
 
   return (

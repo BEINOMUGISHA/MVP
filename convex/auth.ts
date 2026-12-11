@@ -1,6 +1,10 @@
 import { ConvexError, v } from 'convex/values';
 
-import { normalizeUgandanPhone } from '@webinfo-net/shared';
+import {
+  dashboardDestinationFor,
+  normalizeUgandanPhone,
+  type DashboardDestination,
+} from '@webinfo-net/shared';
 import {
   changePasswordSchema,
   identifierSignInSchema,
@@ -116,6 +120,29 @@ function toPublicUser(user: UserDoc) {
     emailVerified: Boolean(user.emailVerifiedAt),
     phoneVerified: Boolean(user.phoneVerifiedAt),
   };
+}
+
+/**
+ * The dashboard an account belongs to.
+ *
+ * The destination is worked out here, on the server, from the role in the
+ * database and the memberships in it. The client is told where to go; it
+ * never decides for itself, because a client that could pick its own
+ * destination could pick somebody else's.
+ *
+ * The table it comes from is the one in `@webinfo-net/shared`, so the
+ * website, the phone and the backend cannot disagree about where a role
+ * belongs.
+ */
+async function dashboardFor(ctx: Ctx, user: UserDoc): Promise<DashboardDestination> {
+  const memberships = await ctx.db
+    .query('agencyMemberships')
+    .withIndex('by_user', (q) => q.eq('userId', user._id))
+    .collect();
+
+  const hasAgencyMembership = memberships.some((membership) => membership.isActive);
+
+  return dashboardDestinationFor({ role: user.role, hasAgencyMembership });
 }
 
 /**
@@ -356,6 +383,7 @@ export const signUp = mutation({
     return {
       token,
       user: user ? toPublicUser(user) : null,
+      dashboard: user ? await dashboardFor(ctx, user) : null,
       verificationRequired: ['email', 'phone'],
     };
   },
@@ -405,6 +433,8 @@ export type SignInOutcome =
       ok: true;
       token: string;
       user: ReturnType<typeof toPublicUser> | null;
+      /** The dashboard this account belongs to. */
+      dashboard: DashboardDestination | null;
       error?: undefined;
     }
   | {
@@ -573,7 +603,7 @@ async function authenticate(
     success: true,
   });
 
-  return { ok: true, token, user: toPublicUser(user) };
+  return { ok: true, token, user: toPublicUser(user), dashboard: await dashboardFor(ctx, user) };
 }
 
 /**
@@ -1070,7 +1100,7 @@ export const currentUser = query({
     const user = await getOptionalUser(ctx, args.token);
     if (!user) return null;
 
-    return toPublicUser(user);
+    return { ...toPublicUser(user), dashboard: await dashboardFor(ctx, user) };
   },
 });
 
@@ -1094,6 +1124,7 @@ export const myAccount = query({
 
     return {
       account: toPublicUser(user),
+      dashboard: await dashboardFor(ctx, user),
       profile: profile ?? null,
       memberships: memberships
         .filter((membership) => membership.isActive)

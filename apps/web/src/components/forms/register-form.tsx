@@ -9,6 +9,7 @@ import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import type { DashboardDestination } from '@webinfo-net/shared';
 
 /**
  * The registration form.
@@ -61,13 +62,18 @@ export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'cust
         }),
       });
 
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as {
+        error?: string;
+        dashboard?: DashboardDestination | null;
+      };
 
       if (!response.ok) {
         throw new Error(payload.error ?? 'We could not create your account.');
       }
 
-      router.push('/listings');
+      // A new account opens on the dashboard that belongs to the role it was
+      // created with, not on the public search page.
+      router.push(payload.dashboard?.web ?? '/account');
       router.refresh();
     } catch (caught) {
       setStatus('error');

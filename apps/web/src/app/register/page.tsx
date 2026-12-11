@@ -32,7 +32,8 @@ export default async function RegisterPage({
 
   const user = await getCurrentUser();
   if (user) {
-    redirect('/listings');
+    // An account that already exists belongs on its own dashboard.
+    redirect(user.dashboard?.web ?? '/account');
   }
 
   return (

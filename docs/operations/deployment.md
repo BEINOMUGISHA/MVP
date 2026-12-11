@@ -107,6 +107,17 @@ database.
 Add `--replace` to clear what is there first. On a deployment that has real
 customers, **do not** use `--replace`.
 
+> **The seed is a demo tool, not a migration.** `pnpm seed:convex` writes the
+> demonstration marketplace, and `--replace` deletes the users, agents,
+> listings and media it owns before doing so. Run it on a fresh deployment or
+> a development one. Never run it against a database that holds real
+> customers.
+>
+> The deployment script `tools/deploy/production.mjs` therefore does **not**
+> seed unless `--seed` is given, and the runbook below leaves it out. A
+> deployment that quietly writes a thousand invented properties into a live
+> database is a worse accident than a database with nothing in it.
+
 ### 2.4 Check it
 
 ```bash
@@ -424,8 +435,11 @@ submission.
 # 1. The backend.
 npx convex env set --from-file tools/deploy/convex.production.env --prod
 npx convex deploy
-SEED_TOKEN=<token> pnpm seed:convex
 npx convex run properties:getPublicStats '{}'
+
+# The demonstration data is NOT seeded here. On a fresh deployment, and only
+# on a fresh one, seed it on purpose:
+#   SEED_TOKEN=<token> pnpm seed:convex
 
 # 2. The website. The environment variables must be set on the Vercel
 #    project first — the build reads NEXT_PUBLIC_CONVEX_URL from them.
