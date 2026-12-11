@@ -517,45 +517,73 @@ export async function getSearchFacets(filters: ListingFilters = {}): Promise<Sea
 
 /**
  * The listings the visitor has saved.
+ *
+ * The saved list belongs to an account, so a visitor who is not signed in has
+ * none. The backend refuses an anonymous caller, and a refusal that took the
+ * page down with it would leave the visitor with nothing at all, so the
+ * question is only asked when there is somebody to ask it about.
  */
 export async function getSavedListings(): Promise<SavedListing[]> {
   if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
+  if (!token) return [];
 
-  const result = await convexQuery<
-    Array<{ favoriteId: string; savedAt: number; property: ConvexListing }>
-  >('favorites:listFavorites', {}, token);
+  try {
+    const result = await convexQuery<
+      Array<{ favoriteId: string; savedAt: number; property: ConvexListing }>
+    >('favorites:listFavorites', {}, token);
 
-  return result.map((item) => ({
-    favoriteId: item.favoriteId,
-    savedAt: item.savedAt,
-    property: toListingSummary(item.property),
-  }));
+    return result.map((item) => ({
+      favoriteId: item.favoriteId,
+      savedAt: item.savedAt,
+      property: toListingSummary(item.property),
+    }));
+  } catch {
+    // A session that has expired, or a backend that cannot be reached, must
+    // not take the page down with it. The page says there is nothing saved.
+    return [];
+  }
 }
 
 /**
  * The listings the visitor opened recently.
+ *
+ * The history belongs to an account, and the rail it feeds is a convenience
+ * rather than the page itself — so a visitor who is not signed in, or whose
+ * session the backend no longer accepts, is shown the page without the rail.
  */
 export async function getRecentlyViewed(): Promise<RecentlyViewedListing[]> {
   if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
+  if (!token) return [];
 
-  const result = await convexQuery<Array<{ viewedAt: number; property: ConvexListing }>>(
-    'activity:listRecentlyViewed',
-    {},
-    token,
-  );
+  try {
+    const result = await convexQuery<Array<{ viewedAt: number; property: ConvexListing }>>(
+      'activity:listRecentlyViewed',
+      {},
+      token,
+    );
 
-  return result.map((item) => ({
-    viewedAt: item.viewedAt,
-    property: toListingSummary(item.property),
-  }));
+    return result.map((item) => ({
+      viewedAt: item.viewedAt,
+      property: toListingSummary(item.property),
+    }));
+  } catch {
+    return [];
+  }
 }
 
 /**
  * The listings the visitor is comparing.
+ *
+ * The comparison is kept on the account, so an anonymous visitor has none,
+ * and the backend refuses to answer for one. That refusal is not an error
+ * worth failing a page over: the listings themselves are what the visitor
+ * came for, and the tray stays out of the way until there is something in
+ * it. So an empty comparison is returned rather than an exception thrown,
+ * which is what used to take the whole listings page down.
  */
 export async function getComparison(): Promise<{
   id: string | null;
@@ -571,36 +599,53 @@ export async function getComparison(): Promise<{
   if (mayUseSampleData()) return { id: null, properties: [], rows: [] };
 
   const token = await getSessionToken();
+  if (!token) return { id: null, properties: [], rows: [] };
 
-  const result = await convexQuery<{
-    id: string | null;
-    name?: string;
-    properties: ConvexListing[];
-    rows: Array<{
-      field: string;
-      label: string;
-      values: Array<string | number | boolean | null>;
-      same: boolean;
-    }>;
-  }>('comparisons:getComparison', {}, token);
+  try {
+    const result = await convexQuery<{
+      id: string | null;
+      name?: string;
+      properties: ConvexListing[];
+      rows: Array<{
+        field: string;
+        label: string;
+        values: Array<string | number | boolean | null>;
+        same: boolean;
+      }>;
+    }>('comparisons:getComparison', {}, token);
 
-  return {
-    id: result.id,
-    name: result.name,
-    properties: result.properties.map(toListingSummary),
-    rows: result.rows,
-  };
+    return {
+      id: result.id,
+      name: result.name,
+      properties: result.properties.map(toListingSummary),
+      rows: result.rows,
+    };
+  } catch {
+    // The comparison is a convenience. A session the backend will not accept
+    // means the visitor has no comparison to show, not that the page is
+    // broken.
+    return { id: null, properties: [], rows: [] };
+  }
 }
 
 /**
  * The searches the visitor asked the platform to remember.
+ *
+ * The saved searches belong to an account, so the same rule applies as for
+ * the saved listings: no session means no saved searches, and the backend is
+ * not asked a question it will refuse.
  */
 export async function getSavedSearches(): Promise<SavedSearchRecord[]> {
   if (mayUseSampleData()) return [];
 
   const token = await getSessionToken();
+  if (!token) return [];
 
-  return convexQuery<SavedSearchRecord[]>('activity:listSavedSearches', {}, token);
+  try {
+    return await convexQuery<SavedSearchRecord[]>('activity:listSavedSearches', {}, token);
+  } catch {
+    return [];
+  }
 }
 
 /**

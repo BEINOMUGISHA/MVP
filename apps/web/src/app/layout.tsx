@@ -116,8 +116,13 @@ export default function RootLayout({
             {/*
               The analytics. It reports the page views and the web vitals —
               how fast the site loads for the people actually using it — and
-              nothing about who they are. The component keeps itself out of
-              the way when there is no analytics account configured.
+              nothing about who they are.
+
+              Vercel serves the script at /_vercel/insights/script.js only
+              when Web Analytics is switched on for the project. With it off,
+              the browser asks for a script that is not there and is answered
+              with a 404, so the switch belongs to the project rather than to
+              this file — see the project's Settings, then Analytics.
             */}
             <Analytics />
           </ToastProvider>
