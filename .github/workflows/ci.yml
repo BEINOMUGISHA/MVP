@@ -57,6 +57,15 @@ jobs:
         run: pnpm run test
 
       - name: Build everything
+        # A production build refuses to run without a backend, because a build
+        # with no backend would serve the development fixtures to real
+        # customers. The repository's own `.env.local` is not committed, so the
+        # build here is given the same address the deployed site is given. The
+        # address is not a secret — it is in the browser's bundle either way —
+        # and a repository variable overrides it when the deployment moves.
+        env:
+          NEXT_PUBLIC_CONVEX_URL: ${{ vars.NEXT_PUBLIC_CONVEX_URL || 'https://necessary-panther-721.convex.cloud' }}
+          NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || 'https://webinfo-net.ug' }}
         run: pnpm run build
 
   browser:
