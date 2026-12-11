@@ -57,7 +57,7 @@ test that already exists or by one written for this pass.
 
 ### The defects
 
-Seven defects were confirmed by reproduction and fixed. Nothing else was
+Eight defects were confirmed by reproduction and fixed. Nothing else was
 changed.
 
 ---
