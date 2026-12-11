@@ -1,0 +1,422 @@
+[
+  {
+    "route": "/api/admin/subscriptions",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "admin/subscriptions/route.ts"
+  },
+  {
+    "route": "/api/agency/branding",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "agency/branding/route.ts"
+  },
+  {
+    "route": "/api/agency/commission-settings",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "agency/commission-settings/route.ts"
+  },
+  {
+    "route": "/api/agency/profile",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "agency/profile/route.ts"
+  },
+  {
+    "route": "/api/agency/verification",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "agency/verification/route.ts"
+  },
+  {
+    "route": "/api/ai/agency",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "ai/agency/route.ts"
+  },
+  {
+    "route": "/api/ai/approvals",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "ai/approvals/route.ts"
+  },
+  {
+    "route": "/api/ai/approvals:id",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "ai/approvals/[id]/route.ts"
+  },
+  {
+    "route": "/api/ai/compare",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "ai/compare/route.ts"
+  },
+  {
+    "route": "/api/ai/search",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "ai/search/route.ts"
+  },
+  {
+    "route": "/api/ai/viewing",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "ai/viewing/route.ts"
+  },
+  {
+    "route": "/api/auth/sign-in",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "auth/sign-in/route.ts"
+  },
+  {
+    "route": "/api/auth/sign-out",
+    "methods": ["POST"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "auth/sign-out/route.ts"
+  },
+  {
+    "route": "/api/auth/sign-up",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "auth/sign-up/route.ts"
+  },
+  {
+    "route": "/api/automation/run",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "automation/run/route.ts"
+  },
+  {
+    "route": "/api/automation/workflows",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "automation/workflows/route.ts"
+  },
+  {
+    "route": "/api/commissions",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "commissions/route.ts"
+  },
+  {
+    "route": "/api/commissions/partners",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "commissions/partners/route.ts"
+  },
+  {
+    "route": "/api/commissions/rules",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "commissions/rules/route.ts"
+  },
+  {
+    "route": "/api/commissions/settlements",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "commissions/settlements/route.ts"
+  },
+  {
+    "route": "/api/comparisons",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "comparisons/route.ts"
+  },
+  {
+    "route": "/api/contact",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "contact/route.ts"
+  },
+  {
+    "route": "/api/cron/reminders",
+    "methods": [],
+    "readsBody": false,
+    "usesSession": false,
+    "file": "cron/reminders/route.ts"
+  },
+  {
+    "route": "/api/cron/sweeps",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": false,
+    "file": "cron/sweeps/route.ts"
+  },
+  {
+    "route": "/api/dashboard/viewings:id",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "dashboard/viewings/[id]/route.ts"
+  },
+  {
+    "route": "/api/favorites",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "favorites/route.ts"
+  },
+  {
+    "route": "/api/health",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": false,
+    "file": "health/route.ts"
+  },
+  {
+    "route": "/api/inquiries",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "inquiries/route.ts"
+  },
+  {
+    "route": "/api/listings",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": false,
+    "file": "listings/route.ts"
+  },
+  {
+    "route": "/api/payments/callback:provider",
+    "methods": ["POST"],
+    "readsBody": false,
+    "usesSession": false,
+    "file": "payments/callback/[provider]/route.ts"
+  },
+  {
+    "route": "/api/payments/reconcile",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "payments/reconcile/route.ts"
+  },
+  {
+    "route": "/api/payments/settlements",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "payments/settlements/route.ts"
+  },
+  {
+    "route": "/api/payments/simulate",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "payments/simulate/route.ts"
+  },
+  {
+    "route": "/api/properties",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "properties/route.ts"
+  },
+  {
+    "route": "/api/properties:id",
+    "methods": ["POST", "PATCH"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "properties/[id]/route.ts"
+  },
+  {
+    "route": "/api/properties:id/media",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "properties/[id]/media/route.ts"
+  },
+  {
+    "route": "/api/properties:id/media/register",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "properties/[id]/media/register/route.ts"
+  },
+  {
+    "route": "/api/properties:id/view",
+    "methods": ["POST"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "properties/[id]/view/route.ts"
+  },
+  {
+    "route": "/api/subscription/cancel",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "subscription/cancel/route.ts"
+  },
+  {
+    "route": "/api/subscription/change-plan",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "subscription/change-plan/route.ts"
+  },
+  {
+    "route": "/api/subscription/payment",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "subscription/payment/route.ts"
+  },
+  {
+    "route": "/api/subscription/register",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "subscription/register/route.ts"
+  },
+  {
+    "route": "/api/subscription/renew",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "subscription/renew/route.ts"
+  },
+  {
+    "route": "/api/subscription/resume",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "subscription/resume/route.ts"
+  },
+  {
+    "route": "/api/transactions",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "transactions/route.ts"
+  },
+  {
+    "route": "/api/transactions:id",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "transactions/[id]/route.ts"
+  },
+  {
+    "route": "/api/viewing-passes",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": false,
+    "file": "viewing-passes/route.ts"
+  },
+  {
+    "route": "/api/viewing-passes/packages",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewing-passes/packages/route.ts"
+  },
+  {
+    "route": "/api/viewing-passes/packages:id",
+    "methods": ["PATCH"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewing-passes/packages/[id]/route.ts"
+  },
+  {
+    "route": "/api/viewing-passes/payments:id",
+    "methods": ["POST"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "viewing-passes/payments/[id]/route.ts"
+  },
+  {
+    "route": "/api/viewing-passes/purchase",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewing-passes/purchase/route.ts"
+  },
+  {
+    "route": "/api/viewings:id",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewings/[id]/route.ts"
+  },
+  {
+    "route": "/api/viewings:id/feedback",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewings/[id]/feedback/route.ts"
+  },
+  {
+    "route": "/api/viewings/access",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "viewings/access/route.ts"
+  },
+  {
+    "route": "/api/viewings/book",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewings/book/route.ts"
+  },
+  {
+    "route": "/api/viewings/directions",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewings/directions/route.ts"
+  },
+  {
+    "route": "/api/viewings/journey",
+    "methods": ["POST"],
+    "readsBody": true,
+    "usesSession": true,
+    "file": "viewings/journey/route.ts"
+  },
+  {
+    "route": "/api/viewings/map",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "viewings/map/route.ts"
+  },
+  {
+    "route": "/api/viewings/navigation",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": true,
+    "file": "viewings/navigation/route.ts"
+  },
+  {
+    "route": "/api/viewings/slots",
+    "methods": ["GET"],
+    "readsBody": false,
+    "usesSession": false,
+    "file": "viewings/slots/route.ts"
+  }
+]
