@@ -1663,8 +1663,13 @@ export const runViewingReminders = mutation({
 /**
  * The reminders that are due for a customer, without sending them.
  *
- * Used by the test suite to check the reminder window, and by the customer's
- * own viewings page to show what is coming.
+ * Used by the customer's own viewings page to show what is coming.
+ *
+ * The query is published, so anybody may call it — but the answer belongs to
+ * somebody. A reminder names the booking, the account and the moment of the
+ * viewing, so a customer is shown their own reminders and no others. The
+ * platform's own staff are shown the whole list, because that is the list the
+ * reminder sweep works through and they are the people who administer it.
  */
 export const listDueReminders = query({
   args: {
@@ -1672,13 +1677,14 @@ export const listDueReminders = query({
     token: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
     const timestamp = args.at ?? now();
 
     const bookings = await ctx.db.query('viewingBookings').collect();
     const sent = await ctx.db.query('viewingReminders').collect();
     const sentKeys = new Set(sent.map((reminder) => `${reminder.bookingId}:${reminder.kind}`));
 
-    return remindersDue(
+    const due = remindersDue(
       bookings.map((booking) => ({
         bookingId: booking._id as string,
         userId: booking.userId as string | undefined,
@@ -1688,6 +1694,10 @@ export const listDueReminders = query({
       timestamp,
       sentKeys,
     );
+
+    if (user.role.startsWith('platform-')) return due;
+
+    return due.filter((reminder) => reminder.userId === user._id);
   },
 });
 
