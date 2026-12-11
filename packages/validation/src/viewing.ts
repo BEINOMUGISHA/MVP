@@ -68,43 +68,86 @@ export type ViewingWindow = z.infer<typeof viewingWindowSchema>;
 export const MAX_VIEWING_PROPERTIES = 10;
 
 /**
+ * The rule a booking must satisfy: the slot ends after it starts.
+ *
+ * It is written once and used twice, because the booking is described in
+ * two forms - the one the customer sends, which carries no request key, and
+ * the one the backend stores, which does - and both obey the same rule.
+ */
+function slotEndsAfterItStarts(value: { slotEnd: number; scheduledFor: number }): boolean {
+  return value.slotEnd > value.scheduledFor;
+}
+
+/** What is wrong with a slot that does not end after it starts. */
+const SLOT_MUST_END_AFTER_IT_STARTS: { path: PropertyKey[]; message: string } = {
+  path: ['slotEnd'],
+  message: 'The slot must end after it starts',
+};
+
+/**
+ * The shape of a booking, before the rule that the slot must end after it
+ * starts.
+ *
+ * It is exported on its own because a schema with a refinement cannot be
+ * reshaped in Zod: `.omit()` and `.extend()` refuse to touch one. The web
+ * app needs the booking without the request key - the server issues that one
+ * - so it takes the shape and applies the rule to it.
+ */
+export const bookViewingsObjectSchema = z.object({
+  /** The listings to view, in the order the customer wants to see them. */
+  propertyIds: z
+    .array(idSchema)
+    .min(1, 'Choose at least one property')
+    .max(MAX_VIEWING_PROPERTIES, 'You may not book more than 10 properties at once'),
+  /** The pass the viewing credits come from. */
+  entitlementId: idSchema,
+  /** The slot the appointment occupies. */
+  scheduledFor: timestampSchema,
+  /** When the slot closes. */
+  slotEnd: timestampSchema,
+  /** The part of the day the slot falls in. */
+  slot: z.enum(['morning', 'afternoon', 'evening']),
+  /** The agent to host the viewing. */
+  agentId: idSchema.optional(),
+  notes: longTextSchema.optional(),
+  /** The idempotency key for this request. */
+  requestId: z
+    .string()
+    .trim()
+    .min(8, 'The request key is too short')
+    .max(120, 'The request key is too long'),
+});
+
+/**
  * Book a viewing for one or more properties in one appointment.
  *
  * A customer may pick several listings and see them in one trip, so the
  * request carries a list of properties and a single slot that the agent
  * holds for all of them.
+ *
+ * It carries the request key, because the key is what makes two submissions
+ * of the same booking one booking rather than two.
  */
-export const bookViewingsSchema = z
-  .object({
-    /** The listings to view, in the order the customer wants to see them. */
-    propertyIds: z
-      .array(idSchema)
-      .min(1, 'Choose at least one property')
-      .max(MAX_VIEWING_PROPERTIES, 'You may not book more than 10 properties at once'),
-    /** The pass the viewing credits come from. */
-    entitlementId: idSchema,
-    /** The slot the appointment occupies. */
-    scheduledFor: timestampSchema,
-    /** When the slot closes. */
-    slotEnd: timestampSchema,
-    /** The part of the day the slot falls in. */
-    slot: z.enum(['morning', 'afternoon', 'evening']),
-    /** The agent to host the viewing. */
-    agentId: idSchema.optional(),
-    notes: longTextSchema.optional(),
-    /** The idempotency key for this request. */
-    requestId: z
-      .string()
-      .trim()
-      .min(8, 'The request key is too short')
-      .max(120, 'The request key is too long'),
-  })
-  .refine((value) => value.slotEnd > value.scheduledFor, {
-    path: ['slotEnd'],
-    message: 'The slot must end after it starts',
-  });
+export const bookViewingsSchema = bookViewingsObjectSchema.refine(
+  slotEndsAfterItStarts,
+  SLOT_MUST_END_AFTER_IT_STARTS,
+);
+
+/**
+ * A booking, as the customer sends it.
+ *
+ * It is the same booking without the request key: the server issues that
+ * one, so that a double submission is one booking rather than two. The rule
+ * about the slot is the same rule, so it is applied again here.
+ */
+export const bookViewingsRequestSchema = bookViewingsObjectSchema
+  .omit({ requestId: true })
+  .refine(slotEndsAfterItStarts, SLOT_MUST_END_AFTER_IT_STARTS);
 
 export type BookViewingsInput = z.infer<typeof bookViewingsSchema>;
+
+/** The booking as the customer sends it, without the request key. */
+export type BookViewingsRequestInput = z.infer<typeof bookViewingsRequestSchema>;
 
 /**
  * Move a booked viewing to another time.

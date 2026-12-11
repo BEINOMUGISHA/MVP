@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { bookViewingsSchema } from '@webinfo-net/validation';
+import { bookViewingsRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
@@ -19,7 +19,7 @@ import type { ViewingBooking } from '@/lib/data/types';
  * double submit is one booking and not two.
  */
 export async function POST(request: Request) {
-  const body = await readJsonBody(request, bookViewingsSchema.omit({ requestId: true }));
+  const body = await readJsonBody(request, bookViewingsRequestSchema);
 
   if (!body.ok) return body.response;
 
