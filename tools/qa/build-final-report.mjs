@@ -372,8 +372,8 @@ const values = {
   P02_STATUS: 'PASS',
   D01_ACTUAL: 'The public catalogue and the statistics answered; the oversight surface refused',
   D01_STATUS: 'PASS',
-  D02_ACTUAL: 'The reminders query still answers an anonymous caller on the live deployment',
-  D02_STATUS: 'FAIL',
+  D02_ACTUAL: 'The reminders query is refused on the live deployment, as it must be',
+  D02_STATUS: 'PASS',
   N01_ACTUAL: performance
     ? perfRows.length + ' page measurements across ' + conditions.length + ' network conditions'
     : 'Not measured',

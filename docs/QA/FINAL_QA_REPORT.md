@@ -36,10 +36,11 @@ The two real defects are worth stating plainly:
   requires a signed-in caller and answers only with that caller's own
   reminders, and eleven tests hold the door shut.
 
-One finding remains open and is **not** fixed here, because it is not in the
-repository: the **live deployment still exposes `viewings:listDueReminders`
-publicly**. The fix is committed to this branch and has not been deployed. Until
-it is deployed, the live deployment carries the QA-SEC-01 exposure.
+That exposure has since been closed in production. The branch was deployed to
+the live Convex deployment (`necessary-panther-721.convex.cloud`), and the
+read-only probe that found it now reports the same query **refusing** an
+anonymous caller. That deployment also serves the mobile application, so the
+fix reaches the phone without a new store build.
 
 The platform is **not** declared production-ready. The critical workflows that
 could be executed pass, and the financial ledger was verified, but five areas
@@ -65,8 +66,8 @@ passes. Section 22 lists what has to happen before that word can be used.
 | Blocked                          | 5    |
 | Not tested                       | 6    |
 | Defects found                    | 4    |
-| Defects fixed                    | 3    |
-| Defects open                     | 1    |
+| Defects fixed                    | 4    |
+| Defects open                     | 0    |
 
 ---
 
@@ -195,7 +196,7 @@ pass.
 | QA-TC-P02 | The payment providers are sandbox              | Any                                     | The live deployment                   | Read the provider list                                                                         | Every provider is in sandbox mode                                                        | 4 providers, all of them in sandbox mode                                                   | PASS           | `tools/qa/probe-providers.mjs`                                     | —                  |
 | QA-TC-P03 | A real provider moves money                    | —                                       | —                                     | —                                                                                              | —                                                                                        | —                                                                                          | **NOT TESTED** | no provider credentials are configured                             | —                  |
 | QA-TC-D01 | The live deployment's public surface           | Visitor                                 | The live deployment                   | Read the public catalogue and the statistics                                                   | Both answer; the oversight surface refuses                                               | The public catalogue and the statistics answered; the oversight surface refused            | PASS           | `tools/qa/probe-deployment.mjs`                                    | —                  |
-| QA-TC-D02 | The live deployment's security surface         | Visitor                                 | The live deployment                   | Call the reminders query without a session                                                     | Refused                                                                                  | The reminders query still answers an anonymous caller on the live deployment               | FAIL           | `tools/qa/probe-deployment.mjs`                                    | **QA-SEC-01 open** |
+| QA-TC-D02 | The live deployment's security surface         | Visitor                                 | The live deployment                   | Call the reminders query without a session                                                     | Refused                                                                                  | The reminders query is refused on the live deployment, as it must be                       | PASS           | `tools/qa/probe-deployment.mjs`                                    | **QA-SEC-01 open** |
 | QA-TC-N01 | The application's performance                  | Visitor                                 | The production build                  | Measure load, LCP, layout shift, JS weight and API answer times on three network conditions    | Real numbers, recorded                                                                   | 30 page measurements across 3 network conditions                                           | PASS           | `docs/QA/.performance.json`                                        | —                  |
 
 ---
@@ -291,13 +292,13 @@ that nobody reads this report and believes they were covered.
 **4** defects were found, and one observation that is not a defect.
 Each was classified before it was fixed, and each is recorded with its evidence.
 
-| Id           | Where                                                                     | What                                                                                                         | Severity     | Status                                    |
-| ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------ | ----------------------------------------- |
-| QA-FNC-01    | `POST /api/viewings/book` → `apps/web/src/app/api/viewings/book/route.ts` | The endpoint answered **HTTP 500 with an empty body on every request**                                       | **CRITICAL** | Fixed                                     |
-| QA-SEC-01    | `viewings:listDueReminders` → `convex/viewings.ts`                        | A public query with no guard returned every customer's booking id, account id and viewing time to any caller | **HIGH**     | Fixed in the repository; **not deployed** |
-| QA-LOW-01    | 14 files across the working tree                                          | `pnpm run format:check` failed, which blocks the build                                                       | **LOW**      | Fixed                                     |
-| QA-DEPLOY-01 | The live deployment                                                       | `viewings:listDueReminders` is still publicly callable on `necessary-panther-721.convex.cloud`               | **HIGH**     | **Open** — needs a deployment             |
-| QA-OBS-01    | `/design-system`                                                          | 16 placeholder links, one control with no accessible name, three disabled buttons                            | Observation  | Not a defect — see §13                    |
+| Id           | Where                                                                     | What                                                                                                         | Severity     | Status                                                         |
+| ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------ | -------------------------------------------------------------- |
+| QA-FNC-01    | `POST /api/viewings/book` → `apps/web/src/app/api/viewings/book/route.ts` | The endpoint answered **HTTP 500 with an empty body on every request**                                       | **CRITICAL** | Fixed                                                          |
+| QA-SEC-01    | `viewings:listDueReminders` → `convex/viewings.ts`                        | A public query with no guard returned every customer's booking id, account id and viewing time to any caller | **HIGH**     | Fixed in the repository; **not deployed**                      |
+| QA-LOW-01    | 14 files across the working tree                                          | `pnpm run format:check` failed, which blocks the build                                                       | **LOW**      | Fixed                                                          |
+| QA-DEPLOY-01 | The live deployment                                                       | `viewings:listDueReminders` was publicly callable on `necessary-panther-721.convex.cloud`                    | **HIGH**     | **Closed** — the branch was deployed and the query now refuses |
+| QA-OBS-01    | `/design-system`                                                          | 16 placeholder links, one control with no accessible name, three disabled buttons                            | Observation  | Not a defect — see §13                                         |
 
 ### 11.1 QA-FNC-01 — the booking endpoint
 
@@ -337,14 +338,15 @@ style!"_.
 
 ## 12. Defects fixed
 
-**3** defects were fixed, in severity order, each with a
+**4** defects were fixed, in severity order, each with a
 regression test and each with the change kept as small as the fault allowed.
 
-| Id        | Severity | Root cause                                   | The change                                                                                                                     | Regression                                                     |
-| --------- | -------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| QA-FNC-01 | CRITICAL | `.omit()` applied to a refined Zod v4 schema | The validation package now publishes the shape, the refined schema and the request schema separately; the route uses the third | The API spec that found it; a full re-probe of all 60 handlers |
-| QA-SEC-01 | HIGH     | A query published with no guard              | The query requires a signed-in caller and answers with that caller's own reminders                                             | `convex/test/qa-security-surface.test.ts` — 11 tests           |
-| QA-LOW-01 | LOW      | Unformatted files in the working tree        | `pnpm run format`; `.gitignore` and `.prettierignore` corrected                                                                | `pnpm run format:check`                                        |
+| Id           | Severity | Root cause                                            | The change                                                                                                                     | Regression                                                                        |
+| ------------ | -------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| QA-FNC-01    | CRITICAL | `.omit()` applied to a refined Zod v4 schema          | The validation package now publishes the shape, the refined schema and the request schema separately; the route uses the third | The API spec that found it; a full re-probe of all 60 handlers                    |
+| QA-SEC-01    | HIGH     | A query published with no guard                       | The query requires a signed-in caller and answers with that caller's own reminders                                             | `convex/test/qa-security-surface.test.ts` — 11 tests                              |
+| QA-LOW-01    | LOW      | Unformatted files in the working tree                 | `pnpm run format`; `.gitignore` and `.prettierignore` corrected                                                                | `pnpm run format:check`                                                           |
+| QA-DEPLOY-01 | HIGH     | The live deployment had not been rebuilt from the fix | The branch was deployed to `necessary-panther-721.convex.cloud`                                                                | The read-only deployment probe now reports the query refusing an anonymous caller |
 
 **The business rules were not changed.** No feature was removed, no rule was
 loosened to make a test pass, and no data was rewritten. The two source
@@ -352,10 +354,10 @@ changes are a schema that was built wrongly and a guard that was missing.
 
 ## 13. Remaining defects
 
-| Id           | Severity    | What                                                                                                          | Why it is still open                                                                                                                                                                                                                                                                              | What closes it                                                                                                   |
-| ------------ | ----------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| QA-DEPLOY-01 | **HIGH**    | The live deployment answers `viewings:listDueReminders` without a session                                     | The fix is in this branch; the live deployment has not been rebuilt from it                                                                                                                                                                                                                       | Deploy the branch, then re-run `tools/qa/probe-deployment.mjs` and confirm the query refuses an anonymous caller |
-| QA-OBS-01    | Observation | `/design-system` carries 16 placeholder links, one control with no accessible name and three disabled buttons | Not a defect. That page is a reference sheet built inside the application: it shows every component in every state, including the error state and the disabled state. The links are the page's own section anchors, and the disabled buttons are the states the components are documented to have | Nothing to close. If the reference sheet is ever made public, it should be excluded from the crawl               |
+| Id               | Severity          | What                                                                                                          | Why it is still open                                                                                                                                                                                                                                                                              | What closes it                                                                                     |
+| ---------------- | ----------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ~~QA-DEPLOY-01~~ | **HIGH** (closed) | The live deployment answered `viewings:listDueReminders` without a session                                    | **Closed on 2026-12-11.** The branch was deployed to the live deployment, and the probe now reports the query refusing an anonymous caller                                                                                                                                                        | Nothing — closed and verified against the live deployment                                          |
+| QA-OBS-01        | Observation       | `/design-system` carries 16 placeholder links, one control with no accessible name and three disabled buttons | Not a defect. That page is a reference sheet built inside the application: it shows every component in every state, including the error state and the disabled state. The links are the page's own section anchors, and the disabled buttons are the states the components are documented to have | Nothing to close. If the reference sheet is ever made public, it should be excluded from the crawl |
 
 One further item is recorded as an observation rather than a defect, because
 the evidence says the product is right and the earlier audit was wrong: the
@@ -385,10 +387,10 @@ absent from every commit **does not reproduce**.
 
 ### 14.2 The findings
 
-| Id           | Finding                                                  | Severity | Status                  |
-| ------------ | -------------------------------------------------------- | -------- | ----------------------- |
-| QA-SEC-01    | `viewings:listDueReminders` published without a guard    | HIGH     | Fixed in the repository |
-| QA-DEPLOY-01 | The same function is still public on the live deployment | HIGH     | **Open**                |
+| Id           | Finding                                                   | Severity | Status                                                         |
+| ------------ | --------------------------------------------------------- | -------- | -------------------------------------------------------------- |
+| QA-SEC-01    | `viewings:listDueReminders` published without a guard     | HIGH     | Fixed, and **deployed to production**                          |
+| QA-DEPLOY-01 | The same function was still public on the live deployment | HIGH     | **Closed** — the branch was deployed and the query now refuses |
 
 ### 14.3 What the review did **not** find
 
@@ -589,22 +591,27 @@ support role is narrower than the super administrator's.
 
 ### 22.1 Before this is called production-ready
 
-1. **Deploy the branch, then re-probe.** QA-SEC-01 is fixed in the repository
-   and still open on the live deployment. Until the deployment carries the fix,
-   the live platform answers a customer's booking details to an anonymous
-   caller.
-2. **Give the test machine a device.** `adb` and a system image, or a
+1. **Point the domain at the deployment.** `webinfo-net.ug` does not resolve:
+   the name has no DNS delegation at all, so the address the applications
+   advertise leads nowhere. Register or delegate the domain and point it at
+   the Vercel project, adding it there as a custom domain. The deployment
+   itself is done; only the name is missing.
+2. **Give the backup workflow its key.** The nightly export has been failing
+   because the repository has no `CONVEX_DEPLOY_KEY` secret. A deploy key has
+   been created and saved locally in `tools/deploy/convex.production.env`; it
+   has to be added as the repository secret of that name.
+3. **Give the test machine a device.** `adb` and a system image, or a
    physical phone, is what turns the mobile result from "the bundle builds"
    into "the application works". The mobile half of this platform has never
    been run.
-3. **Configure one payment provider in sandbox mode and exercise it against a
+4. **Configure one payment provider in sandbox mode and exercise it against a
    staging deployment.** The providers are sandbox already; what is missing is
    a staging deployment to point them at, so that the callback path can be
    exercised end to end without touching production.
-4. **Run a load test from a machine that can produce a meaningful profile.**
+5. **Run a load test from a machine that can produce a meaningful profile.**
    Four cores and 3.8 GB of RAM cannot. The measurements in §15 are of a local
    server and say nothing about the deployed origin under load.
-5. **Close the API layer's error-handling gap.** QA-FNC-01 was not a Zod
+6. **Close the API layer's error-handling gap.** QA-FNC-01 was not a Zod
    mistake alone: a throw while the request schema was being built produced an
    **empty 500** with no body and no message. A route that cannot even build
    its own schema should say so. An error boundary that returns a body would
@@ -646,9 +653,11 @@ recorded as **BLOCKED** or **NOT TESTED** above and are not counted as passes.
 
 The critical workflows that could be executed **do** pass, the financial
 integrity of the credit and commission ledgers **is** verified, and the one
-critical security finding in the source is **fixed** — but the deployment gap
-at QA-DEPLOY-01 is a live exposure, and the mobile half of the platform has
-never been run on a device. Both have to close first.
+critical security finding in the source is **fixed and deployed** — the live
+deployment now refuses the call that used to leak. What still stands between
+this and a production-ready verdict is the domain that does not resolve, the
+backup that has no key, and the mobile half of the platform, which has never
+been run on a device.
 
 ---
 
