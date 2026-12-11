@@ -561,16 +561,52 @@ The GitHub Pages mirror was rebuilt from the same commit — its asset URLs
 carry `?v=e8b8d08…` — but it serves the **project documentation**, not the
 application.
 
+### The site is deployed to Vercel
+
+`vercel deploy --prod` from the CLI — the same commit the GitHub integration
+had already deployed, deployed again so the production alias is pinned to a
+known-good build:
+
+```
+Production   https://propviewuganda-j88gccp4j-ohims.vercel.app
+Aliased      https://mvp-seven-gamma-64.vercel.app
+Ready in 4m
+```
+
+Checked against the production alias immediately afterwards:
+
+| Check                     | Result                                                                 |
+| ------------------------- | ---------------------------------------------------------------------- |
+| `GET /`                   | **200** — "WEB INFO-NET — Find a place you'll love in Uganda"          |
+| `GET /account`            | **200** — "Your account" (the route that exists only in the new build) |
+| `GET /login`              | **200** — "Sign in"                                                    |
+| `POST /api/auth/sign-out` | **200** `{"ok":true}`                                                  |
+| `GET /api/health`         | release `f7f3fc7…`, backend **configured and reachable**               |
+
+The deployed bundle points at `https://necessary-panther-721.convex.cloud` —
+the backend this pass deployed. (A second address appears in the bundle, but
+only as the example inside the Convex client's own error message.)
+
 ### What is left
 
-1. **The domain has to be pointed.** The site was built and deployed by
-   Vercel, but **the address this project is configured to serve,
-   `webinfo-net.ug`, does not resolve in DNS**, and the Vercel project's own
-   URL answers `DEPLOYMENT_NOT_FOUND`. The site is deployed and unreachable:
-   a visitor gets nothing at all, so the routing this pass built cannot be
-   seen until the domain resolves. This is the item the December audit
-   recorded, it is not the code, and it is the one thing standing between
-   this work and a platform a customer can actually use.
+1. **The registrar has to be changed.** The domain is now owned by the Vercel
+   team **OHIMS**, assigned to the project **`propview_uganda`**, and aliased
+   to the production deployment above. Vercel reports it as _"not configured
+   properly"_, because the nameservers at the `.ug` registry are still the
+   registry's own rather than Vercel's. At the registrar, one of these two is
+   what it asks for:
+
+   - switch the nameservers to **`ns1.vercel-dns.com`** and
+     **`ns2.vercel-dns.com`**, **or**
+   - add two A records for the apex: **`@ → 216.198.79.1`** and
+     **`@ → 64.29.17.1`**
+
+   Until one of those is in place, `webinfo-net.ug` does not resolve and the
+   site is reachable only at `https://mvp-seven-gamma-64.vercel.app`. This is
+   the item the December audit recorded, it is not the code, and it is the
+   one thing standing between this work and a platform a customer reaches by
+   its own name.
+
 2. **The mobile application needs a store build.** The phone's changes are in
    the application, not in the backend, so they need a store build. The
    backend change alone fixes the website.
