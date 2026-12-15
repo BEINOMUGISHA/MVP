@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { Building2 } from 'lucide-react';
 
 import { formatCurrency } from '@webinfo-net/shared';
 import { AppShell } from '@/components/layout/app-shell';
@@ -45,7 +46,7 @@ export default async function LandlordDashboardPage() {
         <Metric title="Reported income" value={formatCurrency(income)} />
       </div>
       <Card><CardHeader><CardTitle>Your properties</CardTitle></CardHeader><CardContent className="pt-4">
-        {properties.length ? <ul className="divide-y divide-ink-100">{properties.map((property) => <li key={property.propertyId} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-ink-900">{property.title}</p><p className="text-sm text-ink-500">{property.address}{property.district ? ` · ${property.district}` : ''}</p></div><p className="text-sm text-ink-600">{property.isOccupied ? 'Occupied' : 'Vacant'} · Rent {formatCurrency(property.rentAmount)}</p></li>)}</ul> : <EmptyState title="No properties linked yet" description="When an agency verifies your ownership and links a property to your account, it will appear here." />}
+        {properties.length ? <ul className="divide-y divide-ink-100">{properties.map((property) => <li key={property.propertyId} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-ink-900">{property.title}</p><p className="text-sm text-ink-500">{property.address}{property.district ? ` · ${property.district}` : ''}</p></div><p className="text-sm text-ink-600">{property.isOccupied ? 'Occupied' : 'Vacant'} · Rent {formatCurrency(property.rentAmount)}</p></li>)}</ul> : <EmptyState icon={Building2} title="No properties linked yet" description="When an agency verifies your ownership and links a property to your account, it will appear here." />}
       </CardContent></Card>
     </div>
   </AppShell>;

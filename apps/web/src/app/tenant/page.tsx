@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { Home } from 'lucide-react';
 
 import { formatCurrency } from '@webinfo-net/shared';
 import { AppShell } from '@/components/layout/app-shell';
@@ -38,7 +39,7 @@ export default async function TenantDashboardPage() {
           if (!lease) return null;
           const summary = balances.get(lease._id);
           return <Card key={lease._id}><CardHeader><CardTitle>{property?.title ?? 'Your home'}</CardTitle></CardHeader><CardContent className="space-y-2 pt-3"><p className="text-sm text-ink-500">{property?.address ?? property?.district ?? 'Address not available'}</p><p className="text-sm text-ink-700">{formatCurrency(lease.rentAmount)} · {lease.paymentPeriod} · due day {schedule?.dueDayOfMonth ?? 1}</p><p className="text-sm text-ink-600">Outstanding: <strong>{formatCurrency(summary?.totalOutstanding ?? 0)}</strong>{summary?.totalArrears ? ` · Arrears ${formatCurrency(summary.totalArrears)}` : ''}</p><p className="text-xs text-ink-500">Lease {lease.status}</p></CardContent></Card>;
-        })}</div> : <Card><CardContent className="py-6"><EmptyState title="No tenancy linked yet" description="When your agency links an active tenancy to your account, rent and lease details will appear here." /></CardContent></Card>}
+        })}</div> : <Card><CardContent className="py-6"><EmptyState icon={Home} title="No tenancy linked yet" description="When your agency links an active tenancy to your account, rent and lease details will appear here." /></CardContent></Card>}
       </div>
     </AppShell>;
   } catch {
