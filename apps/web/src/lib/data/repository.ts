@@ -100,6 +100,36 @@ export async function getFeaturedListings(limit = 6): Promise<ListingSummary[]> 
   return result.items.map(toListingSummary);
 }
 
+/** Notifications waiting for the signed-in customer. */
+export async function getMyNotifications(): Promise<
+  Array<{
+    id: string;
+    title: string;
+    body?: string;
+    kind?: string;
+    createdAt: number;
+    isRead?: boolean;
+  }>
+> {
+  if (!isConvexConfigured()) return [];
+  const token = await getSessionToken();
+  if (!token) return [];
+  try {
+    return await convexQuery<
+      Array<{
+        id: string;
+        title: string;
+        body?: string;
+        kind?: string;
+        createdAt: number;
+        isRead?: boolean;
+      }>
+    >('inquiries:listMyNotifications', { limit: 100 }, token);
+  } catch {
+    return [];
+  }
+}
+
 /**
  * The most recently published listings.
  */

@@ -89,12 +89,19 @@ const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: 'People',
-    items: [{ label: 'Users', href: '/admin/users', icon: Users }],
+    items: [
+      { label: 'Users and roles', href: '/admin/users', icon: Users },
+      {
+        label: 'Verification officers',
+        href: '/admin/users?role=platform-support-admin',
+        icon: Fingerprint,
+      },
+    ],
   },
   {
     label: 'Oversight',
     items: [
-      { label: 'Trust & reports', href: '/admin/trust', icon: ShieldAlert },
+      { label: 'Trust and verification', href: '/admin/trust', icon: ShieldAlert },
       { label: 'Audit log', href: '/admin/audit', icon: FileClock },
       { label: 'Fraud', href: '/admin/fraud', icon: ShieldAlert },
       { label: 'Security', href: '/admin/security', icon: AlertTriangle },

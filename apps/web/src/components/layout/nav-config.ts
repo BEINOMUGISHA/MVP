@@ -68,7 +68,9 @@ export interface NavItem {
 export const PRIMARY_NAV: NavItem[] = [
   { label: 'Buy', href: '/listings?transactionType=sale', icon: Home },
   { label: 'Rent', href: '/listings?transactionType=rent', icon: KeyRound },
-  { label: 'Land & commercial', href: '/listings?propertyType=land', icon: Map },
+  { label: 'Land', href: '/listings?propertyType=land', icon: Map },
+  { label: 'Commercial', href: '/listings?propertyType=commercial-shop', icon: Building2 },
+  { label: 'Verified properties', href: '/listings?verified=true', icon: ShieldCheck },
   { label: 'Ask the assistant', href: '/assistant', icon: Sparkles },
   { label: 'Agencies', href: '/agencies', icon: Building2 },
   { label: 'Viewing passes', href: '/viewing-pass', icon: TicketCheck },
@@ -77,6 +79,12 @@ export const PRIMARY_NAV: NavItem[] = [
 
 /** The secondary navigation shown in the footer and the mobile panel. */
 export const SECONDARY_NAV: NavItem[] = [
+  { label: 'My profile', href: '/profile', icon: UserRound },
+  { label: 'Saved properties', href: '/saved', icon: Home },
+  { label: 'Property comparisons', href: '/compare', icon: BarChart3 },
+  { label: 'Viewing requests', href: '/viewings', icon: CalendarDays },
+  { label: 'Payments and receipts', href: '/deals', icon: Receipt },
+  { label: 'Messages and notifications', href: '/notifications', icon: MessageSquare },
   { label: 'Customer support', href: '/support', icon: LifeBuoy },
   { label: 'Contact us', href: '/contact', icon: FileText },
   { label: 'About us', href: '/about', icon: Building2 },
@@ -93,12 +101,12 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Overview',
     items: [
-      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-      { label: 'My workspace', href: '/dashboard/workspace', icon: UserRound },
+      { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Agency workspace', href: '/dashboard/workspace', icon: UserRound },
     ],
   },
   {
-    section: 'Portfolio',
+    section: 'Properties and listings',
     items: [
       {
         label: 'Properties',
@@ -140,9 +148,9 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
     ],
   },
   {
-    section: 'Operations',
+    section: 'Staff and operations',
     items: [
-      { label: 'Viewings', href: '/dashboard/viewings', icon: CalendarDays },
+      { label: 'Viewing calendar', href: '/dashboard/viewings', icon: CalendarDays },
       { label: 'Viewing passes', href: '/dashboard/viewing-passes', icon: TicketCheck },
       {
         label: 'Transactions',
@@ -156,12 +164,17 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         icon: Wrench,
         requires: 'maintenance:manage',
       },
-      { label: 'Agents', href: '/dashboard/agents', icon: BarChart3, requires: 'report:read' },
+      {
+        label: 'Agents and staff',
+        href: '/dashboard/agents',
+        icon: BarChart3,
+        requires: 'report:read',
+      },
       { label: 'Team', href: '/dashboard/team', icon: Users, requires: 'team:manage' },
     ],
   },
   {
-    section: 'Money',
+    section: 'Subscription and billing',
     items: [
       {
         label: 'Rent',
@@ -170,7 +183,7 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         requires: 'invoice:manage',
       },
       {
-        label: 'Financials',
+        label: 'Performance analytics',
         href: '/dashboard/financials',
         icon: TrendingUp,
         requires: 'report:read',
