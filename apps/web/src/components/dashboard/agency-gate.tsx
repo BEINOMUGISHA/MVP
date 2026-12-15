@@ -46,10 +46,18 @@ export function AgencyGate({
   children,
 }: AgencyGateProps) {
   const { agency, permissions, signedIn, configured, userName } = context;
+  const shellProps = {
+    userName,
+    agencyName: agency?.name ?? 'No agency linked',
+    // An account without an agency receives no agency navigation. Empty
+    // permissions intentionally keeps only destinations with no permission
+    // requirement; it does not grant access to their backend operations.
+    permissions,
+  };
 
   if (!configured) {
     return (
-      <AppShell title={title} subtitle={subtitle}>
+      <AppShell title={title} subtitle={subtitle} {...shellProps}>
         <Card>
           <CardContent className="py-4">
             <EmptyState
@@ -66,7 +74,7 @@ export function AgencyGate({
 
   if (!signedIn) {
     return (
-      <AppShell title={title} subtitle={subtitle}>
+      <AppShell title={title} subtitle={subtitle} {...shellProps}>
         <Card>
           <CardContent className="py-4">
             <EmptyState
@@ -84,7 +92,7 @@ export function AgencyGate({
 
   if (!agency) {
     return (
-      <AppShell title={title} subtitle={subtitle ?? userName}>
+      <AppShell title={title} subtitle={subtitle ?? userName} {...shellProps}>
         <Card>
           <CardContent className="py-4">
             <EmptyState
@@ -92,7 +100,7 @@ export function AgencyGate({
               icon={Building2}
               title="You are not part of an agency yet"
               description="Every listing, customer and payment on this platform belongs to an agency. Register one, or ask the agency you work for to invite you."
-              action={{ label: 'Register an agency', href: '/register' }}
+              action={{ label: 'Register an agency', href: '/register?intent=agency' }}
             />
           </CardContent>
         </Card>
@@ -102,7 +110,7 @@ export function AgencyGate({
 
   if (requirePermission && !permissions.includes(requirePermission)) {
     return (
-      <AppShell title={title} subtitle={agency.name}>
+      <AppShell title={title} subtitle={agency.name} {...shellProps}>
         <Card>
           <CardContent className="py-4">
             <EmptyState
