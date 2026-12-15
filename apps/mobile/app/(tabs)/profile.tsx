@@ -90,8 +90,16 @@ export default function ProfileScreen() {
 
         {signedIn && user?.role === 'landlord' ? (
           <View className="gap-2">
-            <SectionTitle>Your tenants</SectionTitle>
+            <SectionTitle>Landlord workspace</SectionTitle>
+            <MenuLink href="/landlord-dashboard" label="Portfolio dashboard" icon="home" />
             <MenuLink href="/landlord-tenants" label="Verify tenants" icon="user-check" />
+          </View>
+        ) : null}
+
+        {signedIn && user?.role === 'tenant' ? (
+          <View className="gap-2">
+            <SectionTitle>Tenant dashboard</SectionTitle>
+            <MenuLink href="/tenancy" label="My tenancy, rent and maintenance" icon="home" />
           </View>
         ) : null}
 

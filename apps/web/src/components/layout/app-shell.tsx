@@ -220,7 +220,7 @@ export function AppShell({
       <Sidebar userName={userName} agencyName={agencyName} permissions={permissions} />
       <div className="lg:pl-[17rem]">
         <TopBar title={title} subtitle={subtitle} actions={actions} userName={userName} />
-        <main className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</main>
+        <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</div>
       </div>
       <MobileTabBar />
     </div>

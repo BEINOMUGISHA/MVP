@@ -3,26 +3,30 @@ import test from 'node:test';
 
 import { dashboardDestinationForRole } from '@webinfo-net/shared';
 
-test('platform administrators are routed to the platform dashboard', () => {
-  assert.equal(dashboardDestinationForRole('platform-super-admin'), '/admin');
-  assert.equal(dashboardDestinationForRole('platform-support-admin'), '/admin');
-  assert.equal(dashboardDestinationForRole('platform-admin'), '/admin');
-});
+test('every supported role has an explicit compatible destination', () => {
+  const routes = {
+    'platform-super-admin': '/admin',
+    'platform-support-admin': '/admin',
+    'platform-admin': '/admin',
+    'agency-owner': '/dashboard',
+    'agency-admin': '/dashboard',
+    'agency-manager': '/dashboard',
+    'property-manager': '/dashboard',
+    agent: '/dashboard',
+    landlord: '/listings',
+    tenant: '/listings',
+    buyer: '/listings',
+    'property-seeker': '/listings',
+    customer: '/listings',
+  } as const;
 
-test('agency staff are routed to the agency workspace', () => {
-  for (const role of [
-    'agency-owner',
-    'agency-admin',
-    'agency-manager',
-    'property-manager',
-    'agent',
-  ]) {
-    assert.equal(dashboardDestinationForRole(role), '/dashboard');
+  for (const [role, destination] of Object.entries(routes)) {
+    assert.equal(dashboardDestinationForRole(role), destination, role);
   }
 });
 
-test('marketplace accounts and unknown roles remain in the marketplace', () => {
-  assert.equal(dashboardDestinationForRole('buyer'), '/listings');
-  assert.equal(dashboardDestinationForRole('tenant'), '/listings');
+test('unknown or missing roles fail closed to the public marketplace', () => {
+  assert.equal(dashboardDestinationForRole('unrecognized-role'), '/listings');
   assert.equal(dashboardDestinationForRole(undefined), '/listings');
+  assert.equal(dashboardDestinationForRole(null), '/listings');
 });

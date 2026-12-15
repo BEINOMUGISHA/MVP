@@ -28,6 +28,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [menuPath, setMenuPath] = React.useState(pathname);
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
+  const menuPanelRef = React.useRef<HTMLDivElement>(null);
 
   // A route change closes the panel, including a back-navigation.
   //
@@ -45,10 +47,44 @@ export function SiteHeader() {
     }
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => {
+      menuPanelRef.current?.querySelector<HTMLElement>('[data-menu-first]')?.focus();
+    });
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previous;
     };
   }, [menuOpen]);
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+      return;
+    }
+
+    if (event.key !== 'Tab' || !menuPanelRef.current) return;
+
+    const focusable = menuPanelRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled)',
+    );
+    const first = focusable.item(0);
+    const last = focusable.item(focusable.length - 1);
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   if (pathname.startsWith('/dashboard')) {
     return null;
@@ -112,9 +148,11 @@ export function SiteHeader() {
             </Button>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
+              aria-haspopup="dialog"
               aria-expanded={menuOpen}
               className={cn(
                 'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-700',
@@ -135,21 +173,28 @@ export function SiteHeader() {
           menuOpen ? 'pointer-events-auto' : 'pointer-events-none',
         )}
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
         <button
           type="button"
           tabIndex={-1}
           aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
+          onClick={closeMenu}
           className={cn(
             'absolute inset-0 bg-emerald-950/45 backdrop-blur-[2px] transition-opacity duration-200',
             menuOpen ? 'opacity-100' : 'opacity-0',
+            'motion-reduce:transition-none',
           )}
         />
         <div
+          ref={menuPanelRef}
+          role="dialog"
+          aria-label="Site navigation"
+          aria-modal={menuOpen || undefined}
+          onKeyDown={handleMenuKeyDown}
           className={cn(
             'absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-white shadow-xl',
-            'transition-transform duration-300 ease-standard',
+            'transition-transform duration-300 ease-standard motion-reduce:transition-none',
             menuOpen ? 'translate-x-0' : 'translate-x-full',
           )}
         >
@@ -157,8 +202,9 @@ export function SiteHeader() {
             <Logo size="sm" />
             <button
               type="button"
-              onClick={() => setMenuOpen(false)}
+              onClick={closeMenu}
               aria-label="Close menu"
+              data-menu-first
               className="flex size-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
             >
               <X className="size-5" aria-hidden />
@@ -171,7 +217,8 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
               >
                 {item.label}
               </Link>
@@ -184,7 +231,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
               >
                 {item.label}
               </Link>
@@ -195,7 +242,7 @@ export function SiteHeader() {
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+              className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
             >
               Sign in
             </Link>

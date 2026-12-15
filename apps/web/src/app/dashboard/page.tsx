@@ -2,7 +2,7 @@ import { Building2, CalendarCheck, Handshake, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { formatDate } from '@webinfo-net/shared';
+import { formatCurrency, formatDate } from '@webinfo-net/shared';
 
 import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { AgencyWidgetGrid } from '@/components/dashboard/agency-widgets';
@@ -22,7 +22,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { getAgentPerformanceRows, getAgencyOverview } from '@/lib/data/agency-repository';
+import {
+  getAgentPerformanceRows,
+  getAgentWorkspace,
+  getAgencyOverview,
+} from '@/lib/data/agency-repository';
 import { getDashboardContext } from '@/lib/data/dashboard-context';
 import { getSubscriptionAccess } from '@/lib/data/subscription-repository';
 import {
@@ -52,12 +56,71 @@ export default async function DashboardPage() {
   return (
     <AgencyGate
       context={context}
-      title="Dashboard"
+      title={context.agency?.role === 'agent' ? 'Agent workspace' : 'Dashboard'}
       subtitle={context.agency?.name}
-      requirePermission="report:read"
+      requirePermission={context.agency?.role === 'agent' ? undefined : 'report:read'}
     >
-      <AgencyDashboard context={context} />
+      {context.agency?.role === 'agent' ? (
+        <AgentDashboard context={context} />
+      ) : (
+        <AgencyDashboard context={context} />
+      )}
     </AgencyGate>
+  );
+}
+
+/** Agent-specific home backed by the existing user-scoped workspace query. */
+async function AgentDashboard({
+  context,
+}: {
+  context: Awaited<ReturnType<typeof getDashboardContext>>;
+}) {
+  const workspace = await getAgentWorkspace();
+
+  if (!workspace) {
+    return (
+      <AppShell
+        title="Agent workspace"
+        subtitle={context.agency?.name}
+        userName={context.userName}
+        agencyName={context.agency?.name}
+        permissions={context.permissions}
+      >
+        <Card><CardContent className="py-5"><ErrorState layout="page" title="Your workspace could not be loaded" description="We could not load your assigned listings and follow-ups. Try again in a moment." /></CardContent></Card>
+      </AppShell>
+    );
+  }
+
+  const performance = workspace.performance;
+  const cards = [
+    { label: 'Assigned properties', value: performance.properties, href: '/dashboard/properties' },
+    { label: 'Open enquiries', value: performance.openEnquiries, href: '/dashboard/enquiries' },
+    { label: 'Viewings this month', value: performance.viewingsThisMonth, href: '/dashboard/viewings' },
+    { label: 'Pending commission', value: formatCurrency(performance.commissionPending), href: '/dashboard/commissions' },
+  ];
+
+  return (
+    <AppShell title="Agent workspace" subtitle={workspace.profile.agencyName} userName={context.userName} agencyName={workspace.profile.agencyName} permissions={context.permissions}>
+      <div className="flex flex-col gap-6">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {cards.map((card) => (
+            <Link key={card.label} href={card.href} className="min-h-24 rounded-xl border border-ink-200 bg-white p-4 transition hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700">
+              <p className="text-sm text-ink-500">{card.label}</p>
+              <p className="mt-2 font-display text-2xl font-bold text-ink-900">{card.value}</p>
+            </Link>
+          ))}
+        </div>
+        <div className="grid gap-6 xl:grid-cols-2">
+          <DashboardCard title="Follow-ups" eyebrow="Your next actions" description="Keep customer conversations moving.">
+            {workspace.followUps.length ? <ul className="divide-y divide-ink-100">{workspace.followUps.slice(0, 6).map((task) => <li key={task.id} className="py-3"><p className="font-semibold text-ink-900">{task.guestName} · {task.propertyTitle}</p><p className="mt-1 text-sm text-ink-500">{task.note}</p></li>)}</ul> : <EmptyState icon={CalendarCheck} title="No follow-ups due" description="New viewing follow-ups will appear here." />}
+          </DashboardCard>
+          <DashboardCard title="Assigned listings" eyebrow="Your portfolio" description="Properties assigned to you or listed by you.">
+            {workspace.properties.length ? <ul className="divide-y divide-ink-100">{workspace.properties.slice(0, 6).map((property) => <li key={property.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate font-semibold text-ink-900">{property.title}</p><p className="text-sm text-ink-500">{property.area}, {property.district}</p></div><Badge>{presentStatus(property.status).label}</Badge></li>)}</ul> : <EmptyState icon={Building2} title="No assigned listings" description="Ask your agency manager to assign a property, or create one if your role allows it." />}
+          </DashboardCard>
+        </div>
+        <div className="flex flex-wrap gap-3"><Button asChild size="sm"><Link href="/dashboard/enquiries">Open enquiries</Link></Button><Button asChild size="sm" variant="outline"><Link href="/dashboard/viewings">View appointments</Link></Button><Button asChild size="sm" variant="outline"><Link href="/dashboard/properties/new">Add a listing</Link></Button></div>
+      </div>
+    </AppShell>
   );
 }
 

@@ -20,10 +20,12 @@
  */
 
 /** The cache of the build's own files. */
-const SHELL_CACHE = 'webinfo-shell-v1';
+const SHELL_CACHE = 'webinfo-shell-v2';
 
 /** The cache of the static assets. */
-const ASSET_CACHE = 'webinfo-assets-v1';
+const ASSET_CACHE = 'webinfo-assets-v2';
+const IMAGE_CACHE = 'webinfo-images-v1';
+const MAX_IMAGE_ENTRIES = 80;
 
 /** The pages that are worth having when the network is gone. */
 const OFFLINE_URL = '/offline';
@@ -83,7 +85,7 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== SHELL_CACHE && key !== ASSET_CACHE)
+            .filter((key) => key !== SHELL_CACHE && key !== ASSET_CACHE && key !== IMAGE_CACHE)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -111,11 +113,7 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(SHELL_CACHE).then((cache) => cache.put(OFFLINE_URL, copy));
-          return response;
-        })
+        .then((response) => response)
         .catch(async () => {
           const cached = await caches.match(OFFLINE_URL);
           return (
@@ -126,6 +124,35 @@ self.addEventListener('fetch', (event) => {
             })
           );
         }),
+    );
+    return;
+  }
+
+  // Optimized listing image derivatives are public; cache them with a strict
+  // limit for fast repeat loads on mobile connections. Never cache private or
+  // no-store responses.
+  if (url.pathname === '/_next/image') {
+    event.respondWith(
+      caches.open(IMAGE_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        const refresh = fetch(request).then(async (response) => {
+          const policy = response.headers.get('Cache-Control') || '';
+          if (response.ok && !/private|no-store/i.test(policy)) {
+            await cache.put(request, response.clone());
+            const keys = await cache.keys();
+            const excess = keys.slice(0, Math.max(0, keys.length - MAX_IMAGE_ENTRIES));
+            await Promise.all(excess.map((key) => cache.delete(key)));
+          }
+          return response;
+        });
+
+        if (cached) {
+          event.waitUntil(refresh.catch(() => undefined));
+          return cached;
+        }
+
+        return refresh.catch(() => new Response('', { status: 504 }));
+      }),
     );
     return;
   }

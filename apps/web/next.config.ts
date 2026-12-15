@@ -114,6 +114,12 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Prefer AVIF on supporting devices, then WebP, while Next retains a
+    // compatible fallback. Smaller derivatives are especially valuable on
+    // metered mobile connections.
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [360, 414, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [32, 48, 64, 96, 128, 256, 384],
     /**
      * The allowlist of optimising qualities.
      *

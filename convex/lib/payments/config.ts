@@ -7,8 +7,8 @@
  *
  * The mode of a provider is decided here and nowhere else:
  *
- *  - **live** — every required credential is present, so the provider talks to
- *    its own production API.
+ *  - **live** — explicitly requested and every required credential is present,
+ *    so the provider talks to its own production API.
  *  - **sandbox** — the credentials are missing, so the provider runs against
  *    a local simulation that speaks the provider's own wire format but never
  *    moves money.
@@ -180,12 +180,9 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
 ];
 
 /**
- * The mode the deployment is in.
- *
- * `auto` is the default: a provider with credentials runs live, a provider
- * without them runs in the sandbox. A deployment that is taking real money
- * should say so with `PAYMENT_GATEWAY_MODE=live`, which turns a missing
- * credential into a refusal instead of a simulation.
+ * The mode the deployment is in. Sandbox is the fail-closed launch default.
+ * Credentials alone can never enable live collections; production requires an
+ * explicit deployment configuration and a separate launch approval.
  */
 export function gatewayMode(): GatewayMode {
   const configured = readEnv('PAYMENT_GATEWAY_MODE')?.trim().toLowerCase();
@@ -197,7 +194,7 @@ export function gatewayMode(): GatewayMode {
     case 'auto':
       return configured;
     default:
-      return 'auto';
+      return 'sandbox';
   }
 }
 
@@ -227,6 +224,8 @@ export function resolveProvider(definition: ProviderDefinition): ResolvedProvide
     // simulation. Refusing is the only safe answer when the money is real.
     providerMode = credentialsPresent ? 'live' : 'disabled';
   } else {
+    // `auto` is retained for backwards-compatible local configuration, but it
+    // is no longer the default posture for any deployment.
     providerMode = credentialsPresent ? 'live' : 'sandbox';
   }
 
