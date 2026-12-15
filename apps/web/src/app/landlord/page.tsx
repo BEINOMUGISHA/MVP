@@ -43,6 +43,7 @@ export default async function LandlordDashboardPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Metric title="Properties" value={properties.length.toLocaleString('en-UG')} />
         <Metric title="Occupied" value={`${occupied} / ${properties.length}`} />
+        <Metric title="Occupancy rate" value={`${properties.length ? Math.round((occupied / properties.length) * 100) : 0}%`} />
         <Metric title="Reported income" value={formatCurrency(income)} />
       </div>
       <Card><CardHeader><CardTitle>Your properties</CardTitle></CardHeader><CardContent className="pt-4">

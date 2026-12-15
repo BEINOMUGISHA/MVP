@@ -32,9 +32,18 @@ export default async function TenantDashboardPage() {
       convexQuery<RentSummary[]>('rent:myRentSummary', {}, token),
     ]);
     const balances = new Map(summaries.map((item) => [item.leaseId, item.summary]));
+    const totalOutstanding = summaries.reduce((total, item) => total + item.summary.totalOutstanding, 0);
+    const totalArrears = summaries.reduce((total, item) => total + item.summary.totalArrears, 0);
+    const arrearsPeriods = summaries.reduce((total, item) => total + item.summary.periodsInArrears, 0);
 
     return <AppShell title="Your tenancy" subtitle="Rent, home and maintenance" permissions={[]} userName={user.fullName}>
       <div className="flex flex-col gap-6">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Metric title="Tenancies" value={tenancies.length.toLocaleString('en-UG')} />
+          <Metric title="Outstanding" value={formatCurrency(totalOutstanding)} />
+          <Metric title="In arrears" value={formatCurrency(totalArrears)} />
+          <Metric title="Late periods" value={arrearsPeriods.toLocaleString('en-UG')} />
+        </div>
         {tenancies.length ? <div className="grid gap-4 md:grid-cols-2">{tenancies.map(({ lease, property, schedule }) => {
           if (!lease) return null;
           const summary = balances.get(lease._id);
@@ -45,4 +54,8 @@ export default async function TenantDashboardPage() {
   } catch {
     return <AppShell title="Your tenancy" permissions={[]} userName={user.fullName}><Card><CardContent className="py-6"><ErrorState title="Tenancy unavailable" description="We could not load your tenancy records. Try again shortly." /></CardContent></Card></AppShell>;
   }
+}
+
+function Metric({ title, value }: { title: string; value: string }) {
+  return <Card><CardContent className="p-4"><p className="text-sm text-ink-500">{title}</p><p className="mt-2 break-words font-display text-xl font-bold text-ink-900">{value}</p></CardContent></Card>;
 }
