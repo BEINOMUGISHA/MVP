@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
+
+import { formatCurrency } from '@webinfo-net/shared';
+import { AppShell } from '@/components/layout/app-shell';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { EmptyState, ErrorState } from '@/components/ui/states';
+import { getCurrentUser, getSessionToken } from '@/lib/auth/session';
+import { convexQuery } from '@/lib/data/convex-client';
+
+export const metadata: Metadata = { title: 'Tenant dashboard — WEB INFO-NET' };
+
+interface Tenancy {
+  lease: { _id: string; status: string; rentAmount: number; paymentPeriod: string; startDate: number; endDate: number } | null;
+  property: { title: string; address?: string; district?: string } | null;
+  schedule: { dueDayOfMonth: number } | null;
+}
+
+interface RentSummary { leaseId: string; summary: { totalOutstanding: number; totalArrears: number; periodsInArrears: number } }
+
+/** Tenant home backed only by the signed-in user's tenancy records. */
+export default async function TenantDashboardPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login?redirectTo=%2Ftenant');
+  if (user.role !== 'tenant') redirect('/listings');
+
+  const token = await getSessionToken();
+  try {
+    const [tenancies, summaries] = await Promise.all([
+      convexQuery<Tenancy[]>('tenants:myTenancy', {}, token),
+      convexQuery<RentSummary[]>('rent:myRentSummary', {}, token),
+    ]);
+    const balances = new Map(summaries.map((item) => [item.leaseId, item.summary]));
+
+    return <AppShell title="Your tenancy" subtitle="Rent, home and maintenance" permissions={[]} userName={user.fullName}>
+      <div className="flex flex-col gap-6">
+        {tenancies.length ? <div className="grid gap-4 md:grid-cols-2">{tenancies.map(({ lease, property, schedule }) => {
+          if (!lease) return null;
+          const summary = balances.get(lease._id);
+          return <Card key={lease._id}><CardHeader><CardTitle>{property?.title ?? 'Your home'}</CardTitle></CardHeader><CardContent className="space-y-2 pt-3"><p className="text-sm text-ink-500">{property?.address ?? property?.district ?? 'Address not available'}</p><p className="text-sm text-ink-700">{formatCurrency(lease.rentAmount)} · {lease.paymentPeriod} · due day {schedule?.dueDayOfMonth ?? 1}</p><p className="text-sm text-ink-600">Outstanding: <strong>{formatCurrency(summary?.totalOutstanding ?? 0)}</strong>{summary?.totalArrears ? ` · Arrears ${formatCurrency(summary.totalArrears)}` : ''}</p><p className="text-xs text-ink-500">Lease {lease.status}</p></CardContent></Card>;
+        })}</div> : <Card><CardContent className="py-6"><EmptyState title="No tenancy linked yet" description="When your agency links an active tenancy to your account, rent and lease details will appear here." /></CardContent></Card>}
+      </div>
+    </AppShell>;
+  } catch {
+    return <AppShell title="Your tenancy" permissions={[]} userName={user.fullName}><Card><CardContent className="py-6"><ErrorState title="Tenancy unavailable" description="We could not load your tenancy records. Try again shortly." /></CardContent></Card></AppShell>;
+  }
+}

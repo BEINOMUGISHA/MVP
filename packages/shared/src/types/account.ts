@@ -42,5 +42,8 @@ export function dashboardDestinationForRole(role: string | null | undefined): st
     return '/dashboard';
   }
 
+  if (role === 'landlord') return '/landlord';
+  if (role === 'tenant') return '/tenant';
+
   return '/listings';
 }
