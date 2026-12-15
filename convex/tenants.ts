@@ -1,7 +1,13 @@
 import { ConvexError, v } from 'convex/values';
 
 import { writeAudit } from './lib/audit';
-import { isAssignedToProperty, now, requireAgencyAccess, requireUser } from './lib/auth';
+import {
+  isAssignedToProperty,
+  now,
+  requireAgencyAccess,
+  requireRole,
+  requireUser,
+} from './lib/auth';
 import { notify } from './lib/notifications';
 import { definedPatch } from './lib/patch';
 import { scheduleFor, tenantsForUser } from './lib/tenancy';
@@ -277,6 +283,146 @@ export const updateTenant = mutation({
     });
 
     return { updated: true };
+  },
+});
+
+/**
+ * Tenants for a verified landlord to review.
+ *
+ * A landlord may only see tenants occupying properties they own. Their
+ * landlord record must belong to their account and have been verified by the
+ * platform super administrator.
+ */
+export const listLandlordTenants = query({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    await requireRole(user, ['landlord']);
+
+    const landlordRecords = await ctx.db
+      .query('landlords')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
+
+    const verifiedLandlords = landlordRecords.filter((landlord) => landlord.isVerified);
+    if (verifiedLandlords.length === 0) return [];
+
+    const ownedPropertyIds = new Set<Id<'properties'>>();
+    for (const landlord of verifiedLandlords) {
+      const ownerships = await ctx.db
+        .query('propertyOwnerships')
+        .withIndex('by_landlord', (q) => q.eq('landlordId', landlord._id))
+        .collect();
+
+      for (const ownership of ownerships) {
+        if (!ownership.endedOn) ownedPropertyIds.add(ownership.propertyId);
+      }
+    }
+
+    const tenants: Array<{
+      id: string;
+      agencyId: string;
+      propertyId: string;
+      fullName: string;
+      phone: string;
+      email?: string;
+      nationalIdNumber?: string;
+      kycStatus: 'unverified' | 'pending' | 'verified' | 'rejected';
+      status: 'onboarding' | 'active' | 'notice-given' | 'moved-out';
+      createdAt: number;
+    }> = [];
+
+    for (const propertyId of ownedPropertyIds) {
+      const rows = await ctx.db
+        .query('tenants')
+        .withIndex('by_property', (q) => q.eq('propertyId', propertyId))
+        .collect();
+
+      for (const tenant of rows) {
+        tenants.push({
+          id: tenant._id as string,
+          agencyId: tenant.agencyId as string,
+          propertyId: tenant.propertyId as string,
+          fullName: tenant.fullName,
+          phone: tenant.phone,
+          email: tenant.email,
+          nationalIdNumber: tenant.nationalIdNumber,
+          kycStatus: tenant.kycStatus,
+          status: tenant.status,
+          createdAt: tenant.createdAt,
+        });
+      }
+    }
+
+    return tenants.sort((a, b) => a.fullName.localeCompare(b.fullName));
+  },
+});
+
+/**
+ * Verify or unverify a tenant for a landlord-owned property.
+ */
+export const verifyLandlordTenant = mutation({
+  args: {
+    tenantId: v.id('tenants'),
+    kycStatus: v.union(v.literal('pending'), v.literal('verified'), v.literal('unverified')),
+    notes: v.optional(v.string()),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    await requireRole(user, ['landlord']);
+
+    const tenant = await ctx.db.get(args.tenantId);
+    if (!tenant) {
+      throw new ConvexError({ code: 'not-found', message: 'That tenant does not exist.' });
+    }
+
+    const landlordRecords = await ctx.db
+      .query('landlords')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
+
+    let isOwner = false;
+    for (const landlord of landlordRecords) {
+      if (!landlord.isVerified) continue;
+
+      const ownership = await ctx.db
+        .query('propertyOwnerships')
+        .withIndex('by_property_landlord', (q) =>
+          q.eq('propertyId', tenant.propertyId).eq('landlordId', landlord._id),
+        )
+        .first();
+
+      if (ownership && !ownership.endedOn) {
+        isOwner = true;
+        break;
+      }
+    }
+
+    if (!isOwner) {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: 'You may only verify tenants for properties you own.',
+      });
+    }
+
+    await ctx.db.patch(tenant._id, {
+      kycStatus: args.kycStatus,
+      notes: args.notes ?? tenant.notes,
+      updatedAt: now(),
+    });
+
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      agencyId: tenant.agencyId,
+      action: `tenant.kyc.${args.kycStatus}`,
+      entityType: 'tenant',
+      entityId: tenant._id,
+      metadata: { propertyId: tenant.propertyId, notes: args.notes },
+      severity: 'notice',
+    });
+
+    return { tenantId: tenant._id as string, kycStatus: args.kycStatus };
   },
 });
 

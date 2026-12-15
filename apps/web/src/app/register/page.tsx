@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { Logo } from '@/components/brand/logo';
 import { RegisterForm } from '@/components/forms/register-form';
 import { getCurrentUser } from '@/lib/auth/session';
+import { dashboardDestinationForRole } from '@webinfo-net/shared';
 
 export const metadata: Metadata = {
   title: 'Create an account',
@@ -32,7 +33,7 @@ export default async function RegisterPage({
 
   const user = await getCurrentUser();
   if (user) {
-    redirect('/listings');
+    redirect(dashboardDestinationForRole(user.role));
   }
 
   return (

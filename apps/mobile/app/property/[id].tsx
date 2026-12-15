@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AMENITY_LABELS } from '@webinfo-net/shared';
 
@@ -12,6 +12,7 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
+import { convexMutation } from '@/lib/session';
 import {
   getListing,
   getSimilarListings,
@@ -138,6 +139,87 @@ export default function PropertyDetailScreen() {
             <Text className="font-medium text-foreground">Share</Text>
           </Button>
         </View>
+
+        <Card>
+          <CardContent className="gap-3">
+            <SectionTitle>Trust this listing</SectionTitle>
+            <Caption>Report a concern or review it after a completed viewing.</Caption>
+            <View className="flex-row gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onPress={() => {
+                  Alert.prompt(
+                    'Report listing',
+                    'Describe the concern in at least 10 characters.',
+                    [
+                      { text: 'Cancel', style: 'cancel' },
+                      {
+                        text: 'Submit',
+                        onPress: (description) => {
+                          if (!description || description.trim().length < 10) {
+                            Alert.alert('Description required', 'Please describe the concern.');
+                            return;
+                          }
+                          void convexMutation('trust:submitListingReport', {
+                            propertyId: listing.id,
+                            category: 'other',
+                            description: description.trim(),
+                          })
+                            .then(() =>
+                              Alert.alert('Report sent', 'The report is awaiting review.'),
+                            )
+                            .catch((error) =>
+                              Alert.alert(
+                                'Report not sent',
+                                error instanceof Error ? error.message : 'Please try again.',
+                              ),
+                            );
+                        },
+                      },
+                    ],
+                    'plain-text',
+                  );
+                }}
+              >
+                <Text className="font-medium text-foreground">Report</Text>
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1"
+                onPress={() => {
+                  Alert.alert(
+                    'Leave a viewing review',
+                    'Choose a rating.',
+                    [1, 2, 3, 4, 5].map((rating) => ({
+                      text: `${rating} star${rating === 1 ? '' : 's'}`,
+                      onPress: () => {
+                        void convexMutation('trust:submitPropertyReview', {
+                          propertyId: listing.id,
+                          rating,
+                        })
+                          .then(() =>
+                            Alert.alert(
+                              'Review submitted',
+                              'Your review is waiting for moderation.',
+                            ),
+                          )
+                          .catch((error) =>
+                            Alert.alert(
+                              'Review not submitted',
+                              error instanceof Error ? error.message : 'Please try again.',
+                            ),
+                          );
+                      },
+                    })),
+                  );
+                }}
+              >
+                <Text className="font-medium text-foreground">Review</Text>
+              </Button>
+            </View>
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="gap-1.5">

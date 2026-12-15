@@ -276,6 +276,19 @@ const verificationStatus = v.union(
   v.literal('rejected'),
 );
 
+const propertyVerificationStatus = v.union(
+  v.literal('unverified'),
+  v.literal('submitted'),
+  v.literal('under_review'),
+  v.literal('identity_verified'),
+  v.literal('documents_reviewed'),
+  v.literal('inspection_completed'),
+  v.literal('verified'),
+  v.literal('rejected'),
+  v.literal('suspended'),
+  v.literal('expired'),
+);
+
 /** The owner of the property being advertised. */
 const landlord = v.object({
   name: v.string(),
@@ -848,6 +861,28 @@ export default defineSchema({
     .index('by_agency', ['agencyId'])
     .index('by_storage', ['storageId']),
 
+  /** Public-safe history of status and verification decisions for a listing. */
+  listingHistory: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    actorUserId: v.optional(v.id('users')),
+    eventType: v.union(
+      v.literal('created'),
+      v.literal('status-changed'),
+      v.literal('archived'),
+      v.literal('restored'),
+      v.literal('verification-added'),
+      v.literal('verification-withdrawn'),
+      v.literal('moderation-reviewed'),
+    ),
+    fromStatus: v.optional(v.string()),
+    toStatus: v.optional(v.string()),
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index('by_property_created', ['propertyId', 'createdAt'])
+    .index('by_agency_created', ['agencyId', 'createdAt']),
+
   /**
    * A set of listings a visitor is comparing side by side.
    *
@@ -897,6 +932,16 @@ export default defineSchema({
     .index('by_user', ['userId'])
     .index('by_user_updated', ['userId', 'updatedAt']),
 
+  /** Aggregated search activity, without storing personal search text. */
+  searchEvents: defineTable({
+    userId: v.optional(v.id('users')),
+    filters: v.any(),
+    resultCount: v.number(),
+    createdAt: v.number(),
+  })
+    .index('by_created', ['createdAt'])
+    .index('by_user_created', ['userId', 'createdAt']),
+
   propertyDocuments: defineTable({
     agencyId: v.id('agencies'),
     propertyId: v.id('properties'),
@@ -917,6 +962,155 @@ export default defineSchema({
   })
     .index('by_property', ['propertyId'])
     .index('by_agency', ['agencyId']),
+
+  /**
+   * The platform's structured property-verification record.
+   *
+   * This is separate from publication and from the agency badge. Each state
+   * describes a different check and must be awarded only by a platform
+   * super administrator after evidence review.
+   */
+  propertyVerifications: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    submittedByUserId: v.id('users'),
+    status: propertyVerificationStatus,
+    checks: v.array(
+      v.object({
+        type: v.union(
+          v.literal('listing_information'),
+          v.literal('identity'),
+          v.literal('ownership_document'),
+          v.literal('photographs'),
+          v.literal('location'),
+          v.literal('inspection'),
+          v.literal('duplicate_check'),
+        ),
+        status: v.union(
+          v.literal('not_checked'),
+          v.literal('pending'),
+          v.literal('passed'),
+          v.literal('failed'),
+        ),
+        evidenceStorageIds: v.array(v.string()),
+        reviewerUserId: v.optional(v.id('users')),
+        reviewedAt: v.optional(v.number()),
+        notes: v.optional(v.string()),
+      }),
+    ),
+    evidenceReferences: v.array(v.string()),
+    inspectionRequired: v.boolean(),
+    inspectionStatus: v.union(
+      v.literal('not_required'),
+      v.literal('pending'),
+      v.literal('scheduled'),
+      v.literal('completed'),
+      v.literal('failed'),
+    ),
+    reviewedByUserId: v.optional(v.id('users')),
+    reviewedAt: v.optional(v.number()),
+    reviewNotes: v.optional(v.string()),
+    rejectionReason: v.optional(v.string()),
+    expiresAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status_created', ['status', 'createdAt']),
+
+  /** A customer or anonymous visitor's report of a suspicious or poor listing. */
+  listingReports: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    reporterUserId: v.optional(v.id('users')),
+    category: v.union(
+      v.literal('fraud'),
+      v.literal('duplicate'),
+      v.literal('wrong-location'),
+      v.literal('wrong-price'),
+      v.literal('sold-or-rented'),
+      v.literal('offensive'),
+      v.literal('other'),
+    ),
+    description: v.string(),
+    evidenceStorageIds: v.array(v.string()),
+    status: v.union(
+      v.literal('open'),
+      v.literal('investigating'),
+      v.literal('resolved'),
+      v.literal('dismissed'),
+    ),
+    assignedReviewerUserId: v.optional(v.id('users')),
+    resolution: v.optional(v.string()),
+    resolvedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status_created', ['status', 'createdAt']),
+
+  /** Feedback from a customer who completed a viewing. */
+  propertyReviews: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    reviewerUserId: v.id('users'),
+    viewingBookingId: v.optional(v.id('viewingBookings')),
+    rating: v.number(),
+    comment: v.optional(v.string()),
+    moderationStatus: v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected')),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'moderationStatus'])
+    .index('by_reviewer', ['reviewerUserId'])
+    .index('by_property_status', ['propertyId', 'moderationStatus']),
+
+  /** Confirmed listing availability and when the confirmation expires. */
+  listingAvailabilityChecks: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    confirmedByUserId: v.id('users'),
+    availabilityStatus: v.union(
+      v.literal('available-now'),
+      v.literal('available-from-a-date'),
+      v.literal('let-agreed'),
+      v.literal('sold'),
+      v.literal('occupied'),
+      v.literal('unknown'),
+    ),
+    confirmedAt: v.number(),
+    nextConfirmationDueAt: v.number(),
+    notes: v.optional(v.string()),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_next_due', ['nextConfirmationDueAt']),
+
+  /** A similarity signal requiring human moderation, never a fraud verdict. */
+  duplicateListingFlags: defineTable({
+    propertyId: v.id('properties'),
+    candidatePropertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    similarityScore: v.number(),
+    signals: v.array(v.string()),
+    status: v.union(
+      v.literal('open'),
+      v.literal('reviewing'),
+      v.literal('confirmed'),
+      v.literal('dismissed'),
+    ),
+    reviewedByUserId: v.optional(v.id('users')),
+    resolution: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_candidate', ['candidatePropertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status_created', ['status', 'createdAt']),
 
   // -----------------------------------------------------------------------
   // Customer activity

@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 
 import { ListingCard } from '@/components/property/listing-card';
-import { getSavedListings } from '@/lib/data/repository';
+import { getSavedListings, getSavedSearches } from '@/lib/data/repository';
+import { SavedSearchesManager } from '@/components/property/saved-searches-manager';
 
 export const metadata: Metadata = {
   title: 'Saved properties',
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
  */
 export default async function SavedPage() {
   const saved = await getSavedListings();
+  const searches = await getSavedSearches();
 
   if (saved.length === 0) {
     return (
@@ -41,6 +43,7 @@ export default async function SavedPage() {
           >
             Browse properties
           </Link>
+          <SavedSearchesManager searches={searches} />
         </div>
       </div>
     );
@@ -67,6 +70,8 @@ export default async function SavedPage() {
           </li>
         ))}
       </ul>
+
+      <SavedSearchesManager searches={searches} />
     </div>
   );
 }

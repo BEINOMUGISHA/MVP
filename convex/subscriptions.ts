@@ -195,6 +195,7 @@ export const getAccess = query({
  * Any member of the agency may read this — it is not billing information, it
  * is the state of their own work.
  */
+
 export const getUsage = query({
   args: {
     agencyId: v.id('agencies'),

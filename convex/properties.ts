@@ -27,6 +27,7 @@ import {
   requirePropertyAccess,
   requireUser,
 } from './lib/auth';
+import { requirePlatformDecider } from './platform/lib';
 import {
   collectPublished,
   decodeCursor,
@@ -37,7 +38,7 @@ import {
 } from './lib/public';
 import { assertWithinLimit, requireWriteAccess } from './lib/subscriptions';
 import { resolveMapAccess } from './maps';
-import { mutation, query, asId, type QueryCtx } from './lib/types';
+import { mutation, query, asId, type Id, type MutationCtx, type QueryCtx } from './lib/types';
 
 /**
  * The property catalogue.
@@ -674,6 +675,60 @@ export const recordPropertyView = mutation({
   },
 });
 
+async function recordListingHistory(
+  ctx: MutationCtx,
+  property: PropertyDoc,
+  eventType:
+    | 'created'
+    | 'status-changed'
+    | 'archived'
+    | 'restored'
+    | 'verification-added'
+    | 'verification-withdrawn'
+    | 'moderation-reviewed',
+  details: {
+    actorUserId?: Id<'users'>;
+    fromStatus?: string;
+    toStatus?: string;
+    note?: string;
+  } = {},
+) {
+  await ctx.db.insert('listingHistory', {
+    propertyId: property._id,
+    agencyId: property.agencyId,
+    actorUserId: details.actorUserId,
+    eventType,
+    fromStatus: details.fromStatus,
+    toStatus: details.toStatus,
+    note: details.note,
+    createdAt: now(),
+  });
+}
+
+/** Public-safe lifecycle history for a published listing. */
+export const getListingHistory = query({
+  args: { propertyId: v.id('properties') },
+  handler: async (ctx, args) => {
+    const property = await ctx.db.get(args.propertyId);
+    if (!property || property.status !== 'published' || property.isArchived) return [];
+
+    const history = await ctx.db
+      .query('listingHistory')
+      .withIndex('by_property_created', (q) => q.eq('propertyId', args.propertyId))
+      .collect();
+
+    return history
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .map((entry) => ({
+        eventType: entry.eventType,
+        fromStatus: entry.fromStatus,
+        toStatus: entry.toStatus,
+        note: entry.note,
+        createdAt: entry.createdAt,
+      }));
+  },
+});
+
 /**
  * Create a listing.
  *
@@ -719,7 +774,7 @@ export const createProperty = mutation({
       reference = nextPropertyReference(input.district, references);
     }
 
-    return ctx.db.insert('properties', {
+    const propertyId = await ctx.db.insert('properties', {
       agencyId: args.agencyId,
       agentId: user._id,
       title: input.title,
@@ -763,6 +818,13 @@ export const createProperty = mutation({
       createdAt: timestamp,
       updatedAt: timestamp,
     });
+
+    await recordListingHistory(ctx, (await ctx.db.get(propertyId)) as PropertyDoc, 'created', {
+      actorUserId: user._id,
+      toStatus: 'draft',
+    });
+
+    return propertyId;
   },
 });
 
@@ -896,6 +958,12 @@ export const changePropertyStatus = mutation({
     }
 
     await ctx.db.patch(args.propertyId, patch);
+    await recordListingHistory(ctx, property, 'status-changed', {
+      actorUserId: user._id,
+      fromStatus: property.status,
+      toStatus: args.status,
+      note: args.rejectionReason,
+    });
     return args.propertyId;
   },
 });
@@ -926,6 +994,7 @@ export const archiveProperty = mutation({
       archivedAt: now(),
       updatedAt: now(),
     });
+    await recordListingHistory(ctx, property, 'archived', { actorUserId: user._id });
 
     return args.propertyId;
   },
@@ -953,6 +1022,7 @@ export const restoreProperty = mutation({
       archivedAt: undefined,
       updatedAt: now(),
     });
+    await recordListingHistory(ctx, property, 'restored', { actorUserId: user._id });
 
     return args.propertyId;
   },
@@ -1015,18 +1085,43 @@ export const setPropertyVerification = mutation({
     isVerified: v.boolean(),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
+    const actor = await requirePlatformDecider(ctx, args.token);
     const property = await ctx.db.get(args.propertyId);
     if (!property) {
       throw new Error('Listing not found');
     }
 
-    await requirePropertyAccess(ctx, user, property, 'property:publish');
-
     await ctx.db.patch(args.propertyId, {
       isVerified: args.isVerified,
       verificationStatus: args.isVerified ? 'verified' : 'unverified',
+      moderatedAt: now(),
+      moderationNotes: args.isVerified
+        ? 'Verified by the platform'
+        : 'Verification withdrawn by the platform',
       updatedAt: now(),
+    });
+    await recordListingHistory(
+      ctx,
+      property,
+      args.isVerified ? 'verification-added' : 'verification-withdrawn',
+      {
+        actorUserId: actor._id,
+        fromStatus: property.verificationStatus,
+        toStatus: args.isVerified ? 'verified' : 'unverified',
+      },
+    );
+
+    await ctx.db.insert('auditLogs', {
+      actorUserId: actor._id,
+      agencyId: property.agencyId,
+      action: args.isVerified
+        ? 'property.verification.verified'
+        : 'property.verification.unverified',
+      entityType: 'property',
+      entityId: property._id,
+      metadata: { source: 'setPropertyVerification' },
+      severity: 'notice',
+      createdAt: now(),
     });
 
     return args.propertyId;

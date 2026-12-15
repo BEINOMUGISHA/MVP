@@ -21,6 +21,7 @@ import {
   type RecentlyViewedListing,
   type SavedListing,
   type SearchFacets,
+  type SavedSearchRecord,
 } from '@webinfo-net/shared/catalogue';
 import type { District } from '@webinfo-net/shared';
 
@@ -323,6 +324,25 @@ export async function toggleSavedListing(propertyId: string): Promise<{ saved: b
 /** Record that a listing was opened, so it can be shown again later. */
 export async function recordPropertyView(propertyId: string): Promise<void> {
   await convexQuery<{ ok: boolean }>('activity:recordPropertyViewed', { propertyId });
+}
+
+/** Save the filters behind an Explore search to the signed-in account. */
+export async function saveSearch(
+  name: string,
+  filters: Record<string, unknown>,
+  resultCount: number,
+): Promise<string> {
+  return convexMutation<string>('activity:saveSearch', { name, filters, resultCount });
+}
+
+/** The signed-in customer's saved searches. */
+export async function getSavedSearches(): Promise<SavedSearchRecord[]> {
+  return convexQuery<SavedSearchRecord[]>('activity:listSavedSearches');
+}
+
+/** Remove a saved search owned by the signed-in customer. */
+export async function deleteSavedSearch(savedSearchId: string): Promise<void> {
+  await convexMutation('activity:deleteSavedSearch', { savedSearchId });
 }
 
 /* -------------------------------------------------------------------------- */

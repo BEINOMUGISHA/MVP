@@ -8,6 +8,7 @@ import * as React from 'react';
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dashboardDestinationForRole } from '@webinfo-net/shared';
 import { cn } from '@/lib/utils';
 
 /**
@@ -61,13 +62,16 @@ export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'cust
         }),
       });
 
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as {
+        error?: string;
+        user?: { role?: string };
+      };
 
       if (!response.ok) {
         throw new Error(payload.error ?? 'We could not create your account.');
       }
 
-      router.push('/listings');
+      router.push(dashboardDestinationForRole(payload.user?.role));
       router.refresh();
     } catch (caught) {
       setStatus('error');

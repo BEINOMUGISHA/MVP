@@ -112,6 +112,13 @@ export default async function AgentProfilePage({ params }: PageProps) {
 
               {agent.title ? <p className="text-body text-ink-600">{agent.title}</p> : null}
 
+              {agent.isVerified ? (
+                <p className="text-[12px] leading-relaxed text-ink-500">
+                  Verified agent means the platform reviewed the agent&apos;s identity and agency
+                  affiliation. It does not guarantee property ownership or legal title.
+                </p>
+              ) : null}
+
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-500">
                 <Building2 className="size-3.5 shrink-0 text-ink-400" aria-hidden />
                 <Link

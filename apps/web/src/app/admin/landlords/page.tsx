@@ -117,26 +117,29 @@ export default async function AdminLandlordsPage({
     {
       key: 'decision',
       header: 'Decision',
-      render: (row) => (
-        <form action={decideLandlordVerificationAction} className="flex flex-col gap-2">
-          <input type="hidden" name="landlordId" value={row.id} />
-          <input type="hidden" name="isVerified" value={row.isVerified ? 'false' : 'true'} />
-          <input type="hidden" name="back" value="/admin/landlords" />
-          <input
-            type="text"
-            name="notes"
-            placeholder="What you checked (optional)"
-            aria-label="What you checked"
-            className="h-8 w-56 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
-          />
-          <button
-            type="submit"
-            className="w-56 rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-700 transition-colors hover:border-emerald-600 hover:text-emerald-900"
-          >
-            {row.isVerified ? 'Unverify' : 'Verify'}
-          </button>
-        </form>
-      ),
+      render: (row) =>
+        context.isSuperAdmin ? (
+          <form action={decideLandlordVerificationAction} className="flex flex-col gap-2">
+            <input type="hidden" name="landlordId" value={row.id} />
+            <input type="hidden" name="isVerified" value={row.isVerified ? 'false' : 'true'} />
+            <input type="hidden" name="back" value="/admin/landlords" />
+            <input
+              type="text"
+              name="notes"
+              placeholder="What you checked (optional)"
+              aria-label="What you checked"
+              className="h-8 w-56 rounded-lg border border-ink-200 px-2 text-[12px] outline-none focus:border-emerald-600"
+            />
+            <button
+              type="submit"
+              className="w-56 rounded-lg border border-ink-200 px-2.5 py-1.5 text-[12px] font-semibold text-ink-700 transition-colors hover:border-emerald-600 hover:text-emerald-900"
+            >
+              {row.isVerified ? 'Unverify' : 'Verify'}
+            </button>
+          </form>
+        ) : (
+          <span className="text-[12px] text-ink-500">Super admin only</span>
+        ),
     },
   ];
 

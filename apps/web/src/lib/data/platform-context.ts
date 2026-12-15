@@ -36,6 +36,8 @@ export interface PlatformContext {
   role: string | null;
   /** Whether they may administer the platform. */
   isPlatformStaff: boolean;
+  /** Whether the account is the platform super administrator. */
+  isSuperAdmin: boolean;
 }
 
 /**
@@ -49,6 +51,7 @@ export async function getPlatformContext(): Promise<PlatformContext> {
       userName: 'Signed out',
       role: null,
       isPlatformStaff: false,
+      isSuperAdmin: false,
     };
   }
 
@@ -61,6 +64,7 @@ export async function getPlatformContext(): Promise<PlatformContext> {
       userName: 'Signed out',
       role: null,
       isPlatformStaff: false,
+      isSuperAdmin: false,
     };
   }
 
@@ -77,6 +81,7 @@ export async function getPlatformContext(): Promise<PlatformContext> {
       userName: 'Signed out',
       role: null,
       isPlatformStaff: false,
+      isSuperAdmin: false,
     };
   }
 
@@ -88,5 +93,6 @@ export async function getPlatformContext(): Promise<PlatformContext> {
     userName: account.account.fullName,
     role,
     isPlatformStaff: PLATFORM_ROLES.includes(role as PlatformRole),
+    isSuperAdmin: role === 'platform-super-admin',
   };
 }

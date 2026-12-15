@@ -94,6 +94,7 @@ const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: 'Oversight',
     items: [
+      { label: 'Trust & reports', href: '/admin/trust', icon: ShieldAlert },
       { label: 'Audit log', href: '/admin/audit', icon: FileClock },
       { label: 'Fraud', href: '/admin/fraud', icon: ShieldAlert },
       { label: 'Security', href: '/admin/security', icon: AlertTriangle },

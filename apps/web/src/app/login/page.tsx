@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import { LoginForm } from '@/components/forms/login-form';
 import { Logo } from '@/components/brand/logo';
 import { getCurrentUser } from '@/lib/auth/session';
+import { dashboardDestinationForRole } from '@webinfo-net/shared';
 
 export const metadata: Metadata = {
   title: 'Sign in',
@@ -32,7 +33,7 @@ export default async function LoginPage({
 
   const user = await getCurrentUser();
   if (user) {
-    redirect(redirectTo);
+    redirect(dashboardDestinationForRole(user.role));
   }
 
   return (

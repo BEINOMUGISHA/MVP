@@ -22,6 +22,7 @@ export type ConvexFunctionName =
   | 'activity:isSignedIn'
   | 'activity:listRecentlyViewed'
   | 'activity:listSavedSearches'
+  | 'activity:recordSearchEvent'
   | 'activity:recordPropertyViewed'
   | 'activity:saveSearch'
   | 'agencies:createAgency'
@@ -300,6 +301,7 @@ export type ConvexFunctionName =
   | 'properties:createProperty'
   | 'properties:deleteProperty'
   | 'properties:getProperty'
+  | 'properties:getListingHistory'
   | 'properties:getPropertyBySlug'
   | 'properties:getPublicStats'
   | 'properties:getSearchFacets'
@@ -358,8 +360,24 @@ export type ConvexFunctionName =
   | 'subscriptions:renew'
   | 'subscriptions:resume'
   | 'subscriptions:sweep'
+  | 'trust:confirmListingAvailability'
+  | 'trust:decidePropertyVerification'
+  | 'trust:getPublicPropertyReviews'
+  | 'trust:getListingFreshness'
+  | 'trust:listPropertyVerificationQueue'
+  | 'trust:listListingReports'
+  | 'trust:decideListingReport'
+  | 'trust:listPropertyReviewsForModeration'
+  | 'trust:moderatePropertyReview'
+  | 'trust:scanDuplicateListings'
+  | 'trust:listDuplicateListingFlags'
+  | 'trust:decideDuplicateListingFlag'
+  | 'trust:submitListingReport'
+  | 'trust:submitPropertyReview'
+  | 'trust:submitPropertyVerification'
   | 'tenants:getTenant'
   | 'tenants:listTenants'
+  | 'tenants:listLandlordTenants'
   | 'tenants:markNotificationsRead'
   | 'tenants:myNotifications'
   | 'tenants:myRenewals'
@@ -367,6 +385,7 @@ export type ConvexFunctionName =
   | 'tenants:notifyTenant'
   | 'tenants:onboardTenant'
   | 'tenants:updateTenant'
+  | 'tenants:verifyLandlordTenant'
   | 'transactions:acceptOffer'
   | 'transactions:cancelTransaction'
   | 'transactions:commentOnOffer'
@@ -455,6 +474,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     kind: 'mutation',
     args: ['token', 'propertyId'],
     required: ['propertyId'],
+  },
+  'activity:recordSearchEvent': {
+    kind: 'mutation',
+    args: ['token', 'filters', 'resultCount'],
+    required: ['filters', 'resultCount'],
   },
   'activity:saveSearch': {
     kind: 'mutation',
@@ -1747,6 +1771,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['token', 'propertyId'],
     required: ['propertyId'],
   },
+  'properties:getListingHistory': {
+    kind: 'query',
+    args: ['propertyId'],
+    required: ['propertyId'],
+  },
   'properties:getPropertyBySlug': { kind: 'query', args: ['token', 'slug'], required: ['slug'] },
   'properties:getPublicStats': { kind: 'query', args: [], required: [] },
   'properties:getSearchFacets': { kind: 'query', args: ['filters'], required: [] },
@@ -1977,6 +2006,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['agencyId', 'propertyId', 'token'],
     required: ['agencyId'],
   },
+  'tenants:listLandlordTenants': { kind: 'query', args: ['token'], required: [] },
   'tenants:markNotificationsRead': {
     kind: 'mutation',
     args: ['notificationIds', 'token'],
@@ -2024,6 +2054,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
       'token',
     ],
     required: ['tenantId'],
+  },
+  'tenants:verifyLandlordTenant': {
+    kind: 'mutation',
+    args: ['tenantId', 'kycStatus', 'notes', 'token'],
+    required: ['tenantId', 'kycStatus'],
   },
   'transactions:acceptOffer': {
     kind: 'mutation',
@@ -2138,6 +2173,65 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'users:me': { kind: 'query', args: ['token'], required: [] },
   'users:myAgencies': { kind: 'query', args: ['token'], required: [] },
   'users:updateProfile': { kind: 'mutation', args: ['token', 'input'], required: ['input'] },
+  'trust:confirmListingAvailability': {
+    kind: 'mutation',
+    args: ['propertyId', 'availabilityStatus', 'notes', 'token'],
+    required: ['propertyId', 'availabilityStatus'],
+  },
+  'trust:decidePropertyVerification': {
+    kind: 'mutation',
+    args: ['verificationId', 'decision', 'reviewNotes', 'token'],
+    required: ['verificationId', 'decision'],
+  },
+  'trust:decideListingReport': {
+    kind: 'mutation',
+    args: ['reportId', 'status', 'resolution', 'token'],
+    required: ['reportId', 'status'],
+  },
+  'trust:listListingReports': {
+    kind: 'query',
+    args: ['status', 'token'],
+    required: [],
+  },
+  'trust:listPropertyReviewsForModeration': { kind: 'query', args: ['token'], required: [] },
+  'trust:moderatePropertyReview': {
+    kind: 'mutation',
+    args: ['reviewId', 'decision', 'token'],
+    required: ['reviewId', 'decision'],
+  },
+  'trust:scanDuplicateListings': { kind: 'mutation', args: ['token'], required: [] },
+  'trust:listDuplicateListingFlags': { kind: 'query', args: ['token'], required: [] },
+  'trust:decideDuplicateListingFlag': {
+    kind: 'mutation',
+    args: ['flagId', 'status', 'resolution', 'token'],
+    required: ['flagId', 'status'],
+  },
+  'trust:getPublicPropertyReviews': {
+    kind: 'query',
+    args: ['propertyId'],
+    required: ['propertyId'],
+  },
+  'trust:getListingFreshness': {
+    kind: 'query',
+    args: ['propertyId'],
+    required: ['propertyId'],
+  },
+  'trust:listPropertyVerificationQueue': { kind: 'query', args: ['token'], required: [] },
+  'trust:submitListingReport': {
+    kind: 'mutation',
+    args: ['propertyId', 'category', 'description', 'evidenceStorageIds', 'token'],
+    required: ['propertyId', 'category', 'description'],
+  },
+  'trust:submitPropertyReview': {
+    kind: 'mutation',
+    args: ['propertyId', 'rating', 'comment', 'token'],
+    required: ['propertyId', 'rating'],
+  },
+  'trust:submitPropertyVerification': {
+    kind: 'mutation',
+    args: ['propertyId', 'evidenceReferences', 'inspectionRequired', 'token'],
+    required: ['propertyId'],
+  },
   'viewingPackages:createPackage': {
     kind: 'mutation',
     args: ['agencyId', 'input', 'token'],

@@ -88,6 +88,13 @@ export default function ProfileScreen() {
           </View>
         )}
 
+        {signedIn && user?.role === 'landlord' ? (
+          <View className="gap-2">
+            <SectionTitle>Your tenants</SectionTitle>
+            <MenuLink href="/landlord-tenants" label="Verify tenants" icon="user-check" />
+          </View>
+        ) : null}
+
         {signedIn && isAgencyStaff ? (
           <View className="gap-2">
             <SectionTitle>Your agency</SectionTitle>

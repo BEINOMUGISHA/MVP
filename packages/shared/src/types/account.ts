@@ -15,3 +15,32 @@ export interface SessionUser {
   kycStatus: string;
   avatarUrl?: string;
 }
+
+/**
+ * The first route an account should open after authentication.
+ *
+ * This keeps web and mobile on the same role-aware routing rule. Privileged
+ * platform roles go to platform administration; agency roles go to the agency
+ * workspace; marketplace customers stay in the public marketplace.
+ */
+export function dashboardDestinationForRole(role: string | null | undefined): string {
+  if (
+    role === 'platform-super-admin' ||
+    role === 'platform-support-admin' ||
+    role === 'platform-admin'
+  ) {
+    return '/admin';
+  }
+
+  if (
+    role === 'agency-owner' ||
+    role === 'agency-admin' ||
+    role === 'agency-manager' ||
+    role === 'property-manager' ||
+    role === 'agent'
+  ) {
+    return '/dashboard';
+  }
+
+  return '/listings';
+}

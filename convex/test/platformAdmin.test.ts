@@ -529,7 +529,7 @@ describe('the platform administration area', () => {
       for (const decision of PLATFORM_DECISIONS) {
         await assert.rejects(
           () => decision.run(),
-          /permission/i,
+          /super administrator|permission/i,
           `an agency owner should not be able to ${decision.name}`,
         );
       }

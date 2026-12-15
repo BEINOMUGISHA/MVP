@@ -8,6 +8,7 @@ import { Screen } from '@/components/ui/screen';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { signUp } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
+import { dashboardDestinationForRole } from '@webinfo-net/shared';
 
 /**
  * Creating an account.
@@ -41,7 +42,8 @@ export default function SignUpScreen() {
     }
 
     await refresh();
-    router.replace('/(tabs)');
+    const destination = dashboardDestinationForRole(result.user?.role);
+    router.replace(destination === '/dashboard' ? '/workspace' : '/(tabs)');
   };
 
   return (

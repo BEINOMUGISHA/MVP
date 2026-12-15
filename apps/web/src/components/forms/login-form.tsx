@@ -8,6 +8,7 @@ import * as React from 'react';
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dashboardDestinationForRole } from '@webinfo-net/shared';
 
 /**
  * The sign-in form.
@@ -39,13 +40,19 @@ export function LoginForm({ redirectTo = '/listings' }: { redirectTo?: string })
         body: JSON.stringify({ input: { email, password } }),
       });
 
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as {
+        error?: string;
+        user?: { role?: string };
+      };
 
       if (!response.ok) {
         throw new Error(payload.error ?? 'We could not sign you in.');
       }
 
-      router.push(redirectTo);
+      const destination =
+        redirectTo !== '/listings' ? redirectTo : dashboardDestinationForRole(payload.user?.role);
+
+      router.push(destination);
       router.refresh();
     } catch (caught) {
       setStatus('error');

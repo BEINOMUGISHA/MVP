@@ -14,7 +14,7 @@ import {
   type ConvexListing,
 } from '@webinfo-net/shared/catalogue';
 
-import { convexQuery, isConvexConfigured } from './convex-client';
+import { convexMutation, convexQuery, isConvexConfigured } from './convex-client';
 import {
   SAMPLE_AGENCIES,
   SAMPLE_AGENTS,
@@ -589,6 +589,72 @@ export async function getComparison(): Promise<{
     properties: result.properties.map(toListingSummary),
     rows: result.rows,
   };
+}
+
+/** Public-safe listing history. */
+export async function getListingHistory(propertyId: string): Promise<
+  Array<{
+    eventType: string;
+    fromStatus?: string;
+    toStatus?: string;
+    note?: string;
+    createdAt: number;
+  }>
+> {
+  if (!isConvexConfigured()) return [];
+  try {
+    return await convexQuery<
+      Array<{
+        eventType: string;
+        fromStatus?: string;
+        toStatus?: string;
+        note?: string;
+        createdAt: number;
+      }>
+    >('properties:getListingHistory' as Parameters<typeof convexQuery>[0], { propertyId });
+  } catch {
+    return [];
+  }
+}
+
+/** Public listing freshness and last availability confirmation. */
+export async function getListingFreshness(propertyId: string): Promise<{
+  status: string;
+  confirmedAt?: number;
+  nextConfirmationDueAt?: number;
+  fresh: boolean;
+} | null> {
+  if (!isConvexConfigured()) return null;
+  try {
+    return await convexQuery<{
+      status: string;
+      confirmedAt?: number;
+      nextConfirmationDueAt?: number;
+      fresh: boolean;
+    } | null>('properties:getListingFreshness' as Parameters<typeof convexQuery>[0], {
+      propertyId,
+    });
+  } catch {
+    return null;
+  }
+}
+
+/** Record aggregate search activity for platform discovery analytics. */
+export async function recordSearchEvent(
+  filters: Record<string, unknown>,
+  resultCount: number,
+): Promise<void> {
+  if (!isConvexConfigured()) return;
+  const token = await getSessionToken();
+  try {
+    await convexMutation(
+      'activity:recordSearchEvent' as Parameters<typeof convexMutation>[0],
+      { filters, resultCount },
+      token,
+    );
+  } catch {
+    // Search analytics must never block a property search.
+  }
 }
 
 /**

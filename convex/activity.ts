@@ -217,6 +217,25 @@ export const deleteSavedSearch = mutation({
   },
 });
 
+/** Record a marketplace search for aggregate discovery analytics. */
+export const recordSearchEvent = mutation({
+  args: {
+    token: v.optional(v.string()),
+    filters: v.any(),
+    resultCount: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const user = await getOptionalUser(ctx, args.token);
+    await ctx.db.insert('searchEvents', {
+      userId: user?._id,
+      filters: args.filters,
+      resultCount: Math.max(0, Math.floor(args.resultCount)),
+      createdAt: Date.now(),
+    });
+    return { ok: true };
+  },
+});
+
 /**
  * Whether the visitor has an account at all.
  *

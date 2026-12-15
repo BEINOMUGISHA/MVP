@@ -28,6 +28,10 @@ import {
   setUserSuspended,
   updateFraudSignal,
   updatePlatformDispute,
+  decideListingReport,
+  moderatePropertyReview,
+  decideDuplicateListingFlag,
+  scanDuplicateListings,
 } from '@/lib/data/platform-admin-repository';
 
 /**
@@ -248,6 +252,68 @@ export async function setPackageActiveAction(formData: FormData) {
     '/admin/viewing-passes',
     () => setPackageActive({ packageId, isActive, reason }),
     isActive ? 'The package is on sale.' : 'The package is no longer on sale.',
+  );
+}
+
+/** Resolve a customer listing report. */
+export async function decideListingReportAction(formData: FormData) {
+  const reportId = text(formData, 'reportId');
+  const status = text(formData, 'status');
+  const resolution = text(formData, 'resolution');
+  if (
+    !reportId ||
+    (status !== 'investigating' && status !== 'resolved' && status !== 'dismissed')
+  ) {
+    return finish(formData, '/admin/trust', 'That report decision was not understood.', false);
+  }
+  return guard(
+    formData,
+    '/admin/trust',
+    () => decideListingReport({ reportId, status, resolution }),
+    'The listing report was updated.',
+  );
+}
+
+/** Approve or reject a viewing-derived review. */
+export async function moderatePropertyReviewAction(formData: FormData) {
+  const reviewId = text(formData, 'reviewId');
+  const decision = text(formData, 'decision');
+  if (!reviewId || (decision !== 'approved' && decision !== 'rejected')) {
+    return finish(formData, '/admin/trust', 'That review decision was not understood.', false);
+  }
+  return guard(
+    formData,
+    '/admin/trust',
+    () => moderatePropertyReview({ reviewId, decision }),
+    decision === 'approved' ? 'The review is public.' : 'The review was rejected.',
+  );
+}
+
+/** Confirm or dismiss a duplicate-listing candidate. */
+export async function decideDuplicateListingFlagAction(formData: FormData) {
+  const flagId = text(formData, 'flagId');
+  const status = text(formData, 'status');
+  const resolution = text(formData, 'resolution');
+  if (!flagId || (status !== 'confirmed' && status !== 'dismissed')) {
+    return finish(formData, '/admin/trust', 'That duplicate decision was not understood.', false);
+  }
+  return guard(
+    formData,
+    '/admin/trust',
+    () => decideDuplicateListingFlag({ flagId, status, resolution }),
+    status === 'confirmed'
+      ? 'The duplicate was confirmed.'
+      : 'The duplicate candidate was dismissed.',
+  );
+}
+
+/** Run duplicate detection across published listings. */
+export async function scanDuplicateListingsAction(formData: FormData) {
+  return guard(
+    formData,
+    '/admin/trust',
+    () => scanDuplicateListings(),
+    'The duplicate-listing scan completed.',
   );
 }
 
