@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Building2,
   CreditCard,
+  Banknote,
   FileClock,
   Fingerprint,
   Home,
@@ -82,6 +83,7 @@ const ADMIN_NAV: AdminNavGroup[] = [
     label: 'Money',
     items: [
       { label: 'Payments', href: '/admin/payments', icon: CreditCard },
+      { label: 'Billing', href: '/admin/billing', icon: Banknote },
       { label: 'Refunds', href: '/admin/refunds', icon: Receipt },
       { label: 'Disputes', href: '/admin/disputes', icon: Scale },
       { label: 'Commissions', href: '/admin/commissions', icon: Receipt },

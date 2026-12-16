@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors } from '@/lib/colors';
 import { SessionProvider } from '@/providers/session-provider';
+import { LocaleProvider } from '@/providers/locale-provider';
 
 /**
  * The root of the app.
@@ -17,33 +18,35 @@ import { SessionProvider } from '@/providers/session-provider';
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(app)" />
-          <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
-          <Stack.Screen name="listings" options={{ headerShown: true }} />
-          <Stack.Screen name="agencies" options={{ headerShown: true }} />
-          <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
-          <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
-          <Stack.Screen name="map" options={{ headerShown: true }} />
-          <Stack.Screen name="compare" options={{ headerShown: true }} />
-          <Stack.Screen name="pricing" options={{ headerShown: true }} />
-          <Stack.Screen name="passes" options={{ headerShown: true }} />
-          <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
-          <Stack.Screen name="support" options={{ headerShown: true }} />
-          <Stack.Screen name="about" options={{ headerShown: true }} />
-          <Stack.Screen name="contact" options={{ headerShown: true }} />
-          <Stack.Screen name="workspace" options={{ headerShown: false }} />
-        </Stack>
-      </SessionProvider>
+      <LocaleProvider>
+        <SessionProvider>
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(app)" />
+            <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
+            <Stack.Screen name="listings" options={{ headerShown: true }} />
+            <Stack.Screen name="agencies" options={{ headerShown: true }} />
+            <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
+            <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
+            <Stack.Screen name="map" options={{ headerShown: true }} />
+            <Stack.Screen name="compare" options={{ headerShown: true }} />
+            <Stack.Screen name="pricing" options={{ headerShown: true }} />
+            <Stack.Screen name="passes" options={{ headerShown: true }} />
+            <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
+            <Stack.Screen name="support" options={{ headerShown: true }} />
+            <Stack.Screen name="about" options={{ headerShown: true }} />
+            <Stack.Screen name="contact" options={{ headerShown: true }} />
+            <Stack.Screen name="workspace" options={{ headerShown: false }} />
+          </Stack>
+        </SessionProvider>
+      </LocaleProvider>
     </SafeAreaProvider>
   );
 }

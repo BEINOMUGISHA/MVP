@@ -5,7 +5,8 @@ import * as React from 'react';
 import type { Permission } from '@webinfo-net/business-logic';
 
 import { Logo } from '@/components/brand/logo';
-import { DASHBOARD_NAV, MOBILE_TABS, visibleDashboardNav } from '@/components/layout/nav-config';
+import { DASHBOARD_NAV, visibleDashboardNav } from '@/components/layout/nav-config';
+import { MobileDashboardNav } from '@/components/layout/mobile-dashboard-nav';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -222,7 +223,7 @@ export function AppShell({
         <TopBar title={title} subtitle={subtitle} actions={actions} userName={userName} />
         <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</div>
       </div>
-      <MobileTabBar />
+      <MobileDashboardNav permissions={permissions} />
     </div>
   );
 }
@@ -233,105 +234,6 @@ export function AppShell({
  * Fixed to the bottom with a blurred surface so content scrolls underneath
  * it without the bar hiding anything.
  */
-export function MobileTabBar({ className }: { className?: string }) {
-  const icons = {
-    home: (
-      <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden>
-        <path
-          d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1v-8.5Z"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-    search: (
-      <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden>
-        <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.7" />
-        <path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      </svg>
-    ),
-    dashboard: (
-      <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden>
-        <rect
-          x="3.5"
-          y="3.5"
-          width="7"
-          height="8"
-          rx="1.8"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-        <rect
-          x="13.5"
-          y="3.5"
-          width="7"
-          height="5"
-          rx="1.8"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-        <rect
-          x="13.5"
-          y="11.5"
-          width="7"
-          height="9"
-          rx="1.8"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-        <rect
-          x="3.5"
-          y="14.5"
-          width="7"
-          height="6"
-          rx="1.8"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-      </svg>
-    ),
-    agencies: (
-      <svg viewBox="0 0 24 24" fill="none" className="size-6" aria-hidden>
-        <path
-          d="M3.5 20.5h17M5.5 20.5V8.5L12 4l6.5 4.5v12"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
-        <path d="M10 20.5v-5h4v5" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-      </svg>
-    ),
-  };
-
-  return (
-    <nav
-      aria-label="Primary"
-      className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t border-ink-200 bg-white/95 backdrop-blur-md lg:hidden',
-        className,
-      )}
-    >
-      <ul className="grid grid-cols-4">
-        {MOBILE_TABS.map((tab) => (
-          <li key={tab.label}>
-            <Link
-              href={tab.href}
-              className={cn(
-                'flex flex-col items-center gap-1 px-2 py-2.5 text-[10px] font-semibold',
-                'text-ink-500 transition-colors hover:text-emerald-800',
-              )}
-            >
-              {icons[tab.icon]}
-              {tab.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 /** Convenience export so pages can build a primary action without importing the UI kit. */
 export const ShellActions = {
   Primary: ({ children }: { children: React.ReactNode }) => (

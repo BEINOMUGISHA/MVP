@@ -13,7 +13,15 @@ export const metadata: Metadata = { title: 'Landlord portfolio — WEB INFO-NET'
 
 interface LandlordPortfolio {
   landlord: { _id: string; fullName: string; companyName?: string; isVerified: boolean };
-  properties: Array<{ propertyId: string; title: string; address: string; district?: string | null; isOccupied: boolean; rentAmount: number; income: number }>;
+  properties: Array<{
+    propertyId: string;
+    title: string;
+    address: string;
+    district?: string | null;
+    isOccupied: boolean;
+    rentAmount: number;
+    income: number;
+  }>;
   totalProperties: number;
   occupiedProperties: number;
   occupancyRate: number;
@@ -31,28 +39,88 @@ export default async function LandlordDashboardPage() {
   try {
     portfolios = await convexQuery<LandlordPortfolio[]>('portfolio:myPortfolio', {}, token);
   } catch {
-    return <AppShell title="Landlord portfolio" permissions={[]} userName={user.fullName}><Card><CardContent className="py-6"><ErrorState title="Portfolio unavailable" description="We could not load your linked properties. Try again shortly." /></CardContent></Card></AppShell>;
+    return (
+      <AppShell title="Landlord portfolio" permissions={[]} userName={user.fullName}>
+        <Card>
+          <CardContent className="py-6">
+            <ErrorState
+              title="Portfolio unavailable"
+              description="We could not load your linked properties. Try again shortly."
+            />
+          </CardContent>
+        </Card>
+      </AppShell>
+    );
   }
 
   const properties = portfolios.flatMap((portfolio) => portfolio.properties);
   const occupied = portfolios.reduce((sum, portfolio) => sum + portfolio.occupiedProperties, 0);
   const income = portfolios.reduce((sum, portfolio) => sum + portfolio.totalIncome, 0);
 
-  return <AppShell title="Your property portfolio" subtitle="Properties linked to your landlord account" permissions={[]} userName={user.fullName}>
-    <div className="flex flex-col gap-6">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Metric title="Properties" value={properties.length.toLocaleString('en-UG')} />
-        <Metric title="Occupied" value={`${occupied} / ${properties.length}`} />
-        <Metric title="Occupancy rate" value={`${properties.length ? Math.round((occupied / properties.length) * 100) : 0}%`} />
-        <Metric title="Reported income" value={formatCurrency(income)} />
+  return (
+    <AppShell
+      title="Your property portfolio"
+      subtitle="Properties linked to your landlord account"
+      permissions={[]}
+      userName={user.fullName}
+    >
+      <div className="flex flex-col gap-6">
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Metric title="Properties" value={properties.length.toLocaleString('en-UG')} />
+          <Metric title="Occupied" value={`${occupied} / ${properties.length}`} />
+          <Metric
+            title="Occupancy rate"
+            value={`${properties.length ? Math.round((occupied / properties.length) * 100) : 0}%`}
+          />
+          <Metric title="Reported income" value={formatCurrency(income)} />
+        </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>Your properties</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-4">
+            {properties.length ? (
+              <ul className="divide-y divide-ink-100">
+                {properties.map((property) => (
+                  <li
+                    key={property.propertyId}
+                    className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div>
+                      <p className="font-semibold text-ink-900">{property.title}</p>
+                      <p className="text-sm text-ink-500">
+                        {property.address}
+                        {property.district ? ` · ${property.district}` : ''}
+                      </p>
+                    </div>
+                    <p className="text-sm text-ink-600">
+                      {property.isOccupied ? 'Occupied' : 'Vacant'} · Rent{' '}
+                      {formatCurrency(property.rentAmount)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon={Building2}
+                title="No properties linked yet"
+                description="When an agency verifies your ownership and links a property to your account, it will appear here."
+              />
+            )}
+          </CardContent>
+        </Card>
       </div>
-      <Card><CardHeader><CardTitle>Your properties</CardTitle></CardHeader><CardContent className="pt-4">
-        {properties.length ? <ul className="divide-y divide-ink-100">{properties.map((property) => <li key={property.propertyId} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-ink-900">{property.title}</p><p className="text-sm text-ink-500">{property.address}{property.district ? ` · ${property.district}` : ''}</p></div><p className="text-sm text-ink-600">{property.isOccupied ? 'Occupied' : 'Vacant'} · Rent {formatCurrency(property.rentAmount)}</p></li>)}</ul> : <EmptyState icon={Building2} title="No properties linked yet" description="When an agency verifies your ownership and links a property to your account, it will appear here." />}
-      </CardContent></Card>
-    </div>
-  </AppShell>;
+    </AppShell>
+  );
 }
 
 function Metric({ title, value }: { title: string; value: string }) {
-  return <Card><CardContent className="p-4"><p className="text-sm text-ink-500">{title}</p><p className="mt-2 break-words font-display text-xl font-bold text-ink-900">{value}</p></CardContent></Card>;
+  return (
+    <Card>
+      <CardContent className="p-4">
+        <p className="text-sm text-ink-500">{title}</p>
+        <p className="mt-2 break-words font-display text-xl font-bold text-ink-900">{value}</p>
+      </CardContent>
+    </Card>
+  );
 }

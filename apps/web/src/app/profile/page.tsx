@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/app-shell';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/states';
 import { getCurrentUser } from '@/lib/auth/session';
+import { NotificationPreferences } from '@/components/profile/notification-preferences';
 
 export const metadata: Metadata = {
   title: 'My profile — WEB INFO-NET',
@@ -66,6 +67,13 @@ export default async function ProfilePage() {
                 {label}
               </Link>
             ))}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex flex-col gap-3 py-5">
+            <p className="font-display text-h6 font-bold text-ink-900">Notification preferences</p>
+            <NotificationPreferences />
           </CardContent>
         </Card>
       </div>

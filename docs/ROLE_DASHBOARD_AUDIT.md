@@ -60,9 +60,9 @@ Tenant ownership, agency membership, assigned scope, platform support exclusions
 1. Platform Super Admin: audit every admin page/action/query, role guards, financial/fraud/refund decisions and export paths.
 2. Platform Support Admin: prove denied decisions are impossible server-side; limit visible navigation and test safe read workflows.
 3. Legacy Platform Admin: preserve and test full super-admin compatibility behavior.
-4–8. Agency Owner → Admin → Manager → Property Manager → Agent: audit shared pages against each permission set and data scope; resolve nav gates and role-aware overview.
-9–10. Landlord → Tenant: verify ownership/lease boundary and tenancy/payment/maintenance flows.
-11–13. Buyer → Property Seeker → Customer: map shared marketplace account tabs, ownership scoping, and distinct role expectations.
+   4–8. Agency Owner → Admin → Manager → Property Manager → Agent: audit shared pages against each permission set and data scope; resolve nav gates and role-aware overview.
+   9–10. Landlord → Tenant: verify ownership/lease boundary and tenancy/payment/maintenance flows.
+   11–13. Buyer → Property Seeker → Customer: map shared marketplace account tabs, ownership scoping, and distinct role expectations.
 
 ## Tests and limits
 

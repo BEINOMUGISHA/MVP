@@ -13,6 +13,7 @@ import { EmptyState } from '@/components/ui/states';
 import { getDashboardContext } from '@/lib/data/dashboard-context';
 import { getArrearsReport, getRentInvoices, getRentReminders } from '@/lib/data/rental-repository';
 import { formatCount } from '@/lib/dashboard';
+import { RentPaymentForm } from '@/components/dashboard/rent-payment-form';
 
 export const metadata: Metadata = {
   title: 'Rent — WEB INFO-NET',
@@ -136,6 +137,14 @@ async function RentBody({ context }: { context: Awaited<ReturnType<typeof getDas
           ) : (
             <InvoicesPanel invoices={invoices} />
           )}
+        </DashboardCard>
+
+        <DashboardCard
+          title="Record a payment"
+          eyebrow="Provider-confirmed"
+          description="Start and verify a rent payment against an unpaid invoice."
+        >
+          <RentPaymentForm invoices={invoices} />
         </DashboardCard>
 
         <DashboardCard

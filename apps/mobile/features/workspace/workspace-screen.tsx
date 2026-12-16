@@ -58,26 +58,86 @@ export function WorkspaceScreen({
  *
  * The same areas the website's dashboard offers, in the same words.
  */
-const AREAS: Array<{ href: string; label: string; icon: keyof typeof Feather.glyphMap; permission?: Permission }> = [
+const AREAS: Array<{
+  href: string;
+  label: string;
+  icon: keyof typeof Feather.glyphMap;
+  permission?: Permission;
+}> = [
   { href: '/workspace', label: 'Dashboard', icon: 'home' },
-  { href: '/workspace/properties', label: 'Properties', icon: 'layers', permission: 'property:update' },
+  {
+    href: '/workspace/properties',
+    label: 'Properties',
+    icon: 'layers',
+    permission: 'property:update',
+  },
   { href: '/workspace/diary', label: 'Diary', icon: 'calendar', permission: 'viewing:manage' },
   { href: '/workspace/leads', label: 'Leads', icon: 'user-plus', permission: 'inquiry:respond' },
-  { href: '/workspace/customers', label: 'Customers', icon: 'users', permission: 'customer:manage' },
-  { href: '/workspace/landlords', label: 'Landlords', icon: 'briefcase', permission: 'landlord:manage' },
+  {
+    href: '/workspace/customers',
+    label: 'Customers',
+    icon: 'users',
+    permission: 'customer:manage',
+  },
+  {
+    href: '/workspace/landlords',
+    label: 'Landlords',
+    icon: 'briefcase',
+    permission: 'landlord:manage',
+  },
   { href: '/workspace/tenants', label: 'Tenants', icon: 'home', permission: 'tenant:manage' },
   { href: '/workspace/leases', label: 'Leases', icon: 'file-text', permission: 'lease:manage' },
-  { href: '/workspace/maintenance', label: 'Maintenance', icon: 'tool', permission: 'maintenance:manage' },
-  { href: '/workspace/payments', label: 'Payments', icon: 'credit-card', permission: 'payment:record' },
+  {
+    href: '/workspace/maintenance',
+    label: 'Maintenance',
+    icon: 'tool',
+    permission: 'maintenance:manage',
+  },
+  {
+    href: '/workspace/payments',
+    label: 'Payments',
+    icon: 'credit-card',
+    permission: 'payment:record',
+  },
   { href: '/workspace/rent', label: 'Rent', icon: 'calendar', permission: 'invoice:manage' },
-  { href: '/workspace/transactions', label: 'Transactions', icon: 'repeat', permission: 'agreement:manage' },
-  { href: '/workspace/commissions', label: 'Commissions', icon: 'percent', permission: 'commission:manage' },
-  { href: '/workspace/financials', label: 'Financials', icon: 'trending-up', permission: 'report:read' },
+  {
+    href: '/workspace/transactions',
+    label: 'Transactions',
+    icon: 'repeat',
+    permission: 'agreement:manage',
+  },
+  {
+    href: '/workspace/commissions',
+    label: 'Commissions',
+    icon: 'percent',
+    permission: 'commission:manage',
+  },
+  {
+    href: '/workspace/financials',
+    label: 'Financials',
+    icon: 'trending-up',
+    permission: 'report:read',
+  },
   { href: '/workspace/reports', label: 'Reports', icon: 'bar-chart-2', permission: 'report:read' },
   { href: '/workspace/team', label: 'Team', icon: 'users', permission: 'team:manage' },
-  { href: '/workspace/approvals', label: 'Approvals', icon: 'check-square', permission: 'property:publish' },
-  { href: '/workspace/automation', label: 'Automation', icon: 'zap', permission: 'automation:manage' },
-  { href: '/workspace/subscription', label: 'Subscription', icon: 'award', permission: 'subscription:manage' },
+  {
+    href: '/workspace/approvals',
+    label: 'Approvals',
+    icon: 'check-square',
+    permission: 'property:publish',
+  },
+  {
+    href: '/workspace/automation',
+    label: 'Automation',
+    icon: 'zap',
+    permission: 'automation:manage',
+  },
+  {
+    href: '/workspace/subscription',
+    label: 'Subscription',
+    icon: 'award',
+    permission: 'subscription:manage',
+  },
   { href: '/workspace/settings', label: 'Settings', icon: 'settings', permission: 'agency:update' },
 ];
 
@@ -98,7 +158,9 @@ export function WorkspaceMenu() {
     permissions.add('team:manage');
     permissions.add('agency:update');
   }
-  const areas = AREAS.filter((area) => !area.permission || (roleKnown && permissions.has(area.permission)));
+  const areas = AREAS.filter(
+    (area) => !area.permission || (roleKnown && permissions.has(area.permission)),
+  );
 
   return (
     <View className="flex-row flex-wrap gap-2">

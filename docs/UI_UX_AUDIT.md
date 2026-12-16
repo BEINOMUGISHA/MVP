@@ -52,6 +52,7 @@ Lint commands exceeded their command windows without diagnostics. The new browse
 tests have not been executed. A full pnpm test baseline exceeded the 180-second
 command window; passing suites appeared before termination, so the full-suite
 result remains incomplete.
+
 ## Classification guide
 
 - KEEP: preserve behavior, backend integration, permission boundary, or established shared

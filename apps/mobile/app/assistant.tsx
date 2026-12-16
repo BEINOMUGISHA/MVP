@@ -9,6 +9,7 @@ import { Screen } from '@/components/ui/screen';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { formatCurrency } from '@/lib/format';
 import { convexAction, convexMutation } from '@/lib/session';
+import { useLocale } from '@/providers/locale-provider';
 
 interface PreparedTurn {
   conversationId: string;
@@ -32,6 +33,7 @@ const SYSTEM_PROMPT =
   'You are the WEB INFO-NET Property Assistant for Uganda. Use only verified property details provided in the context. Keep answers helpful, concise, and clear.';
 
 export default function MobileAssistantScreen() {
+  const { t } = useLocale();
   const [question, setQuestion] = useState('');
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
@@ -116,7 +118,7 @@ export default function MobileAssistantScreen() {
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
         <View className="gap-1">
-          <SectionTitle>Property assistant</SectionTitle>
+          <SectionTitle>{t('propertyAssistant')}</SectionTitle>
           <Caption>
             Ask in plain language, e.g. &ldquo;2 bedroom apartments for rent in Kira under
             1.5M&rdquo;.
@@ -126,7 +128,7 @@ export default function MobileAssistantScreen() {
         <Card>
           <CardContent className="gap-3">
             <Input
-              label="What are you looking for?"
+              label={t('lookingFor')}
               value={question}
               onChangeText={setQuestion}
               placeholder="3 bedroom house in Ntinda or Kira..."
@@ -134,7 +136,7 @@ export default function MobileAssistantScreen() {
             {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
             <FullWidthButton disabled={busy || !question.trim()} onPress={() => void ask()}>
               <Text className="font-medium text-primary-foreground">
-                {busy ? 'Searching listings…' : 'Ask assistant'}
+                {busy ? t('asking') : t('askAssistant')}
               </Text>
             </FullWidthButton>
           </CardContent>
@@ -143,7 +145,7 @@ export default function MobileAssistantScreen() {
         {messages.map((item) => (
           <Card key={item.id}>
             <CardContent className="gap-2">
-              <Caption>{item.role === 'user' ? 'You' : 'Assistant'}</Caption>
+              <Caption>{item.role === 'user' ? t('you') : t('assistant')}</Caption>
               <Text className="text-sm leading-relaxed text-foreground">{item.text}</Text>
               {item.results && item.results.length > 0 ? (
                 <View className="mt-2 gap-2">

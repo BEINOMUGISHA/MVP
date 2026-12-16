@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { PwaManager } from '@/components/pwa/pwa-manager';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConvexClientProvider } from '@/providers/convex-provider';
+import { LocaleProvider } from '@/providers/locale-provider';
 
 import './globals.css';
 
@@ -118,30 +119,32 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <ConvexClientProvider>
-          <ToastProvider>
-            {/*
+        <LocaleProvider>
+          <ConvexClientProvider>
+            <ToastProvider>
+              {/*
               The service worker and the install prompt. They sit at the very
               top of the tree because the offline notice has to be able to
               cover the page without being clipped by anything.
             */}
-            <PwaManager />
-            <div className="flex min-h-screen flex-col">
-              <SiteHeader />
-              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-                {children}
-              </main>
-              <SiteFooter />
-            </div>
-            {/*
+              <PwaManager />
+              <div className="flex min-h-screen flex-col">
+                <SiteHeader />
+                <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                  {children}
+                </main>
+                <SiteFooter />
+              </div>
+              {/*
               The analytics. It reports the page views and the web vitals —
               how fast the site loads for the people actually using it — and
               nothing about who they are. The component keeps itself out of
               the way when there is no analytics account configured.
             */}
-            <Analytics />
-          </ToastProvider>
-        </ConvexClientProvider>
+              <Analytics />
+            </ToastProvider>
+          </ConvexClientProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

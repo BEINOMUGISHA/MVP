@@ -3,6 +3,8 @@ import { ConvexError, v } from 'convex/values';
 import { savedSearchSchema } from '@webinfo-net/validation';
 
 import { getOptionalUser, requireUser } from './lib/auth';
+import { notify } from './lib/notifications';
+import { isScheduledRun } from './lib/sweeps';
 import { mutation, query } from './lib/types';
 
 /**
@@ -214,6 +216,77 @@ export const deleteSavedSearch = mutation({
 
     await ctx.db.delete(args.savedSearchId);
     return args.savedSearchId;
+  },
+});
+
+/**
+ * Compare every saved search with the published catalogue and notify the
+ * visitor when the match count has increased.
+ */
+export const runSavedSearchAlerts = mutation({
+  args: {
+    cronToken: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    if (!isScheduledRun(args.cronToken)) {
+      throw new ConvexError({
+        code: 'unauthenticated',
+        message: 'Saved-search alerts may only be run by the scheduled job.',
+      });
+    }
+
+    const properties = await ctx.db
+      .query('properties')
+      .withIndex('by_status', (q) => q.eq('status', 'published'))
+      .collect();
+
+    const searches = await ctx.db.query('savedSearches').collect();
+    let alerted = 0;
+
+    for (const search of searches) {
+      const filters =
+        search.filters && typeof search.filters === 'object'
+          ? (search.filters as Record<string, unknown>)
+          : {};
+
+      const matches = properties.filter((property) => {
+        if (property.isArchived) return false;
+        if (filters.propertyType && property.propertyType !== filters.propertyType) return false;
+        if (filters.transactionType && property.transactionType !== filters.transactionType)
+          return false;
+        if (typeof filters.district === 'string' && property.district !== filters.district)
+          return false;
+        if (typeof filters.city === 'string' && property.city !== filters.city) return false;
+        if (typeof filters.area === 'string' && property.area !== filters.area) return false;
+        if (typeof filters.bedrooms === 'number' && (property.bedrooms ?? 0) < filters.bedrooms) {
+          return false;
+        }
+
+        const price = property.transactionType === 'rent' ? property.rentAmount : property.price;
+        if (typeof filters.minPrice === 'number' && (price ?? 0) < filters.minPrice) return false;
+        if (typeof filters.maxPrice === 'number' && (price ?? 0) > filters.maxPrice) return false;
+
+        return true;
+      });
+
+      const previous = search.resultCount ?? matches.length;
+      if (matches.length <= previous) {
+        await ctx.db.patch(search._id, { resultCount: matches.length, updatedAt: Date.now() });
+        continue;
+      }
+
+      await ctx.db.patch(search._id, { resultCount: matches.length, updatedAt: Date.now() });
+      await notify(ctx, {
+        userId: search.userId,
+        type: 'listing',
+        title: 'New listings match your saved search',
+        body: `${search.name} now has ${matches.length - previous} new matching listing${matches.length - previous === 1 ? '' : 's'}.`,
+        href: '/saved',
+      });
+      alerted++;
+    }
+
+    return { checked: searches.length, alerted };
   },
 });
 

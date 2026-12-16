@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, ScrollView, Text, View } from 'react-native';
+import * as Notifications from 'expo-notifications';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
@@ -11,6 +12,7 @@ import { useAsync } from '@/hooks/use-async';
 import { convexMutation, convexQuery } from '@/lib/session';
 import { formatRelativeTime } from '@/lib/format';
 import { useSession } from '@/providers/session-provider';
+import { useLocale } from '@/providers/locale-provider';
 
 /**
  * The account settings.
@@ -21,11 +23,15 @@ import { useSession } from '@/providers/session-provider';
  */
 export default function SettingsScreen() {
   const { user, signedIn, restoring, refresh, signOut } = useSession();
+  const { locale, setLocale, t } = useLocale();
 
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [emailNotifications, setEmailNotifications] = useState(true);
+  const [smsNotifications, setSmsNotifications] = useState(true);
+  const [pushNotifications, setPushNotifications] = useState(true);
 
   const sessions = useAsync(async () => {
     if (!signedIn) return [];
@@ -33,6 +39,24 @@ export default function SettingsScreen() {
     return convexQuery<
       Array<{ id: string; device?: string | null; createdAt: number; isCurrent?: boolean }>
     >('auth:listSessions');
+  }, [signedIn]);
+
+  useEffect(() => {
+    if (!signedIn) return;
+
+    void (async () => {
+      try {
+        const permission = await Notifications.requestPermissionsAsync();
+        if (!permission.granted) return;
+        const push = await Notifications.getExpoPushTokenAsync();
+        await convexMutation('users:registerPushToken', {
+          pushToken: push.data,
+          platform: Platform.OS === 'ios' ? 'ios' : 'android',
+        });
+      } catch {
+        // Expo Go and development simulators may not provide a push destination.
+      }
+    })();
   }, [signedIn]);
 
   if (restoring || sessions.loading) {
@@ -58,7 +82,15 @@ export default function SettingsScreen() {
     setMessage(null);
 
     try {
-      await convexMutation('users:updateProfile', { input: { fullName, phone } });
+      await convexMutation('users:updateProfile', {
+        input: {
+          fullName,
+          phone,
+          emailNotifications,
+          smsNotifications,
+          pushNotifications,
+        },
+      });
       await refresh();
       setMessage('Your details have been saved.');
     } catch (error) {
@@ -71,6 +103,60 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
+        <Card>
+          <CardContent className="gap-3">
+            <SectionTitle>{t('language')}</SectionTitle>
+            <View className="flex-row gap-2">
+              {(
+                [
+                  ['en', 'English'],
+                  ['sw', 'Kiswahili'],
+                  ['lg', 'Luganda'],
+                ] as const
+              ).map(([value, label]) => (
+                <Button
+                  key={value}
+                  variant={locale === value ? 'default' : 'outline'}
+                  className="flex-1"
+                  onPress={() => setLocale(value)}
+                >
+                  <Text
+                    className={locale === value ? 'text-primary-foreground' : 'text-foreground'}
+                  >
+                    {label}
+                  </Text>
+                </Button>
+              ))}
+            </View>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="gap-3">
+            <SectionTitle>Notification preferences</SectionTitle>
+            {(
+              [
+                ['Email', emailNotifications, setEmailNotifications],
+                ['SMS', smsNotifications, setSmsNotifications],
+                ['Push', pushNotifications, setPushNotifications],
+              ] as const
+            ).map(([label, enabled, setEnabled]) => (
+              <View key={label} className="flex-row items-center justify-between">
+                <Text className="text-sm font-medium text-foreground">{label}</Text>
+                <Button
+                  variant={enabled ? 'default' : 'outline'}
+                  size="sm"
+                  onPress={() => setEnabled(!enabled)}
+                >
+                  <Text className={enabled ? 'text-primary-foreground' : 'text-foreground'}>
+                    {enabled ? 'On' : 'Off'}
+                  </Text>
+                </Button>
+              </View>
+            ))}
+          </CardContent>
+        </Card>
+
         <SectionTitle>Your account</SectionTitle>
 
         <Card>

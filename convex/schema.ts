@@ -3822,6 +3822,19 @@ export default defineSchema({
     .index('by_user', ['userId'])
     .index('by_user_read', ['userId', 'isRead']),
 
+  /** One Expo push destination registered by a signed-in device. */
+  pushTokens: defineTable({
+    userId: v.id('users'),
+    token: v.string(),
+    platform: v.union(v.literal('ios'), v.literal('android'), v.literal('web')),
+    deviceName: v.optional(v.string()),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_token', ['token']),
+
   /**
    * An immutable record of a privileged action.
    *

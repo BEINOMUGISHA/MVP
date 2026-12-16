@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 
 import type { Permission } from '@webinfo-net/business-logic';
+import type { MessageKey } from '@webinfo-net/shared';
 
 /**
  * Navigation model.
@@ -44,6 +45,7 @@ import type { Permission } from '@webinfo-net/business-logic';
 
 export interface NavItem {
   label: string;
+  labelKey?: MessageKey;
   href: string;
   icon: LucideIcon;
   /** Short badge, e.g. a pending count. */
@@ -66,15 +68,25 @@ export interface NavItem {
  * market in Uganda that deserves its own door.
  */
 export const PRIMARY_NAV: NavItem[] = [
-  { label: 'Buy', href: '/listings?transactionType=sale', icon: Home },
-  { label: 'Rent', href: '/listings?transactionType=rent', icon: KeyRound },
-  { label: 'Land', href: '/listings?propertyType=land', icon: Map },
-  { label: 'Commercial', href: '/listings?propertyType=commercial-shop', icon: Building2 },
-  { label: 'Verified properties', href: '/listings?verified=true', icon: ShieldCheck },
-  { label: 'Ask the assistant', href: '/assistant', icon: Sparkles },
-  { label: 'Agencies', href: '/agencies', icon: Building2 },
-  { label: 'Viewing passes', href: '/viewing-pass', icon: TicketCheck },
-  { label: 'About us', href: '/about', icon: LifeBuoy },
+  { label: 'Buy', labelKey: 'buy', href: '/listings?transactionType=sale', icon: Home },
+  { label: 'Rent', labelKey: 'rent', href: '/listings?transactionType=rent', icon: KeyRound },
+  { label: 'Land', labelKey: 'land', href: '/listings?propertyType=land', icon: Map },
+  {
+    label: 'Commercial',
+    labelKey: 'commercial',
+    href: '/listings?propertyType=commercial-shop',
+    icon: Building2,
+  },
+  {
+    label: 'Verified properties',
+    labelKey: 'verifiedProperties',
+    href: '/listings?verified=true',
+    icon: ShieldCheck,
+  },
+  { label: 'Ask the assistant', labelKey: 'askAssistant', href: '/assistant', icon: Sparkles },
+  { label: 'Agencies', labelKey: 'agencies', href: '/agencies', icon: Building2 },
+  { label: 'Viewing passes', labelKey: 'viewingPasses', href: '/viewing-pass', icon: TicketCheck },
+  { label: 'About us', labelKey: 'about', href: '/about', icon: LifeBuoy },
 ];
 
 /** The secondary navigation shown in the footer and the mobile panel. */
@@ -112,7 +124,7 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         label: 'Properties',
         href: '/dashboard/properties',
         icon: Building2,
-        requires: 'report:read',
+        requires: 'property:update',
       },
       {
         label: 'Customers',
@@ -120,7 +132,7 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         icon: Contact,
         requires: 'customer:manage',
       },
-      { label: 'Leads', href: '/dashboard/leads', icon: BarChart3, requires: 'report:read' },
+      { label: 'Leads', href: '/dashboard/leads', icon: BarChart3, requires: 'inquiry:respond' },
       {
         label: 'Enquiries',
         href: '/dashboard/enquiries',
@@ -150,8 +162,18 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Staff and operations',
     items: [
-      { label: 'Viewing calendar', href: '/dashboard/viewings', icon: CalendarDays },
-      { label: 'Viewing passes', href: '/dashboard/viewing-passes', icon: TicketCheck },
+      {
+        label: 'Viewing calendar',
+        href: '/dashboard/viewings',
+        icon: CalendarDays,
+        requires: 'viewing:manage',
+      },
+      {
+        label: 'Viewing passes',
+        href: '/dashboard/viewing-passes',
+        icon: TicketCheck,
+        requires: 'viewing:manage',
+      },
       {
         label: 'Transactions',
         href: '/dashboard/transactions',

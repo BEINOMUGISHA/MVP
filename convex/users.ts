@@ -165,6 +165,48 @@ export const updateProfile = mutation({
 });
 
 /**
+ * Register or refresh this device's Expo push destination.
+ */
+export const registerPushToken = mutation({
+  args: {
+    token: v.optional(v.string()),
+    pushToken: v.string(),
+    platform: v.union(v.literal('ios'), v.literal('android'), v.literal('web')),
+    deviceName: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const timestamp = now();
+    const existing = await ctx.db
+      .query('pushTokens')
+      .withIndex('by_token', (q) => q.eq('token', args.pushToken))
+      .first();
+
+    if (existing) {
+      await ctx.db.patch(existing._id, {
+        userId: user._id,
+        platform: args.platform,
+        deviceName: args.deviceName,
+        isActive: true,
+        updatedAt: timestamp,
+      });
+    } else {
+      await ctx.db.insert('pushTokens', {
+        userId: user._id,
+        token: args.pushToken,
+        platform: args.platform,
+        deviceName: args.deviceName,
+        isActive: true,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+    }
+
+    return { registered: true };
+  },
+});
+
+/**
  * The public profile of a member of an agency.
  *
  * Only the parts that are safe to show are returned: no email address, no

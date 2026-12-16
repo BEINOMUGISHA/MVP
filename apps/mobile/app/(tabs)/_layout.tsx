@@ -2,8 +2,10 @@ import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 
 import { colors } from '@/lib/colors';
+import { useLocale } from '@/providers/locale-provider';
 
 export default function TabLayout() {
+  const { t } = useLocale();
   return (
     <Tabs
       screenOptions={{
@@ -22,7 +24,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: t('home'),
           tabBarIcon: ({ color, size }) => (
             <Feather
               name="home"
@@ -35,7 +37,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explore',
+          title: t('explore'),
           tabBarIcon: ({ color, size }) => (
             <Feather
               name="compass"
@@ -48,7 +50,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="saved"
         options={{
-          title: 'Saved',
+          title: t('saved'),
           tabBarIcon: ({ color, size }) => (
             <Feather
               name="heart"
@@ -61,7 +63,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t('profile'),
           tabBarIcon: ({ color, size }) => (
             <Feather
               name="user"

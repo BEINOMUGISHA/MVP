@@ -1,5 +1,6 @@
 export * from './constants/property.js';
 export * from './constants/uganda.js';
+export * from './i18n.js';
 export * from './convex/registry.js';
 export * from './payments.js';
 export * from './search/options.js';
