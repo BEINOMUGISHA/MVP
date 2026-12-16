@@ -114,20 +114,17 @@ export async function getMyNotifications(): Promise<
   if (!isConvexConfigured()) return [];
   const token = await getSessionToken();
   if (!token) return [];
-  try {
-    return await convexQuery<
-      Array<{
-        id: string;
-        title: string;
-        body?: string;
-        kind?: string;
-        createdAt: number;
-        isRead?: boolean;
-      }>
-    >('inquiries:listMyNotifications', { limit: 100 }, token);
-  } catch {
-    return [];
-  }
+
+  return convexQuery<
+    Array<{
+      id: string;
+      title: string;
+      body?: string;
+      kind?: string;
+      createdAt: number;
+      isRead?: boolean;
+    }>
+  >('inquiries:listMyNotifications', { limit: 100 }, token);
 }
 
 /**
@@ -632,19 +629,16 @@ export async function getListingHistory(propertyId: string): Promise<
   }>
 > {
   if (!isConvexConfigured()) return [];
-  try {
-    return await convexQuery<
-      Array<{
-        eventType: string;
-        fromStatus?: string;
-        toStatus?: string;
-        note?: string;
-        createdAt: number;
-      }>
-    >('properties:getListingHistory' as Parameters<typeof convexQuery>[0], { propertyId });
-  } catch {
-    return [];
-  }
+
+  return convexQuery<
+    Array<{
+      eventType: string;
+      fromStatus?: string;
+      toStatus?: string;
+      note?: string;
+      createdAt: number;
+    }>
+  >('properties:getListingHistory' as Parameters<typeof convexQuery>[0], { propertyId });
 }
 
 /** Public listing freshness and last availability confirmation. */
@@ -655,18 +649,15 @@ export async function getListingFreshness(propertyId: string): Promise<{
   fresh: boolean;
 } | null> {
   if (!isConvexConfigured()) return null;
-  try {
-    return await convexQuery<{
-      status: string;
-      confirmedAt?: number;
-      nextConfirmationDueAt?: number;
-      fresh: boolean;
-    } | null>('properties:getListingFreshness' as Parameters<typeof convexQuery>[0], {
-      propertyId,
-    });
-  } catch {
-    return null;
-  }
+
+  return convexQuery<{
+    status: string;
+    confirmedAt?: number;
+    nextConfirmationDueAt?: number;
+    fresh: boolean;
+  } | null>('properties:getListingFreshness' as Parameters<typeof convexQuery>[0], {
+    propertyId,
+  });
 }
 
 /** Record aggregate search activity for platform discovery analytics. */
@@ -682,8 +673,8 @@ export async function recordSearchEvent(
       { filters, resultCount },
       token,
     );
-  } catch {
-    // Search analytics must never block a property search.
+  } catch (error) {
+    console.warn('Could not record search activity.', error);
   }
 }
 
@@ -774,15 +765,7 @@ export async function getPassWallet(): Promise<PassWallet | null> {
 export async function getPassCatalogue(): Promise<PassPackage[]> {
   if (!isConvexConfigured()) return [];
 
-  try {
-    const packages = await convexQuery<PassPackage[]>('viewingPackages:listCatalogue', {});
-
-    return packages;
-  } catch {
-    // The catalogue is public, so a backend that cannot be reached must not
-    // take the page down with it. The page says there is nothing on sale.
-    return [];
-  }
+  return convexQuery<PassPackage[]>('viewingPackages:listCatalogue', {});
 }
 
 /**
@@ -976,11 +959,7 @@ export async function getViewingDetail(bookingId: string): Promise<ViewingDetail
   const token = await getSessionToken();
   if (!token) return null;
 
-  try {
-    return await convexQuery<ViewingDetail>('viewings:getViewingDetail', { bookingId }, token);
-  } catch {
-    return null;
-  }
+  return convexQuery<ViewingDetail>('viewings:getViewingDetail', { bookingId }, token);
 }
 
 /**
@@ -1024,11 +1003,7 @@ export async function getMapLocation(
 
   const token = await getSessionToken();
 
-  try {
-    return await convexQuery<MapLocation>('maps:getMapLocation', { propertyId, bookingId }, token);
-  } catch {
-    return null;
-  }
+  return convexQuery<MapLocation>('maps:getMapLocation', { propertyId, bookingId }, token);
 }
 
 /**
@@ -1040,9 +1015,5 @@ export async function getAgentSchedule(date: string): Promise<AgentSchedule | nu
   const token = await getSessionToken();
   if (!token) return null;
 
-  try {
-    return await convexQuery<AgentSchedule>('viewings:agentSchedule', { date }, token);
-  } catch {
-    return null;
-  }
+  return convexQuery<AgentSchedule>('viewings:agentSchedule', { date }, token);
 }

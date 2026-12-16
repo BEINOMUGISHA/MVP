@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
-import { EmptyState, LoadingState } from '@/components/ui/state';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { convexMutation, convexQuery } from '@/lib/session';
@@ -29,9 +29,11 @@ export default function SettingsScreen() {
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [smsNotifications, setSmsNotifications] = useState(true);
-  const [pushNotifications, setPushNotifications] = useState(true);
+  const [emailNotificationsOverride, setEmailNotificationsOverride] = useState<boolean | null>(
+    null,
+  );
+  const [smsNotificationsOverride, setSmsNotificationsOverride] = useState<boolean | null>(null);
+  const [pushNotificationsOverride, setPushNotificationsOverride] = useState<boolean | null>(null);
 
   const sessions = useAsync(async () => {
     if (!signedIn) return [];
@@ -40,6 +42,26 @@ export default function SettingsScreen() {
       Array<{ id: string; device?: string | null; createdAt: number; isCurrent?: boolean }>
     >('auth:listSessions');
   }, [signedIn]);
+
+  const preferences = useAsync(async () => {
+    if (!signedIn) return null;
+
+    const result = await convexQuery<{
+      profile: {
+        emailNotifications?: boolean;
+        smsNotifications?: boolean;
+        pushNotifications?: boolean;
+      } | null;
+    }>('users:me');
+
+    return result.profile;
+  }, [signedIn]);
+
+  const emailNotifications =
+    emailNotificationsOverride ?? preferences.data?.emailNotifications ?? true;
+  const smsNotifications = smsNotificationsOverride ?? preferences.data?.smsNotifications ?? true;
+  const pushNotifications =
+    pushNotificationsOverride ?? preferences.data?.pushNotifications ?? true;
 
   useEffect(() => {
     if (!signedIn) return;
@@ -59,10 +81,18 @@ export default function SettingsScreen() {
     })();
   }, [signedIn]);
 
-  if (restoring || sessions.loading) {
+  if (restoring || sessions.loading || preferences.loading) {
     return (
       <Screen>
-        <LoadingState label="Loading your account…" />
+        <LoadingState label={t('loadingAccount')} />
+      </Screen>
+    );
+  }
+
+  if (preferences.error) {
+    return (
+      <Screen>
+        <ErrorState message={preferences.error} onRetry={preferences.reload} />
       </Screen>
     );
   }
@@ -71,7 +101,7 @@ export default function SettingsScreen() {
     return (
       <Screen>
         <ScrollView className="flex-1" contentContainerClassName="p-4">
-          <EmptyState title="Sign in to manage your account" />
+          <EmptyState title={t('signInToManageAccount')} />
         </ScrollView>
       </Screen>
     );
@@ -92,9 +122,10 @@ export default function SettingsScreen() {
         },
       });
       await refresh();
-      setMessage('Your details have been saved.');
+      preferences.reload();
+      setMessage(t('detailsSaved'));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Your details could not be saved.');
+      setMessage(error instanceof Error ? error.message : t('detailsCouldNotBeSaved'));
     } finally {
       setBusy(false);
     }
@@ -133,12 +164,12 @@ export default function SettingsScreen() {
 
         <Card>
           <CardContent className="gap-3">
-            <SectionTitle>Notification preferences</SectionTitle>
+            <SectionTitle>{t('notificationPreferences')}</SectionTitle>
             {(
               [
-                ['Email', emailNotifications, setEmailNotifications],
-                ['SMS', smsNotifications, setSmsNotifications],
-                ['Push', pushNotifications, setPushNotifications],
+                [t('email'), emailNotifications, setEmailNotificationsOverride],
+                [t('sms'), smsNotifications, setSmsNotificationsOverride],
+                [t('push'), pushNotifications, setPushNotificationsOverride],
               ] as const
             ).map(([label, enabled, setEnabled]) => (
               <View key={label} className="flex-row items-center justify-between">
@@ -149,7 +180,7 @@ export default function SettingsScreen() {
                   onPress={() => setEnabled(!enabled)}
                 >
                   <Text className={enabled ? 'text-primary-foreground' : 'text-foreground'}>
-                    {enabled ? 'On' : 'Off'}
+                    {enabled ? t('on') : t('off')}
                   </Text>
                 </Button>
               </View>
@@ -157,48 +188,48 @@ export default function SettingsScreen() {
           </CardContent>
         </Card>
 
-        <SectionTitle>Your account</SectionTitle>
+        <SectionTitle>{t('yourAccount')}</SectionTitle>
 
         <Card>
           <CardContent className="gap-3">
             <Input
-              label="Full name"
+              label={t('fullName')}
               value={fullName}
               onChangeText={setFullName}
               autoCapitalize="words"
             />
             <Input
-              label="Phone number"
+              label={t('phoneNumber')}
               value={phone}
               onChangeText={setPhone}
               keyboardType="phone-pad"
             />
             {user?.email ? (
               <CardRow>
-                <Caption>Email address</Caption>
+                <Caption>{t('emailAddress')}</Caption>
                 <Text className="text-sm text-foreground">{user.email}</Text>
               </CardRow>
             ) : null}
             {message ? <Caption className="text-primary">{message}</Caption> : null}
             <Button onPress={save} disabled={busy}>
               <Text className="font-medium text-primary-foreground">
-                {busy ? 'Saving…' : 'Save your details'}
+                {busy ? t('saving') : t('saveDetails')}
               </Text>
             </Button>
           </CardContent>
         </Card>
 
         <View className="gap-2">
-          <SectionTitle>Your sessions</SectionTitle>
+          <SectionTitle>{t('sessions')}</SectionTitle>
           {(sessions.data ?? []).map((session) => (
             <Card key={session.id}>
               <CardContent className="gap-1">
                 <Text className="text-sm font-medium text-foreground">
-                  {session.device ?? 'A device'}
+                  {session.device ?? t('aDevice')}
                 </Text>
                 <Caption>
                   {formatRelativeTime(session.createdAt)}
-                  {session.isCurrent ? ' · this device' : ''}
+                  {session.isCurrent ? ` · ${t('thisDevice')}` : ''}
                 </Caption>
               </CardContent>
             </Card>
@@ -211,7 +242,7 @@ export default function SettingsScreen() {
             await signOut();
           }}
         >
-          <Text className="font-medium text-foreground">Sign out of this device</Text>
+          <Text className="font-medium text-foreground">{t('signOutThisDevice')}</Text>
         </Button>
       </ScrollView>
     </Screen>
