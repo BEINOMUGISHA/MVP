@@ -47,17 +47,63 @@ const ENV_FILE = resolve(here, 'convex.production.env');
 const ENV_TEMPLATE = resolve(here, 'convex.production.env.example');
 
 /**
- * The variables the platform cannot run without.
- *
- * These are the ones whose absence breaks something that matters. The
- * provider keys are not here: a provider with no credentials is answered in
- * its sandbox, which is a deliberate state and not a fault.
+ * The variables the production deployment cannot run without.
  */
 const REQUIRED = [
   ['SEED_TOKEN', 'the seed is refused without it'],
   ['SWEEP_SECRET', 'the scheduled sweep is refused without it'],
   ['PAYMENT_GATEWAY_MODE', 'the platform does not know which gateways to trust'],
-  ['PAYMENT_SANDBOX_SECRET', 'a forged sandbox callback would be accepted'],
+  ['EMAIL_API_KEY', 'one-time codes and password reset messages cannot be delivered'],
+  ['EMAIL_FROM', 'outgoing email has no verified sender'],
+  ['NEXT_PUBLIC_APP_URL', 'password reset links have no trusted base URL'],
+];
+
+const LIVE_PROVIDERS = [
+  {
+    name: 'MTN Mobile Money',
+    required: [
+      'MTN_MOMO_API_KEY',
+      'MTN_MOMO_API_SECRET',
+      'MTN_MOMO_SUBSCRIPTION_ID',
+      'MTN_MOMO_CALLBACK_SECRET',
+      'MTN_MOMO_BASE_URL',
+      'MTN_MOMO_TARGET_ENVIRONMENT',
+    ],
+    productionOnly: ['MTN_MOMO_BASE_URL', 'MTN_MOMO_TARGET_ENVIRONMENT'],
+  },
+  {
+    name: 'Airtel Money',
+    required: ['AIRTEL_MONEY_CLIENT_ID', 'AIRTEL_MONEY_CLIENT_SECRET'],
+    productionOnly: ['AIRTEL_MONEY_BASE_URL', 'AIRTEL_MONEY_ENVIRONMENT'],
+  },
+  {
+    name: 'Bank transfer',
+    required: [
+      'BANK_PAYMENT_CALLBACK_SECRET',
+      'BANK_PAYMENT_BANK_NAME',
+      'BANK_PAYMENT_ACCOUNT_NAME',
+      'BANK_PAYMENT_ACCOUNT_NUMBER',
+    ],
+    productionOnly: [
+      'BANK_PAYMENT_BANK_NAME',
+      'BANK_PAYMENT_ACCOUNT_NAME',
+      'BANK_PAYMENT_ACCOUNT_NUMBER',
+    ],
+  },
+  {
+    name: 'Card',
+    required: [
+      'CARD_GATEWAY_SECRET_KEY',
+      'CARD_GATEWAY_CALLBACK_SECRET',
+      'CARD_GATEWAY_BASE_URL',
+    ],
+    productionOnly: ['CARD_GATEWAY_BASE_URL'],
+  },
+  {
+    name: 'Flutterwave',
+    required: ['FLUTTERWAVE_SECRET_KEY', 'FLUTTERWAVE_WEBHOOK_SECRET'],
+    productionOnly: ['FLUTTERWAVE_BASE_URL'],
+  },
 ];
 
 /**
@@ -75,10 +121,7 @@ const EXPECTED = [
   ['STORAGE_BUCKET', 'photographs are served from the deployment, not from a bucket'],
   ['STORAGE_ACCESS_KEY_ID', 'as above'],
   ['STORAGE_SECRET_ACCESS_KEY', 'as above'],
-  ['EMAIL_API_KEY', 'notifications are written to the outbox, not sent'],
   ['AI_API_KEY', 'the assistants cannot answer'],
-  ['FLUTTERWAVE_SECRET_KEY', 'no payment can be taken through Flutterwave'],
-  ['FLUTTERWAVE_WEBHOOK_SECRET', 'as above, and no Flutterwave callback is believed'],
 ];
 
 /**
@@ -167,6 +210,29 @@ function check(values) {
     }
 
     console.log(`  ok       ${name}`);
+  }
+
+  const mode = values.PAYMENT_GATEWAY_MODE?.trim().toLowerCase();
+  if (mode !== 'live') {
+    console.log('  INVALID  PAYMENT_GATEWAY_MODE — production requires live mode');
+    sound = false;
+  }
+
+  if (values.AUTH_EXPOSE_OTP?.trim().toLowerCase() !== 'false') {
+    console.log('  INVALID  AUTH_EXPOSE_OTP — production must explicitly set this to false');
+    sound = false;
+  }
+
+  const configuredProviders = LIVE_PROVIDERS.filter(
+    (provider) =>
+      provider.required.every((name) => Boolean(values[name]?.trim())) &&
+      provider.productionOnly.every((name) => !/(sandbox|test)/i.test(values[name]?.trim() ?? '')),
+  );
+  if (configuredProviders.length === 0) {
+    console.log('  MISSING  live payment provider — configure credentials for at least one provider');
+    sound = false;
+  } else {
+    console.log(`  ok       live payment provider — ${configuredProviders.map((p) => p.name).join(', ')}`);
   }
 
   console.log('\nExpected (the release works without them, but less well):');

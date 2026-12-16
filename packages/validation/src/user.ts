@@ -150,6 +150,14 @@ export const passwordResetCompleteSchema = z.object({
 
 export type PasswordResetCompleteInput = z.infer<typeof passwordResetCompleteSchema>;
 
+/** Set a new password with a token from a reset link. */
+export const passwordResetLinkCompleteSchema = z.object({
+  token: z.string().trim().min(32, 'This reset link is invalid or has expired.').max(256),
+  newPassword: passwordSchema,
+});
+
+export type PasswordResetLinkCompleteInput = z.infer<typeof passwordResetLinkCompleteSchema>;
+
 /** Submit identity documents for KYC review. */
 export const kycSubmissionSchema = z.object({
   nationalIdNumber: z

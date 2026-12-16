@@ -39,11 +39,18 @@ import { createBankAdapter } from '../lib/payments/bank.js';
  */
 const PUBLISHED_SECRET = 'webinfo-net-sandbox-secret';
 
-/** The bank provider — one required variable, which keeps the tests readable. */
+/** The bank provider. */
 const BANK = PROVIDER_DEFINITIONS.find((definition) => definition.key === 'bank');
 
 /** The variables these tests move, so each test can put them back. */
-const TOUCHED = ['PAYMENT_GATEWAY_MODE', 'PAYMENT_SANDBOX_SECRET', 'BANK_PAYMENT_CALLBACK_SECRET'];
+const TOUCHED = [
+  'PAYMENT_GATEWAY_MODE',
+  'PAYMENT_SANDBOX_SECRET',
+  'BANK_PAYMENT_CALLBACK_SECRET',
+  'BANK_PAYMENT_BANK_NAME',
+  'BANK_PAYMENT_ACCOUNT_NAME',
+  'BANK_PAYMENT_ACCOUNT_NUMBER',
+];
 
 afterEach(() => {
   for (const name of TOUCHED) {
@@ -67,11 +74,27 @@ describe('the gateway mode', () => {
   test('a provider with its credentials is live', () => {
     process.env.PAYMENT_GATEWAY_MODE = 'auto';
     process.env.BANK_PAYMENT_CALLBACK_SECRET = 'a-secret-the-deployment-chose';
+    process.env.BANK_PAYMENT_BANK_NAME = 'Example Bank';
+    process.env.BANK_PAYMENT_ACCOUNT_NAME = 'WEB INFO-NET';
+    process.env.BANK_PAYMENT_ACCOUNT_NUMBER = '123456789';
 
     const resolved = resolveProvider(BANK!);
 
     assert.equal(resolved.mode, 'live');
     assert.equal(resolved.missing.length, 0);
+  });
+
+  test('a sandbox bank account is not offered in live mode', () => {
+    process.env.PAYMENT_GATEWAY_MODE = 'live';
+    process.env.BANK_PAYMENT_CALLBACK_SECRET = 'a-secret-the-deployment-chose';
+    process.env.BANK_PAYMENT_BANK_NAME = 'Sandbox Bank';
+    process.env.BANK_PAYMENT_ACCOUNT_NAME = 'Sandbox account';
+    process.env.BANK_PAYMENT_ACCOUNT_NUMBER = '0000000000';
+
+    const resolved = resolveProvider(BANK!);
+
+    assert.equal(resolved.mode, 'disabled');
+    assert.ok(resolved.missing.includes('live provider environment'));
   });
 
   test('a provider without credentials is refused in live mode', () => {

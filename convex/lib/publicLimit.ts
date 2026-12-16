@@ -40,7 +40,7 @@ import { ConvexError } from 'convex/values';
 import type { MutationCtx } from './types.js';
 
 /** The writes that are open to anybody. */
-export type PublicWriteKind = 'contact' | 'inquiry' | 'view';
+export type PublicWriteKind = 'contact' | 'inquiry' | 'view' | 'viewing-pass';
 
 /** What each kind of public write is allowed. */
 export interface PublicWriteLimits {
@@ -64,6 +64,7 @@ export const PUBLIC_WRITE_LIMITS: Record<PublicWriteKind, PublicWriteLimits> = {
   contact: { perIdentity: 10, perAddress: 60 },
   inquiry: { perIdentity: 10, perAddress: 60 },
   view: { perIdentity: 0, perAddress: 1000 },
+  'viewing-pass': { perIdentity: 10, perAddress: 60 },
 };
 
 /** The window the counters are counted over. */
@@ -89,12 +90,12 @@ export async function countPublicWrites(
 ): Promise<number> {
   const attempts = await ctx.db
     .query('publicWriteAttempts')
-    .withIndex('by_kind_identifier', (q) => q.eq('kind', kind).eq('identifier', identifier))
+    .withIndex('by_kind_identifier_created', (q) =>
+      q.eq('kind', kind).eq('identifier', identifier).gte('createdAt', Date.now() - PUBLIC_WRITE_WINDOW_MS),
+    )
     .collect();
 
-  const cutoff = Date.now() - PUBLIC_WRITE_WINDOW_MS;
-
-  return attempts.filter((attempt) => attempt.createdAt >= cutoff).length;
+  return attempts.length;
 }
 
 /**
@@ -110,12 +111,12 @@ export async function countPublicWritesFromAddress(
 ): Promise<number> {
   const attempts = await ctx.db
     .query('publicWriteAttempts')
-    .withIndex('by_kind_address', (q) => q.eq('kind', kind).eq('ipAddress', ipAddress))
+    .withIndex('by_kind_address_created', (q) =>
+      q.eq('kind', kind).eq('ipAddress', ipAddress).gte('createdAt', Date.now() - PUBLIC_WRITE_WINDOW_MS),
+    )
     .collect();
 
-  const cutoff = Date.now() - PUBLIC_WRITE_WINDOW_MS;
-
-  return attempts.filter((attempt) => attempt.createdAt >= cutoff).length;
+  return attempts.length;
 }
 
 /**

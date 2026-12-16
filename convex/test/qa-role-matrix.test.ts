@@ -11,9 +11,8 @@
  *  2. **The tenant boundary holds for every role.** No role reaches another
  *     agency's records, and no role reaches the platform's own screens.
  *
- * The expected answer is not written out by hand: it is read from the same
- * permission table the product ships, so the test cannot drift away from the
- * rule it is checking.
+ * The tenant-boundary expectation is explicit; role permissions are then
+ * checked against the shared policy used by the backend.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
@@ -21,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, test } from 'node:test';
 
-import { can, roleGrants } from '@webinfo-net/business-logic';
+import { can } from '@webinfo-net/business-logic';
 
 import { listMembers } from '../memberships.js';
 import { getIncomeStatement } from '../financials.js';
@@ -157,9 +156,9 @@ function permitted(
 ): boolean {
   // A probe that names no permission is one no agency role may reach.
   if (!permission) return false;
-  if (roleGrants(role as never, permission as never)) return true;
-  if (!membership) return false;
-  if (membership.agencyId !== agencyId) return false;
+  if (!membership || membership.isActive !== true || membership.agencyId !== agencyId) {
+    return false;
+  }
 
   return can(
     { role: role as never, membership: membership as never },
@@ -206,6 +205,21 @@ describe('the permission matrix', () => {
       }
     });
   }
+
+  test('platform staff need an active membership for agency-scoped access', async () => {
+    for (const identity of IDENTITIES.filter((candidate) =>
+      candidate.label.startsWith('platform'),
+    )) {
+      world.store.signIn(identity.subject);
+
+      for (const probe of PROBES) {
+        await assert.rejects(
+          () => callProbe(probe, String(world.agencyA)),
+          identity.label + ' must not reach an agency without an active membership',
+        );
+      }
+    }
+  });
 
   test('the platform screens are kept behind the platform roles', async () => {
     for (const probe of PLATFORM_PROBES) {

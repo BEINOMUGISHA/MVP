@@ -6,7 +6,7 @@ import { Button, FullWidthButton } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
-import { requestPasswordReset } from '@/lib/auth';
+import { requestPasswordReset, resetPassword } from '@/lib/auth';
 
 /**
  * Asking for a password reset.
@@ -20,13 +20,34 @@ export default function ForgotPasswordScreen() {
 
   const [identifier, setIdentifier] = useState('');
   const [sent, setSent] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [code, setCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const submit = async () => {
+  const requestCode = async () => {
     setBusy(true);
-    await requestPasswordReset(identifier);
-    setBusy(false);
-    setSent(true);
+    setError(null);
+    try {
+      const result = await requestPasswordReset(identifier);
+      if (result.ok) setSent(true);
+      else setError(result.error ?? 'Unable to send a reset code right now.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitReset = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await resetPassword(identifier, code, newPassword);
+      if (result.ok) setCompleted(true);
+      else setError(result.error ?? 'Unable to reset your password.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -43,14 +64,45 @@ export default function ForgotPasswordScreen() {
             </Caption>
           </View>
 
-          {sent ? (
+          {error ? <Text className="text-sm text-destructive">{error}</Text> : null}
+
+          {completed ? (
             <View className="gap-3">
               <Text className="text-sm text-foreground">
-                If that account exists, a reset code is on its way. Check your messages and then
-                sign in with your new password.
+                Your password has been changed. Sign in with your new password.
               </Text>
               <FullWidthButton onPress={() => router.replace('/sign-in')}>
                 <Text className="font-medium text-primary-foreground">Back to sign in</Text>
+              </FullWidthButton>
+            </View>
+          ) : sent ? (
+            <View className="gap-3">
+              <Text className="text-sm text-foreground">
+                If that account exists, a reset code is on its way to its email address.
+              </Text>
+
+              <Input
+                label="Reset code"
+                value={code}
+                onChangeText={setCode}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="number-pad"
+                placeholder="Enter the code from your email"
+              />
+              <Input
+                label="New password"
+                value={newPassword}
+                onChangeText={setNewPassword}
+                autoCapitalize="none"
+                autoCorrect={false}
+                secureTextEntry
+                placeholder="Enter a new password"
+              />
+              <FullWidthButton onPress={submitReset} disabled={busy}>
+                <Text className="font-medium text-primary-foreground">
+                  {busy ? 'Changing password…' : 'Set new password'}
+                </Text>
               </FullWidthButton>
             </View>
           ) : (
@@ -65,7 +117,7 @@ export default function ForgotPasswordScreen() {
                 placeholder="name@example.com"
               />
 
-              <FullWidthButton onPress={submit} disabled={busy}>
+              <FullWidthButton onPress={requestCode} disabled={busy}>
                 <Text className="font-medium text-primary-foreground">
                   {busy ? 'Sending…' : 'Send the reset code'}
                 </Text>

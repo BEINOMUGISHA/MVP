@@ -1,4 +1,5 @@
 import { ConvexError, v } from 'convex/values';
+import { makeFunctionReference } from 'convex/server';
 
 import {
   dashboardDestinationFor,
@@ -37,7 +38,16 @@ import {
   MAX_FAILED_ATTEMPTS,
   recordAttempt,
 } from './lib/rateLimit';
-import { mutation, query, type Ctx, type Doc, type Id, type MutationCtx } from './lib/types';
+import {
+  action,
+  internalMutation,
+  mutation,
+  query,
+  type Ctx,
+  type Doc,
+  type Id,
+  type MutationCtx,
+} from './lib/types';
 
 /**
  * Accounts, sessions and the recovery of a lost password.
@@ -76,7 +86,45 @@ const MAX_OTP_ATTEMPTS = 5;
  * mail or SMS gateway — it must never be on in production.
  */
 function exposeCodes(): boolean {
-  return process.env.AUTH_EXPOSE_OTP === 'true';
+  return process.env.AUTH_EXPOSE_OTP === 'true' && process.env.NODE_ENV !== 'production';
+}
+
+const OTP_REQUEST_WINDOW_MS = 60 * 60 * 1000;
+const MAX_OTP_REQUESTS_PER_HOUR = 5;
+
+const issueOtpRef = makeFunctionReference<'mutation'>('auth:issueOtp');
+const issuePasswordResetCodeRef = makeFunctionReference<'mutation'>('auth:issuePasswordResetCode');
+const issuePasswordResetLinkRef = makeFunctionReference<'mutation'>('auth:issuePasswordResetLink');
+const recordDeliveryFailureRef = makeFunctionReference<'mutation'>('auth:recordDeliveryFailure');
+
+function emailDeliveryConfig(): { apiKey: string; from: string } {
+  const apiKey = process.env.EMAIL_API_KEY?.trim();
+  const from = process.env.EMAIL_FROM?.trim();
+
+  if (!apiKey || !from) {
+    throw new ConvexError({
+      code: 'unavailable',
+      message: 'Email delivery is not configured.',
+    });
+  }
+
+  return { apiKey, from };
+}
+
+async function sendEmail(to: string, subject: string, text: string): Promise<void> {
+  const { apiKey, from } = emailDeliveryConfig();
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ from, to: [to], subject, text }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Resend email request failed with status ${response.status}.`);
+  }
 }
 
 type UserDoc = Doc<'users'>;
@@ -265,7 +313,9 @@ async function recordAuthEvent(
       | 'otp-requested'
       | 'otp-verified'
       | 'otp-failed'
+      | 'otp-delivery-failed'
       | 'password-reset-requested'
+      | 'password-reset-delivery-failed'
       | 'password-reset-completed'
       | 'password-changed'
       | 'session-revoked'
@@ -289,6 +339,26 @@ async function recordAuthEvent(
     agencyId: event.agencyId,
     createdAt: now(),
   });
+}
+
+async function recordOtpRequest(ctx: MutationCtx, identifier: string): Promise<void> {
+  const identifierHash = await hashSecret(normaliseIdentifier(identifier).key);
+  const cutoff = now() - OTP_REQUEST_WINDOW_MS;
+  const attempts = await ctx.db
+    .query('authRequestAttempts')
+    .withIndex('by_identifier_hash_created', (q) =>
+      q.eq('identifierHash', identifierHash).gte('createdAt', cutoff),
+    )
+    .collect();
+
+  if (attempts.length >= MAX_OTP_REQUESTS_PER_HOUR) {
+    throw new ConvexError({
+      code: 'rate-limited',
+      message: 'Too many code requests. Try again later.',
+    });
+  }
+
+  await ctx.db.insert('authRequestAttempts', { identifierHash, createdAt: now() });
 }
 
 /**
@@ -609,17 +679,55 @@ async function authenticate(
 /**
  * Ask for a one-time code.
  *
- * The code may be delivered to an email address or to a phone number. The
- * response is the same whether or not the account exists, so the form cannot
- * be used to find out who is registered.
+ * Codes are delivered to the account email address. Phone-number requests
+ * keep working as identifiers, but never attempt an unconfigured SMS send.
  */
-export const requestOtp = mutation({
+export const requestOtp = action({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = otpRequestSchema.parse(args.input);
+    if (!exposeCodes()) emailDeliveryConfig();
+
+    const issued = (await ctx.runMutation(issueOtpRef, { input })) as {
+      sent: boolean;
+      destination?: string;
+      code?: string;
+      codeId?: Id<'authOtpCodes'>;
+    };
+    const response: CodeResponse = { sent: issued.sent };
+
+    if (issued.destination) response.destination = maskEmail(issued.destination);
+    if (exposeCodes()) {
+      if (issued.code) response.code = issued.code;
+      return response;
+    }
+
+    if (!issued.code || !issued.destination || !issued.codeId) return response;
+
+    try {
+      await sendEmail(
+        issued.destination,
+        'Your WEB INFO-NET verification code',
+        `Your verification code is ${issued.code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
+      );
+    } catch (error) {
+      await ctx.runMutation(recordDeliveryFailureRef, {
+        codeId: issued.codeId,
+        identifier: input.identifier,
+      });
+      console.error('OTP email delivery failed.', error);
+    }
+
+    return response;
+  },
+});
+
+export const issueOtp = internalMutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = otpRequestSchema.parse(args.input);
     const identifier = input.identifier.trim();
-
-    const response: CodeResponse = { sent: true };
+    await recordOtpRequest(ctx, identifier);
 
     const user = await resolveAccount(ctx, identifier);
 
@@ -627,22 +735,18 @@ export const requestOtp = mutation({
       await recordAuthEvent(ctx, {
         event: 'otp-requested',
         identifier,
-        channel: input.channel,
+        channel: 'email',
         success: true,
       });
-      return response;
+      return { sent: true };
     }
 
-    const channel = input.channel ?? (identifier.includes('@') ? 'email' : 'sms');
-    const destination = channel === 'email' ? user.email : user.phone;
-
     const code = createOtpCode();
-
-    await ctx.db.insert('authOtpCodes', {
+    const codeId = await ctx.db.insert('authOtpCodes', {
       userId: user._id,
       purpose: input.purpose,
-      channel,
-      destination,
+      channel: 'email',
+      destination: user.email,
       codeHash: await hashSecret(code),
       attempts: 0,
       expiresAt: now() + OTP_TTL_MS,
@@ -653,14 +757,11 @@ export const requestOtp = mutation({
       userId: user._id,
       event: 'otp-requested',
       identifier,
-      channel,
+      channel: 'email',
       success: true,
     });
 
-    response.destination = channel === 'email' ? maskEmail(destination) : maskPhone(destination);
-    if (exposeCodes()) response.code = code;
-
-    return response;
+    return { sent: true, destination: user.email, code, codeId };
   },
 });
 
@@ -769,15 +870,55 @@ async function applyVerifiedPurpose(
 /**
  * Ask for a password reset code.
  *
- * The response never says whether the account exists.
+ * The response never says whether the account exists. Codes are sent to the
+ * account email, including when the account was looked up by phone number.
  */
-export const requestPasswordReset = mutation({
+export const requestPasswordReset = action({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = passwordResetRequestSchema.parse(args.input);
+    if (!exposeCodes()) emailDeliveryConfig();
+
+    const issued = (await ctx.runMutation(issuePasswordResetCodeRef, { input })) as {
+      sent: boolean;
+      destination?: string;
+      code?: string;
+      codeId?: Id<'authOtpCodes'>;
+    };
+    const response: CodeResponse = { sent: issued.sent };
+
+    if (issued.destination) response.destination = maskEmail(issued.destination);
+    if (exposeCodes()) {
+      if (issued.code) response.code = issued.code;
+      return response;
+    }
+
+    if (!issued.code || !issued.destination || !issued.codeId) return response;
+
+    try {
+      await sendEmail(
+        issued.destination,
+        'Reset your WEB INFO-NET password',
+        `Your password reset code is ${issued.code}. It expires in 10 minutes. If you did not request it, you can ignore this email.`,
+      );
+    } catch (error) {
+      await ctx.runMutation(recordDeliveryFailureRef, {
+        codeId: issued.codeId,
+        identifier: input.identifier,
+      });
+      console.error('Password reset email delivery failed.', error);
+    }
+
+    return response;
+  },
+});
+
+export const issuePasswordResetCode = internalMutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = passwordResetRequestSchema.parse(args.input);
     const identifier = input.identifier.trim();
-
-    const response: CodeResponse = { sent: true };
+    await recordOtpRequest(ctx, identifier);
 
     const user = await resolveAccount(ctx, identifier);
 
@@ -785,19 +926,18 @@ export const requestPasswordReset = mutation({
       await recordAuthEvent(ctx, {
         event: 'password-reset-requested',
         identifier,
+        channel: 'email',
         success: true,
       });
-      return response;
+      return { sent: true };
     }
 
-    const channel = identifier.includes('@') ? 'email' : 'sms';
     const code = createOtpCode();
-
-    await ctx.db.insert('authOtpCodes', {
+    const codeId = await ctx.db.insert('authOtpCodes', {
       userId: user._id,
       purpose: 'password-reset',
-      channel,
-      destination: channel === 'email' ? user.email : user.phone,
+      channel: 'email',
+      destination: user.email,
       codeHash: await hashSecret(code),
       attempts: 0,
       expiresAt: now() + OTP_TTL_MS,
@@ -808,14 +948,11 @@ export const requestPasswordReset = mutation({
       userId: user._id,
       event: 'password-reset-requested',
       identifier,
-      channel,
+      channel: 'email',
       success: true,
     });
 
-    response.destination = channel === 'email' ? maskEmail(user.email) : maskPhone(user.phone);
-    if (exposeCodes()) response.code = code;
-
-    return response;
+    return { sent: true, destination: user.email, code, codeId };
   },
 });
 
@@ -908,16 +1045,64 @@ export const resetPassword = mutation({
 /**
  * Ask for a password reset link.
  *
- * The link carries a random token. Only the digest of the token is stored, so
- * reading the table does not hand over a working link.
+ * The link carries a random token. Only the digest of the token is stored.
  */
-export const requestPasswordResetLink = mutation({
+export const requestPasswordResetLink = action({
+  args: { input: v.any() },
+  handler: async (ctx, args) => {
+    const input = passwordResetRequestSchema.parse(args.input);
+    if (!exposeCodes()) emailDeliveryConfig();
+
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    if (!baseUrl && !exposeCodes()) {
+      throw new ConvexError({
+        code: 'unavailable',
+        message: 'Password reset links are not configured.',
+      });
+    }
+
+    const issued = (await ctx.runMutation(issuePasswordResetLinkRef, { input })) as {
+      sent: boolean;
+      destination?: string;
+      token?: string;
+      tokenId?: Id<'passwordResetTokens'>;
+    };
+    const response: LinkResponse = { sent: issued.sent };
+
+    if (issued.destination) response.destination = maskEmail(issued.destination);
+    if (exposeCodes()) {
+      if (issued.token) response.token = issued.token;
+      return response;
+    }
+
+    if (!issued.token || !issued.destination || !issued.tokenId || !baseUrl) return response;
+
+    try {
+      const link = new URL('/reset-password', baseUrl);
+      link.searchParams.set('token', issued.token);
+      await sendEmail(
+        issued.destination,
+        'Reset your WEB INFO-NET password',
+        `Use this link to reset your password. It expires in 30 minutes:\n\n${link.toString()}\n\nIf you did not request it, you can ignore this email.`,
+      );
+    } catch (error) {
+      await ctx.runMutation(recordDeliveryFailureRef, {
+        tokenId: issued.tokenId,
+        identifier: input.identifier,
+      });
+      console.error('Password reset link delivery failed.', error);
+    }
+
+    return response;
+  },
+});
+
+export const issuePasswordResetLink = internalMutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = passwordResetRequestSchema.parse(args.input);
     const identifier = input.identifier.trim();
-
-    const response: LinkResponse = { sent: true };
+    await recordOtpRequest(ctx, identifier);
 
     const user = await resolveAccount(ctx, identifier);
 
@@ -925,14 +1110,14 @@ export const requestPasswordResetLink = mutation({
       await recordAuthEvent(ctx, {
         event: 'password-reset-requested',
         identifier,
+        channel: 'email',
         success: true,
       });
-      return response;
+      return { sent: true };
     }
 
     const token = createOpaqueToken();
-
-    await ctx.db.insert('passwordResetTokens', {
+    const tokenId = await ctx.db.insert('passwordResetTokens', {
       userId: user._id,
       tokenHash: await hashSecret(token),
       expiresAt: now() + RESET_TOKEN_TTL_MS,
@@ -947,10 +1132,30 @@ export const requestPasswordResetLink = mutation({
       success: true,
     });
 
-    response.destination = maskEmail(user.email);
-    if (exposeCodes()) response.token = token;
+    return { sent: true, destination: user.email, token, tokenId };
+  },
+});
 
-    return response;
+export const recordDeliveryFailure = internalMutation({
+  args: {
+    codeId: v.optional(v.id('authOtpCodes')),
+    tokenId: v.optional(v.id('passwordResetTokens')),
+    identifier: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const code = args.codeId ? await ctx.db.get(args.codeId) : null;
+    const token = args.tokenId ? await ctx.db.get(args.tokenId) : null;
+
+    if (args.codeId && code) await ctx.db.patch(args.codeId, { consumedAt: now() });
+    if (args.tokenId && token) await ctx.db.patch(args.tokenId, { usedAt: now() });
+
+    await recordAuthEvent(ctx, {
+      userId: code?.userId ?? token?.userId,
+      event: args.tokenId ? 'password-reset-delivery-failed' : 'otp-delivery-failed',
+      identifier: args.identifier,
+      channel: 'email',
+      success: false,
+    });
   },
 });
 
@@ -1346,10 +1551,4 @@ function maskEmail(email: string): string {
 
   const visible = name.slice(0, 1);
   return `${visible}${'•'.repeat(Math.max(name.length - 1, 1))}@${domain}`;
-}
-
-/** Hide all but the last two digits of a phone number. */
-function maskPhone(phone: string): string {
-  const tail = phone.slice(-2);
-  return `${'•'.repeat(Math.max(phone.length - 2, 4))}${tail}`;
 }

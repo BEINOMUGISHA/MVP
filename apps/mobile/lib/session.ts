@@ -37,10 +37,9 @@ export function isSignedIn(): boolean {
 /**
  * Restore the session that was saved when the app was last closed.
  *
- * A token that the platform no longer recognises — because it expired, or was
- * ended from another device — is discarded here rather than being carried
- * around, so the app starts as an anonymous visitor instead of failing every
- * call it makes.
+ * A token the platform no longer recognises is discarded. Network failures
+ * are rethrown, leaving the saved token intact so a temporary outage does not
+ * sign the person out.
  */
 export async function restoreSession(): Promise<string | null> {
   if (restored) return sessionToken;
@@ -56,11 +55,8 @@ export async function restoreSession(): Promise<string | null> {
 
   if (!sessionToken) return null;
 
-  try {
-    await convexQuery('auth:currentUser');
-  } catch {
-    await clearSession();
-  }
+  const user = await convexQuery('auth:currentUser');
+  if (!user) await clearSession();
 
   return sessionToken;
 }

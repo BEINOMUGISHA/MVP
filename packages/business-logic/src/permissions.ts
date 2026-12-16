@@ -14,11 +14,9 @@
  * data when they hold a live membership in that *same* agency, so a permission
  * that one agency grants its staff is never granted to another agency's staff.
  *
- * The platform roles are the only exception, and they are the reason the two
- * platform staff roles exist: `platform-super-admin` runs the platform and
- * `platform-support-admin` may look into an agency's data to answer a support
- * ticket. Both are deliberately unable to act on the frontend's word alone —
- * their role comes from the database, and every use of it is audited.
+ * Platform roles grant platform-level permissions only. Reading agency data
+ * for support happens through audited platform functions; an agency-scoped
+ * operation still requires an active membership in that agency.
  */
 import type { AgencyMembership, AgencyRole, UserRole } from '@webinfo-net/shared';
 
@@ -133,10 +131,6 @@ export type Permission = (typeof PERMISSIONS)[number];
  * The distinction is deliberate: read freely, write rarely.
  */
 const SUPPORT_ADMIN_EXCEPTIONS: readonly Permission[] = [
-  'agency:delete',
-  'agency:update',
-  'team:manage',
-  'subscription:manage',
   'platform:configure',
   'platform:moderate',
   'platform:approve',
@@ -272,13 +266,29 @@ const AGENCY_ROLE_PERMISSIONS: Record<AgencyRole, readonly Permission[]> = {
  * listed separately from the agency roles so that a tenant-scoped permission
  * can never be granted by a platform role by accident.
  */
+const PLATFORM_PERMISSIONS: readonly Permission[] = [
+  'user:manage',
+  'support:impersonate',
+  'platform:configure',
+  'platform:read',
+  'platform:moderate',
+  'platform:approve',
+  'platform:refund',
+  'platform:reconcile',
+  'platform:dispute',
+  'platform:fraud',
+  'audit:read',
+  'report:read',
+];
+
 const PLATFORM_ROLE_PERMISSIONS: Record<
   'platform-super-admin' | 'platform-support-admin',
   readonly Permission[]
 > = {
-  'platform-super-admin': PERMISSIONS,
-  'platform-support-admin': PERMISSIONS.filter(
-    (permission) => !SUPPORT_ADMIN_EXCEPTIONS.includes(permission),
+  'platform-super-admin': PLATFORM_PERMISSIONS,
+  'platform-support-admin': PLATFORM_PERMISSIONS.filter(
+    (permission) =>
+      PLATFORM_PERMISSIONS.includes(permission) && !SUPPORT_ADMIN_EXCEPTIONS.includes(permission),
   ),
 };
 
@@ -318,10 +328,11 @@ export function isPlatformStaff(role: UserRole): boolean {
 
 /** True when the platform role alone grants the permission. */
 export function roleGrants(role: UserRole, permission: Permission): boolean {
-  if (role === 'platform-super-admin' || role === 'platform-admin') return true;
-  if (role === 'platform-support-admin') {
-    return PLATFORM_ROLE_PERMISSIONS['platform-support-admin'].includes(permission);
+  if (role === 'platform-super-admin' || role === 'platform-admin') {
+    return PLATFORM_ROLE_PERMISSIONS['platform-super-admin'].includes(permission);
   }
+  if (role === 'platform-support-admin')
+    return PLATFORM_ROLE_PERMISSIONS['platform-support-admin'].includes(permission);
   return false;
 }
 
@@ -391,26 +402,19 @@ export function rolePermissions(agencyRole: AgencyRole): Permission[] {
  * caller with no membership in that agency is refused, whatever their role.
  */
 export function can(context: AccessContext, permission: Permission, agencyId?: string): boolean {
-  if (roleGrants(context.role, permission)) return true;
+  if (agencyId === undefined) return roleGrants(context.role, permission);
 
   const membership = context.membership;
-  if (!membership || !membership.isActive) return false;
-
-  // Cross-agency access is never allowed. This check comes before the
-  // permission lookup so that no permission can ever be evaluated against the
-  // wrong tenant.
-  if (agencyId && membership.agencyId !== agencyId) return false;
+  if (!membership || !membership.isActive || membership.agencyId !== agencyId) return false;
 
   return effectivePermissions(context).has(permission);
 }
 
 /**
- * True when the user belongs to the agency that owns the resource.
- * Platform staff bypass this check.
+ * True when the user holds an active membership in the agency that owns the resource.
  */
 export function isSameAgency(context: AccessContext, agencyId: string): boolean {
-  if (isPlatformStaff(context.role)) return true;
-  return context.membership?.agencyId === agencyId;
+  return context.membership?.isActive === true && context.membership.agencyId === agencyId;
 }
 
 /**
@@ -441,7 +445,6 @@ export function canManageProperty(
   options?: { isAssigned?: boolean },
 ): boolean {
   if (!can(context, permission, listing.agencyId)) return false;
-  if (isPlatformStaff(context.role)) return true;
 
   const membership = context.membership;
   if (!membership) return false;

@@ -1,8 +1,7 @@
 # The backup that runs itself.
 #
-# The backup policy says a backup is taken every day at 02:00 UTC and kept
-# for thirty days. A policy nobody runs is a wish, so this workflow is the
-# policy made true.
+# A best-effort daily export is retained as a GitHub Actions artifact for
+# thirty days. It is not an off-site copy or proof of a successful restore.
 #
 # The export is written by the same script the runbook uses, so what runs here
 # is what the person on call would run by hand.
@@ -11,9 +10,8 @@ name: Backup
 
 on:
   schedule:
-    # 02:00 UTC every day. GitHub's scheduler is best-effort — a run can be
-    # delayed by a busy period — so the alert below is what actually protects
-    # the schedule, not the cron itself.
+    # 02:00 UTC every day. GitHub's scheduler is best-effort; check workflow
+    # runs manually because no dedicated failure alert is configured.
     - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:

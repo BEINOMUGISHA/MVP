@@ -49,21 +49,15 @@ export async function getCurrentUser(): Promise<SessionAccount | null> {
   const token = await getSessionToken();
   if (!token) return null;
 
-  try {
-    return await convexQuery<SessionAccount | null>('auth:currentUser', { token });
-  } catch {
-    return null;
-  }
+  return convexQuery<SessionAccount | null>('auth:currentUser', { token });
 }
 
 /**
  * The dashboard the signed-in account belongs to.
  *
- * `null` when nobody is signed in, when the backend cannot be reached, or
- * when the account carries no destination — which is the case when the
- * deployment is running a build of the backend that predates this rule. The
- * callers treat that as "send them to their own account", which is the
- * answer that never shows somebody else's work.
+ * `null` when nobody is signed in or the account carries no destination.
+ * Backend failures are allowed to surface instead of being mistaken for a
+ * signed-out session.
  */
 export async function getCurrentDashboard(): Promise<DashboardDestination | null> {
   const user = await getCurrentUser();

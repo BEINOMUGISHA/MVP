@@ -90,7 +90,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
               Password
             </label>
             <Link
-              href="/contact?subject=Password%20reset"
+              href="/forgot-password"
               className="rounded text-[12px] font-semibold text-emerald-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
             >
               Forgotten your password?

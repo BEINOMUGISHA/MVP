@@ -728,9 +728,9 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'auth:currentUser': { kind: 'query', args: ['token'], required: [] },
   'auth:listSessions': { kind: 'query', args: ['token'], required: [] },
   'auth:myAccount': { kind: 'query', args: ['token'], required: [] },
-  'auth:requestOtp': { kind: 'mutation', args: ['input'], required: ['input'] },
-  'auth:requestPasswordReset': { kind: 'mutation', args: ['input'], required: ['input'] },
-  'auth:requestPasswordResetLink': { kind: 'mutation', args: ['input'], required: ['input'] },
+  'auth:requestOtp': { kind: 'action', args: ['input'], required: ['input'] },
+  'auth:requestPasswordReset': { kind: 'action', args: ['input'], required: ['input'] },
+  'auth:requestPasswordResetLink': { kind: 'action', args: ['input'], required: ['input'] },
   'auth:resetPassword': { kind: 'mutation', args: ['input'], required: ['input'] },
   'auth:resetPasswordWithToken': {
     kind: 'mutation',

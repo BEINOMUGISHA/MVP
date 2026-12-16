@@ -10,6 +10,12 @@
  * backend does.
  */
 import type { Doc, Id } from '../lib/types.js';
+import {
+  issueOtp,
+  issuePasswordResetCode,
+  issuePasswordResetLink,
+  recordDeliveryFailure,
+} from '../auth.js';
 import { authorizeModelCall, recordModelUsage } from '../ai/internal.js';
 import { resolveDirectionsContext } from '../maps.js';
 import {
@@ -37,6 +43,22 @@ import { createTestContext, createTestStore } from './harness.js';
  * harness has to know those functions by name to be able to run them.
  */
 export function registerInternalFunctions(store: ConvexTestStore): void {
+  store.registerInternal(
+    'auth:issueOtp',
+    issueOtp as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'auth:issuePasswordResetCode',
+    issuePasswordResetCode as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'auth:issuePasswordResetLink',
+    issuePasswordResetLink as unknown as Parameters<typeof store.registerInternal>[1],
+  );
+  store.registerInternal(
+    'auth:recordDeliveryFailure',
+    recordDeliveryFailure as unknown as Parameters<typeof store.registerInternal>[1],
+  );
   store.registerInternal(
     'ai/internal:authorizeModelCall',
     authorizeModelCall as unknown as Parameters<typeof store.registerInternal>[1],

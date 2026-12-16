@@ -2917,6 +2917,12 @@ export default defineSchema({
     .index('by_destination', ['destination'])
     .index('by_expires_at', ['expiresAt']),
 
+  /** Hashed identifiers used to limit requests for one-time codes. */
+  authRequestAttempts: defineTable({
+    identifierHash: v.string(),
+    createdAt: v.number(),
+  }).index('by_identifier_hash_created', ['identifierHash', 'createdAt']),
+
   /**
    * A token that lets its holder set a new password.
    *
@@ -2953,7 +2959,9 @@ export default defineSchema({
       v.literal('otp-requested'),
       v.literal('otp-verified'),
       v.literal('otp-failed'),
+      v.literal('otp-delivery-failed'),
       v.literal('password-reset-requested'),
+      v.literal('password-reset-delivery-failed'),
       v.literal('password-reset-completed'),
       v.literal('password-changed'),
       v.literal('session-revoked'),
@@ -3016,7 +3024,12 @@ export default defineSchema({
    */
   publicWriteAttempts: defineTable({
     /** Which form the write came from. */
-    kind: v.union(v.literal('contact'), v.literal('inquiry'), v.literal('view')),
+    kind: v.union(
+      v.literal('contact'),
+      v.literal('inquiry'),
+      v.literal('view'),
+      v.literal('viewing-pass'),
+    ),
     /**
      * The identity the write was made under, in its canonical form.
      *
@@ -3029,7 +3042,9 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index('by_kind_identifier', ['kind', 'identifier'])
-    .index('by_kind_address', ['kind', 'ipAddress']),
+    .index('by_kind_address', ['kind', 'ipAddress'])
+    .index('by_kind_identifier_created', ['kind', 'identifier', 'createdAt'])
+    .index('by_kind_address_created', ['kind', 'ipAddress', 'createdAt']),
 
   // -----------------------------------------------------------------------
   // Platform services

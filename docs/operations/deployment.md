@@ -44,8 +44,9 @@ that is already live.
 | ------------------------------- | --------------------- | ---------------------------------- |
 | `SEED_TOKEN`                    | Convex                | `openssl rand -hex 32`             |
 | `SWEEP_SECRET`                  | Convex **and** Vercel | `openssl rand -hex 32`             |
-| `PAYMENT_SANDBOX_SECRET`        | Convex                | `openssl rand -hex 32`             |
 | `CRON_SECRET`                   | Vercel                | `openssl rand -base64 32`          |
+| `EMAIL_API_KEY` / `EMAIL_FROM`  | Convex                | Resend API key and verified sender |
+| `NEXT_PUBLIC_APP_URL`           | Convex                | `https://webinfo-net.ug`           |
 | Provider collection keys        | Convex                | Each provider's dashboard          |
 | `SENTRY_DSN`                    | Vercel                | sentry.io → Settings → Client Keys |
 | `SENTRY_ORG` / `SENTRY_PROJECT` | Vercel                | sentry.io                          |

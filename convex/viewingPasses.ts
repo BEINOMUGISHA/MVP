@@ -3,6 +3,8 @@ import { v } from 'convex/values';
 import { bookViewingSchema } from '@webinfo-net/validation';
 
 import { getOptionalUser, now, requireAgencyAccess, requireUser } from './lib/auth';
+import { createRandomCode } from './lib/crypto';
+import { assertPublicWriteAllowed, recordPublicWrite } from './lib/publicLimit';
 import { mutation, query, asId } from './lib/types';
 
 /**
@@ -18,13 +20,7 @@ const PASS_VALIDITY_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Build a readable reference such as `VP-7K2M-9QX4`. */
 function buildCode(): string {
-  const pick = (length: number) =>
-    Array.from(
-      { length },
-      () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)],
-    ).join('');
-
-  return `VP-${pick(4)}-${pick(4)}`;
+  return `VP-${createRandomCode(CODE_ALPHABET, 4)}-${createRandomCode(CODE_ALPHABET, 4)}`;
 }
 
 /**
@@ -50,6 +46,11 @@ export const requestViewingPass = mutation({
     if (property.status !== 'published') {
       throw new Error('That listing is no longer available for viewings.');
     }
+
+    await assertPublicWriteAllowed(ctx, {
+      kind: 'viewing-pass',
+      identifier: input.phone,
+    });
 
     const viewer = await getOptionalUser(ctx, args.token);
     const timestamp = now();
@@ -81,6 +82,11 @@ export const requestViewingPass = mutation({
       status: 'requested',
       createdAt: timestamp,
       updatedAt: timestamp,
+    });
+
+    await recordPublicWrite(ctx, {
+      kind: 'viewing-pass',
+      identifier: input.phone,
     });
 
     // Tell the agent that owns the listing that a pass was requested.

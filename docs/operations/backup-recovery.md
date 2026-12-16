@@ -3,9 +3,9 @@
 How WEB INFO-NET's data is backed up, how a backup is proven, and what to do
 when something has gone wrong.
 
-The rule the whole of this document follows: **a backup that cannot be proven
-is not a backup.** Every procedure below ends in something that can be
-checked, and the check is a script rather than an opinion.
+The export tooling checks archive integrity and required tables. A restore
+procedure has not yet been validated in a scratch deployment; the documented
+restore steps must not be treated as tested recovery.
 
 ---
 
@@ -18,7 +18,7 @@ checked, and the check is a script rather than an opinion.
 | The schema                                         | Yes       | Inside the export archive                     |
 | The platform settings (`platformConfig`)           | Yes       | They are rows in the database                 |
 | The audit trail (`auditLogs`)                      | Yes       | It is a row in the database                   |
-| The application code                               | Yes       | Git, with the commit recorded in the manifest |
+| The application code                               | Separately | Git; the export manifest does not record a commit |
 | Environment secrets — payment keys, auth secrets   | **No**    | See §6                                        |
 | Third-party state — the payment provider's records | **No**    | See §6                                        |
 
@@ -31,26 +31,17 @@ are recovered from somewhere other than the backup.
 
 ## 2. The schedule, and what it buys
 
-| Backup                         | How often                      | Kept for  | What it is for                                                  |
-| ------------------------------ | ------------------------------ | --------- | --------------------------------------------------------------- |
-| Automated export               | Daily, 02:00 UTC               | 30 days   | The everyday answer to "we lost something since yesterday"      |
-| Weekly export, kept off-site   | Weekly, Sunday                 | 12 months | The answer to "the last week is gone too"                       |
-| Monthly point-in-time snapshot | Monthly                        | 7 years   | The answer to "something was wrong for a month and nobody knew" |
-| Pre-release snapshot           | Before every production deploy | 90 days   | The answer to "the deploy broke it"                             |
-| Restore drill                  | Monthly                        | —         | The proof that the backups work                                 |
+| Backup or check   | Current schedule                 | Current retention / status                |
+| ----------------- | -------------------------------- | ----------------------------------------- |
+| Automated export  | Daily at 02:00 UTC, best-effort  | GitHub Actions artifact; 30 days          |
+| Manual export     | On demand                       | Operator-managed                           |
+| Off-site copy     | Not configured                  | None known                                 |
+| Restore drill     | Not scheduled                   | No successful drill is recorded           |
 
-### The targets these buy
-
-- **Recovery point objective (RPO): one hour.** The platform's own
-  transaction log is the primary protection for the hour; the daily export
-  is the backstop behind it.
-- **Recovery time objective (RTO): four hours** for a full restore, and
-  **one hour** for the common case — restoring a single table or a single
-  agency's records.
-
-An RPO of one hour is not a promise that a daily export can keep. It is a
-promise about the combination of the provider's transaction log and the
-daily export, which together cover a day.
+No RPO or RTO has been established. A daily export may leave more than 24
+hours of writes unrecoverable, and a production restore time has not been
+measured. Convex provider-level recovery features must not be assumed unless
+they are enabled and verified for the deployment.
 
 ---
 
@@ -117,6 +108,11 @@ restore drill. A backup that has never been verified is a hope.
 
 ### 5.1 Before you start
 
+**Restore has not been validated in a scratch deployment.** The commands
+below are operational guidance, not a proven recovery procedure. Do not run
+`--replace-all` against production until a scratch restore has succeeded and
+the incident lead has approved the exact archive and target.
+
 - **Stop the writes.** Put the platform into maintenance mode, or scale the
   deployment to zero, so that nothing is written while the restore runs.
   A restore into a live deployment interleaves the old data and the new.
@@ -128,19 +124,18 @@ restore drill. A backup that has never been verified is a hope.
 ### 5.2 A full restore
 
 ```bash
-# 1. The deployment must be empty, or the import will merge the two sets of
-#    data rather than replacing one with the other.
-npx convex import --deployment prod --replace-all --yes ./backups/webinfo-net-prod-<stamp>.zip
+# Restore into a scratch deployment first, never production during a drill.
+npx convex import --deployment <scratch-deployment> --replace-all --yes ./backups/webinfo-net-prod-<stamp>.zip
 
-# 2. The code that matches the data.
-git checkout <the commit the manifest records>
+# Select the matching code revision from deployment release records.
+git checkout <known-good-revision>
 pnpm install
 pnpm build
 
-# 3. The functions.
-npx convex deploy --deployment prod
+# Deploy functions to the scratch deployment.
+npx convex deploy --deployment <scratch-deployment>
 
-# 4. The secrets, from wherever they are kept. See §6.
+# Restore secrets from their secret store before validating integrations. See §6.
 ```
 
 `--replace-all` deletes every table that is not in the archive, and clears
@@ -150,17 +145,9 @@ a table that was added after the backup was taken.
 
 ### 5.3 A partial restore — one table, one agency
 
-Most incidents do not need the whole platform back.
-
-```bash
-# One table.
-npx convex import --deployment prod --table agencies --replace --yes agencies.jsonl
-```
-
-For a single agency's records, export the table, filter it to that agency,
-and import it back with `--append`. Read the rows first and write them down,
-because an import that merges into a table that already holds the rows will
-duplicate them.
+No tested partial-restore procedure is maintained. Table- or agency-level
+recovery requires an incident-specific export, review and import plan; do not
+copy an unverified command into production.
 
 ### 5.4 Choosing the restore
 
@@ -195,11 +182,12 @@ into a deployment whose secrets were stolen puts the attacker back in.
 
 ## 7. The drill
 
-A backup that has never been restored is a hypothesis.
+A backup that has never been restored is a hypothesis. No monthly or
+quarterly restore drill is currently scheduled or recorded.
 
-**Monthly**, somebody who did not write the backup script does this:
+When a drill is approved, somebody who did not write the backup script should:
 
-1. Create a scratch deployment. Never the production one.
+1. Create a scratch deployment, never the production one.
 2. Restore the most recent verified backup into it.
 3. Check the restore against the manifest: the table counts must match.
 4. Check the platform actually works on it:
@@ -211,11 +199,8 @@ A backup that has never been restored is a hypothesis.
 5. Destroy the scratch deployment.
 6. Write down what happened, in the incident log, with the date.
 
-**Quarterly**, do the same with the weekly off-site backup, to prove that
-the copies that live somewhere else are still readable and still complete.
-
-If a drill fails, the backup is treated as failed until it is fixed. The
-schedule slips; the drill does not.
+If a drill fails, do not report the archive as recoverable until the failure
+is understood and a subsequent restore succeeds.
 
 ---
 

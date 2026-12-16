@@ -107,7 +107,8 @@ address is `webinfo-net.ug`, with a certificate that renews itself.
   service, at the addresses the store listings name.
 - **A monitoring setup** — an uptime endpoint, error reports with the
   personal data scrubbed out of them, and the web vitals.
-- **A backup that runs itself**, and a restore drill that proves it.
+- **A verified daily export** retained for 30 days as a GitHub Actions artifact.
+  A scratch restore drill and an off-site copy are still outstanding.
 - **A rollback plan**, written before it was needed.
 - **The documentation** — the architecture, the database, the security model,
   the payment gateways and the operations.

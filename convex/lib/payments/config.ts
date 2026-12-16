@@ -9,9 +9,10 @@
  *
  *  - **live** — explicitly requested and every required credential is present,
  *    so the provider talks to its own production API.
- *  - **sandbox** — the credentials are missing, so the provider runs against
- *    a local simulation that speaks the provider's own wire format but never
- *    moves money.
+ *  - **auto** — a configured provider runs live; a provider without credentials
+ *    is refused.
+ *  - **sandbox** — an explicitly selected local simulation that never moves
+ *    money.
  *  - **disabled** — the deployment asked for live money and the credentials are
  *    not there, so payments through this provider are refused rather than
  *    silently downgraded.
@@ -91,6 +92,8 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
       'MTN_MOMO_API_SECRET',
       'MTN_MOMO_SUBSCRIPTION_ID',
       'MTN_MOMO_CALLBACK_SECRET',
+      'MTN_MOMO_BASE_URL',
+      'MTN_MOMO_TARGET_ENVIRONMENT',
     ],
     callbackSecretEnv: 'MTN_MOMO_CALLBACK_SECRET',
     publicEnv: ['MTN_MOMO_BASE_URL', 'MTN_MOMO_TARGET_ENVIRONMENT'],
@@ -122,7 +125,12 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
   {
     key: 'bank',
     label: 'Bank transfer',
-    requiredEnv: ['BANK_PAYMENT_CALLBACK_SECRET'],
+    requiredEnv: [
+      'BANK_PAYMENT_CALLBACK_SECRET',
+      'BANK_PAYMENT_BANK_NAME',
+      'BANK_PAYMENT_ACCOUNT_NAME',
+      'BANK_PAYMENT_ACCOUNT_NUMBER',
+    ],
     callbackSecretEnv: 'BANK_PAYMENT_CALLBACK_SECRET',
     publicEnv: [
       'BANK_PAYMENT_BANK_NAME',
@@ -141,7 +149,11 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
   {
     key: 'card',
     label: 'Debit or credit card',
-    requiredEnv: ['CARD_GATEWAY_SECRET_KEY', 'CARD_GATEWAY_CALLBACK_SECRET'],
+    requiredEnv: [
+      'CARD_GATEWAY_SECRET_KEY',
+      'CARD_GATEWAY_CALLBACK_SECRET',
+      'CARD_GATEWAY_BASE_URL',
+    ],
     callbackSecretEnv: 'CARD_GATEWAY_CALLBACK_SECRET',
     publicEnv: ['CARD_GATEWAY_BASE_URL'],
     capabilities: {
@@ -193,7 +205,7 @@ export function gatewayMode(): GatewayMode {
     case 'auto':
       return configured;
     default:
-      return 'sandbox';
+      return 'auto';
   }
 }
 
@@ -265,6 +277,13 @@ export function resolveProvider(definition: ProviderDefinition): ResolvedProvide
   }
 
   const baseUrl = readEnv(`${envPrefixFor(definition.key)}_BASE_URL`) ?? definition.defaultBaseUrl;
+  const environment = definition.publicEnv
+    .map((name) => readEnv(name))
+    .find((value) => value && /sandbox|test/i.test(value));
+  if (providerMode === 'live' && (environment || /sandbox|test/i.test(baseUrl ?? ''))) {
+    providerMode = 'disabled';
+    missing.push(environment ? 'live provider environment' : 'live provider base URL');
+  }
 
   return {
     key: definition.key,
