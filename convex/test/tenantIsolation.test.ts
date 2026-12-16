@@ -695,12 +695,13 @@ describe('platform staff', () => {
     assert.ok(Array.isArray(logs));
   });
 
-  test('the support administrator may read an agency’s customers', async () => {
+  test('the support administrator needs an agency membership to read its customers', async () => {
     as(SUBJECTS.supportAdmin);
 
-    const customers = await invoke(listCustomers, world.ctx, { agencyId: world.agencyA });
-
-    assert.equal(customers.length, 1);
+    await assert.rejects(
+      () => invoke(listCustomers, world.ctx, { agencyId: world.agencyA }),
+      REFUSED,
+    );
   });
 
   test('the support administrator may read the platform-wide trail', async () => {

@@ -1,5 +1,6 @@
 import {
   identifierSignInSchema,
+  passwordResetCompleteSchema,
   otpRequestSchema,
   otpVerifySchema,
   passwordResetRequestSchema,
@@ -7,7 +8,13 @@ import {
 } from '@webinfo-net/validation';
 import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
-import { clearSession, convexMutation, convexQuery, persistSession } from './session';
+import {
+  clearSession,
+  convexAction,
+  convexMutation,
+  convexQuery,
+  persistSession,
+} from './session';
 
 export { mobileRouteFor, type MobileRoute } from './destination';
 
@@ -134,18 +141,14 @@ export async function getAccountState(): Promise<{
   user: SessionUser;
   dashboard: DashboardDestination | null;
 } | null> {
-  try {
-    const result = await convexQuery<{
-      account: SessionUser;
-      dashboard?: DashboardDestination | null;
-    }>('auth:myAccount');
+  const result = await convexQuery<{
+    account: SessionUser;
+    dashboard?: DashboardDestination | null;
+  }>('auth:myAccount');
 
-    if (!result?.account) return null;
+  if (!result?.account) return null;
 
-    return { user: result.account, dashboard: result.dashboard ?? null };
-  } catch {
-    return null;
-  }
+  return { user: result.account, dashboard: result.dashboard ?? null };
 }
 
 /** The signed-in account, or null when nobody is signed in. */
@@ -182,7 +185,7 @@ export async function requestOtp(input: {
   }
 
   try {
-    const result = await convexMutation<{ sent: boolean; destination?: string }>(
+    const result = await convexAction<{ sent: boolean; destination?: string }>(
       'auth:requestOtp',
       { input: parsed.data },
     );
@@ -234,24 +237,56 @@ export async function verifyOtp(input: {
 }
 
 /**
- * Ask for a password reset.
+ * Ask for a password reset code.
  *
  * The answer never says whether the account exists, and neither does the
  * phone: telling a stranger that an address is registered is a way of
  * enumerating the platform's users.
  */
-export async function requestPasswordReset(identifier: string): Promise<{ ok: boolean }> {
+export async function requestPasswordReset(
+  identifier: string,
+): Promise<{ ok: boolean; error?: string; destination?: string }> {
   const parsed = passwordResetRequestSchema.safeParse({ identifier });
 
-  if (!parsed.success) return { ok: false };
-
-  try {
-    await convexMutation('auth:requestPasswordReset', { input: parsed.data });
-  } catch {
-    // The reset is requested either way; the answer is the same answer.
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Check the details you entered.',
+    };
   }
 
-  return { ok: true };
+  try {
+    const result = await convexAction<{ sent: boolean; destination?: string }>(
+      'auth:requestPasswordReset',
+      { input: parsed.data },
+    );
+    return { ok: result.sent, destination: result.destination };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
+}
+
+/** Set a new password with the code sent to the account email. */
+export async function resetPassword(
+  identifier: string,
+  code: string,
+  newPassword: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const parsed = passwordResetCompleteSchema.safeParse({ identifier, code, newPassword });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? 'Check the details you entered.',
+    };
+  }
+
+  try {
+    await convexMutation('auth:resetPassword', { input: parsed.data });
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
 }
 
 /** The message an error carries, in a form a person can read. */

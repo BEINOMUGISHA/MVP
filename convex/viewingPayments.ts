@@ -35,6 +35,7 @@ import { startViewingSchema, viewingAccessSchema } from '@webinfo-net/validation
 import type { Currency } from '@webinfo-net/shared';
 
 import { getOptionalUser, now } from './lib/auth';
+import { createRandomCode } from './lib/crypto';
 import { notify } from './lib/notifications';
 import { assertAgentIsFree, viewingPaymentState, type BookingDoc } from './lib/viewingBookings';
 import {
@@ -67,13 +68,7 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 /** Build a readable reference such as `VW-7K2M-9QX4`. */
 function buildAccessCode(): string {
-  const pick = (length: number) =>
-    Array.from(
-      { length },
-      () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)],
-    ).join('');
-
-  return `VW-${pick(4)}-${pick(4)}`;
+  return `VW-${createRandomCode(CODE_ALPHABET, 4)}-${createRandomCode(CODE_ALPHABET, 4)}`;
 }
 
 /**

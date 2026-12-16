@@ -48,8 +48,10 @@ const user = await requireUser(ctx, token);
 no linked account, or is suspended. No protected function body runs before
 that check.
 
-Registration takes **an email address and a phone number**; either one can
-then be used to sign in and either can receive a one-time code.
+Registration takes **an email address and a phone number**; either can be
+used to sign in. One-time codes and password-reset messages are delivered to
+the account email via Resend. A phone number remains a valid identifier, but
+phone requests use the account email rather than an SMS gateway.
 
 ### Passwords
 
@@ -286,6 +288,9 @@ risks — unbounded queries and unbounded input — are handled by:
 | ----------------- | -------- | ------------------------------------------------------------------------- |
 | `AUTH_PEPPER`     | **yes**  | The server-side secret mixed into every password digest                   |
 | `AUTH_EXPOSE_OTP` | no       | Makes one-time codes readable from the response. **Local and test only.** |
+| `EMAIL_API_KEY`   | **yes**  | Resend API key for OTP and password-recovery delivery                      |
+| `EMAIL_FROM`      | **yes**  | Verified sender address for outgoing authentication email                 |
+| `NEXT_PUBLIC_APP_URL` | **yes** | Base URL used to construct password-reset links                          |
 | `AI_API_KEY`      | no       | The language model's credential. Read inside the backend action only.     |
 
 ```bash

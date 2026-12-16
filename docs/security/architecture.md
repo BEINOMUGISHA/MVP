@@ -68,8 +68,8 @@ the database.
 ## 3. Identity and authentication
 
 The platform runs its own session table rather than delegating to an identity
-provider, so that phone-and-email registration, one-time codes and password
-recovery all work the same way on every channel.
+provider. Email and phone numbers are accepted as account identifiers, while
+one-time codes and password recovery are delivered by email.
 
 ### 3.1 Registration
 
@@ -77,7 +77,12 @@ recovery all work the same way on every channel.
 self-service role.
 
 - Both the email address and the phone number are **required**. Either can
-  then be used to sign in, and either can receive a one-time code.
+  be used to sign in; one-time codes are delivered to the account email.
+- Email codes and password-reset messages are sent server-side through Resend.
+  Phone-number requests remain supported as identifiers but do not trigger an
+  SMS; the registered email is used instead.
+- Code and reset requests are limited to five per identifier per hour. The
+  rate-limit table stores a hash of the normalized identifier.
 - The address and the number are normalised before they are stored — the
   address is lower-cased, the number becomes `+256XXXXXXXXX` — and both are
   checked for duplicates, so one person cannot hold two accounts.
@@ -200,12 +205,13 @@ agent in another.
 
 | Role                     | Holds                                                                                                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `platform-super-admin`   | Every permission, including `platform:configure` and `agency:delete`                                           |
-| `platform-support-admin` | Everything except `agency:delete`, `agency:update`, `team:manage`, `subscription:manage`, `platform:configure` |
+| `platform-super-admin`   | Platform operations, including configuration and platform decisions                                           |
+| `platform-support-admin` | Platform reads and support functions; no platform decisions or configuration                                  |
 
-The support role exists to unblock an agency, not to take one over: it may
-read an agency's data and repair a record that has got stuck, but it cannot
-restructure the business or touch its billing.
+Platform roles do not grant agency-scoped permissions. A platform staff
+member must hold an active membership in an agency to use its agency-scoped
+operations. Cross-agency inspection for support is provided only by the
+audited, platform-level read functions.
 
 ### 4.3 Agency roles
 
@@ -316,15 +322,9 @@ export function can(
   permission: Permission,
   agencyId?: string,
 ): boolean {
-  if (roleGrants(context.role, permission)) return true;
-
+  if (agencyId === undefined) return roleGrants(context.role, permission);
   const membership = context.membership;
-  if (!membership || !membership.isActive) return false;
-
-  // Cross-agency access is never allowed. This check comes before the
-  // permission lookup so that no permission can ever be evaluated against the
-  // wrong tenant.
-  if (agencyId && membership.agencyId !== agencyId) return false;
+  if (!membership || !membership.isActive || membership.agencyId !== agencyId) return false;
 
   return effectivePermissions(context).has(permission);
 }
@@ -563,7 +563,7 @@ stands, it is the boundary that did it and not a missing permission.
 
 ### 9.2 Authentication — `convex/test/auth.test.ts`
 
-41 tests covering registration, password storage, sign-in by email and by
+43 tests covering registration, password storage, sign-in by email and by
 phone, identical refusals for unknown accounts and wrong passwords, lockout,
 one-time codes (single-use, expiring, attempt-limited, never stored in the
 clear), both password-recovery paths, and session listing, revocation and
@@ -592,6 +592,8 @@ real schema:
 | ----------------------- | -------- | ----------------------------------------------------------------------------------------------- |
 | `AUTH_PEPPER`           | **yes**  | The server-side secret mixed into every password digest                                         |
 | `AUTH_EXPOSE_OTP`       | no       | Makes one-time codes readable from the response. **Local and test only — never in production.** |
+| `EMAIL_API_KEY` / `EMAIL_FROM` | **yes** | Resend server credentials and verified sender for OTP and recovery mail. |
+| `NEXT_PUBLIC_APP_URL`   | **yes**  | Trusted base URL used by password-reset links. |
 | `CONVEX_DEPLOYMENT_KEY` | yes      | The deployment key, in `convex/.env.local`                                                      |
 
 ```bash

@@ -142,16 +142,15 @@ describe('the data a public page reads', () => {
     assert.equal(calls, 0);
   });
 
-  it('survives a backend that refuses a signed-in visitor', async () => {
+  it('surfaces backend errors for a signed-in visitor', async () => {
     setEnv('NEXT_PUBLIC_CONVEX_URL', 'https://a-deployment.convex.cloud');
     sessionValue = 'a-token-the-backend-no-longer-accepts';
     mock.method(globalThis, 'fetch', async () => refuseTheCaller());
 
-    // A session that has expired, or an account that has been suspended, is
-    // refused as firmly as an anonymous caller. The page still renders.
-    assert.deepEqual((await getComparison()).properties, []);
-    assert.deepEqual(await getSavedListings(), []);
-    assert.deepEqual(await getRecentlyViewed(), []);
-    assert.deepEqual(await getSavedSearches(), []);
+    // A backend refusal must not be mistaken for an empty account.
+    await assert.rejects(() => getComparison());
+    await assert.rejects(() => getSavedListings());
+    await assert.rejects(() => getRecentlyViewed());
+    await assert.rejects(() => getSavedSearches());
   });
 });

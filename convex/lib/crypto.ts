@@ -61,19 +61,40 @@ export function createOpaqueToken(): string {
   return randomHex(TOKEN_BYTES);
 }
 
-/** A numeric one-time code of the given length. */
-export function createOtpCode(digits = OTP_DIGITS): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(digits));
-
-  // A byte holds 256 values and a digit needs 100, so the first bytes are
-  // reduced rather than simply masked — masking would make every leading
-  // digit twice as likely as the rest.
-  let code = '';
-  for (const byte of bytes) {
-    code += String(byte % 10);
+/** A readable code from an alphabet whose length divides 256. */
+export function createRandomCode(alphabet: string, length: number): string {
+  if (alphabet.length < 2 || alphabet.length > 256 || 256 % alphabet.length !== 0) {
+    throw new Error('The code alphabet length must divide 256.');
+  }
+  if (!Number.isInteger(length) || length < 1) {
+    throw new Error('The code length must be a positive integer.');
   }
 
-  return code;
+  const bytes = crypto.getRandomValues(new Uint8Array(length));
+  return Array.from(bytes, (byte) => alphabet.charAt(byte % alphabet.length)).join('');
+}
+
+/** A numeric one-time code of the given length. */
+export function createOtpCode(digits = OTP_DIGITS): string {
+  if (!Number.isInteger(digits) || digits < 1 || digits > 32) {
+    throw new Error('The one-time code length must be between 1 and 32 digits.');
+  }
+
+  const values = new Uint8Array(digits);
+  let written = 0;
+
+  // Reject the six values above 249 so each decimal digit has the same chance.
+  while (written < digits) {
+    const bytes = crypto.getRandomValues(new Uint8Array((digits - written) * 2));
+    for (const byte of bytes) {
+      if (byte >= 250) continue;
+      values[written] = byte % 10;
+      written += 1;
+      if (written === digits) break;
+    }
+  }
+
+  return Array.from(values).join('');
 }
 
 /** Random bytes, as hex. */

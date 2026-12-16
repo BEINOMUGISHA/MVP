@@ -36,6 +36,7 @@ import {
 import { invoke } from './harness.js';
 import { createTestStore, createTestContext } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
+import { registerInternalFunctions } from './fixtures.js';
 
 /** A valid registration. */
 function registration(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -55,6 +56,7 @@ let ctx: TestContext;
 
 beforeEach(() => {
   store = createTestStore();
+  registerInternalFunctions(store);
   ctx = createTestContext(store);
 });
 
@@ -307,7 +309,7 @@ describe('verifying an account', () => {
     assert.equal(user.isVerified, true);
   });
 
-  test('sends a code to the phone number and accepts it', async () => {
+  test('sends a phone-number request to the account email and accepts it', async () => {
     await invoke(signUp, ctx, { input: registration() });
 
     const request = await invoke(requestOtp, ctx, {
@@ -317,6 +319,8 @@ describe('verifying an account', () => {
         channel: 'sms',
       },
     });
+
+    assert.match(request.destination ?? '', /@/);
 
     await invoke(verifyOtp, ctx, {
       input: {
@@ -414,6 +418,61 @@ describe('verifying an account', () => {
     });
 
     assert.equal(request.sent, true);
+  });
+
+  test('limits code requests for an identifier, including unknown accounts', async () => {
+    const input = {
+      input: {
+        identifier: 'nobody@example.test',
+        purpose: 'email-verification',
+        channel: 'email',
+      },
+    };
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await invoke(requestOtp, ctx, input);
+    }
+
+    await assert.rejects(() => invoke(requestOtp, ctx, input), /too many code requests/i);
+  });
+
+  test('sends through Resend without exposing the code in production', async () => {
+    await invoke(signUp, ctx, { input: registration() });
+
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousApiKey = process.env.EMAIL_API_KEY;
+    const previousFrom = process.env.EMAIL_FROM;
+    const originalFetch = globalThis.fetch;
+    const requestBodies: Record<string, unknown>[] = [];
+    process.env.NODE_ENV = 'production';
+    process.env.EMAIL_API_KEY = 'test-api-key';
+    process.env.EMAIL_FROM = 'notifications@example.test';
+    globalThis.fetch = async (_input, init) => {
+      requestBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+      return new Response(null, { status: 200 });
+    };
+
+    try {
+      const request = await invoke(requestOtp, ctx, {
+        input: {
+          identifier: 'rita.kato@example.test',
+          purpose: 'email-verification',
+          channel: 'email',
+        },
+      });
+
+      assert.equal(request.code, undefined);
+      assert.deepEqual(requestBodies[0]?.to, ['rita.kato@example.test']);
+      assert.match(String(requestBodies[0]?.text), /verification code is \d{6}/);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+      if (previousApiKey === undefined) delete process.env.EMAIL_API_KEY;
+      else process.env.EMAIL_API_KEY = previousApiKey;
+      if (previousFrom === undefined) delete process.env.EMAIL_FROM;
+      else process.env.EMAIL_FROM = previousFrom;
+    }
   });
 });
 

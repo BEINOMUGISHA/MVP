@@ -3,10 +3,14 @@ import { Stat, StatRow } from '@/components/ui/layout';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { ErrorState, LoadingState } from '@/components/ui/state';
 import { formatCurrency } from '@/lib/format';
+import { hasConvexBackend } from '@/lib/convex';
 import { getAgencyOverview } from '@/lib/workspace';
 
 import { WorkspaceScreen } from '@/features/workspace/workspace-screen';
-import { useAgencyData } from '@/features/workspace/use-agency-data';
+import { useAgencyData, useLiveAgencyOverview } from '@/features/workspace/use-agency-data';
+import type { AsyncState } from '@/hooks/use-async';
+
+type Overview = NonNullable<Awaited<ReturnType<typeof getAgencyOverview>>>;
 
 /**
  * The agency's reports.
@@ -14,8 +18,22 @@ import { useAgencyData } from '@/features/workspace/use-agency-data';
  * The overview figures, over the same month the website's reports cover.
  */
 export default function WorkspaceReportsScreen() {
+  return hasConvexBackend ? <LiveReportsScreen /> : <ReportsScreenFallback />;
+}
+
+function LiveReportsScreen() {
+  const overview = useLiveAgencyOverview();
+
+  return <ReportsContent overview={overview} />;
+}
+
+function ReportsScreenFallback() {
   const overview = useAgencyData((agencyId) => getAgencyOverview(agencyId));
 
+  return <ReportsContent overview={overview} />;
+}
+
+function ReportsContent({ overview }: { overview: AsyncState<Overview> }) {
   return (
     <WorkspaceScreen title="Reports" subtitle="How the agency is doing.">
       {overview.loading ? <LoadingState label="Loading the report…" /> : null}

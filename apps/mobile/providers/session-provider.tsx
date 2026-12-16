@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
 import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
+import { Text } from '@/components/ui/text';
 import { getAccountState, signOut as endSession } from '@/lib/auth';
 import { isSignedIn, restoreSession } from '@/lib/session';
 
@@ -28,6 +30,8 @@ export interface SessionContextValue {
   restoring: boolean;
   /** Whether somebody is signed in. */
   signedIn: boolean;
+  /** A session restoration or refresh error, when the backend is unavailable. */
+  error: string | null;
   /** End the session and forget it on the device. */
   signOut: () => Promise<void>;
   /** Re-read the account, after something on the screen changed it. */
@@ -40,12 +44,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [dashboard, setDashboard] = useState<DashboardDestination | null>(null);
   const [restoring, setRestoring] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const state = await getAccountState();
-
-    setUser(state?.user ?? null);
-    setDashboard(state?.dashboard ?? null);
+    try {
+      const state = await getAccountState();
+      setUser(state?.user ?? null);
+      setDashboard(state?.dashboard ?? null);
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not refresh your session.');
+    }
   }, []);
 
   useEffect(() => {
@@ -61,6 +70,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
         setUser(state?.user ?? null);
         setDashboard(state?.dashboard ?? null);
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setError(cause instanceof Error ? cause.message : 'Could not restore your session.');
       })
       .finally(() => {
         if (cancelled) return;
@@ -82,14 +95,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user,
       dashboard,
       restoring,
+      error,
       signedIn: user !== null,
       signOut,
       refresh,
     }),
-    [user, dashboard, restoring, signOut, refresh],
+    [user, dashboard, restoring, error, signOut, refresh],
   );
 
-  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+  return (
+    <SessionContext.Provider value={value}>
+      {error ? (
+        <View
+          accessibilityRole="alert"
+          className="mx-4 mt-2 flex-row items-center gap-3 rounded-lg border border-warning/40 bg-warning/10 p-3"
+        >
+          <Text className="flex-1 text-xs text-foreground">{error}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void refresh()}>
+            <Text className="text-xs font-semibold text-primary">Retry</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      {children}
+    </SessionContext.Provider>
+  );
 }
 
 /**

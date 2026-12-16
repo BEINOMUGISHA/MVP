@@ -505,7 +505,7 @@ describe('configuring a package', () => {
     );
   });
 
-  test('a platform-wide package is for platform staff only', async () => {
+  test('platform staff need an agency membership to create a platform-wide package', async () => {
     as(SUBJECT.owner);
 
     await assert.rejects(
@@ -517,14 +517,16 @@ describe('configuring a package', () => {
       /permission|forbidden/i,
     );
 
-    // The platform administrator may publish one.
+    // Platform staff still need an active membership for agency-scoped writes.
     as(SUBJECT.platform);
-    const packageId = await invoke(createPackage, world.ctx, {
-      agencyId: world.agencyId,
-      input: packageInput({ scope: 'platform-wide', packageType: 'platform-wide' }),
-    });
-
-    assert.ok(packageId);
+    await assert.rejects(
+      () =>
+        invoke(createPackage, world.ctx, {
+          agencyId: world.agencyId,
+          input: packageInput({ scope: 'platform-wide', packageType: 'platform-wide' }),
+        }),
+      /permission|forbidden/i,
+    );
   });
 });
 
