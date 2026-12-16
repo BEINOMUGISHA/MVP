@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Logo } from '@/components/brand/logo';
+import { useLocale } from '@/providers/locale-provider';
 
 /**
  * Site footer — the public marketing footer.
@@ -17,6 +18,7 @@ import { Logo } from '@/components/brand/logo';
  */
 export function SiteFooter() {
   const pathname = usePathname();
+  const { t } = useLocale();
 
   if (pathname.startsWith('/dashboard')) {
     return null;
@@ -49,26 +51,69 @@ export function SiteFooter() {
             <MapPin className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
             Plot 14, Ntinda Shopping Complex, Kampala, Uganda
           </p>
+
+          <div className="mt-5 flex flex-wrap gap-2 text-[12px] font-semibold text-ink-600">
+            <a
+              href="https://wa.me/256772184500"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              WhatsApp
+            </a>
+            <a
+              href="https://facebook.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              Facebook
+            </a>
+            <a
+              href="https://instagram.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              Instagram
+            </a>
+            <a
+              href="https://tiktok.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              TikTok
+            </a>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-ink-200 px-3 py-1 hover:border-emerald-400 hover:text-emerald-800"
+            >
+              X
+            </a>
+          </div>
         </div>
 
         <nav aria-label="Buy and rent">
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
-            Marketplace
+            {t('marketplace')}
           </p>
           <ul className="mt-4 flex flex-col gap-2.5 text-[13px] text-ink-600">
             <li>
               <Link href="/listings?transactionType=sale" className="hover:text-emerald-700">
-                Property for sale
+                {t('propertyForSale')}
               </Link>
             </li>
             <li>
               <Link href="/listings?transactionType=rent" className="hover:text-emerald-700">
-                Property for rent
+                {t('propertyForRent')}
               </Link>
             </li>
             <li>
               <Link href="/listings?propertyType=land" className="hover:text-emerald-700">
-                Land &amp; plots
+                {t('landAndPlots')}
               </Link>
             </li>
             <li>
@@ -76,7 +121,7 @@ export function SiteFooter() {
                 href="/listings?propertyType=commercial-shop"
                 className="hover:text-emerald-700"
               >
-                Commercial
+                {t('commercial')}
               </Link>
             </li>
             <li>
@@ -84,64 +129,68 @@ export function SiteFooter() {
                 href="/listings?propertyType=serviced-apartment"
                 className="hover:text-emerald-700"
               >
-                Serviced apartments
+                {t('servicedApartments')}
               </Link>
             </li>
           </ul>
         </nav>
 
         <nav aria-label="Agencies">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">Agencies</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
+            {t('agencies')}
+          </p>
           <ul className="mt-4 flex flex-col gap-2.5 text-[13px] text-ink-600">
             <li>
               <Link href="/agencies" className="hover:text-emerald-700">
-                Agency directory
+                {t('agencyDirectory')}
               </Link>
             </li>
             <li>
               <Link href="/agencies?verified=true" className="hover:text-emerald-700">
-                Verified agencies
+                {t('verifiedAgencies')}
               </Link>
             </li>
             <li>
               <Link href="/register?intent=agency" className="hover:text-emerald-700">
-                List a property
+                {t('listProperty')}
               </Link>
             </li>
             <li>
               <Link href="/viewing-pass" className="hover:text-emerald-700">
-                Viewing passes
+                {t('viewingPasses')}
               </Link>
             </li>
           </ul>
         </nav>
 
         <nav aria-label="Support">
-          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">Support</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
+            {t('support')}
+          </p>
           <ul className="mt-4 flex flex-col gap-2.5 text-[13px] text-ink-600">
             <li>
               <Link href="/about" className="hover:text-emerald-700">
-                About us
+                {t('about')}
               </Link>
             </li>
             <li>
               <Link href="/contact" className="hover:text-emerald-700">
-                Contact us
+                {t('contactUs')}
               </Link>
             </li>
             <li>
               <Link href="/support" className="hover:text-emerald-700">
-                Customer support
+                {t('customerSupport')}
               </Link>
             </li>
             <li>
               <Link href="/login" className="hover:text-emerald-700">
-                Sign in
+                {t('signIn')}
               </Link>
             </li>
             <li>
               <Link href="/register" className="hover:text-emerald-700">
-                Create an account
+                {t('createAccount')}
               </Link>
             </li>
           </ul>

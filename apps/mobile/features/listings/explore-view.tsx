@@ -13,8 +13,9 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Text, Caption } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
-import { getListings } from '@/lib/catalogue';
+import { getListings, saveSearch } from '@/lib/catalogue';
 import { colors } from '@/lib/colors';
+import { useSession } from '@/providers/session-provider';
 
 import { FilterSheet } from './filter-sheet';
 
@@ -31,6 +32,8 @@ import { FilterSheet } from './filter-sheet';
  */
 export function ExploreView() {
   const params = useLocalSearchParams();
+  const { signedIn } = useSession();
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   // The parameters are read into a key so the memo below has a simple
   // dependency — the lint rule is right that a complex expression in the
@@ -130,6 +133,32 @@ export function ExploreView() {
             }
           >
             <Caption className="pb-1">{summary}</Caption>
+            {signedIn ? (
+              <View className="mb-2 flex-row items-center justify-between">
+                <Caption>{saveMessage ?? 'Save these filters for later.'}</Caption>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onPress={async () => {
+                    if (!results.data) return;
+                    try {
+                      await saveSearch(
+                        'Saved property search',
+                        applied as unknown as Record<string, unknown>,
+                        results.data.total,
+                      );
+                      setSaveMessage('Search saved.');
+                    } catch (error) {
+                      setSaveMessage(
+                        error instanceof Error ? error.message : 'Could not save search.',
+                      );
+                    }
+                  }}
+                >
+                  <Text className="font-medium text-foreground">Save search</Text>
+                </Button>
+              </View>
+            ) : null}
             <ListingList listings={shown} />
             {results.data && !results.data.isDone ? (
               <Button variant="outline" className="mt-3" onPress={loadMore}>

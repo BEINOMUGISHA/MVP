@@ -41,7 +41,6 @@ export default function SignUpScreen() {
     }
 
     await refresh();
-
     // A new account opens on the dashboard that belongs to the role it was
     // created with.
     router.replace(mobileRouteFor(result.dashboard));

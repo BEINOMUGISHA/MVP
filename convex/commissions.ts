@@ -15,6 +15,7 @@ import {
 
 import { writeAudit } from './lib/audit';
 import { now, requireAgencyAccess, requirePlatformPermission, requireUser } from './lib/auth';
+import { inAppPaymentMethodValidator, requireSettledInAppPayment } from './lib/inAppPayments';
 import {
   assertCanSettle,
   assertStatusTransition,
@@ -1442,13 +1443,25 @@ export const authorizeSettlement = mutation({
  * The settlement has to be authorised before money can be sent against it,
  * and the commissions it covers are only marked settled once the payment
  * has been received. A payment that was merely sent is not a settlement.
+ *
+ * The money itself leaves the platform through the app, on one of the three
+ * rails the app takes. So the method is one of those three and nothing else,
+ * and a payment that is being marked as *received* has to be backed by a
+ * payment the gateway took and the provider confirmed — a settlement cannot
+ * claim to have been paid on the strength of somebody saying so.
  */
 export const recordSettlementPayment = mutation({
   args: {
     agencyId: v.id('agencies'),
     settlementId: v.id('commissionSettlements'),
     amount: v.number(),
-    method: v.optional(v.string()),
+    /** How the money was paid. Only the three methods the app takes itself. */
+    method: inAppPaymentMethodValidator,
+    /**
+     * The gateway's reference for the payment, required once the payment is
+     * marked as received.
+     */
+    paymentReference: v.optional(v.string()),
     reference: v.optional(v.string()),
     paidAt: v.optional(v.number()),
     received: v.optional(v.boolean()),
@@ -1491,6 +1504,25 @@ export const recordSettlementPayment = mutation({
     }
 
     const received = args.received ?? true;
+
+    // Money that has arrived has to be money the app saw arrive.
+    if (received) {
+      if (!args.paymentReference) {
+        throw new ConvexError({
+          code: 'invalid-argument',
+          message:
+            'Name the in-app payment this settles. Payments on this platform are made inside the app.',
+        });
+      }
+
+      await requireSettledInAppPayment(ctx, {
+        reference: args.paymentReference,
+        amount: args.amount,
+        agencyId: args.agencyId,
+        purposes: ['authorized-transaction'],
+        method: args.method,
+      });
+    }
 
     const paymentId = await ctx.db.insert('commissionPayments', {
       agencyId: args.agencyId,

@@ -1,6 +1,15 @@
 'use client';
 
-import { CalendarClock, CheckCheck, Loader2, MessageSquarePlus, XCircle } from 'lucide-react';
+import {
+  CalendarClock,
+  CheckCheck,
+  Compass,
+  CreditCard,
+  Loader2,
+  MessageSquarePlus,
+  XCircle,
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -50,7 +59,16 @@ export function ViewingActions({
   propertyId,
   onChanged,
 }: ViewingActionsProps) {
+  const router = useRouter();
   const [panel, setPanel] = React.useState<'none' | 'reschedule' | 'cancel' | 'feedback'>('none');
+  const [decisionResult, setDecisionResult] = React.useState<{
+    decision: 'ready-to-pay' | 'view-another';
+    transactionId: string | null;
+    landlordNotified: boolean;
+    noExtraFeeEligible: boolean;
+    creditsRemaining: number;
+    browseUrl: string;
+  } | null>(null);
   const [date, setDate] = React.useState<string | null>(null);
   const [slots, setSlots] = React.useState<SlotOption[]>([]);
   const [slot, setSlot] = React.useState<SlotOption | null>(null);
@@ -168,10 +186,70 @@ export function ViewingActions({
     }
   }
 
+  /** Step 09-10: customer chooses Ready to Pay or View Another Property after viewing. */
+  async function submitDecision(decision: 'ready-to-pay' | 'view-another') {
+    setBusy(true);
+    setMessage(null);
+
+    try {
+      const response = await fetch(`/api/viewings/${encodeURIComponent(bookingId)}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision }),
+      });
+
+      const body = (await response.json()) as {
+        result?: {
+          decision: 'ready-to-pay' | 'view-another';
+          transactionId: string | null;
+          landlordNotified: boolean;
+          noExtraFeeEligible: boolean;
+          creditsRemaining: number;
+          browseUrl: string;
+        };
+        error?: string;
+      };
+
+      if (!response.ok || !body.result) {
+        setMessage({
+          tone: 'error',
+          text: body.error ?? 'Could not record your choice. Please try again.',
+        });
+        return;
+      }
+
+      setDecisionResult(body.result);
+      setMessage({
+        tone: 'success',
+        text:
+          decision === 'ready-to-pay'
+            ? body.result.landlordNotified
+              ? 'Agent and landlord notified that you are ready to pay.'
+              : 'Agent notified that you are ready to pay and will prepare your final agreement.'
+            : body.result.noExtraFeeEligible
+              ? `Viewing pass active (${body.result.creditsRemaining} credit remaining) — choose your next property with no extra viewing fee.`
+              : 'Explore other verified properties ready to tour.',
+      });
+      onChanged?.();
+
+      if (decision === 'ready-to-pay' && body.result.transactionId) {
+        router.push(`/deals/${body.result.transactionId}`);
+      } else if (decision === 'view-another') {
+        router.push(body.result.browseUrl);
+      }
+    } catch {
+      setMessage({ tone: 'error', text: 'Could not record your choice. Check your connection.' });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const canAcknowledge = status === 'confirmed' && !hasAcknowledged;
   const canMove = status === 'requested' || status === 'confirmed' || status === 'rescheduled';
   const canCancel = status === 'requested' || status === 'confirmed' || status === 'rescheduled';
   const canRate = status === 'completed' && !hasFeedback;
+  const canDecideAfterViewing =
+    status === 'confirmed' || status === 'in-progress' || status === 'completed';
 
   if (status === 'cancelled' || status === 'no-show') {
     return (
@@ -229,6 +307,43 @@ export function ViewingActions({
           </Button>
         ) : null}
       </div>
+
+      {canDecideAfterViewing ? (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+          <p className="text-[12px] font-bold uppercase tracking-wide text-emerald-900">
+            Choose after viewing
+          </p>
+          <p className="mt-1 text-[12px] text-ink-600">
+            Done touring the property? Let your agent and landlord know whether you want to proceed
+            to final payment or browse another property.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="action"
+              disabled={busy}
+              onClick={() => void submitDecision('ready-to-pay')}
+            >
+              <CreditCard aria-hidden />
+              Ready to Pay
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              onClick={() => void submitDecision('view-another')}
+            >
+              <Compass aria-hidden />
+              View Another Property — No extra viewing fee
+            </Button>
+          </div>
+          {decisionResult?.transactionId ? (
+            <p className="mt-2 text-[12px] font-semibold text-emerald-800">
+              Deal created — redirecting to final payment…
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       {message ? (
         <p

@@ -1,5 +1,10 @@
 import { CAPABILITY_CATALOGUE } from '@webinfo-net/business-logic';
-import { PLAN_LIMIT_KEYS, type PlanCapability, type PlanLimitKey } from '@webinfo-net/shared';
+import {
+  PLAN_LIMIT_KEYS,
+  presentInAppPaymentMethod,
+  type PlanCapability,
+  type PlanLimitKey,
+} from '@webinfo-net/shared';
 
 /**
  * Turning a subscription into something a person can read.
@@ -211,14 +216,10 @@ export function presentSubscriptionEvent(type: string): string {
 
 /**
  * The human name of a payment method.
+ *
+ * The list itself lives in the shared package, because it is the platform's
+ * payment vocabulary rather than this screen's.
  */
 export function presentPaymentMethod(method: string): string {
-  const labels: Record<string, string> = {
-    'mobile-money': 'Mobile money',
-    'bank-transfer': 'Bank transfer',
-    card: 'Card',
-    manual: 'Recorded by the platform',
-  };
-
-  return labels[method] ?? method;
+  return presentInAppPaymentMethod(method);
 }

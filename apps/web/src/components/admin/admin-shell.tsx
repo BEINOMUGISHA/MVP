@@ -3,6 +3,7 @@ import {
   BadgeCheck,
   Building2,
   CreditCard,
+  Banknote,
   FileClock,
   Fingerprint,
   Home,
@@ -82,6 +83,7 @@ const ADMIN_NAV: AdminNavGroup[] = [
     label: 'Money',
     items: [
       { label: 'Payments', href: '/admin/payments', icon: CreditCard },
+      { label: 'Billing', href: '/admin/billing', icon: Banknote },
       { label: 'Refunds', href: '/admin/refunds', icon: Receipt },
       { label: 'Disputes', href: '/admin/disputes', icon: Scale },
       { label: 'Commissions', href: '/admin/commissions', icon: Receipt },
@@ -89,11 +91,19 @@ const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: 'People',
-    items: [{ label: 'Users', href: '/admin/users', icon: Users }],
+    items: [
+      { label: 'Users and roles', href: '/admin/users', icon: Users },
+      {
+        label: 'Verification officers',
+        href: '/admin/users?role=platform-support-admin',
+        icon: Fingerprint,
+      },
+    ],
   },
   {
     label: 'Oversight',
     items: [
+      { label: 'Trust and verification', href: '/admin/trust', icon: ShieldAlert },
       { label: 'Audit log', href: '/admin/audit', icon: FileClock },
       { label: 'Fraud', href: '/admin/fraud', icon: ShieldAlert },
       { label: 'Security', href: '/admin/security', icon: AlertTriangle },
@@ -101,6 +111,28 @@ const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
 ];
+
+/** Support gets investigation destinations; platform-wide controls stay super-admin only. */
+const SUPPORT_NAV_HREFS = new Set([
+  '/admin',
+  '/admin/agencies',
+  '/admin/listings',
+  '/admin/agents',
+  '/admin/landlords',
+  '/admin/viewing-passes',
+  '/admin/payments',
+  '/admin/audit',
+]);
+
+export function platformNavigationForRole(role: string | null) {
+  if (role === 'platform-super-admin' || role === 'platform-admin') return ADMIN_NAV;
+  if (role !== 'platform-support-admin') return [];
+
+  return ADMIN_NAV.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => SUPPORT_NAV_HREFS.has(item.href)),
+  })).filter((group) => group.items.length > 0);
+}
 
 export async function AdminShell({
   title,
@@ -188,7 +220,9 @@ export function AdminFrame({
         <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-400">
-              Platform administration
+              {context.role === 'platform-support-admin'
+                ? 'Platform support'
+                : 'Platform administration'}
             </p>
             <h1 className="mt-1 font-display text-h3 font-bold tracking-[-0.015em] text-ink-900">
               {title}
@@ -206,8 +240,8 @@ export function AdminFrame({
       </header>
 
       <div className="mx-auto flex max-w-[1400px] flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-8 lg:py-8">
-        <AdminNavigation />
-        <main className="min-w-0 flex-1">{children}</main>
+        <AdminNavigation role={context.role} />
+        <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>
   );
@@ -220,11 +254,13 @@ export function AdminFrame({
  * narrow one, so that the administrator can reach every area from a phone
  * without the page becoming a wall of links.
  */
-function AdminNavigation() {
+function AdminNavigation({ role }: { role: string | null }) {
+  const groups = platformNavigationForRole(role);
+
   return (
     <nav aria-label="Platform administration" className="lg:w-56 lg:shrink-0">
       <ul className="flex gap-6 overflow-x-auto pb-2 lg:flex-col lg:gap-5 lg:overflow-visible lg:pb-0">
-        {ADMIN_NAV.map((group) => (
+        {groups.map((group) => (
           <li key={group.label} className="lg:min-w-0">
             <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-400">
               {group.label}

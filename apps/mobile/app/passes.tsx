@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 
+import { MobileInAppPayment } from '@/components/payments/in-app-payment';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
@@ -18,7 +20,9 @@ import { formatCurrency } from '@/lib/format';
  * same packages the website sells, read from the same place.
  */
 export default function PassesScreen() {
+  const router = useRouter();
   const packages = useAsync(() => getPassCatalogue(), []);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (packages.loading) {
     return (
@@ -73,9 +77,31 @@ export default function PassesScreen() {
                   <Caption>Valid for</Caption>
                   <Text className="text-sm text-foreground">{item.validityDays} days</Text>
                 </CardRow>
+                <Button
+                  className="mt-2"
+                  onPress={() => setSelectedId(selectedId === item.id ? null : item.id)}
+                >
+                  <Text className="font-medium text-primary-foreground">
+                    {selectedId === item.id ? 'Hide checkout' : 'Buy pass'}
+                  </Text>
+                </Button>
+
+                {selectedId === item.id ? (
+                  <View className="mt-2">
+                    <MobileInAppPayment
+                      purpose="viewing-pass"
+                      relatedId={item.id}
+                      currency={item.currency}
+                      narration={item.name}
+                      label={`Pay ${formatCurrency(item.price)}`}
+                      onSettled={() => router.replace('/wallet')}
+                    />
+                  </View>
+                ) : null}
+
                 <Link href="/wallet" asChild>
-                  <Button className="mt-2">
-                    <Text className="font-medium text-primary-foreground">See my wallet</Text>
+                  <Button variant="outline">
+                    <Text className="font-medium text-foreground">See my wallet</Text>
                   </Button>
                 </Link>
               </CardContent>

@@ -104,3 +104,5 @@ tools/qa/find-brief.mjs
 docs/QA/.qa-suite.txt
 docs/QA/.qa-suite2.txt
 docs/QA/.api-probe2.txt
+.vercel
+.env*

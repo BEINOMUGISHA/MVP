@@ -829,6 +829,52 @@ export async function decideLandlordVerification(input: {
   return write('platform/users:decideLandlordVerification', input);
 }
 
+/** Listing reports awaiting platform moderation. */
+export async function listListingReports(status?: string): Promise<unknown[] | null> {
+  return read<unknown[]>('trust:listListingReports', status ? { status } : {});
+}
+
+/** Decide a listing report. */
+export async function decideListingReport(input: {
+  reportId: string;
+  status: 'investigating' | 'resolved' | 'dismissed';
+  resolution?: string;
+}) {
+  return write('trust:decideListingReport', input);
+}
+
+/** Property reviews awaiting moderation. */
+export async function listPropertyReviewsForModeration(): Promise<unknown[] | null> {
+  return read<unknown[]>('trust:listPropertyReviewsForModeration');
+}
+
+/** Approve or reject a viewing-derived property review. */
+export async function moderatePropertyReview(input: {
+  reviewId: string;
+  decision: 'approved' | 'rejected';
+}) {
+  return write('trust:moderatePropertyReview', input);
+}
+
+/** Duplicate listing candidates awaiting human review. */
+export async function listDuplicateListingFlags(): Promise<unknown[] | null> {
+  return read<unknown[]>('trust:listDuplicateListingFlags');
+}
+
+/** Confirm or dismiss a duplicate listing candidate. */
+export async function decideDuplicateListingFlag(input: {
+  flagId: string;
+  status: 'confirmed' | 'dismissed';
+  resolution?: string;
+}) {
+  return write('trust:decideDuplicateListingFlag', input);
+}
+
+/** Run the duplicate-listing similarity scan. */
+export async function scanDuplicateListings() {
+  return write('trust:scanDuplicateListings', {});
+}
+
 /** Publish a listing, or turn it down. */
 export async function decideListing(input: {
   propertyId: string;

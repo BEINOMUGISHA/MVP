@@ -1,16 +1,18 @@
-import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, ScrollView, View } from 'react-native';
+import * as Notifications from 'expo-notifications';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
-import { EmptyState, LoadingState } from '@/components/ui/state';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
 import { convexMutation, convexQuery } from '@/lib/session';
 import { formatRelativeTime } from '@/lib/format';
 import { useSession } from '@/providers/session-provider';
+import { useLocale } from '@/providers/locale-provider';
 
 /**
  * The account settings.
@@ -21,11 +23,17 @@ import { useSession } from '@/providers/session-provider';
  */
 export default function SettingsScreen() {
   const { user, signedIn, restoring, refresh, signOut } = useSession();
+  const { locale, setLocale, t } = useLocale();
 
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [emailNotificationsOverride, setEmailNotificationsOverride] = useState<boolean | null>(
+    null,
+  );
+  const [smsNotificationsOverride, setSmsNotificationsOverride] = useState<boolean | null>(null);
+  const [pushNotificationsOverride, setPushNotificationsOverride] = useState<boolean | null>(null);
 
   const sessions = useAsync(async () => {
     if (!signedIn) return [];
@@ -35,10 +43,56 @@ export default function SettingsScreen() {
     >('auth:listSessions');
   }, [signedIn]);
 
-  if (restoring || sessions.loading) {
+  const preferences = useAsync(async () => {
+    if (!signedIn) return null;
+
+    const result = await convexQuery<{
+      profile: {
+        emailNotifications?: boolean;
+        smsNotifications?: boolean;
+        pushNotifications?: boolean;
+      } | null;
+    }>('users:me');
+
+    return result.profile;
+  }, [signedIn]);
+
+  const emailNotifications =
+    emailNotificationsOverride ?? preferences.data?.emailNotifications ?? true;
+  const smsNotifications = smsNotificationsOverride ?? preferences.data?.smsNotifications ?? true;
+  const pushNotifications =
+    pushNotificationsOverride ?? preferences.data?.pushNotifications ?? true;
+
+  useEffect(() => {
+    if (!signedIn) return;
+
+    void (async () => {
+      try {
+        const permission = await Notifications.requestPermissionsAsync();
+        if (!permission.granted) return;
+        const push = await Notifications.getExpoPushTokenAsync();
+        await convexMutation('users:registerPushToken', {
+          pushToken: push.data,
+          platform: Platform.OS === 'ios' ? 'ios' : 'android',
+        });
+      } catch {
+        // Expo Go and development simulators may not provide a push destination.
+      }
+    })();
+  }, [signedIn]);
+
+  if (restoring || sessions.loading || preferences.loading) {
     return (
       <Screen>
-        <LoadingState label="Loading your account…" />
+        <LoadingState label={t('loadingAccount')} />
+      </Screen>
+    );
+  }
+
+  if (preferences.error) {
+    return (
+      <Screen>
+        <ErrorState message={preferences.error} onRetry={preferences.reload} />
       </Screen>
     );
   }
@@ -47,7 +101,7 @@ export default function SettingsScreen() {
     return (
       <Screen>
         <ScrollView className="flex-1" contentContainerClassName="p-4">
-          <EmptyState title="Sign in to manage your account" />
+          <EmptyState title={t('signInToManageAccount')} />
         </ScrollView>
       </Screen>
     );
@@ -58,11 +112,20 @@ export default function SettingsScreen() {
     setMessage(null);
 
     try {
-      await convexMutation('users:updateProfile', { input: { fullName, phone } });
+      await convexMutation('users:updateProfile', {
+        input: {
+          fullName,
+          phone,
+          emailNotifications,
+          smsNotifications,
+          pushNotifications,
+        },
+      });
       await refresh();
-      setMessage('Your details have been saved.');
+      preferences.reload();
+      setMessage(t('detailsSaved'));
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Your details could not be saved.');
+      setMessage(error instanceof Error ? error.message : t('detailsCouldNotBeSaved'));
     } finally {
       setBusy(false);
     }
@@ -71,48 +134,102 @@ export default function SettingsScreen() {
   return (
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
-        <SectionTitle>Your account</SectionTitle>
+        <Card>
+          <CardContent className="gap-3">
+            <SectionTitle>{t('language')}</SectionTitle>
+            <View className="flex-row gap-2">
+              {(
+                [
+                  ['en', 'English'],
+                  ['sw', 'Kiswahili'],
+                  ['lg', 'Luganda'],
+                ] as const
+              ).map(([value, label]) => (
+                <Button
+                  key={value}
+                  variant={locale === value ? 'default' : 'outline'}
+                  className="flex-1"
+                  onPress={() => setLocale(value)}
+                >
+                  <Text
+                    className={locale === value ? 'text-primary-foreground' : 'text-foreground'}
+                  >
+                    {label}
+                  </Text>
+                </Button>
+              ))}
+            </View>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="gap-3">
+            <SectionTitle>{t('notificationPreferences')}</SectionTitle>
+            {(
+              [
+                [t('email'), emailNotifications, setEmailNotificationsOverride],
+                [t('sms'), smsNotifications, setSmsNotificationsOverride],
+                [t('push'), pushNotifications, setPushNotificationsOverride],
+              ] as const
+            ).map(([label, enabled, setEnabled]) => (
+              <View key={label} className="flex-row items-center justify-between">
+                <Text className="text-sm font-medium text-foreground">{label}</Text>
+                <Button
+                  variant={enabled ? 'default' : 'outline'}
+                  size="sm"
+                  onPress={() => setEnabled(!enabled)}
+                >
+                  <Text className={enabled ? 'text-primary-foreground' : 'text-foreground'}>
+                    {enabled ? t('on') : t('off')}
+                  </Text>
+                </Button>
+              </View>
+            ))}
+          </CardContent>
+        </Card>
+
+        <SectionTitle>{t('yourAccount')}</SectionTitle>
 
         <Card>
           <CardContent className="gap-3">
             <Input
-              label="Full name"
+              label={t('fullName')}
               value={fullName}
               onChangeText={setFullName}
               autoCapitalize="words"
             />
             <Input
-              label="Phone number"
+              label={t('phoneNumber')}
               value={phone}
               onChangeText={setPhone}
               keyboardType="phone-pad"
             />
             {user?.email ? (
               <CardRow>
-                <Caption>Email address</Caption>
+                <Caption>{t('emailAddress')}</Caption>
                 <Text className="text-sm text-foreground">{user.email}</Text>
               </CardRow>
             ) : null}
             {message ? <Caption className="text-primary">{message}</Caption> : null}
             <Button onPress={save} disabled={busy}>
               <Text className="font-medium text-primary-foreground">
-                {busy ? 'Saving…' : 'Save your details'}
+                {busy ? t('saving') : t('saveDetails')}
               </Text>
             </Button>
           </CardContent>
         </Card>
 
         <View className="gap-2">
-          <SectionTitle>Your sessions</SectionTitle>
+          <SectionTitle>{t('sessions')}</SectionTitle>
           {(sessions.data ?? []).map((session) => (
             <Card key={session.id}>
               <CardContent className="gap-1">
                 <Text className="text-sm font-medium text-foreground">
-                  {session.device ?? 'A device'}
+                  {session.device ?? t('aDevice')}
                 </Text>
                 <Caption>
                   {formatRelativeTime(session.createdAt)}
-                  {session.isCurrent ? ' · this device' : ''}
+                  {session.isCurrent ? ` · ${t('thisDevice')}` : ''}
                 </Caption>
               </CardContent>
             </Card>
@@ -125,7 +242,7 @@ export default function SettingsScreen() {
             await signOut();
           }}
         >
-          <Text className="font-medium text-foreground">Sign out of this device</Text>
+          <Text className="font-medium text-foreground">{t('signOutThisDevice')}</Text>
         </Button>
       </ScrollView>
     </Screen>

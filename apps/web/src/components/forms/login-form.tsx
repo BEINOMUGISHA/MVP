@@ -5,7 +5,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
-import { landingPathFor, type DashboardDestination } from '@webinfo-net/shared';
+import {
+  dashboardDestinationForRole,
+  landingPathFor,
+  type DashboardDestination,
+} from '@webinfo-net/shared';
 
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
@@ -44,6 +48,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       const payload = (await response.json()) as {
         error?: string;
         dashboard?: DashboardDestination | null;
+        user?: { role?: string };
       };
 
       if (!response.ok) {
@@ -56,7 +61,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       router.push(
         payload.dashboard
           ? landingPathFor(payload.dashboard, redirectTo)
-          : (redirectTo ?? '/account'),
+          : dashboardDestinationForRole(payload.user?.role),
       );
       router.refresh();
     } catch (caught) {

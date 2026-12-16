@@ -129,12 +129,22 @@ export const decideListing = mutation({
 
     await ctx.db.patch(args.propertyId, {
       status: args.decision,
-      verificationStatus: args.decision === 'published' ? 'verified' : 'rejected',
       moderationNotes: args.decision === 'rejected' ? args.reason : undefined,
       moderatedAt: timestamp,
       publishedAt:
         args.decision === 'published' ? (property.publishedAt ?? timestamp) : property.publishedAt,
       updatedAt: timestamp,
+    });
+
+    await ctx.db.insert('listingHistory', {
+      propertyId: property._id,
+      agencyId: property.agencyId,
+      actorUserId: actor._id,
+      eventType: 'moderation-reviewed',
+      fromStatus: property.status,
+      toStatus: args.decision,
+      note: args.reason,
+      createdAt: timestamp,
     });
 
     await recordDecision(ctx, actor, {

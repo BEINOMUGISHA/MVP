@@ -5,27 +5,27 @@ import { twMerge } from 'tailwind-merge';
 type Variant = 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive';
 type Size = 'default' | 'sm' | 'lg';
 
-/*
- * The press feedback.
+/**
+ * The base of every button.
  *
- * The button dims and gives a little under the finger, and the transition
- * is what turns that into a movement rather than a jump.
+ * The height is never below 44 points, because that is the smallest target a
+ * thumb can hit reliably; `sm` is a smaller button, not a smaller target.
  */
 const base =
-  'items-center justify-center rounded-md flex-row gap-2 transition duration-150 active:opacity-80 active:scale-[0.97] disabled:opacity-50';
+  'min-h-11 items-center justify-center rounded-xl flex-row gap-2 transition duration-150 active:opacity-80 active:scale-[0.97] disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
-  default: 'bg-primary',
-  outline: 'border border-input bg-background',
-  secondary: 'bg-secondary',
-  ghost: 'bg-transparent',
-  destructive: 'bg-destructive',
+  default: 'bg-primary active:bg-emerald-800',
+  outline: 'border border-input bg-card active:bg-secondary',
+  secondary: 'bg-secondary active:bg-ink-200',
+  ghost: 'bg-transparent active:bg-secondary',
+  destructive: 'bg-destructive active:bg-red-700',
 };
 
 const sizes: Record<Size, string> = {
-  default: 'h-10 px-4 py-2',
-  sm: 'h-9 px-3',
-  lg: 'h-12 px-6',
+  default: 'px-4 py-2',
+  sm: 'px-3 py-1.5',
+  lg: 'min-h-12 px-6',
 };
 
 export interface ButtonProps extends Omit<PressableProps, 'children'> {

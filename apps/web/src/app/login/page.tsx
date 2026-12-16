@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import { landingPathFor } from '@webinfo-net/shared';
+import { dashboardDestinationForRole, landingPathFor } from '@webinfo-net/shared';
 
 import { LoginForm } from '@/components/forms/login-form';
 import { Logo } from '@/components/brand/logo';
@@ -37,7 +37,9 @@ export default async function LoginPage({
     // Somebody who is already signed in has no business on this page: they
     // belong on the dashboard their account gives them.
     redirect(
-      user.dashboard ? landingPathFor(user.dashboard, redirectTo) : (redirectTo ?? '/account'),
+      user.dashboard
+        ? landingPathFor(user.dashboard, redirectTo)
+        : dashboardDestinationForRole(user.role),
     );
   }
 

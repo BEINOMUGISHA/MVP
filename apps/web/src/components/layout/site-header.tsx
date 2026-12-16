@@ -9,6 +9,7 @@ import { Logo } from '@/components/brand/logo';
 import { PRIMARY_NAV, SECONDARY_NAV } from '@/components/layout/nav-config';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { useLocale } from '@/providers/locale-provider';
 import { cn } from '@/lib/utils';
 
 /**
@@ -25,9 +26,12 @@ import { cn } from '@/lib/utils';
  * sidebar and top bar.
  */
 export function SiteHeader() {
+  const { locale, setLocale, t } = useLocale();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [menuPath, setMenuPath] = React.useState(pathname);
+  const menuButtonRef = React.useRef<HTMLButtonElement>(null);
+  const menuPanelRef = React.useRef<HTMLDivElement>(null);
 
   // A route change closes the panel, including a back-navigation.
   //
@@ -45,10 +49,44 @@ export function SiteHeader() {
     }
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    const focusFrame = window.requestAnimationFrame(() => {
+      menuPanelRef.current?.querySelector<HTMLElement>('[data-menu-first]')?.focus();
+    });
     return () => {
+      window.cancelAnimationFrame(focusFrame);
       document.body.style.overflow = previous;
     };
   }, [menuOpen]);
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+      return;
+    }
+
+    if (event.key !== 'Tab' || !menuPanelRef.current) return;
+
+    const focusable = menuPanelRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled)',
+    );
+    const first = focusable.item(0);
+    const last = focusable.item(focusable.length - 1);
+
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   if (pathname.startsWith('/dashboard')) {
     return null;
@@ -89,32 +127,48 @@ export function SiteHeader() {
                     : 'text-ink-600 hover:bg-emerald-50 hover:text-emerald-900',
                 )}
               >
-                {item.label}
+                {item.labelKey ? t(item.labelKey) : item.label}
               </Link>
             ))}
           </nav>
 
           <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor="site-language">
+              {t('language')}
+            </label>
+            <select
+              id="site-language"
+              value={locale}
+              onChange={(event) => setLocale(event.target.value as 'en' | 'sw' | 'lg')}
+              aria-label={t('language')}
+              className="h-9 max-w-28 rounded-lg border border-ink-200 bg-white px-2 text-xs font-semibold text-ink-700"
+            >
+              <option value="en">English</option>
+              <option value="sw">Kiswahili</option>
+              <option value="lg">Luganda</option>
+            </select>
             <Link
               href="/support"
               className="hidden items-center gap-1.5 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30 md:inline-flex"
             >
               <LifeBuoy className="size-4" aria-hidden />
-              Support
+              {t('support')}
             </Link>
 
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
-              <Link href="/login">Sign in</Link>
+              <Link href="/login">{t('signIn')}</Link>
             </Button>
 
             <Button variant="primary" size="sm" className="hidden sm:inline-flex" asChild>
-              <Link href="/register?intent=agency">List a property</Link>
+              <Link href="/register?intent=agency">{t('listProperty')}</Link>
             </Button>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen(true)}
-              aria-label="Open menu"
+              aria-label={t('openMenu')}
+              aria-haspopup="dialog"
               aria-expanded={menuOpen}
               className={cn(
                 'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-700',
@@ -135,21 +189,28 @@ export function SiteHeader() {
           menuOpen ? 'pointer-events-auto' : 'pointer-events-none',
         )}
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Close menu"
-          onClick={() => setMenuOpen(false)}
+          aria-label={t('closeMenu')}
+          onClick={closeMenu}
           className={cn(
             'absolute inset-0 bg-emerald-950/45 backdrop-blur-[2px] transition-opacity duration-200',
             menuOpen ? 'opacity-100' : 'opacity-0',
+            'motion-reduce:transition-none',
           )}
         />
         <div
+          ref={menuPanelRef}
+          role="dialog"
+          aria-label={t('siteNavigation')}
+          aria-modal={menuOpen || undefined}
+          onKeyDown={handleMenuKeyDown}
           className={cn(
             'absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-white shadow-xl',
-            'transition-transform duration-300 ease-standard',
+            'transition-transform duration-300 ease-standard motion-reduce:transition-none',
             menuOpen ? 'translate-x-0' : 'translate-x-full',
           )}
         >
@@ -157,8 +218,9 @@ export function SiteHeader() {
             <Logo size="sm" />
             <button
               type="button"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close menu"
+              onClick={closeMenu}
+              aria-label={t('closeMenu')}
+              data-menu-first
               className="flex size-9 items-center justify-center rounded-lg text-ink-500 transition-colors hover:bg-ink-100 hover:text-ink-800 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
             >
               <X className="size-5" aria-hidden />
@@ -171,9 +233,10 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
               >
-                {item.label}
+                {item.labelKey ? t(item.labelKey) : item.label}
               </Link>
             ))}
 
@@ -184,9 +247,9 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+                className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
               >
-                {item.label}
+                {item.labelKey ? t(item.labelKey) : item.label}
               </Link>
             ))}
 
@@ -195,18 +258,18 @@ export function SiteHeader() {
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
-              className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900"
+              className="rounded-lg px-3.5 py-3 text-[15px] font-semibold text-ink-700 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
             >
-              Sign in
+              {t('signIn')}
             </Link>
           </nav>
 
           <div className="space-y-3 border-t border-ink-100 p-4">
             <Button variant="primary" size="lg" className="w-full" asChild>
-              <Link href="/register">Create an account</Link>
+              <Link href="/register">{t('createAccount')}</Link>
             </Button>
             <Button variant="outline" size="lg" className="w-full" asChild>
-              <Link href="/register?intent=agency">List a property</Link>
+              <Link href="/register?intent=agency">{t('listProperty')}</Link>
             </Button>
             <p className="flex items-center justify-center gap-1.5 pt-1 text-[12px] text-ink-500">
               <Phone className="size-3.5" aria-hidden />

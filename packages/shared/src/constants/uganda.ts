@@ -5,6 +5,8 @@
  * all agree on the same vocabulary.
  */
 
+import type { RouteMode } from '../types/domain.js';
+
 /** Ugandan shilling. */
 export const CURRENCY = {
   code: 'UGX',
@@ -81,3 +83,86 @@ export const TIME_ZONE_OFFSET_MINUTES = 180;
 
 /** National identification numbers used for KYC on the platform. */
 export const NATIONAL_ID_PREFIX = 'CM';
+
+/**
+ * The ways a customer can travel to a viewing.
+ *
+ * Uganda has three, and the customer picks the one they will actually use. A
+ * boda-boda is a motorcycle taxi: it is the fastest way across Kampala during
+ * the day, it is what most people will actually use, and it is the one a car
+ * route gets wrong.
+ *
+ * ## The same journey, four different words
+ *
+ * Google names the same journey differently in each place a route is asked
+ * for, and the words do not line up with one another:
+ *
+ * | Journey   | JavaScript API | Maps URL     | Routes API | App deep link |
+ * | --------- | -------------- | ------------ | ---------- | ------------- |
+ * | Car       | `DRIVING`      | `driving`    | `DRIVE`    | `b`           |
+ * | Boda-boda | `DRIVING`      | `two_wheeler`| `DRIVE`    | `b`           |
+ * | On foot   | `WALKING`      | `walking`    | `WALK`     | `w`           |
+ *
+ * A boda-boda has no mode of its own in the APIs that compute a route, but it
+ * does in the URL the customer opens in the Maps app — which is where the
+ * customer actually travels by it. Where a route has to be computed, a
+ * boda-boda is drawn as a traffic-aware drive: it rides the same roads a car
+ * does, and the traffic on them is the reason it beats a car.
+ */
+export interface TravelMode {
+  /** The mode the platform stores. */
+  mode: RouteMode;
+  /** The name a customer reads on the button. */
+  label: string;
+  /** The word the Maps JavaScript API uses. */
+  jsTravelMode: 'DRIVING' | 'WALKING';
+  /** The word the Google Maps URL uses. */
+  urlTravelMode: 'driving' | 'walking' | 'two_wheeler';
+  /** The word the Routes API uses. */
+  routesTravelMode: 'DRIVE' | 'WALK';
+  /** The word the navigation deep link uses. */
+  deepLinkMode: 'b' | 'w';
+  /** Whether the route should prefer the roads that carry the traffic. */
+  trafficAware: boolean;
+}
+
+/** Every way of getting to a viewing, in the order they are offered. */
+export const TRAVEL_MODES: readonly TravelMode[] = [
+  {
+    mode: 'driving',
+    label: 'By car',
+    jsTravelMode: 'DRIVING',
+    urlTravelMode: 'driving',
+    routesTravelMode: 'DRIVE',
+    deepLinkMode: 'b',
+    trafficAware: true,
+  },
+  {
+    mode: 'boda-boda',
+    label: 'Boda-boda',
+    jsTravelMode: 'DRIVING',
+    urlTravelMode: 'two_wheeler',
+    routesTravelMode: 'DRIVE',
+    deepLinkMode: 'b',
+    trafficAware: true,
+  },
+  {
+    mode: 'walking',
+    label: 'On foot',
+    jsTravelMode: 'WALKING',
+    urlTravelMode: 'walking',
+    routesTravelMode: 'WALK',
+    deepLinkMode: 'w',
+    trafficAware: false,
+  },
+];
+
+/**
+ * The travel mode for a stored mode.
+ *
+ * An unknown mode falls back to the car, because a route that is roughly
+ * right is better than no route at all.
+ */
+export function travelMode(mode: RouteMode): TravelMode {
+  return TRAVEL_MODES.find((travel) => travel.mode === mode) ?? (TRAVEL_MODES[0] as TravelMode);
+}

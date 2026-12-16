@@ -23,9 +23,12 @@ import {
   reserveViewing,
   rescheduleViewing,
 } from '../passBookings.js';
-import { purchasePass, recordPaymentFailure, refundPass, verifyPayment } from '../passPayments.js';
+import { buildSandboxCallback } from '../lib/payments/sandbox.js';
+import { handleProviderCallback, initiatePayment } from '../payments.js';
+import { refundPass } from '../passPayments.js';
 import { listCatalogue, listPackages, createPackage, updatePackage } from '../viewingPackages.js';
 import { listLedger, myWallet, verifyLedger, expireEntitlements } from '../passWallet.js';
+import { registerInternalFunctions } from './fixtures.js';
 import { createTestContext, createTestStore, invoke } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 import { asId, type Id } from '../lib/types.js';
@@ -73,6 +76,7 @@ let world: PassWorld;
 
 beforeEach(() => {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
 
   const agencyId = store.insert('agencies', {
@@ -324,24 +328,38 @@ async function buyPass(
   reference = `pay-${packageId}-001`,
   amount = 150_000,
 ): Promise<Id<'passEntitlements'>> {
+  const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+  process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
   as(SUBJECT.customer);
 
-  const payment = await invoke(purchasePass, world.ctx, {
+  const payment = await invoke(initiatePayment, world.ctx, {
     input: {
-      packageId,
-      paymentReference: reference,
+      purpose: 'viewing-pass',
+      provider: 'mtn-momo',
+      method: 'mobile-money',
+      relatedId: packageId,
       amount,
       currency: 'UGX',
-      method: 'mobile-money',
+      idempotencyKey: reference,
     },
   });
 
-  as(SUBJECT.owner);
-
-  const verified = await invoke(verifyPayment, world.ctx, {
-    paymentId: asId<'passPayments'>(payment.id),
+  const callback = await buildSandboxCallback({
+    provider: 'mtn-momo',
+    reference: payment.reference,
+    status: 'succeeded',
     amount,
+    currency: 'UGX',
   });
+
+  const verified = await invoke(handleProviderCallback, world.ctx, {
+    provider: 'mtn-momo',
+    rawBody: callback.rawBody,
+    headers: callback.headers,
+  });
+
+  if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+  else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
   return asId<'passEntitlements'>(verified.entitlementId!);
 }
@@ -518,18 +536,24 @@ describe('paying for a pass', () => {
   test('a purchase on its own issues no credits', async () => {
     const packageId = await makePackage();
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
     as(SUBJECT.customer);
-    const payment = await invoke(purchasePass, world.ctx, {
+    const payment = await invoke(initiatePayment, world.ctx, {
       input: {
-        packageId,
-        paymentReference: 'pay-pending-001',
+        purpose: 'viewing-pass',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: packageId,
         amount: 150_000,
         currency: 'UGX',
-        method: 'mobile-money',
+        idempotencyKey: 'pay-pending-001',
       },
     });
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
-    assert.equal(payment.status, 'pending');
+    assert.equal(payment.status, 'processing');
 
     const wallet = await invoke(myWallet, world.ctx, {});
     assert.equal(wallet.totalCredits, 0);
@@ -554,28 +578,51 @@ describe('paying for a pass', () => {
   test('a failed payment issues no credits', async () => {
     const packageId = await makePackage();
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
     as(SUBJECT.customer);
-    const payment = await invoke(purchasePass, world.ctx, {
+    const payment = await invoke(initiatePayment, world.ctx, {
       input: {
-        packageId,
-        paymentReference: 'pay-failed-001',
+        purpose: 'viewing-pass',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: packageId,
         amount: 150_000,
         currency: 'UGX',
-        method: 'mobile-money',
+        idempotencyKey: 'pay-failed-001',
       },
     });
 
-    as(SUBJECT.owner);
-    await invoke(recordPaymentFailure, world.ctx, {
-      paymentId: asId<'passPayments'>(payment.id),
-      reason: 'The mobile money transaction was declined.',
+    const failedCb = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: payment.reference,
+      status: 'failed',
+      amount: 150_000,
+      currency: 'UGX',
+    });
+    await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: failedCb.rawBody,
+      headers: failedCb.headers,
     });
 
-    // A failed payment stays failed, and settling it is refused.
-    await assert.rejects(
-      () => invoke(verifyPayment, world.ctx, { paymentId: asId<'passPayments'>(payment.id) }),
-      /failed/i,
-    );
+    // A failed payment stays failed, and settling it afterwards changes nothing.
+    const lateCb = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: payment.reference,
+      status: 'succeeded',
+      amount: 150_000,
+      currency: 'UGX',
+    });
+    const lateOutcome = await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: lateCb.rawBody,
+      headers: lateCb.headers,
+    });
+    assert.equal(lateOutcome.accepted, false);
+
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
     as(SUBJECT.customer);
     const wallet = await invoke(myWallet, world.ctx, {});
@@ -586,36 +633,47 @@ describe('paying for a pass', () => {
   test('one payment issues credits exactly once', async () => {
     const packageId = await makePackage();
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
     as(SUBJECT.customer);
-    const payment = await invoke(purchasePass, world.ctx, {
+    const payment = await invoke(initiatePayment, world.ctx, {
       input: {
-        packageId,
-        paymentReference: 'pay-once-001',
+        purpose: 'viewing-pass',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: packageId,
         amount: 150_000,
         currency: 'UGX',
-        method: 'mobile-money',
+        idempotencyKey: 'pay-once-001',
       },
     });
 
-    as(SUBJECT.owner);
-
-    const first = await invoke(verifyPayment, world.ctx, {
-      paymentId: asId<'passPayments'>(payment.id),
-    });
-    const second = await invoke(verifyPayment, world.ctx, {
-      paymentId: asId<'passPayments'>(payment.id),
-    });
-    const third = await invoke(verifyPayment, world.ctx, {
-      paymentReference: 'pay-once-001',
+    const cb = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: payment.reference,
+      status: 'succeeded',
+      amount: 150_000,
+      currency: 'UGX',
     });
 
-    assert.equal(first.alreadyIssued, false);
-    assert.equal(second.alreadyIssued, true);
-    assert.equal(third.alreadyIssued, true);
-    assert.equal(second.entitlementId, first.entitlementId);
-    assert.equal(third.entitlementId, first.entitlementId);
+    const first = await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: cb.rawBody,
+      headers: cb.headers,
+    });
+    const second = await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: cb.rawBody,
+      headers: cb.headers,
+    });
 
-    // One pass, not three.
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
+    assert.equal(first.accepted, true);
+    assert.equal(second.duplicate, true);
+
+    // One pass, not two.
     as(SUBJECT.customer);
     const wallet = await invoke(myWallet, world.ctx, {});
     assert.equal(wallet.passCount, 1);
@@ -625,46 +683,65 @@ describe('paying for a pass', () => {
   test('the same reference bought twice is one payment', async () => {
     const packageId = await makePackage();
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
     as(SUBJECT.customer);
 
     const input = {
-      packageId,
-      paymentReference: 'pay-twice-001',
+      purpose: 'viewing-pass',
+      provider: 'mtn-momo',
+      method: 'mobile-money',
+      relatedId: packageId,
       amount: 150_000,
       currency: 'UGX',
-      method: 'mobile-money',
+      idempotencyKey: 'pay-twice-001',
     };
 
-    const first = await invoke(purchasePass, world.ctx, { input });
-    const second = await invoke(purchasePass, world.ctx, { input });
+    const first = await invoke(initiatePayment, world.ctx, { input });
+    const second = await invoke(initiatePayment, world.ctx, { input });
+
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
     assert.equal(second.id, first.id);
+    assert.equal(second.reference, first.reference);
   });
 
   test('a payment for the wrong amount issues no credits', async () => {
     const packageId = await makePackage();
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
     as(SUBJECT.customer);
-    const payment = await invoke(purchasePass, world.ctx, {
+    const payment = await invoke(initiatePayment, world.ctx, {
       input: {
-        packageId,
-        paymentReference: 'pay-short-001',
+        purpose: 'viewing-pass',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        relatedId: packageId,
         amount: 150_000,
         currency: 'UGX',
-        method: 'mobile-money',
+        idempotencyKey: 'pay-short-001',
       },
     });
 
-    as(SUBJECT.owner);
+    const cb = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: payment.reference,
+      status: 'succeeded',
+      amount: 20_000,
+      currency: 'UGX',
+    });
 
-    await assert.rejects(
-      () =>
-        invoke(verifyPayment, world.ctx, {
-          paymentId: asId<'passPayments'>(payment.id),
-          amount: 20_000,
-        }),
-      /settled at|costs/i,
-    );
+    const outcome = await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: cb.rawBody,
+      headers: cb.headers,
+    });
+    assert.equal(outcome.accepted, false);
+
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
 
     as(SUBJECT.customer);
     const wallet = await invoke(myWallet, world.ctx, {});
@@ -1106,7 +1183,7 @@ describe('the wallet', () => {
 
     assert.equal(wallet.payments.length, 1);
     assert.equal(wallet.payments[0]?.status, 'verified');
-    assert.equal(wallet.payments[0]?.paymentReference, 'pay-wallet-003');
+    assert.match(wallet.payments[0]?.paymentReference ?? '', /^WIN-VP-/);
   });
 
   test('one wallet covers every pass the customer holds', async () => {

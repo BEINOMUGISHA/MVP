@@ -133,6 +133,13 @@ export default async function AgencyProfilePage({ params }: PageProps) {
               ) : null}
             </div>
 
+            {agency.isVerified ? (
+              <p className="text-[12px] leading-relaxed text-ink-500">
+                Verified agency means the platform reviewed the agency&apos;s business evidence. It
+                does not guarantee that every listing or transaction is legally safe.
+              </p>
+            ) : null}
+
             <h1 className="font-display text-h1 font-extrabold tracking-[-0.024em] text-ink-900">
               {agency.name}
             </h1>

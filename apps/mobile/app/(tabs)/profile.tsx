@@ -65,12 +65,36 @@ export default function ProfileScreen() {
           <View className="gap-2">
             <SectionTitle>Your account</SectionTitle>
             <MenuLink href="/viewings" label="Your viewings" icon="calendar" />
+            <MenuLink href="/deals" label="Your deals & final payments" icon="file-text" />
+            <MenuLink href="/passes" label="Viewing passes" icon="award" />
+            <MenuLink href="/assistant" label="AI property assistant" icon="message-circle" />
             <MenuLink href="/tenancy" label="Your tenancy" icon="home" />
             <MenuLink href="/wallet" label="Your wallet" icon="credit-card" />
             <MenuLink href="/notifications" label="Notifications" icon="bell" />
             <MenuLink href="/saved" label="Saved properties" icon="heart" />
             <MenuLink href="/compare" label="Compare properties" icon="bar-chart-2" />
             <MenuLink href="/settings" label="Account settings" icon="settings" />
+          </View>
+        ) : (
+          <View className="gap-2">
+            <SectionTitle>Explore</SectionTitle>
+            <MenuLink href="/assistant" label="AI property assistant" icon="message-circle" />
+            <MenuLink href="/passes" label="Viewing passes" icon="award" />
+          </View>
+        )}
+
+        {signedIn && user?.role === 'landlord' ? (
+          <View className="gap-2">
+            <SectionTitle>Landlord workspace</SectionTitle>
+            <MenuLink href="/landlord-dashboard" label="Portfolio dashboard" icon="home" />
+            <MenuLink href="/landlord-tenants" label="Verify tenants" icon="user-check" />
+          </View>
+        ) : null}
+
+        {signedIn && user?.role === 'tenant' ? (
+          <View className="gap-2">
+            <SectionTitle>Tenant dashboard</SectionTitle>
+            <MenuLink href="/tenancy" label="My tenancy, rent and maintenance" icon="home" />
           </View>
         ) : null}
 

@@ -9,37 +9,37 @@ import { ViewingPassSteps } from '@/components/marketing/viewing-pass-steps';
 import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
-  title: 'Viewing passes — see a property without registering',
+  title: 'Viewing passes — pay once for physical viewing',
   description:
-    'A viewing pass is a free, no-signup permission to visit a listed property. Request one with a date that suits you, get a reference code, and view the property.',
+    'Browse unlimited property photos free. Book a physical viewing with a one-time fee or a multi-property pass, unlock exact Google Maps directions, and tour with verified agents.',
   alternates: { canonical: '/viewing-pass' },
 };
 
 const INCLUDED = [
-  'An unlimited number of property viewings, for as long as the pass is valid',
-  'Direct contact with the agency handling the property',
-  'A confirmed time slot, so nobody turns up to an empty compound',
-  'A reference code that identifies you when you arrive',
-  'The agency’s own photographs and floor plans, in full quality',
+  'Browse unlimited verified photos free before paying anything',
+  'Pay once for a physical viewing or bundle visits with a multi-property pass',
+  'Instant official receipt + reference code when viewing payment confirms',
+  'Exact address and Google Maps directions (Car, Boda-boda, or Walk) unlocked automatically',
+  'Direct post-viewing option to proceed to final payment or view another property',
 ];
 
 const NOT_INCLUDED = [
-  'A commitment to rent or buy — a pass is not a reservation',
-  'A deposit or any upfront payment',
+  'A commitment to rent or buy — a viewing pass is not a binding lease or sale',
+  'Hidden surcharges after you arrive at the property',
   'Legal or financial advice about a transaction',
-  'Permission to move in or make changes to the property',
+  'Permission to move in before executing an agreement and settling final payment',
 ];
 
 const FAQS = [
   {
     question: 'Does a viewing pass cost anything?',
     answer:
-      'No. A pass is free, and so is everything else on the site for the person looking. An agency may charge its own arrangement fee if you go ahead and rent or buy, and that fee is disclosed before you commit.',
+      'Browsing property photos online is always free. When you want a physical tour, each listing states whether it charges a one-time viewing fee — or you can buy a multi-property pass so subsequent eligible viewings carry no extra viewing fee.',
   },
   {
     question: 'Do I really not need an account?',
     answer:
-      'Correct. You request a pass with a name, a phone number and a date. There is no registration, no password and no verification step. The reference code we issue you is what identifies you on the day.',
+      'You can book a single listing viewing without creating an account using your name, phone number, and slot. When payment confirms, you receive an official receipt and reference code that unlocks Google Maps directions.',
   },
   {
     question: 'How long is a pass valid for?',
@@ -100,13 +100,13 @@ export default function ViewingPassPage() {
             </span>
 
             <h1 className="mt-5 font-display text-display font-extrabold tracking-[-0.032em] text-white">
-              See the property before you commit to it.
+              Browse photos free. Pay once for physical viewing.
             </h1>
 
             <p className="mt-5 text-body-lg text-emerald-50/85">
-              A viewing pass is a free, no-signup permission to visit any listed property. Pick a
-              date that suits you, get a reference code, and turn up — no account, no deposit and no
-              agent chasing you for a decision.
+              Compare listings online for free, pay the one-time viewing fee by MTN MoMo, Airtel
+              Money, or Visa/Card, unlock exact Google Maps directions, and tour with verified
+              agents.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -160,9 +160,9 @@ export default function ViewingPassPage() {
           <p className="flex items-start gap-3 text-body text-ink-700">
             <ShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-800" aria-hidden />
             <span>
-              <span className="font-semibold">The platform never charges you to look.</span> We do
-              not take a cut of what an agency earns. If an agency charges its own arrangement fee,
-              it is shown on the listing before you commit — never afterwards.
+              <span className="font-semibold">Transparent fees shown upfront.</span> Browsing
+              listings and photos is free. Any one-time viewing fee or multi-property pass price is
+              shown clearly before payment — never hidden afterwards.
             </span>
           </p>
         </div>

@@ -26,11 +26,25 @@
  *  - `MTN_MOMO_*`, `AIRTEL_MONEY_*`, `BANK_PAYMENT_*`, `CARD_GATEWAY_*` —
  *    the provider credentials and settings. All of them are secrets and none
  *    of them is ever written to the database.
+ *  - `FLUTTERWAVE_SECRET_KEY` — the secret that authorises the calls that
+ *    create, verify and refund a Flutterwave payment. It is a secret and it
+ *    never leaves the server.
+ *  - `FLUTTERWAVE_WEBHOOK_SECRET` — the secret hash Flutterwave sends back in
+ *    the `verif-hash` header of every notification. A notification that does
+ *    not carry it is refused, so this is what stops anyone who knows a
+ *    payment reference from settling a payment for themselves.
+ *  - `FLUTTERWAVE_REDIRECT_URL` — where the payer is sent once they have paid.
+ *  - `FLUTTERWAVE_BASE_URL` — Flutterwave's API endpoint. It defaults to
+ *    `https://api.flutterwave.com/v3`.
  *  - `GOOGLE_MAPS_SERVER_KEY` — the server-side Google Maps Platform key. It
  *    is a secret: it is used to work out the route to a viewing, and only
  *    after the backend has decided that the caller is entitled to the exact
  *    address of the listing. The browser key is public and is read by the web
  *    application instead.
+ *  - `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL` — which model the assistants
+ *    use, and where to find it. `AI_API_KEY` is the secret that authorises
+ *    the call; it is read inside the action that makes the call and is never
+ *    written to the database or returned to a client.
  */
 declare const process: {
   env: Record<string, string | undefined>;

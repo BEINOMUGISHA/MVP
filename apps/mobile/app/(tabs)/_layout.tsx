@@ -6,14 +6,8 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 
 import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { colors } from '@/lib/colors';
+import { useLocale } from '@/providers/locale-provider';
 
-/**
- * A tab icon.
- *
- * The active tab grows a little and lifts a hair, so the eye is told where
- * it is without having to read the label. The movement is small on purpose:
- * a tab bar that bounces reads as a toy.
- */
 function TabIcon({
   name,
   color,
@@ -54,26 +48,27 @@ function TabIcon({
   );
 }
 
-/**
- * The bottom tab bar.
- *
- * Four doors into the product: the home screen, the search, the saved
- * properties and the account. The active tab is the brand emerald rather
- * than a colour borrowed from somewhere else.
- */
 export default function TabLayout() {
+  const { t } = useLocale();
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: colors.brand,
         tabBarInactiveTintColor: colors.mutedForeground,
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.line,
+          minHeight: 60,
+          paddingTop: 5,
+          paddingBottom: 5,
+        },
         headerShown: false,
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: t('home'),
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon name="home" color={color} size={size} focused={focused} />
           ),
@@ -82,7 +77,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
-          title: 'Explore',
+          title: t('explore'),
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon name="compass" color={color} size={size} focused={focused} />
           ),
@@ -91,7 +86,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="saved"
         options={{
-          title: 'Saved',
+          title: t('saved'),
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon name="heart" color={color} size={size} focused={focused} />
           ),
@@ -100,7 +95,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t('profile'),
           tabBarIcon: ({ color, size, focused }) => (
             <TabIcon name="user" color={color} size={size} focused={focused} />
           ),

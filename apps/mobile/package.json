@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@expo/vector-icons": "15.1.1",
+    "@webinfo-net/business-logic": "workspace:*",
     "@webinfo-net/design-tokens": "workspace:*",
     "@webinfo-net/shared": "workspace:*",
     "@webinfo-net/validation": "workspace:*",
@@ -30,6 +31,7 @@
     "expo-image": "~58.0.19",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "58.0.17",
+    "expo-notifications": "^58.1.11",
     "expo-router": "58.0.34",
     "expo-secure-store": "~58.0.3",
     "expo-sharing": "~58.0.24",
@@ -52,6 +54,7 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@types/google.maps": "3.58.1",
     "@types/node": "22.20.7",
     "@types/react": "19.3.1",
     "eslint": "9.39.5",

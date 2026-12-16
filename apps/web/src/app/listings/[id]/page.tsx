@@ -26,10 +26,16 @@ import { ListingActions } from '@/components/property/listing-actions';
 import { PropertyGallery } from '@/components/property/property-gallery';
 import { RecordVisit } from '@/components/property/record-visit';
 import { VideoTour } from '@/components/property/video-tour';
+import { ListingTrustActions } from '@/components/property/listing-trust-actions';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { mayUseSampleData } from '@/lib/data/convex-client';
-import { getListing, getSimilarListings } from '@/lib/data/repository';
+import {
+  getListing,
+  getListingFreshness,
+  getListingHistory,
+  getSimilarListings,
+} from '@/lib/data/repository';
 import { listingPrice, locationLabel } from '@/lib/format';
 
 /**
@@ -81,7 +87,11 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
   /** What the agency charges for one viewing of this property. */
   const viewingFee = listing.viewingFee ?? 0;
 
-  const similar = await getSimilarListings(listing.slug, 3);
+  const [similar, history, freshness] = await Promise.all([
+    getSimilarListings(listing.slug, 3),
+    getListingHistory(listing.id),
+    getListingFreshness(listing.id),
+  ]);
 
   const specs = [
     { icon: BedDouble, label: 'Bedrooms', value: listing.bedrooms },
@@ -244,7 +254,11 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
 
               {/* Saving and comparing act on the visitor's account. */}
               <div className="mt-4 flex flex-wrap items-center gap-3">
-                <ListingActions propertyId={listing.id} />
+                <ListingActions
+                  propertyId={listing.id}
+                  shareTitle={listing.title}
+                  shareUrl={`/listings/${listing.slug ?? listing.id}`}
+                />
                 {listing.reference ? (
                   <span className="text-[12px] text-ink-400">Reference {listing.reference}</span>
                 ) : null}
@@ -336,28 +350,40 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
                       {listing.area ?? listing.district}
                     </p>
                     <p className="text-[13px] text-ink-600">{listing.district} District, Uganda</p>
-                    {listing.latitude && listing.longitude ? (
+                    {listing.address && listing.latitude && listing.longitude ? (
                       <p className="text-[12px] tabular-nums text-ink-400">
                         {listing.latitude.toFixed(4)}, {listing.longitude.toFixed(4)}
                       </p>
-                    ) : null}
+                    ) : (
+                      <p className="text-[12px] font-medium text-emerald-800">
+                        Exact address unlocks after paying the viewing fee
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-4 border-t border-ink-100 p-4 text-[13px] text-ink-600">
                   <span className="flex items-center gap-1.5">
                     <MapPin className="size-3.5 text-ink-400" aria-hidden />
-                    {listing.address ?? locationLabel(listing)}
+                    {listing.address ?? `${locationLabel(listing)} (approximate area)`}
                   </span>
-                  <Button variant="ghost" size="sm" className="ml-auto" asChild>
-                    <Link
-                      href={`https://www.google.com/maps/search/?api=1&query=${listing.latitude ?? ''},${listing.longitude ?? ''}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      <Share2 aria-hidden />
-                      Open in maps
-                    </Link>
-                  </Button>
+                  {listing.address && listing.latitude && listing.longitude ? (
+                    <Button variant="ghost" size="sm" className="ml-auto" asChild>
+                      <Link
+                        href={`https://www.google.com/maps/search/?api=1&query=${listing.latitude},${listing.longitude}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Share2 aria-hidden />
+                        Open in maps
+                      </Link>
+                    </Button>
+                  ) : (
+                    <Button variant="outline" size="sm" className="ml-auto" asChild>
+                      <Link href={`/listings/${listing.slug ?? listing.id}/book`}>
+                        Unlock directions
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </div>
             </section>
@@ -418,6 +444,8 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
             ) : null}
 
             {/* Enquiry */}
+            <ListingTrustActions propertyId={listing.id} />
+
             <section className="rounded-2xl border border-ink-200/80 bg-white p-5">
               <h2 className="font-display text-h5 font-bold text-ink-900">
                 Enquire about this property
@@ -482,6 +510,45 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
             ) : null}
           </aside>
         </div>
+
+        <section className="mt-12 rounded-2xl border border-ink-200/80 bg-white p-5">
+          <h2 className="font-display text-h5 font-bold text-ink-900">
+            Verification and freshness
+          </h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <p className="text-[13px] leading-relaxed text-ink-600">
+              <strong className="text-ink-900">Verified listing:</strong>{' '}
+              {listing.isVerified
+                ? 'The platform recorded and reviewed the listing evidence.'
+                : 'Identity, ownership documents and property checks have not all been verified.'}
+            </p>
+            <p className="text-[13px] leading-relaxed text-ink-600">
+              <strong className="text-ink-900">Freshness:</strong>{' '}
+              {freshness?.fresh
+                ? 'Availability was recently confirmed by the agency.'
+                : 'Availability has not been freshly confirmed.'}
+            </p>
+          </div>
+
+          {history.length > 0 ? (
+            <details className="mt-4 border-t border-ink-100 pt-4">
+              <summary className="cursor-pointer text-[13px] font-semibold text-emerald-800">
+                View public listing history
+              </summary>
+              <ul className="mt-3 flex flex-col gap-2">
+                {history.slice(0, 8).map((entry) => (
+                  <li
+                    key={`${entry.eventType}-${entry.createdAt}`}
+                    className="text-[12px] text-ink-600"
+                  >
+                    {entry.eventType.replaceAll('-', ' ')} · {formatRelativeTime(entry.createdAt)}
+                    {entry.note ? ` — ${entry.note}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+        </section>
 
         {/* ---------------------------------------------------------------- */}
         {/* Similar listings                                                 */}

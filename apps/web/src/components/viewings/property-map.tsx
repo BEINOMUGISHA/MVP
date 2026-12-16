@@ -19,10 +19,9 @@ import { cn } from '@/lib/utils';
  * for the people entitled to it, and on an approximate point — with the circle
  * that shows how far it might be — for everybody else.
  *
- * The map is a convenience, not the source of truth. The route to a viewing
- * is computed on the server, because the destination is the thing being
- * protected, so a route is only ever drawn to a point the viewer has been
- * given.
+ * The map is a convenience, not the source of truth. The point the route ends
+ * at is the thing being protected, and it is chosen on the server, so a route
+ * is only ever drawn to a point the viewer has been given.
  */
 export interface PropertyMapProps {
   /** The point to put a pin on. */
@@ -35,6 +34,9 @@ export interface PropertyMapProps {
   directionsUrl?: string | null;
   className?: string;
 }
+
+/** Where the map sits before it is told about a listing. */
+const UGANDA = { lat: 1.35, lng: 32.3 };
 
 export function PropertyMap({
   location,
@@ -64,7 +66,9 @@ export function PropertyMap({
         if (cancelled || !container.current) return;
 
         map.current = new google.maps.Map(container.current, {
-          center: { lat: location?.latitude ?? 0.3476, lng: location?.longitude ?? 32.5825 },
+          center: location
+            ? { lat: location.latitude, lng: location.longitude }
+            : { lat: UGANDA.lat, lng: UGANDA.lng },
           zoom: location ? 15 : 11,
           disableDefaultUI: true,
           zoomControl: true,
@@ -109,8 +113,13 @@ export function PropertyMap({
     path.current?.setMap(null);
     path.current = null;
 
+    /** The points the map should show all of. */
+    const bounds = new google.maps.LatLngBounds();
+
     if (location) {
       const center = { lat: location.latitude, lng: location.longitude };
+      bounds.extend(center);
+
       markers.current.push(
         new google.maps.Marker({
           map: map.current,
@@ -135,10 +144,13 @@ export function PropertyMap({
     }
 
     if (meetingPoint) {
+      const position = { lat: meetingPoint.latitude, lng: meetingPoint.longitude };
+      bounds.extend(position);
+
       markers.current.push(
         new google.maps.Marker({
           map: map.current,
-          position: { lat: meetingPoint.latitude, lng: meetingPoint.longitude },
+          position,
           title: meetingPoint.label,
           label: { text: 'M', color: '#ffffff', fontSize: '11px' },
           icon: {
@@ -156,16 +168,32 @@ export function PropertyMap({
     if (route?.polyline) {
       try {
         const decoded = google.maps.geometry.encoding.decodePath(route.polyline);
-        path.current = new google.maps.Polyline({
-          map: map.current,
-          path: decoded,
-          strokeColor: '#047857',
-          strokeOpacity: 0.9,
-          strokeWeight: 4,
-        });
+
+        if (decoded.length > 0) {
+          for (const point of decoded) bounds.extend(point);
+
+          path.current = new google.maps.Polyline({
+            map: map.current,
+            path: decoded,
+            strokeColor: '#047857',
+            strokeOpacity: 0.9,
+            strokeWeight: 4,
+          });
+        }
       } catch {
         // A route that cannot be drawn is still a route; the steps are below.
       }
+    }
+
+    // Show everything there is to show, rather than whatever the map was
+    // opened on.
+    if (!bounds.isEmpty()) {
+      map.current.fitBounds(bounds, {
+        top: 48,
+        bottom: 48,
+        left: 48,
+        right: 48,
+      });
     }
   }, [ready, location, meetingPoint, route]);
 

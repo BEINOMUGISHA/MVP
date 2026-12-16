@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, View } from 'react-native';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
@@ -16,6 +17,7 @@ import { useAgencyData } from '@/features/workspace/use-agency-data';
  * Every movement of money, in the order it happened.
  */
 export default function WorkspaceTransactionsScreen() {
+  const router = useRouter();
   const transactions = useAgencyData((agencyId) => listTransactions(agencyId));
 
   return (
@@ -28,42 +30,47 @@ export default function WorkspaceTransactionsScreen() {
       {transactions.data && transactions.data.length > 0 ? (
         <View className="gap-2">
           {transactions.data.map((transaction) => (
-            <Card key={transaction.id}>
-              <CardContent className="gap-1">
-                <View className="flex-row items-center gap-2">
-                  <Text className="flex-1 text-sm font-semibold text-foreground">
-                    {transaction.propertyTitle ?? transaction.kind}
-                  </Text>
-                  <Badge
-                    tone={
-                      transaction.stage === 'settled'
-                        ? 'success'
-                        : transaction.stage === 'disputed'
-                          ? 'danger'
-                          : 'neutral'
-                    }
-                  >
-                    {transaction.stage}
-                  </Badge>
-                </View>
-                {transaction.reference ? <Caption>{transaction.reference}</Caption> : null}
-                {transaction.counterpartyName ? (
-                  <Caption>{transaction.counterpartyName}</Caption>
-                ) : null}
-                <CardRow>
-                  <Caption>Amount</Caption>
-                  <Text className="text-sm font-semibold text-foreground">
-                    {formatCurrency(transaction.amount)}
-                  </Text>
-                </CardRow>
-                <CardRow>
-                  <Caption>Date</Caption>
-                  <Text className="text-sm text-foreground">
-                    {formatDate(transaction.createdAt)}
-                  </Text>
-                </CardRow>
-              </CardContent>
-            </Card>
+            <Pressable
+              key={transaction.id}
+              onPress={() => router.push(`/workspace/transactions/${transaction.id}` as never)}
+            >
+              <Card>
+                <CardContent className="gap-1">
+                  <View className="flex-row items-center gap-2">
+                    <Text className="flex-1 text-sm font-semibold text-foreground">
+                      {transaction.propertyTitle ?? transaction.kind}
+                    </Text>
+                    <Badge
+                      tone={
+                        transaction.stage === 'completed' || transaction.stage === 'settled'
+                          ? 'success'
+                          : transaction.stage === 'cancelled'
+                            ? 'danger'
+                            : 'neutral'
+                      }
+                    >
+                      {transaction.stage}
+                    </Badge>
+                  </View>
+                  {transaction.reference ? <Caption>{transaction.reference}</Caption> : null}
+                  {transaction.counterpartyName ? (
+                    <Caption>{transaction.counterpartyName}</Caption>
+                  ) : null}
+                  <CardRow>
+                    <Caption>Amount</Caption>
+                    <Text className="text-sm font-semibold text-foreground">
+                      {formatCurrency(transaction.amount)}
+                    </Text>
+                  </CardRow>
+                  <CardRow>
+                    <Caption>Date</Caption>
+                    <Text className="text-sm text-foreground">
+                      {formatDate(transaction.createdAt)}
+                    </Text>
+                  </CardRow>
+                </CardContent>
+              </Card>
+            </Pressable>
           ))}
         </View>
       ) : null}

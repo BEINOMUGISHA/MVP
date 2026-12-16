@@ -429,7 +429,7 @@ export async function recordSubscriptionPayment(input: {
   currency: string;
   provider: string;
   providerReference: string;
-  method: 'mobile-money' | 'bank-transfer' | 'card' | 'manual';
+  method: 'mobile-money' | 'bank-transfer' | 'card';
 }): Promise<string> {
   const token = await getSessionToken();
   if (!token) throw new Error('Sign in to continue.');

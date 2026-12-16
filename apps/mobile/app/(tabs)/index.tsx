@@ -23,6 +23,8 @@ import {
   getPublicStats,
   getRecentListings,
 } from '@/lib/catalogue';
+import { useLocale } from '@/providers/locale-provider';
+import { readCache, writeCache } from '@/lib/offline-cache';
 
 /**
  * The home screen.
@@ -32,24 +34,37 @@ import {
  * popular locations and the property categories — and it reads them from the
  * same place, so the phone is never a day behind the site.
  */
-export default function HomeScreen() {
-  const home = useAsync(async () => {
-    const [featured, recent, locations, agencies, stats, categories] = await Promise.all([
-      getFeaturedListings(6),
-      getRecentListings(3),
-      getPopularLocations(6),
-      getAgencies({ verifiedOnly: true, limit: 3 }),
-      getPublicStats(),
-      getPropertyCategories(),
-    ]);
+async function loadHomeData() {
+  const [featured, recent, locations, agencies, stats, categories] = await Promise.all([
+    getFeaturedListings(6),
+    getRecentListings(3),
+    getPopularLocations(6),
+    getAgencies({ verifiedOnly: true, limit: 3 }),
+    getPublicStats(),
+    getPropertyCategories(),
+  ]);
 
-    return { featured, recent, locations, agencies, stats, categories };
+  return { featured, recent, locations, agencies, stats, categories };
+}
+
+export default function HomeScreen() {
+  const { t } = useLocale();
+  const home = useAsync(async () => {
+    try {
+      const result = await loadHomeData();
+      await writeCache('mobile-home', result);
+      return result;
+    } catch (error) {
+      const cached = await readCache<Awaited<ReturnType<typeof loadHomeData>>>('mobile-home');
+      if (cached) return cached;
+      throw error;
+    }
   }, []);
 
   if (home.loading) {
     return (
       <Screen>
-        <LoadingState label="Loading the latest listings…" />
+        <LoadingState label={t('listingsLoading')} />
       </Screen>
     );
   }
@@ -57,10 +72,7 @@ export default function HomeScreen() {
   if (home.error || !home.data) {
     return (
       <Screen>
-        <ErrorState
-          message={home.error ?? 'The listings could not be loaded.'}
-          onRetry={home.reload}
-        />
+        <ErrorState message={home.error ?? t('listingsLoadError')} onRetry={home.reload} />
       </Screen>
     );
   }
@@ -84,22 +96,22 @@ export default function HomeScreen() {
         <View className="flex-row gap-3">
           <Link href="/listings" asChild>
             <Button className="flex-1">
-              <Text className="font-medium text-primary-foreground">Browse</Text>
+              <Text className="font-medium text-primary-foreground">{t('browse')}</Text>
             </Button>
           </Link>
           <Link href="/map" asChild>
             <Button variant="outline" className="flex-1">
               <Feather name="map" size={15} color={colors.foreground} />
-              <Text className="font-medium text-foreground">Map</Text>
+              <Text className="font-medium text-foreground">{t('map')}</Text>
             </Button>
           </Link>
         </View>
 
         <View className="gap-3">
           <ListingSectionHeader
-            title="Featured properties"
+            title={t('featuredProperties')}
             description="Listings our team has checked and chosen."
-            action={{ label: 'See all', href: '/listings?sort=featured' }}
+            action={{ label: t('seeAll'), href: '/listings?sort=featured' }}
           />
           {featured.length > 0 ? (
             <ListingRail listings={featured} />
@@ -115,28 +127,28 @@ export default function HomeScreen() {
               suffix="+"
               className="text-xl font-bold text-foreground"
             />
-            <Caption>Districts covered</Caption>
+            <Caption>{t('districtsCovered')}</Caption>
           </Stat>
           <Stat>
             <CountUp value={stats.listings} className="text-xl font-bold text-foreground" />
-            <Caption>Live listings</Caption>
+            <Caption>{t('liveListings')}</Caption>
           </Stat>
         </StatRow>
         <StatRow>
           <Stat>
             <CountUp value={stats.agencies} className="text-xl font-bold text-foreground" />
-            <Caption>Partner agencies</Caption>
+            <Caption>{t('partnerAgencies')}</Caption>
           </Stat>
           <Stat>
             <CountUp value={stats.agents} className="text-xl font-bold text-foreground" />
-            <Caption>Agents on the platform</Caption>
+            <Caption>{t('agentsOnPlatform')}</Caption>
           </Stat>
         </StatRow>
 
         <View className="gap-3">
           <ListingSectionHeader
-            title="Recently added properties"
-            action={{ label: 'See all', href: '/listings' }}
+            title={t('recentlyAdded')}
+            action={{ label: t('seeAll'), href: '/listings' }}
           />
           {recent.length > 0 ? (
             <ListingRail listings={recent} />
@@ -146,7 +158,7 @@ export default function HomeScreen() {
         </View>
 
         <View className="gap-3">
-          <ListingSectionHeader title="Popular locations" />
+          <ListingSectionHeader title={t('popularLocations')} />
           <View className="gap-2">
             {locations.map((location) => (
               <LocationTile key={`${location.name}-${location.district}`} location={location} />
@@ -155,7 +167,7 @@ export default function HomeScreen() {
         </View>
 
         <View className="gap-3">
-          <ListingSectionHeader title="Property categories" />
+          <ListingSectionHeader title={t('propertyCategories')} />
           <View className="gap-3">
             {categories.map((category) => (
               <CategoryTile key={category.type} category={category} />
@@ -165,8 +177,8 @@ export default function HomeScreen() {
 
         <View className="gap-3">
           <ListingSectionHeader
-            title="Verified agencies"
-            action={{ label: 'See all', href: '/agencies' }}
+            title={t('verifiedAgencies')}
+            action={{ label: t('seeAll'), href: '/agencies' }}
           />
           {agencies.map((agency) => (
             <Link key={agency.id} href={`/agency/${agency.slug}`} asChild>

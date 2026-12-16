@@ -276,6 +276,19 @@ const verificationStatus = v.union(
   v.literal('rejected'),
 );
 
+const propertyVerificationStatus = v.union(
+  v.literal('unverified'),
+  v.literal('submitted'),
+  v.literal('under_review'),
+  v.literal('identity_verified'),
+  v.literal('documents_reviewed'),
+  v.literal('inspection_completed'),
+  v.literal('verified'),
+  v.literal('rejected'),
+  v.literal('suspended'),
+  v.literal('expired'),
+);
+
 /** The owner of the property being advertised. */
 const landlord = v.object({
   name: v.string(),
@@ -848,6 +861,28 @@ export default defineSchema({
     .index('by_agency', ['agencyId'])
     .index('by_storage', ['storageId']),
 
+  /** Public-safe history of status and verification decisions for a listing. */
+  listingHistory: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    actorUserId: v.optional(v.id('users')),
+    eventType: v.union(
+      v.literal('created'),
+      v.literal('status-changed'),
+      v.literal('archived'),
+      v.literal('restored'),
+      v.literal('verification-added'),
+      v.literal('verification-withdrawn'),
+      v.literal('moderation-reviewed'),
+    ),
+    fromStatus: v.optional(v.string()),
+    toStatus: v.optional(v.string()),
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index('by_property_created', ['propertyId', 'createdAt'])
+    .index('by_agency_created', ['agencyId', 'createdAt']),
+
   /**
    * A set of listings a visitor is comparing side by side.
    *
@@ -897,6 +932,16 @@ export default defineSchema({
     .index('by_user', ['userId'])
     .index('by_user_updated', ['userId', 'updatedAt']),
 
+  /** Aggregated search activity, without storing personal search text. */
+  searchEvents: defineTable({
+    userId: v.optional(v.id('users')),
+    filters: v.any(),
+    resultCount: v.number(),
+    createdAt: v.number(),
+  })
+    .index('by_created', ['createdAt'])
+    .index('by_user_created', ['userId', 'createdAt']),
+
   propertyDocuments: defineTable({
     agencyId: v.id('agencies'),
     propertyId: v.id('properties'),
@@ -917,6 +962,155 @@ export default defineSchema({
   })
     .index('by_property', ['propertyId'])
     .index('by_agency', ['agencyId']),
+
+  /**
+   * The platform's structured property-verification record.
+   *
+   * This is separate from publication and from the agency badge. Each state
+   * describes a different check and must be awarded only by a platform
+   * super administrator after evidence review.
+   */
+  propertyVerifications: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    submittedByUserId: v.id('users'),
+    status: propertyVerificationStatus,
+    checks: v.array(
+      v.object({
+        type: v.union(
+          v.literal('listing_information'),
+          v.literal('identity'),
+          v.literal('ownership_document'),
+          v.literal('photographs'),
+          v.literal('location'),
+          v.literal('inspection'),
+          v.literal('duplicate_check'),
+        ),
+        status: v.union(
+          v.literal('not_checked'),
+          v.literal('pending'),
+          v.literal('passed'),
+          v.literal('failed'),
+        ),
+        evidenceStorageIds: v.array(v.string()),
+        reviewerUserId: v.optional(v.id('users')),
+        reviewedAt: v.optional(v.number()),
+        notes: v.optional(v.string()),
+      }),
+    ),
+    evidenceReferences: v.array(v.string()),
+    inspectionRequired: v.boolean(),
+    inspectionStatus: v.union(
+      v.literal('not_required'),
+      v.literal('pending'),
+      v.literal('scheduled'),
+      v.literal('completed'),
+      v.literal('failed'),
+    ),
+    reviewedByUserId: v.optional(v.id('users')),
+    reviewedAt: v.optional(v.number()),
+    reviewNotes: v.optional(v.string()),
+    rejectionReason: v.optional(v.string()),
+    expiresAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status_created', ['status', 'createdAt']),
+
+  /** A customer or anonymous visitor's report of a suspicious or poor listing. */
+  listingReports: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    reporterUserId: v.optional(v.id('users')),
+    category: v.union(
+      v.literal('fraud'),
+      v.literal('duplicate'),
+      v.literal('wrong-location'),
+      v.literal('wrong-price'),
+      v.literal('sold-or-rented'),
+      v.literal('offensive'),
+      v.literal('other'),
+    ),
+    description: v.string(),
+    evidenceStorageIds: v.array(v.string()),
+    status: v.union(
+      v.literal('open'),
+      v.literal('investigating'),
+      v.literal('resolved'),
+      v.literal('dismissed'),
+    ),
+    assignedReviewerUserId: v.optional(v.id('users')),
+    resolution: v.optional(v.string()),
+    resolvedAt: v.optional(v.number()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status_created', ['status', 'createdAt']),
+
+  /** Feedback from a customer who completed a viewing. */
+  propertyReviews: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    reviewerUserId: v.id('users'),
+    viewingBookingId: v.optional(v.id('viewingBookings')),
+    rating: v.number(),
+    comment: v.optional(v.string()),
+    moderationStatus: v.union(v.literal('pending'), v.literal('approved'), v.literal('rejected')),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency_status', ['agencyId', 'moderationStatus'])
+    .index('by_reviewer', ['reviewerUserId'])
+    .index('by_property_status', ['propertyId', 'moderationStatus']),
+
+  /** Confirmed listing availability and when the confirmation expires. */
+  listingAvailabilityChecks: defineTable({
+    propertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    confirmedByUserId: v.id('users'),
+    availabilityStatus: v.union(
+      v.literal('available-now'),
+      v.literal('available-from-a-date'),
+      v.literal('let-agreed'),
+      v.literal('sold'),
+      v.literal('occupied'),
+      v.literal('unknown'),
+    ),
+    confirmedAt: v.number(),
+    nextConfirmationDueAt: v.number(),
+    notes: v.optional(v.string()),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_agency', ['agencyId'])
+    .index('by_next_due', ['nextConfirmationDueAt']),
+
+  /** A similarity signal requiring human moderation, never a fraud verdict. */
+  duplicateListingFlags: defineTable({
+    propertyId: v.id('properties'),
+    candidatePropertyId: v.id('properties'),
+    agencyId: v.id('agencies'),
+    similarityScore: v.number(),
+    signals: v.array(v.string()),
+    status: v.union(
+      v.literal('open'),
+      v.literal('reviewing'),
+      v.literal('confirmed'),
+      v.literal('dismissed'),
+    ),
+    reviewedByUserId: v.optional(v.id('users')),
+    resolution: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_property', ['propertyId'])
+    .index('by_candidate', ['candidatePropertyId'])
+    .index('by_agency_status', ['agencyId', 'status'])
+    .index('by_status_created', ['status', 'createdAt']),
 
   // -----------------------------------------------------------------------
   // Customer activity
@@ -941,6 +1135,16 @@ export default defineSchema({
     contactPreference: v.union(v.literal('phone'), v.literal('email'), v.literal('whatsapp')),
     isRead: v.boolean(),
     isResolved: v.boolean(),
+    /**
+     * When the agent told the landlord about this enquiry.
+     *
+     * The agent is told first, always — the moment a customer makes contact.
+     * The landlord is told only when the agent decides to tell them, because
+     * the agent is the one who knows whether the enquiry is worth pursuing and
+     * whether the property is ready to be shown. This field records that the
+     * decision was made, so the button is not offered twice.
+     */
+    landlordNotifiedAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })
@@ -1044,12 +1248,14 @@ export default defineSchema({
     /** The period this payment settles, as `YYYY-MM`. */
     periodStart: v.number(),
     periodEnd: v.number(),
-    method: v.union(
-      v.literal('cash'),
-      v.literal('bank-transfer'),
-      v.literal('mobile-money'),
-      v.literal('cheque'),
-    ),
+    /**
+     * How the money was paid.
+     *
+     * Every method the app takes itself. There is no way to record a rent
+     * payment that was handed over in cash or by cheque, because the platform
+     * cannot prove that money it never saw arrive.
+     */
+    method: v.union(v.literal('mobile-money'), v.literal('bank-transfer'), v.literal('card')),
     reference: v.optional(v.string()),
     status: v.union(
       v.literal('pending'),
@@ -2542,13 +2748,14 @@ export default defineSchema({
     provider: v.string(),
     /** The provider's own reference for the payment. */
     providerReference: v.string(),
-    /** How the agency paid. */
-    method: v.union(
-      v.literal('mobile-money'),
-      v.literal('bank-transfer'),
-      v.literal('card'),
-      v.literal('manual'),
-    ),
+    /**
+     * How the agency paid.
+     *
+     * Every method the app takes itself. There is no "recorded by the platform"
+     * method, because that is how money that never moved gets recorded as
+     * though it had.
+     */
+    method: v.union(v.literal('mobile-money'), v.literal('bank-transfer'), v.literal('card')),
     status: v.union(
       v.literal('pending'),
       v.literal('verified'),
@@ -2966,12 +3173,13 @@ export default defineSchema({
     paymentReference: v.string(),
     amount: v.number(),
     currency,
-    method: v.union(
-      v.literal('mobile-money'),
-      v.literal('card'),
-      v.literal('bank-transfer'),
-      v.literal('cash'),
-    ),
+    /**
+     * How the payer paid.
+     *
+     * Every method the app takes itself — a pass bought by handing money over
+     * is a pass the platform has only somebody's word for.
+     */
+    method: v.union(v.literal('mobile-money'), v.literal('card'), v.literal('bank-transfer')),
     status: v.union(
       v.literal('pending'),
       v.literal('verified'),
@@ -3174,7 +3382,13 @@ export default defineSchema({
     currency,
     /** When the provider says the money arrived. */
     settledAt: v.number(),
-    /** Where the line came from. */
+    /**
+     * Where the line came from.
+     *
+     * `manual` means an operator transcribed a provider report into the
+     * reconciliation — it says how the *record* was written, not how the payer
+     * paid. Every payment the payer made is still one the app took.
+     */
     source: v.union(
       v.literal('callback'),
       v.literal('status-check'),
@@ -3645,6 +3859,19 @@ export default defineSchema({
   })
     .index('by_user', ['userId'])
     .index('by_user_read', ['userId', 'isRead']),
+
+  /** One Expo push destination registered by a signed-in device. */
+  pushTokens: defineTable({
+    userId: v.id('users'),
+    token: v.string(),
+    platform: v.union(v.literal('ios'), v.literal('android'), v.literal('web')),
+    deviceName: v.optional(v.string()),
+    isActive: v.boolean(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index('by_user', ['userId'])
+    .index('by_token', ['token']),
 
   /**
    * An immutable record of a privileged action.

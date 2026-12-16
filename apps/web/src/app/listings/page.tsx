@@ -4,10 +4,11 @@ import { Suspense } from 'react';
 import { ListingFilters } from '@/components/property/listing-filters';
 import { ListingResults } from '@/components/property/listing-results';
 import { CompareTray } from '@/components/property/compare-tray';
+import { SaveSearchButton } from '@/components/property/save-search-button';
 import { RecentlyViewedRail } from '@/components/property/recently-viewed-rail';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
 import { mayUseSampleData } from '@/lib/data/convex-client';
-import { getAgencies, getComparison, getListings } from '@/lib/data/repository';
+import { getAgencies, getComparison, getListings, recordSearchEvent } from '@/lib/data/repository';
 import { describeResultSummary, parseListingFilters } from '@/lib/search-params';
 
 export const metadata: Metadata = {
@@ -47,6 +48,7 @@ export default async function ListingsPage({
     getComparison(),
   ]);
   const source = mayUseSampleData() ? 'sample' : 'live';
+  await recordSearchEvent({ ...filters }, page.total);
 
   // When the listing is an agency's own portfolio, the heading names them.
   const agency = filters.agencyId
@@ -73,7 +75,10 @@ export default async function ListingsPage({
         <h1 className="mt-2 font-display text-h1 font-extrabold tracking-[-0.024em] text-ink-900">
           {heading}
         </h1>
-        <p className="mt-2 max-w-2xl text-body text-ink-500">{summary}</p>
+        <div className="mt-2 flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <p className="max-w-2xl text-body text-ink-500">{summary}</p>
+          <SaveSearchButton resultCount={page.total} />
+        </div>
       </header>
 
       {source === 'sample' ? <SampleDataNotice source={source} className="mb-8" /> : null}

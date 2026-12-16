@@ -40,7 +40,6 @@ export default function SignInScreen() {
     }
 
     await refresh();
-
     // The backend says which dashboard this account belongs to. Opening the
     // public tabs instead would put a platform administrator and a buyer on
     // the same screen.

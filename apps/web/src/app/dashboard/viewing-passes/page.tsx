@@ -16,10 +16,10 @@ import {
   getPassPropertyOptions,
 } from '@/lib/data/repository';
 import type {
+  GatewayPayment,
   PassAgencyOption,
   PassPackage,
   PassPropertyOption,
-  WalletPayment,
 } from '@/lib/data/types';
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ interface AgencyPassData {
   packages: PassPackage[];
   agencies: PassAgencyOption[];
   properties: PassPropertyOption[];
-  payments: WalletPayment[];
+  payments: GatewayPayment[];
 }
 
 /**

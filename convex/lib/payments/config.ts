@@ -7,8 +7,8 @@
  *
  * The mode of a provider is decided here and nowhere else:
  *
- *  - **live** — every required credential is present, so the provider talks to
- *    its own production API.
+ *  - **live** — explicitly requested and every required credential is present,
+ *    so the provider talks to its own production API.
  *  - **sandbox** — the credentials are missing, so the provider runs against
  *    a local simulation that speaks the provider's own wire format but never
  *    moves money.
@@ -152,6 +152,21 @@ export const PROVIDER_DEFINITIONS: readonly ProviderDefinition[] = [
       methods: ['card'],
     },
   },
+  {
+    key: 'flutterwave',
+    label: 'Flutterwave',
+    requiredEnv: ['FLUTTERWAVE_SECRET_KEY', 'FLUTTERWAVE_WEBHOOK_SECRET'],
+    callbackSecretEnv: 'FLUTTERWAVE_WEBHOOK_SECRET',
+    publicEnv: ['FLUTTERWAVE_PUBLIC_KEY', 'FLUTTERWAVE_BASE_URL', 'FLUTTERWAVE_REDIRECT_URL'],
+    capabilities: {
+      refunds: true,
+      reversals: false,
+      callbacks: true,
+      statusChecks: true,
+      methods: ['card', 'mobile-money'],
+    },
+    defaultBaseUrl: 'https://api.flutterwave.com/v3',
+  },
 ];
 
 /**
@@ -178,7 +193,7 @@ export function gatewayMode(): GatewayMode {
     case 'auto':
       return configured;
     default:
-      return 'auto';
+      return 'sandbox';
   }
 }
 

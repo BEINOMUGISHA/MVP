@@ -20,7 +20,7 @@
  * plain arithmetic on UTC milliseconds rather than pulling in a time-zone
  * library: local midnight is simply UTC midnight minus three hours.
  */
-import { TIME_ZONE_OFFSET_MINUTES } from '@webinfo-net/shared';
+import { TIME_ZONE_OFFSET_MINUTES, travelMode } from '@webinfo-net/shared';
 import type {
   MapLocationPrecision,
   RouteMode,
@@ -511,9 +511,11 @@ export function navigationHandoffUrl(
 ): { deepLink: string; webUrl: string } {
   const { latitude, longitude } = destination;
   const destinationParam = `${latitude},${longitude}`;
+  const travel = travelMode(mode);
+
   return {
-    deepLink: `google.navigation:q=${destinationParam}&mode=${mode}`,
-    webUrl: `https://www.google.com/maps/dir/?api=1&destination=${destinationParam}&travelmode=${mode}`,
+    deepLink: `google.navigation:q=${destinationParam}&mode=${travel.deepLinkMode}`,
+    webUrl: `https://www.google.com/maps/dir/?api=1&destination=${destinationParam}&travelmode=${travel.urlTravelMode}`,
   };
 }
 
@@ -523,7 +525,9 @@ export function directionsUrl(
   destination: { latitude: number; longitude: number },
   mode: RouteMode = 'driving',
 ): string {
-  return `https://www.google.com/maps/dir/?api=1&origin=${origin.latitude},${origin.longitude}&destination=${destination.latitude},${destination.longitude}&travelmode=${mode}`;
+  const travel = travelMode(mode);
+
+  return `https://www.google.com/maps/dir/?api=1&origin=${origin.latitude},${origin.longitude}&destination=${destination.latitude},${destination.longitude}&travelmode=${travel.urlTravelMode}`;
 }
 
 /* -------------------------------------------------------------------------- */

@@ -1,6 +1,16 @@
 import { useState } from 'react';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import {
+  Alert,
+  Linking,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  TextInput,
+  View,
+} from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { AMENITY_LABELS } from '@webinfo-net/shared';
 
@@ -14,6 +24,7 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
+import { convexMutation } from '@/lib/session';
 import {
   getListing,
   getSavedListings,
@@ -46,6 +57,9 @@ export default function PropertyDetailScreen() {
 
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportDescription, setReportDescription] = useState('');
+  const [submittingReport, setSubmittingReport] = useState(false);
 
   // Whether the listing is saved.
   //
@@ -107,6 +121,30 @@ export default function PropertyDetailScreen() {
   }
 
   const { listing, similar } = detail.data;
+
+  async function submitListingReport() {
+    const description = reportDescription.trim();
+    if (description.length < 10) {
+      Alert.alert('Description required', 'Please describe the concern in at least 10 characters.');
+      return;
+    }
+
+    setSubmittingReport(true);
+    try {
+      await convexMutation('trust:submitListingReport', {
+        propertyId: listing.id,
+        category: 'other',
+        description,
+      });
+      setReportOpen(false);
+      setReportDescription('');
+      Alert.alert('Report sent', 'The report is awaiting review.');
+    } catch (error) {
+      Alert.alert('Report not sent', error instanceof Error ? error.message : 'Please try again.');
+    } finally {
+      setSubmittingReport(false);
+    }
+  }
 
   return (
     <Screen>
@@ -170,16 +208,26 @@ export default function PropertyDetailScreen() {
           <Button
             variant="outline"
             className="flex-1"
-            onPress={() => {
-              const address = listing.address ?? listingLocation(listing);
-
-              Linking.openURL(
-                `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
-              ).catch(() => undefined);
+            onPress={async () => {
+              const shareText = `${listing.title} in ${listingLocation(listing)} — View photos free on WEB INFO-NET`;
+              const shareUrl = `https://webinfo-net.ug/listings/${listing.slug ?? listing.id}`;
+              try {
+                await Share.share({
+                  title: listing.title,
+                  message: `${shareText}\n${shareUrl}`,
+                  url: shareUrl,
+                });
+              } catch {
+                if (Platform.OS === 'web') {
+                  Linking.openURL(
+                    `https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`,
+                  ).catch(() => undefined);
+                }
+              }
             }}
           >
-            <Feather name="map-pin" size={15} color={colors.foreground} />
-            <Text className="font-medium text-foreground">Map</Text>
+            <Feather name="share-2" size={15} color={colors.foreground} />
+            <Text className="font-medium text-foreground">Share</Text>
           </Button>
         </View>
 
@@ -195,6 +243,88 @@ export default function PropertyDetailScreen() {
             ) : null}
           </View>
         ) : null}
+
+        <Card>
+          <CardContent className="gap-3">
+            <SectionTitle>Trust this listing</SectionTitle>
+            <Caption>Report a concern or review it after a completed viewing.</Caption>
+            <View className="flex-row gap-2">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onPress={() => {
+                  setReportDescription('');
+                  setReportOpen(true);
+                }}
+              >
+                <Text className="font-medium text-foreground">Report</Text>
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1"
+                onPress={() => {
+                  Alert.alert(
+                    'Leave a viewing review',
+                    'Choose a rating.',
+                    [1, 2, 3, 4, 5].map((rating) => ({
+                      text: `${rating} star${rating === 1 ? '' : 's'}`,
+                      onPress: () => {
+                        void convexMutation('trust:submitPropertyReview', {
+                          propertyId: listing.id,
+                          rating,
+                        })
+                          .then(() =>
+                            Alert.alert(
+                              'Review submitted',
+                              'Your review is waiting for moderation.',
+                            ),
+                          )
+                          .catch((error) =>
+                            Alert.alert(
+                              'Review not submitted',
+                              error instanceof Error ? error.message : 'Please try again.',
+                            ),
+                          );
+                      },
+                    })),
+                  );
+                }}
+              >
+                <Text className="font-medium text-foreground">Review</Text>
+              </Button>
+            </View>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="gap-1.5">
+            <SectionTitle>Location</SectionTitle>
+            <Text className="text-sm font-medium text-foreground">
+              {listing.address ?? `${listingLocation(listing)} (approximate area)`}
+            </Text>
+            {listing.address &&
+            listing.latitude !== undefined &&
+            listing.longitude !== undefined ? (
+              <Button
+                variant="outline"
+                className="mt-2"
+                onPress={() => {
+                  Linking.openURL(
+                    `https://www.google.com/maps/search/?api=1&query=${listing.latitude},${listing.longitude}`,
+                  ).catch(() => undefined);
+                }}
+              >
+                <Feather name="map-pin" size={15} color={colors.foreground} />
+                <Text className="font-medium text-foreground">Open in Google Maps</Text>
+              </Button>
+            ) : (
+              <Caption>
+                Exact street address and Google Maps directions unlock once your physical viewing
+                fee is paid.
+              </Caption>
+            )}
+          </CardContent>
+        </Card>
 
         <Card>
           <CardContent className="gap-1">
@@ -320,6 +450,51 @@ export default function PropertyDetailScreen() {
           </View>
         ) : null}
       </ScrollView>
+      <Modal
+        animationType="fade"
+        transparent
+        visible={reportOpen}
+        onRequestClose={() => setReportOpen(false)}
+      >
+        <View className="flex-1 justify-center bg-black/50 p-5">
+          <View className="gap-4 rounded-2xl border border-border bg-card p-5">
+            <View className="gap-1">
+              <SectionTitle>Report this listing</SectionTitle>
+              <Caption>Describe the concern in at least 10 characters.</Caption>
+            </View>
+            <TextInput
+              accessibilityLabel="Describe the concern"
+              className="min-h-28 rounded-xl border border-border bg-background p-3 text-sm text-foreground"
+              multiline
+              textAlignVertical="top"
+              value={reportDescription}
+              onChangeText={setReportDescription}
+              placeholder="What should our team review?"
+              placeholderTextColor={colors.mutedForeground}
+              maxLength={1000}
+            />
+            <View className="flex-row gap-3">
+              <Button
+                variant="outline"
+                className="flex-1"
+                disabled={submittingReport}
+                onPress={() => setReportOpen(false)}
+              >
+                <Text className="font-medium text-foreground">Cancel</Text>
+              </Button>
+              <Button
+                className="flex-1"
+                disabled={submittingReport || reportDescription.trim().length < 10}
+                onPress={() => void submitListingReport()}
+              >
+                <Text className="font-medium text-primary-foreground">
+                  {submittingReport ? 'Sending…' : 'Submit report'}
+                </Text>
+              </Button>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }

@@ -140,7 +140,9 @@ export default async function AdminApprovalsPage({
       key: 'decision',
       header: 'Decision',
       render: (row) =>
-        row.status !== 'pending' ? (
+        !context.isSuperAdmin ? (
+          <span className="text-[12px] text-ink-500">Super admin only</span>
+        ) : row.status !== 'pending' ? (
           <span className="text-[12px] text-ink-500">
             {row.reviewedBy ? `Decided by ${row.reviewedBy}` : 'Decided'}
           </span>

@@ -9,7 +9,12 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { useAsync } from '@/hooks/use-async';
-import { getRecentlyViewed, getSavedListings } from '@/lib/catalogue';
+import {
+  deleteSavedSearch,
+  getRecentlyViewed,
+  getSavedListings,
+  getSavedSearches,
+} from '@/lib/catalogue';
 import { useSession } from '@/providers/session-provider';
 
 /**
@@ -32,6 +37,11 @@ export default function SavedScreen() {
     if (!signedIn) return null;
 
     return getRecentlyViewed();
+  }, [signedIn]);
+
+  const searches = useAsync(async () => {
+    if (!signedIn) return [];
+    return getSavedSearches();
   }, [signedIn]);
 
   if (restoring) {
@@ -116,6 +126,50 @@ export default function SavedScreen() {
           <View className="gap-2">
             <SectionTitle>Recently viewed</SectionTitle>
             <ListingList listings={recentlyViewed} />
+          </View>
+        ) : null}
+
+        {searches.data && searches.data.length > 0 ? (
+          <View className="gap-2">
+            <SectionTitle>Saved searches</SectionTitle>
+            {searches.data.map((search) => (
+              <Card key={search._id}>
+                <CardContent className="gap-2">
+                  <Text className="font-semibold text-foreground">{search.name}</Text>
+                  <Caption>{search.resultCount ?? 0} matching properties</Caption>
+                  <View className="flex-row gap-2">
+                    <Link
+                      href={{
+                        pathname: '/listings',
+                        params: Object.fromEntries(
+                          Object.entries(search.filters)
+                            .filter(
+                              (entry) =>
+                                typeof entry[1] === 'string' || typeof entry[1] === 'number',
+                            )
+                            .map(([key, value]) => [key, String(value)]),
+                        ),
+                      }}
+                      asChild
+                    >
+                      <Button variant="outline" className="flex-1">
+                        <Text className="font-medium text-foreground">Run search</Text>
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onPress={async () => {
+                        await deleteSavedSearch(search._id).catch(() => undefined);
+                        searches.reload();
+                      }}
+                    >
+                      <Text className="font-medium text-foreground">Remove</Text>
+                    </Button>
+                  </View>
+                </CardContent>
+              </Card>
+            ))}
           </View>
         ) : null}
       </ScrollView>

@@ -561,9 +561,9 @@ export const assignProperty = mutation({
 
 /**
  * The staff responsible for a property.
- *
+ *:
  * Whoever may hand properties around sees the whole list. An assignee sees
- * their own assignments, which is what they need to know what they are
+ * their own assignments, which is wat they need to know what they are
  * responsible for.
  */
 export const listAssignments = query({

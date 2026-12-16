@@ -1,4 +1,5 @@
 import { ConvexError, v } from 'convex/values';
+import { makeFunctionReference } from 'convex/server';
 
 import {
   APPROXIMATE_LOCATION_RADIUS_METERS,
@@ -17,7 +18,7 @@ import { getOptionalUser, now } from './lib/auth';
 import { hasAgencyPermission } from './lib/authorization';
 import { fetchDirections, googleMapsServerKey } from './lib/maps/google';
 import { viewingPaymentState } from './lib/viewingBookings';
-import { query, mutation, type Ctx, type Doc, type Id } from './lib/types';
+import { action, internalQuery, query, type Ctx, type Doc, type Id } from './lib/types';
 
 /**
  * Maps â€” where a listing is, and how to get there.
@@ -192,7 +193,7 @@ async function findEntitlingBooking(
 /**
  * Decide what a viewer may be told about a listing's location.
  */
-async function resolveMapAccess(
+export async function resolveMapAccess(
   ctx: Ctx,
   property: PropertyDoc,
   viewer: Doc<'users'> | null,
@@ -421,20 +422,19 @@ export const getMapLocation = query({
  * the exact address is routed to the approximate point instead â€” the same
  * journey, with the last four hundred metres of it withheld.
  */
-export const getDirections = mutation({
+export const resolveDirectionsContextRef = makeFunctionReference<'query'>(
+  'maps:resolveDirectionsContext',
+);
+
+/**
+ * Resolve the protected destination coordinates and access level for
+ * `getDirections` inside a pure database query.
+ */
+export const resolveDirectionsContext = internalQuery({
   args: {
     propertyId: v.id('properties'),
-    /** The booking the viewer is asking about. */
     bookingId: v.optional(v.id('viewingBookings')),
-    /** The reference a customer with no account was given. */
     accessCode: v.optional(v.string()),
-    /** Where the customer starts from. */
-    origin: v.object({
-      latitude: v.number(),
-      longitude: v.number(),
-    }),
-    /** How the customer wants to travel. */
-    mode: v.optional(v.union(v.literal('driving'), v.literal('walking'))),
     token: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -454,6 +454,42 @@ export const getDirections = mutation({
     const access = await resolveMapAccess(ctx, property, viewer, args.bookingId, args.accessCode);
     const location = resolveMapLocation(property, access);
 
+    return {
+      location,
+      precision: access.precision,
+      reason: access.reason,
+    };
+  },
+});
+
+export const getDirections = action({
+  args: {
+    propertyId: v.id('properties'),
+    /** The booking the viewer is asking about. */
+    bookingId: v.optional(v.id('viewingBookings')),
+    /** The reference a customer with no account was given. */
+    accessCode: v.optional(v.string()),
+    /** Where the customer starts from. */
+    origin: v.object({
+      latitude: v.number(),
+      longitude: v.number(),
+    }),
+    /** How the customer wants to travel. */
+    mode: v.optional(v.union(v.literal('driving'), v.literal('walking'), v.literal('boda-boda'))),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const context = (await ctx.runQuery(resolveDirectionsContextRef, {
+      propertyId: args.propertyId,
+      bookingId: args.bookingId,
+      accessCode: args.accessCode,
+      token: args.token,
+    })) as {
+      location: { latitude: number; longitude: number; area?: string; address?: string };
+      precision: MapLocationPrecision;
+      reason: string;
+    };
+
     const apiKey = googleMapsServerKey();
     if (!apiKey) {
       throw new ConvexError({
@@ -468,25 +504,24 @@ export const getDirections = mutation({
     try {
       const route = await fetchDirections({
         origin: args.origin,
-        destination: { latitude: location.latitude, longitude: location.longitude },
+        destination: { latitude: context.location.latitude, longitude: context.location.longitude },
         mode,
         apiKey,
       });
 
+      const handoff = navigationHandoffUrl(
+        { latitude: context.location.latitude, longitude: context.location.longitude },
+        mode,
+      );
+
       return {
         ...route,
-        precision: access.precision,
-        reason: access.reason,
-        destination: location,
+        precision: context.precision,
+        reason: context.reason,
+        destination: context.location,
         navigation: {
-          deepLink: navigationHandoffUrl(
-            { latitude: location.latitude, longitude: location.longitude },
-            mode,
-          ).deepLink,
-          webUrl: navigationHandoffUrl(
-            { latitude: location.latitude, longitude: location.longitude },
-            mode,
-          ).webUrl,
+          deepLink: handoff.deepLink,
+          webUrl: handoff.webUrl,
         },
       };
     } catch (error) {
@@ -513,7 +548,7 @@ export const getNavigationHandoff = query({
     bookingId: v.optional(v.id('viewingBookings')),
     /** The reference a customer with no account was given. */
     accessCode: v.optional(v.string()),
-    mode: v.optional(v.union(v.literal('driving'), v.literal('walking'))),
+    mode: v.optional(v.union(v.literal('driving'), v.literal('walking'), v.literal('boda-boda'))),
     token: v.optional(v.string()),
   },
   handler: async (ctx, args) => {

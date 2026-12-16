@@ -11,7 +11,12 @@
  */
 import { z } from 'zod';
 
-import { CURRENCIES, PLAN_CAPABILITIES, PLAN_LIMIT_KEYS } from '@webinfo-net/shared';
+import {
+  CURRENCIES,
+  IN_APP_PAYMENT_METHODS,
+  PLAN_CAPABILITIES,
+  PLAN_LIMIT_KEYS,
+} from '@webinfo-net/shared';
 
 import { idSchema, longTextSchema, shortTextSchema, ugxAmountSchema } from './common.js';
 
@@ -167,6 +172,11 @@ export type CancelSubscriptionInput = z.infer<typeof cancelSubscriptionSchema>;
  *
  * The amount is recorded, not trusted: the backend confirms it against the
  * invoice before it marks the invoice paid.
+ *
+ * The `paymentReference` is the important field. It names the payment the
+ * gateway took, and the backend checks the gateway's own record before it
+ * records anything — so a subscription cannot be paid by typing in a
+ * reference, and cannot be paid with money that never moved.
  */
 export const recordSubscriptionPaymentSchema = z.object({
   agencyId: idSchema,
@@ -175,28 +185,21 @@ export const recordSubscriptionPaymentSchema = z.object({
   currency: z.enum(CURRENCIES),
   provider: z.string().trim().min(2).max(40),
   providerReference: z.string().trim().min(3).max(120),
-  method: z.enum(['mobile-money', 'bank-transfer', 'card', 'manual']),
+  /**
+   * The gateway's reference for the payment that was taken in the app.
+   */
+  paymentReference: z.string().trim().min(4).max(120),
+  /**
+   * How the agency paid.
+   *
+   * Every method the app takes itself. There is no "recorded by the platform"
+   * option, because that option is how money that never moved ends up
+   * recorded as though it had.
+   */
+  method: z.enum(IN_APP_PAYMENT_METHODS),
 });
 
 export type RecordSubscriptionPaymentInput = z.infer<typeof recordSubscriptionPaymentSchema>;
-
-/**
- * Confirm a payment that a provider has reported.
- *
- * This is what the gateway's callback carries. The digest is what makes the
- * callback replay-safe: the same callback arriving twice settles the invoice
- * once.
- */
-export const verifySubscriptionPaymentSchema = z.object({
-  provider: z.string().trim().min(2).max(40),
-  providerReference: z.string().trim().min(3).max(120),
-  /** The digest of the callback. */
-  digest: z.string().trim().min(8).max(200),
-  /** Whether the callback's signature was checked and was valid. */
-  signatureValid: z.boolean(),
-});
-
-export type VerifySubscriptionPaymentInput = z.infer<typeof verifySubscriptionPaymentSchema>;
 
 /**
  * The identifiers of the allowances, for a form that edits them by name.

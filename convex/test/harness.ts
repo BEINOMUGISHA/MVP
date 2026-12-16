@@ -639,10 +639,25 @@ class TestQuery {
 
   private readonly documents: StoredDocument[];
 
-  constructor(source: DocumentSource, table: string, documents?: StoredDocument[]) {
+  /**
+   * The fields the scan is ordered by.
+   *
+   * Convex reads an index in the order the index declares, and breaks a tie on
+   * the creation time. Recording the fields here lets `order()` reproduce that,
+   * so a test sees the same order a deployment would.
+   */
+  private readonly orderFields: string[];
+
+  constructor(
+    source: DocumentSource,
+    table: string,
+    documents?: StoredDocument[],
+    orderFields: string[] = [],
+  ) {
     this.source = source;
     this.table = table;
     this.documents = documents ?? [];
+    this.orderFields = orderFields;
   }
 
   /**
@@ -703,7 +718,35 @@ class TestQuery {
       return true;
     });
 
-    return new TestQuery(this.source, this.table, documents);
+    return new TestQuery(this.source, this.table, documents, fields);
+  }
+
+  /**
+   * Read the scan in the other direction.
+   *
+   * Convex reads an index in the order it declares, so `order('desc')` reverses
+   * the whole scan rather than sorting a list afterwards. The tie-break is the
+   * creation time, which is what makes two rows written in the same
+   * millisecond come back in a stable order.
+   */
+  order(direction: 'asc' | 'desc'): TestQuery {
+    const fields = [...this.orderFields, '_creationTime'];
+
+    const sorted = [...this.documents].sort((left, right) => {
+      for (const field of fields) {
+        const a = left[field] as number | string | undefined;
+        const b = right[field] as number | string | undefined;
+
+        if (a === b) continue;
+
+        const comparison = a === undefined ? -1 : b === undefined ? 1 : a < b ? -1 : 1;
+        return direction === 'asc' ? comparison : -comparison;
+      }
+
+      return 0;
+    });
+
+    return new TestQuery(this.source, this.table, sorted, this.orderFields);
   }
 
   /**

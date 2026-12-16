@@ -8,6 +8,7 @@ import * as React from 'react';
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { dashboardDestinationForRole } from '@webinfo-net/shared';
 import { cn } from '@/lib/utils';
 import type { DashboardDestination } from '@webinfo-net/shared';
 
@@ -65,6 +66,7 @@ export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'cust
       const payload = (await response.json()) as {
         error?: string;
         dashboard?: DashboardDestination | null;
+        user?: { role?: string };
       };
 
       if (!response.ok) {
@@ -73,7 +75,7 @@ export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'cust
 
       // A new account opens on the dashboard that belongs to the role it was
       // created with, not on the public search page.
-      router.push(payload.dashboard?.web ?? '/account');
+      router.push(payload.dashboard?.web ?? dashboardDestinationForRole(payload.user?.role));
       router.refresh();
     } catch (caught) {
       setStatus('error');

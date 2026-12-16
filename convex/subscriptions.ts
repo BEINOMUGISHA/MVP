@@ -11,6 +11,7 @@ import {
 } from '@webinfo-net/business-logic';
 import type {
   BillingCycle,
+  Currency,
   PlanCapability,
   PlanLimits,
   SubscriptionStatus,
@@ -20,10 +21,10 @@ import {
   changePlanSchema,
   recordSubscriptionPaymentSchema,
   registerSubscriptionSchema,
-  verifySubscriptionPaymentSchema,
 } from '@webinfo-net/validation';
 
 import { writeAudit } from './lib/audit';
+import { requireSettledInAppPayment } from './lib/inAppPayments';
 import {
   now,
   requireAgencyAccess,
@@ -31,7 +32,7 @@ import {
   requirePlatformPermission,
   requireUser,
 } from './lib/auth';
-import { mutation, query, asId, type Ctx, type Doc, type Id } from './lib/types';
+import { mutation, query, asId, type Ctx, type Doc, type Id, type MutationCtx } from './lib/types';
 import { isScheduledRun, platformActorId } from './lib/sweeps';
 import {
   assessChange,
@@ -194,6 +195,7 @@ export const getAccess = query({
  * Any member of the agency may read this — it is not billing information, it
  * is the state of their own work.
  */
+
 export const getUsage = query({
   args: {
     agencyId: v.id('agencies'),
@@ -919,8 +921,17 @@ export const renew = mutation({
 /**
  * Record a payment against the subscription.
  *
- * The payment starts life as `pending`. It does not settle anything until it
- * is verified, because a reference an agency typed in is a claim, not a fact.
+ * The money was taken by the app, and the provider confirmed it — so this
+ * function is not told that a payment happened, it is shown one. The
+ * `paymentReference` names the payment the gateway took, and the gateway's own
+ * record has to say that the provider settled it, for this agency, for this
+ * amount, by this method. A subscription cannot be paid by somebody typing a
+ * reference in, and it cannot be paid with money that never moved.
+ *
+ * Because the gateway has already confirmed the money, the payment is recorded
+ * as settled here and for good. There is no second step in which somebody
+ * confirms that it was — that step is exactly the one this platform does not
+ * have.
  */
 export const recordPayment = mutation({
   args: {
@@ -935,6 +946,15 @@ export const recordPayment = mutation({
     const subscription = await requireSubscriptionForAgency(ctx, user, agencyId);
 
     const timestamp = now();
+
+    // The money has to be money the app took and the provider confirmed.
+    const settlement = await requireSettledInAppPayment(ctx, {
+      reference: input.paymentReference,
+      amount: input.amount,
+      agencyId: subscription.agencyId,
+      purposes: ['agency-subscription'],
+      method: input.method,
+    });
 
     // The same payment must not be recorded twice: the provider's reference
     // is the key, and a duplicate is a duplicate wherever it is sent from.
@@ -952,201 +972,155 @@ export const recordPayment = mutation({
       });
     }
 
-    let invoiceId = input.invoiceId as Id<'subscriptionInvoices'> | undefined;
-
-    if (invoiceId) {
-      const invoice = await ctx.db.get(invoiceId);
-      if (!invoice || invoice.agencyId !== subscription.agencyId) {
-        throw new ConvexError({
-          code: 'not-found',
-          message: 'That invoice does not exist.',
-        });
-      }
-    } else {
-      // With no invoice named, the payment settles the oldest unpaid one.
-      const invoices = await ctx.db
-        .query('subscriptionInvoices')
-        .withIndex('by_subscription', (q) => q.eq('subscriptionId', subscription._id))
-        .collect();
-
-      const unpaid = invoices
-        .filter((invoice) => invoice.status === 'issued')
-        .sort((a, b) => a.createdAt - b.createdAt);
-
-      invoiceId = unpaid[0]?._id;
-    }
-
-    const paymentId = await ctx.db.insert('subscriptionPayments', {
-      agencyId: subscription.agencyId,
-      subscriptionId: subscription._id,
-      invoiceId,
+    return settleSubscriptionPayment(ctx, {
+      subscription,
+      invoiceId: input.invoiceId as Id<'subscriptionInvoices'> | undefined,
       amount: input.amount,
       currency: input.currency,
       provider: input.provider,
       providerReference: input.providerReference,
       method: input.method,
-      status: 'pending',
-      paidAt: timestamp,
-      createdAt: timestamp,
-      updatedAt: timestamp,
-    });
-
-    await writeSubscriptionEvent(ctx, {
-      agencyId: subscription.agencyId,
-      subscriptionId: subscription._id,
-      type: 'payment-recorded',
-      amount: input.amount,
-      currency: input.currency,
+      paymentReference: settlement.reference,
       actorUserId: user._id,
-      metadata: { provider: input.provider, providerReference: input.providerReference },
+      timestamp,
     });
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: subscription.agencyId,
-      action: 'subscription.payment-recorded',
-      entityType: 'subscription',
-      entityId: subscription._id,
-      metadata: { amount: input.amount, provider: input.provider },
-    });
-
-    return paymentId;
   },
 });
 
 /**
- * Confirm a payment.
+ * Record a settled payment against a subscription, and renew it.
  *
- * The confirmation carries the provider's own reference and the digest of the
- * callback that carried it. The digest is what makes the callback safe to
- * receive twice: the same callback arriving again settles nothing new.
+ * This is the one place a subscription payment becomes a fact, and it is
+ * reached from one direction only: money the app took and the provider
+ * confirmed. The gateway calls it when a provider settles a payment for a
+ * subscription; the mutation calls it when an agency points at a payment the
+ * gateway has already settled. Either way the money was seen, and the
+ * platform does the rest on its own — the bill is paid, the ledger is written
+ * and the subscription moves into the period it has paid for.
  *
- * Settling the invoice moves the subscription forward. It is the only thing
- * that does — no other path activates or renews a subscription.
+ * The payment is written as `verified` because by the time this runs, the
+ * provider has said so. There is no second opinion to gather and no button to
+ * press.
  */
-export const verifyPayment = mutation({
-  args: {
-    input: v.any(),
-    token: v.optional(v.string()),
+export async function settleSubscriptionPayment(
+  ctx: MutationCtx,
+  input: {
+    /** The subscription being paid for. */
+    subscription: SubscriptionDoc;
+    /** The bill this settles. The oldest unpaid one when it is not named. */
+    invoiceId?: Id<'subscriptionInvoices'>;
+    amount: number;
+    currency: Currency;
+    /** The provider that took the money. */
+    provider: string;
+    /** The provider's own reference for the payment. */
+    providerReference: string;
+    /** How the agency paid. */
+    method: 'mobile-money' | 'bank-transfer' | 'card';
+    /** The gateway's reference — the evidence that the money moved. */
+    paymentReference: string;
+    /** Who to blame for the change, when a person made it. */
+    actorUserId?: Id<'users'>;
+    timestamp?: number;
   },
-  handler: async (ctx, args) => {
-    const input = verifySubscriptionPaymentSchema.parse(args.input);
+): Promise<Id<'subscriptionPayments'>> {
+  const { subscription } = input;
+  const timestamp = input.timestamp ?? now();
 
-    const user = await requireUser(ctx, args.token);
-    await requirePlatformPermission(user, 'platform:configure');
+  let invoiceId = input.invoiceId;
 
-    const payment = await ctx.db
-      .query('subscriptionPayments')
-      .withIndex('by_provider_reference', (q) =>
-        q.eq('provider', input.provider).eq('providerReference', input.providerReference),
-      )
-      .first();
-
-    if (!payment) {
+  if (invoiceId) {
+    const invoice = await ctx.db.get(invoiceId);
+    if (!invoice || invoice.agencyId !== subscription.agencyId) {
       throw new ConvexError({
         code: 'not-found',
-        message: 'No payment has been recorded for that reference.',
+        message: 'That invoice does not exist.',
       });
     }
+  } else {
+    // With no invoice named, the payment settles the oldest unpaid one.
+    const invoices = await ctx.db
+      .query('subscriptionInvoices')
+      .withIndex('by_subscription', (q) => q.eq('subscriptionId', subscription._id))
+      .collect();
 
-    // A callback that has already been seen settles nothing twice.
-    const replay = await ctx.db
-      .query('subscriptionPayments')
-      .withIndex('by_digest', (q) => q.eq('callbackDigest', input.digest))
-      .first();
+    const unpaid = invoices
+      .filter((invoice) => invoice.status === 'issued')
+      .sort((a, b) => a.createdAt - b.createdAt);
 
-    if (replay && replay._id !== payment._id) {
-      throw new ConvexError({
-        code: 'conflict',
-        message: 'That confirmation has already been used for another payment.',
-      });
-    }
+    invoiceId = unpaid[0]?._id;
+  }
 
-    if (payment.status === 'verified') {
-      // Already settled. Answer with the same result rather than doing it
-      // twice — this is the normal case for a retried callback.
-      return { paymentId: payment._id, status: payment.status, alreadySettled: true };
-    }
-
-    if (!input.signatureValid) {
-      await ctx.db.patch(payment._id, {
-        status: 'failed',
-        failureReason: 'The confirmation was not signed by the provider.',
-        callbackDigest: input.digest,
-        updatedAt: now(),
-      });
-
-      throw new ConvexError({
-        code: 'invalid',
-        message: 'That confirmation could not be trusted and was not applied.',
-      });
-    }
-
-    const timestamp = now();
-
-    await ctx.db.patch(payment._id, {
-      status: 'verified',
+  const paymentId = await ctx.db.insert('subscriptionPayments', {
+    agencyId: subscription.agencyId,
+    subscriptionId: subscription._id,
+    invoiceId,
+    amount: input.amount,
+    currency: input.currency,
+    provider: input.provider,
+    providerReference: input.providerReference,
+    method: input.method,
+    // The provider has already confirmed this money, so it is settled.
+    status: 'verified',
+    verification: {
+      provider: input.provider,
+      providerReference: input.providerReference,
+      digest: input.paymentReference,
+      signatureValid: true,
       verifiedAt: timestamp,
-      callbackDigest: input.digest,
-      verification: {
-        provider: input.provider,
-        providerReference: input.providerReference,
-        digest: input.digest,
-        signatureValid: true,
-        verifiedAt: timestamp,
-      },
+    },
+    paidAt: timestamp,
+    verifiedAt: timestamp,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  // A settled payment settles the bill it was for and renews the
+  // subscription. The money moved; the platform says so on its own.
+  const periodStart = Math.max(timestamp, subscription.currentPeriodEnd);
+  const periodEnd = periodEndFor(subscription.billingCycle, periodStart);
+
+  if (invoiceId) {
+    const invoice = await ctx.db.get(invoiceId);
+
+    await ctx.db.patch(invoiceId, {
+      status: 'paid',
+      paidAt: timestamp,
+      paymentId: paymentId,
       updatedAt: timestamp,
     });
 
-    const subscription = await ctx.db.get(payment.subscriptionId);
-    if (!subscription) {
-      throw new ConvexError({ code: 'not-found', message: 'That subscription no longer exists.' });
-    }
+    await moveSubscriptionForward(
+      ctx,
+      subscription,
+      invoice?.periodStart ?? periodStart,
+      invoice?.periodEnd ?? periodEnd,
+    );
+  } else {
+    await moveSubscriptionForward(ctx, subscription, periodStart, periodEnd);
+  }
 
-    if (payment.invoiceId) {
-      const invoice = await ctx.db.get(payment.invoiceId);
+  await writeSubscriptionEvent(ctx, {
+    agencyId: subscription.agencyId,
+    subscriptionId: subscription._id,
+    type: 'payment-recorded',
+    amount: input.amount,
+    currency: input.currency,
+    actorUserId: input.actorUserId,
+    metadata: { provider: input.provider, providerReference: input.providerReference },
+  });
 
-      if (invoice && invoice.status !== 'paid') {
-        await ctx.db.patch(invoice._id, {
-          status: 'paid',
-          paidAt: timestamp,
-          paymentId: payment._id,
-          updatedAt: timestamp,
-        });
+  await writeAudit(ctx, {
+    actorUserId: input.actorUserId ?? (await platformActorId(ctx)),
+    agencyId: subscription.agencyId,
+    action: 'subscription.payment-recorded',
+    entityType: 'subscription',
+    entityId: subscription._id,
+    metadata: { amount: input.amount, provider: input.provider },
+  });
 
-        await moveSubscriptionForward(ctx, subscription, invoice.periodStart, invoice.periodEnd);
-      }
-    } else {
-      // A payment with no invoice behind it still brings the subscription
-      // back into good standing for the period it paid for.
-      const periodStart = Math.max(timestamp, subscription.currentPeriodEnd);
-      const periodEnd = periodEndFor(subscription.billingCycle, periodStart);
-
-      await moveSubscriptionForward(ctx, subscription, periodStart, periodEnd);
-    }
-
-    await writeSubscriptionEvent(ctx, {
-      agencyId: payment.agencyId,
-      subscriptionId: subscription._id,
-      type: 'payment-verified',
-      amount: payment.amount,
-      currency: payment.currency,
-      actorUserId: user._id,
-      metadata: { provider: input.provider, providerReference: input.providerReference },
-    });
-
-    await writeAudit(ctx, {
-      actorUserId: user._id,
-      agencyId: payment.agencyId,
-      action: 'subscription.payment-verified',
-      entityType: 'subscription',
-      entityId: subscription._id,
-      metadata: { amount: payment.amount, provider: input.provider },
-    });
-
-    return { paymentId: payment._id, status: 'verified' as const, alreadySettled: false };
-  },
-});
+  return paymentId;
+}
 
 /**
  * Move a subscription into the period that has just been paid for.

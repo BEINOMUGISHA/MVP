@@ -5,8 +5,10 @@ import ReactDOM from 'react-dom';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { PageTransition } from '@/components/motion';
+import { PwaManager } from '@/components/pwa/pwa-manager';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConvexClientProvider } from '@/providers/convex-provider';
+import { LocaleProvider } from '@/providers/locale-provider';
 
 import './globals.css';
 
@@ -50,8 +52,36 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'WEB INFO-NET' }],
   creator: 'WEB INFO-NET',
+  manifest: '/manifest.webmanifest',
   alternates: {
     canonical: '/',
+  },
+  /**
+   * The icons the operating system uses when the site is installed.
+   *
+   * The Android launcher crops the icon to its own shape, so the maskable
+   * icon is the one it is given; iOS ignores that distinction and uses the
+   * touch icon.
+   */
+  icons: {
+    icon: [
+      { url: '/icons/favicon.ico', sizes: '32x32', type: 'image/x-icon' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  /**
+   * The installed app runs without the browser's chrome.
+   *
+   * `black-translucent` lets the platform's own dark green run under the
+   * status bar, which is what makes an installed copy look like an app rather
+   * than a web page in a box.
+   */
+  appleWebApp: {
+    capable: true,
+    title: 'WEB INFO-NET',
+    statusBarStyle: 'black-translucent',
   },
   openGraph: {
     type: 'website',
@@ -88,6 +118,9 @@ export const viewport: Viewport = {
   themeColor: '#123B31',
   width: 'device-width',
   initialScale: 1,
+  // The installed app draws under the notch, so the page has to be allowed to
+  // fill the whole screen and pad itself where it needs to.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -106,14 +139,29 @@ export default function RootLayout({
         <noscript>
           <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
         </noscript>
-        <ConvexClientProvider>
-          <ToastProvider>
-            <div className="flex min-h-screen flex-col">
-              <SiteHeader />
-              <PageTransition>{children}</PageTransition>
-              <SiteFooter />
-            </div>
-            {/*
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-emerald-950 focus:shadow-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/40"
+        >
+          Skip to main content
+        </a>
+        <LocaleProvider>
+          <ConvexClientProvider>
+            <ToastProvider>
+              {/*
+              The service worker and the install prompt. They sit at the very
+              top of the tree because the offline notice has to be able to
+              cover the page without being clipped by anything.
+            */}
+              <PwaManager />
+              <div className="flex min-h-screen flex-col">
+                <SiteHeader />
+                <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                  <PageTransition>{children}</PageTransition>
+                </main>
+                <SiteFooter />
+              </div>
+              {/*
               The analytics. It reports the page views and the web vitals —
               how fast the site loads for the people actually using it — and
               nothing about who they are.
@@ -124,9 +172,10 @@ export default function RootLayout({
               with a 404, so the switch belongs to the project rather than to
               this file — see the project's Settings, then Analytics.
             */}
-            <Analytics />
-          </ToastProvider>
-        </ConvexClientProvider>
+              <Analytics />
+            </ToastProvider>
+          </ConvexClientProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

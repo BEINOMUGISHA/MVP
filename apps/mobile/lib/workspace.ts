@@ -1,3 +1,5 @@
+import type { InAppPaymentMethod } from '@webinfo-net/shared';
+
 import { convexMutation, convexQuery } from './session';
 
 /**
@@ -362,7 +364,66 @@ export async function listTransactions(
     settledAt?: number;
   }>
 > {
-  return convexQuery('transactions:listTransactions', { agencyId, stage });
+  const rows = await convexQuery<
+    Array<{
+      _id: string;
+      reference?: string;
+      kind: string;
+      stage: string;
+      dealValue?: number;
+      currency?: string;
+      title?: string;
+      createdAt: number;
+      completedAt?: number;
+    }>
+  >('transactions:listTransactions', { agencyId, stage });
+
+  return rows.map((row) => ({
+    id: row._id,
+    reference: row.reference,
+    kind: row.kind,
+    stage: row.stage,
+    amount: row.dealValue ?? 0,
+    currency: row.currency ?? 'UGX',
+    propertyTitle: row.title,
+    createdAt: row.createdAt,
+    settledAt: row.completedAt,
+  }));
+}
+
+/** One agency transaction with negotiation, agreement, payments and commissions. */
+export async function getWorkspaceTransactionDetail(transactionId: string): Promise<{
+  transaction: {
+    _id: string;
+    title: string;
+    kind: string;
+    stage: string;
+    dealValue: number;
+    currency: string;
+    reference?: string;
+    createdAt: number;
+    completedAt?: number;
+  };
+  agreement: { _id: string; status: string; title?: string } | null;
+  payments: Array<{
+    _id: string;
+    kind: string;
+    amount: number;
+    amountPaid: number;
+    currency: string;
+    status: string;
+    reference?: string;
+    paidAt?: number;
+  }>;
+  commissions: Array<{
+    _id: string;
+    beneficiaryLabel?: string;
+    amount: number;
+    currency: string;
+    status: string;
+  }>;
+}> {
+  return convexQuery('transactions:getTransaction', { transactionId });
 }
 
 /** The agency's commissions. */
@@ -616,16 +677,35 @@ export async function submitCommissionForApproval(
   await convexMutation('commissions:submitForApproval', { agencyId, commissionId, note });
 }
 
-/** Record a rent payment. */
+/**
+ * Record a rent payment.
+ *
+ * The money was taken by the app, so this is not told that a payment
+ * happened — it is shown one. The `paymentReference` names the payment the
+ * gateway took, and the backend checks the gateway's own record: the payment
+ * has to exist, to have settled, and to be for this agency, this amount and
+ * this method.
+ */
 export async function recordRentPayment(input: {
   leaseId: string;
   amount: number;
-  method: string;
+  /** How the money was paid. Every method is one the app takes itself. */
+  method: InAppPaymentMethod;
+  /** The gateway's reference for the payment that was taken in the app. */
+  paymentReference: string;
   invoiceId?: string;
   periodKey?: string;
   reference?: string;
 }): Promise<void> {
-  await convexMutation('rent:recordRentPayment', { input });
+  await convexMutation('rent:recordRentPayment', {
+    leaseId: input.leaseId,
+    amount: input.amount,
+    method: input.method,
+    paymentReference: input.paymentReference,
+    invoiceId: input.invoiceId,
+    periodKey: input.periodKey,
+    reference: input.reference,
+  });
 }
 
 /**

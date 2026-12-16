@@ -1,6 +1,6 @@
 'use client';
 
-import { Heart, Scale, Check } from 'lucide-react';
+import { Check, Copy, Heart, Scale, Share2 } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
@@ -24,6 +24,10 @@ export interface ListingActionsProps {
   isComparing?: boolean;
   /** Hides the labels, leaving the icons alone. */
   compact?: boolean;
+  /** Title used when sharing the listing. */
+  shareTitle?: string;
+  /** Path or URL shared for the listing. */
+  shareUrl?: string;
   className?: string;
 }
 
@@ -32,10 +36,14 @@ export function ListingActions({
   isSaved = false,
   isComparing = false,
   compact = false,
+  shareTitle,
+  shareUrl,
   className,
 }: ListingActionsProps) {
   const [saved, setSaved] = React.useState(isSaved);
   const [comparing, setComparing] = React.useState(isComparing);
+  const [shareOpen, setShareOpen] = React.useState(false);
+  const [copiedLink, setCopiedLink] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   /*
@@ -182,6 +190,106 @@ export function ListingActions({
         )}
         {compact ? null : comparing ? 'Comparing' : 'Compare'}
       </button>
+
+      {!compact ? (
+        <div className="relative">
+          <button
+            type="button"
+            onClick={async () => {
+              const absoluteUrl =
+                typeof window !== 'undefined'
+                  ? new URL(shareUrl ?? window.location.pathname, window.location.origin).toString()
+                  : (shareUrl ?? '');
+
+              if (typeof navigator !== 'undefined' && navigator.share) {
+                try {
+                  await navigator.share({
+                    title: shareTitle ?? 'Property listing on WEB INFO-NET',
+                    text: `Check out ${shareTitle ?? 'this property'} on WEB INFO-NET`,
+                    url: absoluteUrl,
+                  });
+                  return;
+                } catch {
+                  // Fall through to inline share sheet.
+                }
+              }
+              setShareOpen((open) => !open);
+            }}
+            aria-expanded={shareOpen}
+            className={cn(
+              buttonClass,
+              'border-ink-200 bg-white text-ink-700 hover:border-emerald-300 hover:bg-emerald-50',
+            )}
+          >
+            <Share2 className="size-3.5" aria-hidden />
+            Share
+          </button>
+
+          {shareOpen ? (
+            <div className="absolute left-0 top-full z-20 mt-2 flex min-w-[240px] flex-col gap-1.5 rounded-xl border border-ink-200 bg-white p-3 shadow-lg">
+              <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                Share this listing
+              </p>
+              {(() => {
+                const targetUrl =
+                  typeof window !== 'undefined'
+                    ? new URL(
+                        shareUrl ?? window.location.pathname,
+                        window.location.origin,
+                      ).toString()
+                    : (shareUrl ?? '');
+                const text = encodeURIComponent(
+                  `${shareTitle ?? 'Property listing'} — view photos free on WEB INFO-NET`,
+                );
+                const encodedUrl = encodeURIComponent(targetUrl);
+
+                return (
+                  <div className="grid grid-cols-2 gap-1.5 text-[12px] font-semibold">
+                    <a
+                      href={`https://wa.me/?text=${text}%20${encodedUrl}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-center text-ink-700 hover:border-emerald-300 hover:bg-emerald-50"
+                    >
+                      WhatsApp
+                    </a>
+                    <a
+                      href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-center text-ink-700 hover:border-emerald-300 hover:bg-emerald-50"
+                    >
+                      Facebook
+                    </a>
+                    <a
+                      href={`https://x.com/intent/tweet?text=${text}&url=${encodedUrl}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-center text-ink-700 hover:border-emerald-300 hover:bg-emerald-50"
+                    >
+                      X (Twitter)
+                    </a>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                          await navigator.clipboard.writeText(targetUrl).catch(() => undefined);
+                          setCopiedLink(true);
+                          setTimeout(() => setCopiedLink(false), 2000);
+                        }
+                      }}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-ink-200 px-2.5 py-1.5 text-ink-700 hover:border-emerald-300 hover:bg-emerald-50"
+                    >
+                      {copiedLink ? <Check className="size-3" /> : <Copy className="size-3" />}
+                      {copiedLink ? 'Copied' : 'Copy link'}
+                    </button>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

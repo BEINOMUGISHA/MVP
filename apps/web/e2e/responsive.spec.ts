@@ -84,11 +84,37 @@ test.describe('the site on a small screen', () => {
     if (await menu.isVisible()) {
       await menu.click();
 
-      // The menu opens: something that was hidden becomes visible.
-      await expect(page.getByRole('link', { name: /listings|properties/i }).first()).toBeVisible();
+      // The menu opens as a labelled modal and moves keyboard focus inside.
+      const dialog = page.getByRole('dialog', { name: 'Site navigation' });
+      await expect(dialog).toBeVisible();
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
+
+      // Focus stays inside the drawer when tabbing past the last control.
+      const lastControl = dialog.locator('a[href], button:not(:disabled)').last();
+      await lastControl.focus();
+      await page.keyboard.press('Tab');
+      await expect(dialog.getByRole('button', { name: 'Close menu' })).toBeFocused();
+
+      // Escape closes the drawer and returns focus to its trigger.
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
+      await expect(menu).toBeFocused();
     }
   });
 
+  test('keyboard users can skip the public navigation', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/');
+    await page.keyboard.press('Tab');
+    const skipLink = page.getByRole('link', { name: 'Skip to main content' });
+    await expect(skipLink).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#main-content$/);
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(page.getByRole('main')).toHaveCount(1);
+  });
   test('the photographs can be seen on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/listings/3-bedroom-house-for-rent-ntinda-kampala');

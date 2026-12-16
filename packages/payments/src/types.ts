@@ -13,14 +13,26 @@
  * That is what makes the gateway *provider-independent*: adding a provider is
  * a new adapter, never a new branch through the payment code.
  */
+import { IN_APP_PAYMENT_METHODS, IN_APP_PAYMENT_METHOD_LABELS } from '@webinfo-net/shared';
 import type { Currency } from '@webinfo-net/shared';
 
 /* -------------------------------------------------------------------------- */
 /* Providers                                                                    */
 /* -------------------------------------------------------------------------- */
 
-/** The payment providers the platform can talk to. */
-export const PAYMENT_PROVIDERS = ['mtn-momo', 'airtel-money', 'bank', 'card'] as const;
+/**
+ * The payment providers the platform can talk to.
+ *
+ * `flutterwave` is an aggregator: one provider behind it reaches cards, mobile
+ * money and USSD, so it covers more than one of the methods below at once.
+ */
+export const PAYMENT_PROVIDERS = [
+  'mtn-momo',
+  'airtel-money',
+  'bank',
+  'card',
+  'flutterwave',
+] as const;
 
 /** The key of a payment provider. */
 export type PaymentProviderKey = (typeof PAYMENT_PROVIDERS)[number];
@@ -58,18 +70,22 @@ export interface ProviderCapabilities {
 /* Methods                                                                      */
 /* -------------------------------------------------------------------------- */
 
-/** The ways a payer can hand over money. */
-export const PAYMENT_METHODS = ['mobile-money', 'bank-transfer', 'card'] as const;
+/**
+ * The ways a payer can hand over money.
+ *
+ * Every one of them is taken inside the app, by the app, on a rail the app can
+ * see. The list itself lives in the shared package, because it is the platform's
+ * payment vocabulary rather than this adapter contract's — and a platform that
+ * named a fourth method in two places would be a platform that one of them
+ * would forget.
+ */
+export const PAYMENT_METHODS = IN_APP_PAYMENT_METHODS;
 
 /** A way of paying. */
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 /** The label the interface shows for a method. */
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  'mobile-money': 'Mobile money',
-  'bank-transfer': 'Bank transfer',
-  card: 'Card',
-};
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = IN_APP_PAYMENT_METHOD_LABELS;
 
 /* -------------------------------------------------------------------------- */
 /* Status                                                                       */
@@ -150,6 +166,8 @@ export interface ProviderInitiateRequest {
   method: PaymentMethod;
   /** The payer, as the platform knows them. */
   payerId: string;
+  /** The payer's name, for providers that print it on the receipt. */
+  payerName?: string;
   /** The payer's phone number, for mobile money. */
   payerPhone?: string;
   /** The payer's email, for card payments and for receipts. */
@@ -166,12 +184,16 @@ export interface ProviderInitiateRequest {
  * The gateway never assumes a payer is in a browser, so the instruction is
  * data rather than a redirect: a mobile-money prompt is a message and a
  * number to dial, a card payment is a URL, a bank transfer is a set of steps.
+ *
+ * There is deliberately no "do this by hand" instruction. Every payment the
+ * app takes has an instruction the payer can follow on their own phone, and an
+ * instruction that sends somebody to an office is an instruction that sends
+ * the payment out of the app.
  */
 export type ProviderInstruction =
   | { kind: 'prompt'; message: string; dial?: string; ussd?: string }
-  | { kind: 'redirect'; url: string }
-  | { kind: 'transfer'; instructions: string[]; accountReference: string }
-  | { kind: 'manual'; instructions: string[] };
+  | { kind: 'redirect'; url: string; message?: string }
+  | { kind: 'transfer'; instructions: string[]; accountReference: string };
 
 /** The result of starting a payment. */
 export interface ProviderInitiation {

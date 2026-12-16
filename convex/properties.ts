@@ -27,6 +27,7 @@ import {
   requirePropertyAccess,
   requireUser,
 } from './lib/auth';
+import { requirePlatformDecider } from './platform/lib';
 import {
   collectPublished,
   decodeCursor,
@@ -37,7 +38,8 @@ import {
 } from './lib/public';
 import { assertWithinLimit, requireWriteAccess } from './lib/subscriptions';
 import { assertPublicWriteAllowed, recordPublicWrite } from './lib/publicLimit';
-import { mutation, query, asId, type QueryCtx } from './lib/types';
+import { resolveMapAccess } from './maps';
+import { mutation, query, asId, type Id, type MutationCtx, type QueryCtx } from './lib/types';
 
 /**
  * The property catalogue.
@@ -103,13 +105,66 @@ export interface PropertySummary {
   agentId: string;
 }
 
+function approximateListingCoordinates(property: PropertyDoc) {
+  if (property.latitude === undefined || property.longitude === undefined) {
+    return { latitude: undefined, longitude: undefined };
+  }
+
+  const approximate = approximateCoordinate(
+    property.latitude,
+    property.longitude,
+    property._id as string,
+    APPROXIMATE_LOCATION_RADIUS_METERS,
+  );
+
+  return {
+    latitude: approximate.latitude,
+    longitude: approximate.longitude,
+  };
+}
+
+/**
+ * Redact protected address, exact coordinates, and landlord contact details
+ * unless the viewer is entitled (agency/platform staff or confirmed viewing).
+ */
+async function redactPropertyForViewer(
+  ctx: QueryCtx,
+  property: PropertyDoc,
+  viewer: Awaited<ReturnType<typeof getOptionalUser>>,
+): Promise<PropertyDoc> {
+  const access = await resolveMapAccess(ctx, property, viewer);
+
+  if (access.precision === 'exact') {
+    if (access.reason === 'agency-staff') {
+      return property;
+    }
+
+    return {
+      ...property,
+      landlord: undefined,
+    };
+  }
+
+  const approximate = approximateListingCoordinates(property);
+
+  return {
+    ...property,
+    address: undefined,
+    latitude: approximate.latitude,
+    longitude: approximate.longitude,
+    landlord: undefined,
+  };
+}
+
 /**
  * Reduce a listing document to the shape the search results return.
  *
- * The agent and the landlord are kept off the summary on purpose: the landlord
- * holds contact details that are only released once an enquiry is made.
+ * The address, exact coordinates, and landlord contact details are withheld on
+ * public summaries: exact location unlocks only once a viewing is confirmed.
  */
 function toSummary(property: PropertyDoc): PropertySummary {
+  const approximate = approximateListingCoordinates(property);
+
   return {
     _id: property._id,
     slug: property.slug,
@@ -133,12 +188,12 @@ function toSummary(property: PropertyDoc): PropertySummary {
     district: property.district,
     city: property.city,
     area: property.area,
-    address: property.address,
-    latitude: property.latitude,
-    longitude: property.longitude,
+    address: undefined,
+    latitude: approximate.latitude,
+    longitude: approximate.longitude,
     availabilityStatus: property.availabilityStatus,
     availableFrom: property.availableFrom,
-    landlord: property.landlord,
+    landlord: undefined,
     amenities: property.amenities,
     imageUrls: property.imageUrls,
     videoUrls: property.videoUrls,
@@ -315,9 +370,12 @@ export const getProperty = query({
     const property = await ctx.db.get(args.propertyId);
     if (!property) return null;
 
-    if (property.status === 'published' && !property.isArchived) return property;
-
     const viewer = await getOptionalUser(ctx, args.token);
+
+    if (property.status === 'published' && !property.isArchived) {
+      return redactPropertyForViewer(ctx, property, viewer);
+    }
+
     if (!viewer) return null;
 
     const access = await buildAccessContext(ctx, viewer, property.agencyId);
@@ -325,7 +383,7 @@ export const getProperty = query({
       return null;
     }
 
-    return property;
+    return redactPropertyForViewer(ctx, property, viewer);
   },
 });
 
@@ -344,8 +402,9 @@ export const getPropertyBySlug = query({
     const property = await findPropertyBySlug(ctx, args.slug);
     if (!property) return null;
 
+    const viewer = await getOptionalUser(ctx, args.token);
+
     if (property.status !== 'published' || property.isArchived) {
-      const viewer = await getOptionalUser(ctx, args.token);
       if (!viewer) return null;
 
       const access = await buildAccessContext(ctx, viewer, property.agencyId);
@@ -354,9 +413,12 @@ export const getPropertyBySlug = query({
       }
     }
 
-    const parties = await resolveListingParties(ctx, property);
+    const [redacted, parties] = await Promise.all([
+      redactPropertyForViewer(ctx, property, viewer),
+      resolveListingParties(ctx, property),
+    ]);
 
-    return { ...property, ...parties };
+    return { ...redacted, ...parties };
   },
 });
 
@@ -629,6 +691,60 @@ export const recordPropertyView = mutation({
   },
 });
 
+async function recordListingHistory(
+  ctx: MutationCtx,
+  property: PropertyDoc,
+  eventType:
+    | 'created'
+    | 'status-changed'
+    | 'archived'
+    | 'restored'
+    | 'verification-added'
+    | 'verification-withdrawn'
+    | 'moderation-reviewed',
+  details: {
+    actorUserId?: Id<'users'>;
+    fromStatus?: string;
+    toStatus?: string;
+    note?: string;
+  } = {},
+) {
+  await ctx.db.insert('listingHistory', {
+    propertyId: property._id,
+    agencyId: property.agencyId,
+    actorUserId: details.actorUserId,
+    eventType,
+    fromStatus: details.fromStatus,
+    toStatus: details.toStatus,
+    note: details.note,
+    createdAt: now(),
+  });
+}
+
+/** Public-safe lifecycle history for a published listing. */
+export const getListingHistory = query({
+  args: { propertyId: v.id('properties') },
+  handler: async (ctx, args) => {
+    const property = await ctx.db.get(args.propertyId);
+    if (!property || property.status !== 'published' || property.isArchived) return [];
+
+    const history = await ctx.db
+      .query('listingHistory')
+      .withIndex('by_property_created', (q) => q.eq('propertyId', args.propertyId))
+      .collect();
+
+    return history
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .map((entry) => ({
+        eventType: entry.eventType,
+        fromStatus: entry.fromStatus,
+        toStatus: entry.toStatus,
+        note: entry.note,
+        createdAt: entry.createdAt,
+      }));
+  },
+});
+
 /**
  * Create a listing.
  *
@@ -674,7 +790,7 @@ export const createProperty = mutation({
       reference = nextPropertyReference(input.district, references);
     }
 
-    return ctx.db.insert('properties', {
+    const propertyId = await ctx.db.insert('properties', {
       agencyId: args.agencyId,
       agentId: user._id,
       title: input.title,
@@ -718,6 +834,13 @@ export const createProperty = mutation({
       createdAt: timestamp,
       updatedAt: timestamp,
     });
+
+    await recordListingHistory(ctx, (await ctx.db.get(propertyId)) as PropertyDoc, 'created', {
+      actorUserId: user._id,
+      toStatus: 'draft',
+    });
+
+    return propertyId;
   },
 });
 
@@ -851,6 +974,12 @@ export const changePropertyStatus = mutation({
     }
 
     await ctx.db.patch(args.propertyId, patch);
+    await recordListingHistory(ctx, property, 'status-changed', {
+      actorUserId: user._id,
+      fromStatus: property.status,
+      toStatus: args.status,
+      note: args.rejectionReason,
+    });
     return args.propertyId;
   },
 });
@@ -881,6 +1010,7 @@ export const archiveProperty = mutation({
       archivedAt: now(),
       updatedAt: now(),
     });
+    await recordListingHistory(ctx, property, 'archived', { actorUserId: user._id });
 
     return args.propertyId;
   },
@@ -908,6 +1038,7 @@ export const restoreProperty = mutation({
       archivedAt: undefined,
       updatedAt: now(),
     });
+    await recordListingHistory(ctx, property, 'restored', { actorUserId: user._id });
 
     return args.propertyId;
   },
@@ -970,18 +1101,43 @@ export const setPropertyVerification = mutation({
     isVerified: v.boolean(),
   },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx, args.token);
+    const actor = await requirePlatformDecider(ctx, args.token);
     const property = await ctx.db.get(args.propertyId);
     if (!property) {
       throw new Error('Listing not found');
     }
 
-    await requirePropertyAccess(ctx, user, property, 'property:publish');
-
     await ctx.db.patch(args.propertyId, {
       isVerified: args.isVerified,
       verificationStatus: args.isVerified ? 'verified' : 'unverified',
+      moderatedAt: now(),
+      moderationNotes: args.isVerified
+        ? 'Verified by the platform'
+        : 'Verification withdrawn by the platform',
       updatedAt: now(),
+    });
+    await recordListingHistory(
+      ctx,
+      property,
+      args.isVerified ? 'verification-added' : 'verification-withdrawn',
+      {
+        actorUserId: actor._id,
+        fromStatus: property.verificationStatus,
+        toStatus: args.isVerified ? 'verified' : 'unverified',
+      },
+    );
+
+    await ctx.db.insert('auditLogs', {
+      actorUserId: actor._id,
+      agencyId: property.agencyId,
+      action: args.isVerified
+        ? 'property.verification.verified'
+        : 'property.verification.unverified',
+      entityType: 'property',
+      entityId: property._id,
+      metadata: { source: 'setPropertyVerification' },
+      severity: 'notice',
+      createdAt: now(),
     });
 
     return args.propertyId;

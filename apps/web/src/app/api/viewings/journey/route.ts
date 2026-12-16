@@ -4,7 +4,7 @@ import { startViewingSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
-import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
+import { convexAction, isConvexConfigured } from '@/lib/data/convex-client';
 
 /**
  * Arrange a viewing, and pay for it where the listing charges a fee.
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const token = await getSessionToken();
 
   try {
-    const journey = await convexMutation('viewingPayments:startViewing', {
+    const journey = await convexAction('viewingPayments:startViewing', {
       input: body.data,
       token,
     });

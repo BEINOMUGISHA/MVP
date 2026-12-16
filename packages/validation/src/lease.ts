@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 
-import { PAYMENT_PERIODS } from '@webinfo-net/shared';
+import { IN_APP_PAYMENT_METHODS, PAYMENT_PERIODS } from '@webinfo-net/shared';
 
 import {
   idSchema,
@@ -49,7 +49,8 @@ export const recordPaymentSchema = z.object({
   amount: positiveUgxAmountSchema,
   periodStart: timestampSchema,
   periodEnd: timestampSchema,
-  method: z.enum(['cash', 'bank-transfer', 'mobile-money', 'cheque']),
+  /** How the money was paid. Every method is one the app takes itself. */
+  method: z.enum(IN_APP_PAYMENT_METHODS),
   reference: z.string().trim().max(120).optional(),
 });
 

@@ -6,6 +6,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { Text, Caption } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
+import { rolePermissions, type Permission } from '@webinfo-net/business-logic';
+import { AGENCY_ROLES, type AgencyRole } from '@webinfo-net/shared';
+import { useSession } from '@/providers/session-provider';
+import { useAsync } from '@/hooks/use-async';
+import { getWorkspace } from '@/lib/workspace';
 
 /**
  * The shell every workspace screen sits in.
@@ -53,36 +58,113 @@ export function WorkspaceScreen({
  *
  * The same areas the website's dashboard offers, in the same words.
  */
-const AREAS: Array<{ href: string; label: string; icon: keyof typeof Feather.glyphMap }> = [
+const AREAS: Array<{
+  href: string;
+  label: string;
+  icon: keyof typeof Feather.glyphMap;
+  permission?: Permission;
+}> = [
   { href: '/workspace', label: 'Dashboard', icon: 'home' },
-  { href: '/workspace/properties', label: 'Properties', icon: 'layers' },
-  { href: '/workspace/diary', label: 'Diary', icon: 'calendar' },
-  { href: '/workspace/leads', label: 'Leads', icon: 'user-plus' },
-  { href: '/workspace/customers', label: 'Customers', icon: 'users' },
-  { href: '/workspace/landlords', label: 'Landlords', icon: 'briefcase' },
-  { href: '/workspace/tenants', label: 'Tenants', icon: 'home' },
-  { href: '/workspace/leases', label: 'Leases', icon: 'file-text' },
-  { href: '/workspace/maintenance', label: 'Maintenance', icon: 'tool' },
-  { href: '/workspace/payments', label: 'Payments', icon: 'credit-card' },
-  { href: '/workspace/rent', label: 'Rent', icon: 'calendar' },
-  { href: '/workspace/transactions', label: 'Transactions', icon: 'repeat' },
-  { href: '/workspace/commissions', label: 'Commissions', icon: 'percent' },
-  { href: '/workspace/financials', label: 'Financials', icon: 'trending-up' },
-  { href: '/workspace/reports', label: 'Reports', icon: 'bar-chart-2' },
-  { href: '/workspace/team', label: 'Team', icon: 'users' },
-  { href: '/workspace/approvals', label: 'Approvals', icon: 'check-square' },
-  { href: '/workspace/automation', label: 'Automation', icon: 'zap' },
-  { href: '/workspace/subscription', label: 'Subscription', icon: 'award' },
-  { href: '/workspace/settings', label: 'Settings', icon: 'settings' },
+  {
+    href: '/workspace/properties',
+    label: 'Properties',
+    icon: 'layers',
+    permission: 'property:update',
+  },
+  { href: '/workspace/diary', label: 'Diary', icon: 'calendar', permission: 'viewing:manage' },
+  { href: '/workspace/leads', label: 'Leads', icon: 'user-plus', permission: 'inquiry:respond' },
+  {
+    href: '/workspace/customers',
+    label: 'Customers',
+    icon: 'users',
+    permission: 'customer:manage',
+  },
+  {
+    href: '/workspace/landlords',
+    label: 'Landlords',
+    icon: 'briefcase',
+    permission: 'landlord:manage',
+  },
+  { href: '/workspace/tenants', label: 'Tenants', icon: 'home', permission: 'tenant:manage' },
+  { href: '/workspace/leases', label: 'Leases', icon: 'file-text', permission: 'lease:manage' },
+  {
+    href: '/workspace/maintenance',
+    label: 'Maintenance',
+    icon: 'tool',
+    permission: 'maintenance:manage',
+  },
+  {
+    href: '/workspace/payments',
+    label: 'Payments',
+    icon: 'credit-card',
+    permission: 'payment:record',
+  },
+  { href: '/workspace/rent', label: 'Rent', icon: 'calendar', permission: 'invoice:manage' },
+  {
+    href: '/workspace/transactions',
+    label: 'Transactions',
+    icon: 'repeat',
+    permission: 'agreement:manage',
+  },
+  {
+    href: '/workspace/commissions',
+    label: 'Commissions',
+    icon: 'percent',
+    permission: 'commission:manage',
+  },
+  {
+    href: '/workspace/financials',
+    label: 'Financials',
+    icon: 'trending-up',
+    permission: 'report:read',
+  },
+  { href: '/workspace/reports', label: 'Reports', icon: 'bar-chart-2', permission: 'report:read' },
+  { href: '/workspace/team', label: 'Team', icon: 'users', permission: 'team:manage' },
+  {
+    href: '/workspace/approvals',
+    label: 'Approvals',
+    icon: 'check-square',
+    permission: 'property:publish',
+  },
+  {
+    href: '/workspace/automation',
+    label: 'Automation',
+    icon: 'zap',
+    permission: 'automation:manage',
+  },
+  {
+    href: '/workspace/subscription',
+    label: 'Subscription',
+    icon: 'award',
+    permission: 'subscription:manage',
+  },
+  { href: '/workspace/settings', label: 'Settings', icon: 'settings', permission: 'agency:update' },
 ];
 
 /**
  * The grid of workspace areas.
  */
 export function WorkspaceMenu() {
+  const { user } = useSession();
+  const workspace = useAsync(() => getWorkspace(), []);
+  const role = workspace.data?.profile.agencyRole ?? user?.role ?? '';
+  const roleKnown = AGENCY_ROLES.includes(role as AgencyRole);
+  const permissions = new Set(roleKnown ? rolePermissions(role as AgencyRole) : []);
+  if (workspace.data?.profile.canManageListings) {
+    permissions.add('property:publish');
+    permissions.add('property:feature');
+  }
+  if (workspace.data?.profile.canManageTeam) {
+    permissions.add('team:manage');
+    permissions.add('agency:update');
+  }
+  const areas = AREAS.filter(
+    (area) => !area.permission || (roleKnown && permissions.has(area.permission)),
+  );
+
   return (
     <View className="flex-row flex-wrap gap-2">
-      {AREAS.map((area) => (
+      {areas.map((area) => (
         <Link key={area.href} href={area.href} asChild>
           <Pressable
             accessibilityRole="button"

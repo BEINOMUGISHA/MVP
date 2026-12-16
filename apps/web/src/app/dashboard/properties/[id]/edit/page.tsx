@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { PropertyForm, type PropertyFormValues } from '@/components/property/property-form';
+import { PropertyVerificationForm } from '@/components/property/property-verification-form';
 import { getCurrentAgency, getListing } from '@/lib/data/repository';
 
 export const metadata: Metadata = {
@@ -103,6 +104,8 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
           {listing.reference ? ` · ${listing.reference}` : ''}
         </p>
       </header>
+
+      <PropertyVerificationForm propertyId={listing.id} />
 
       <PropertyForm
         mode="edit"

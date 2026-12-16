@@ -77,6 +77,8 @@ const EXPECTED = [
   ['STORAGE_SECRET_ACCESS_KEY', 'as above'],
   ['EMAIL_API_KEY', 'notifications are written to the outbox, not sent'],
   ['AI_API_KEY', 'the assistants cannot answer'],
+  ['FLUTTERWAVE_SECRET_KEY', 'no payment can be taken through Flutterwave'],
+  ['FLUTTERWAVE_WEBHOOK_SECRET', 'as above, and no Flutterwave callback is believed'],
 ];
 
 /**

@@ -58,31 +58,16 @@ export async function requirePlatformReader(ctx: Ctx, token?: string): Promise<U
  * They are separated from the reads on purpose.
  */
 export async function requirePlatformDecider(ctx: Ctx, token?: string): Promise<UserDoc> {
-  const user = await requirePlatformReader(ctx, token);
+  const user = await requireUser(ctx, token);
 
-  const decisions = [
-    'platform:moderate',
-    'platform:approve',
-    'platform:refund',
-    'platform:reconcile',
-    'platform:dispute',
-    'platform:fraud',
-    'platform:configure',
-  ] as const;
-
-  for (const permission of decisions) {
-    try {
-      await requirePlatformPermission(user, permission);
-      return user;
-    } catch {
-      // Try the next one.
-    }
+  if (user.role !== 'platform-super-admin') {
+    throw new ConvexError({
+      code: 'forbidden',
+      message: 'Only a platform super administrator may take this action.',
+    });
   }
 
-  throw new ConvexError({
-    code: 'forbidden',
-    message: 'Only a platform super administrator may take this action.',
-  });
+  return user;
 }
 
 /**

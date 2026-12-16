@@ -110,6 +110,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           paymentId: body.data.paymentId,
           amount: body.data.amount,
           method: body.data.method,
+          paymentReference: body.data.paymentReference,
           reference: body.data.reference,
           receivedAt: body.data.receivedAt,
         });

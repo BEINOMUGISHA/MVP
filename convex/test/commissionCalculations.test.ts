@@ -54,7 +54,10 @@ import {
   submitForApproval,
   voidSettlement,
 } from '../commissions.js';
+import { buildSandboxCallback } from '../lib/payments/sandbox.js';
+import { handleProviderCallback, initiatePayment } from '../payments.js';
 
+import { registerInternalFunctions } from './fixtures.js';
 import { createTestContext, createTestStore, invoke } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 
@@ -89,6 +92,7 @@ interface CommissionWorld {
 /** Build the world the commission tests run against. */
 function createCommissionWorld(): CommissionWorld {
   const store = createTestStore();
+  registerInternalFunctions(store);
   const ctx = createTestContext(store);
   const timestamp = NOW - 400 * DAY;
 
@@ -887,6 +891,8 @@ describe('the commission ledger', () => {
         agencyId: world.agencyA,
         settlementId,
         amount: 4_800_000,
+        method: 'bank-transfer',
+        paymentReference: 'SET-UNAUTH-001',
       }),
       /authorised/,
     );
@@ -936,10 +942,41 @@ describe('the commission ledger', () => {
       settlementId,
     });
 
+    const prevMode = process.env.PAYMENT_GATEWAY_MODE;
+    process.env.PAYMENT_GATEWAY_MODE = 'sandbox';
+    const gatewayPayment = await invoke(initiatePayment, world.ctx, {
+      input: {
+        purpose: 'authorized-transaction',
+        provider: 'mtn-momo',
+        method: 'mobile-money',
+        agencyId: world.agencyA,
+        amount: 4_800_000,
+        currency: 'UGX',
+        narration: 'Commission settlement',
+        idempotencyKey: 'settle-platform-001',
+      },
+    });
+    const callback = await buildSandboxCallback({
+      provider: 'mtn-momo',
+      reference: gatewayPayment.reference,
+      status: 'succeeded',
+      amount: 4_800_000,
+      currency: 'UGX',
+    });
+    await invoke(handleProviderCallback, world.ctx, {
+      provider: 'mtn-momo',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
+    if (prevMode === undefined) delete process.env.PAYMENT_GATEWAY_MODE;
+    else process.env.PAYMENT_GATEWAY_MODE = prevMode;
+
     const payment = await invoke(recordSettlementPayment, world.ctx, {
       agencyId: world.agencyA,
       settlementId,
       amount: 4_800_000,
+      method: 'mobile-money',
+      paymentReference: gatewayPayment.reference,
     });
 
     assert.equal(payment.settled, true);

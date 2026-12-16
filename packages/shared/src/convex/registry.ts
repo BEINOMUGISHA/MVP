@@ -23,6 +23,8 @@ export type ConvexFunctionName =
   | 'activity:listRecentlyViewed'
   | 'activity:listSavedSearches'
   | 'activity:recordPropertyViewed'
+  | 'activity:recordSearchEvent'
+  | 'activity:runSavedSearchAlerts'
   | 'activity:saveSearch'
   | 'agencies:createAgency'
   | 'agencies:getAgencyBySlug'
@@ -166,9 +168,13 @@ export type ConvexFunctionName =
   | 'financials:listLandlordStatements'
   | 'inquiries:createInquiry'
   | 'inquiries:createPublicInquiry'
+  | 'inquiries:getEnquiry'
+  | 'inquiries:listEnquiries'
   | 'inquiries:listMyInquiries'
   | 'inquiries:listMyNotifications'
   | 'inquiries:markInquiryRead'
+  | 'inquiries:notifyLandlordOfInquiry'
+  | 'inquiries:resolveInquiry'
   | 'leases:activateLease'
   | 'leases:createLease'
   | 'leases:expireLeases'
@@ -208,10 +214,8 @@ export type ConvexFunctionName =
   | 'passPayments:getEntitlementBalance'
   | 'passPayments:listMyPayments'
   | 'passPayments:listPayments'
-  | 'passPayments:purchasePass'
   | 'passPayments:recordPaymentFailure'
   | 'passPayments:refundPass'
-  | 'passPayments:verifyPayment'
   | 'passWallet:expireEntitlements'
   | 'passWallet:getBalance'
   | 'passWallet:listEntitlements'
@@ -298,6 +302,7 @@ export type ConvexFunctionName =
   | 'properties:changePropertyStatus'
   | 'properties:createProperty'
   | 'properties:deleteProperty'
+  | 'properties:getListingHistory'
   | 'properties:getProperty'
   | 'properties:getPropertyBySlug'
   | 'properties:getPublicStats'
@@ -357,8 +362,8 @@ export type ConvexFunctionName =
   | 'subscriptions:renew'
   | 'subscriptions:resume'
   | 'subscriptions:sweep'
-  | 'subscriptions:verifyPayment'
   | 'tenants:getTenant'
+  | 'tenants:listLandlordTenants'
   | 'tenants:listTenants'
   | 'tenants:markNotificationsRead'
   | 'tenants:myNotifications'
@@ -367,22 +372,41 @@ export type ConvexFunctionName =
   | 'tenants:notifyTenant'
   | 'tenants:onboardTenant'
   | 'tenants:updateTenant'
+  | 'tenants:verifyLandlordTenant'
   | 'transactions:acceptOffer'
   | 'transactions:cancelTransaction'
   | 'transactions:commentOnOffer'
   | 'transactions:completeTransaction'
   | 'transactions:counterOffer'
   | 'transactions:createOffer'
+  | 'transactions:getMyDeal'
   | 'transactions:getNegotiation'
   | 'transactions:getTransaction'
+  | 'transactions:listMyDeals'
   | 'transactions:listOffers'
   | 'transactions:listTransactions'
   | 'transactions:recordPayment'
   | 'transactions:respondToOffer'
   | 'transactions:schedulePayment'
+  | 'trust:confirmListingAvailability'
+  | 'trust:decideDuplicateListingFlag'
+  | 'trust:decideListingReport'
+  | 'trust:decidePropertyVerification'
+  | 'trust:getListingFreshness'
+  | 'trust:getPublicPropertyReviews'
+  | 'trust:listDuplicateListingFlags'
+  | 'trust:listListingReports'
+  | 'trust:listPropertyReviewsForModeration'
+  | 'trust:listPropertyVerificationQueue'
+  | 'trust:moderatePropertyReview'
+  | 'trust:scanDuplicateListings'
+  | 'trust:submitListingReport'
+  | 'trust:submitPropertyReview'
+  | 'trust:submitPropertyVerification'
   | 'users:getPublicProfile'
   | 'users:me'
   | 'users:myAgencies'
+  | 'users:registerPushToken'
   | 'users:updateProfile'
   | 'viewingPackages:createPackage'
   | 'viewingPackages:getPackage'
@@ -419,6 +443,7 @@ export type ConvexFunctionName =
   | 'viewings:setViewingAvailability'
   | 'viewings:setViewingMeetingPoint'
   | 'viewings:startViewing'
+  | 'viewings:submitPostViewingDecision'
   | 'viewings:submitViewingFeedback';
 
 /** What one Convex function looks like to a client. */
@@ -453,6 +478,12 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['token', 'propertyId'],
     required: ['propertyId'],
   },
+  'activity:recordSearchEvent': {
+    kind: 'mutation',
+    args: ['token', 'filters', 'resultCount'],
+    required: ['filters', 'resultCount'],
+  },
+  'activity:runSavedSearchAlerts': { kind: 'mutation', args: ['cronToken'], required: [] },
   'activity:saveSearch': {
     kind: 'mutation',
     args: ['token', 'name', 'filters', 'resultCount'],
@@ -899,12 +930,13 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
       'settlementId',
       'amount',
       'method',
+      'paymentReference',
       'reference',
       'paidAt',
       'received',
       'token',
     ],
-    required: ['agencyId', 'settlementId', 'amount'],
+    required: ['agencyId', 'settlementId', 'amount', 'method'],
   },
   'commissions:reverseCommission': {
     kind: 'mutation',
@@ -1116,11 +1148,27 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['token', 'propertyId', 'input', 'ipAddress'],
     required: ['propertyId', 'input'],
   },
+  'inquiries:getEnquiry': { kind: 'query', args: ['inquiryId', 'token'], required: ['inquiryId'] },
+  'inquiries:listEnquiries': {
+    kind: 'query',
+    args: ['agencyId', 'token', 'limit', 'includeResolved'],
+    required: ['agencyId'],
+  },
   'inquiries:listMyInquiries': { kind: 'query', args: ['token', 'limit'], required: [] },
   'inquiries:listMyNotifications': { kind: 'query', args: ['token', 'limit'], required: [] },
   'inquiries:markInquiryRead': {
     kind: 'mutation',
     args: ['token', 'inquiryId'],
+    required: ['inquiryId'],
+  },
+  'inquiries:notifyLandlordOfInquiry': {
+    kind: 'mutation',
+    args: ['inquiryId', 'token'],
+    required: ['inquiryId'],
+  },
+  'inquiries:resolveInquiry': {
+    kind: 'mutation',
+    args: ['inquiryId', 'token'],
     required: ['inquiryId'],
   },
   'leases:activateLease': { kind: 'mutation', args: ['leaseId', 'token'], required: ['leaseId'] },
@@ -1275,7 +1323,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     required: ['propertyId'],
   },
   'maps:getDirections': {
-    kind: 'mutation',
+    kind: 'action',
     args: ['propertyId', 'bookingId', 'accessCode', 'origin', 'mode', 'token'],
     required: ['propertyId', 'origin'],
   },
@@ -1349,7 +1397,6 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['agencyId', 'status', 'token'],
     required: ['agencyId'],
   },
-  'passPayments:purchasePass': { kind: 'mutation', args: ['input', 'token'], required: ['input'] },
   'passPayments:recordPaymentFailure': {
     kind: 'mutation',
     args: ['paymentId', 'reason', 'token'],
@@ -1359,11 +1406,6 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     kind: 'mutation',
     args: ['entitlementId', 'reason', 'token'],
     required: ['entitlementId'],
-  },
-  'passPayments:verifyPayment': {
-    kind: 'mutation',
-    args: ['paymentId', 'paymentReference', 'amount', 'token'],
-    required: [],
   },
   'passWallet:expireEntitlements': {
     kind: 'mutation',
@@ -1439,16 +1481,16 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['provider', 'rawBody', 'headers'],
     required: ['provider', 'rawBody'],
   },
-  'payments:initiatePayment': { kind: 'mutation', args: ['input', 'token'], required: ['input'] },
+  'payments:initiatePayment': { kind: 'action', args: ['input', 'token'], required: ['input'] },
   'payments:listPaymentHistory': {
     kind: 'query',
     args: ['agencyId', 'status', 'limit', 'token'],
     required: [],
   },
   'payments:listPaymentProviders': { kind: 'query', args: [], required: [] },
-  'payments:requestRefund': { kind: 'mutation', args: ['input', 'token'], required: ['input'] },
+  'payments:requestRefund': { kind: 'action', args: ['input', 'token'], required: ['input'] },
   'payments:syncPaymentStatus': {
-    kind: 'mutation',
+    kind: 'action',
     args: ['reference', 'token'],
     required: ['reference'],
   },
@@ -1733,6 +1775,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['token', 'propertyId'],
     required: ['propertyId'],
   },
+  'properties:getListingHistory': { kind: 'query', args: ['propertyId'], required: ['propertyId'] },
   'properties:getProperty': {
     kind: 'query',
     args: ['token', 'propertyId'],
@@ -1880,12 +1923,13 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
       'invoiceId',
       'periodKey',
       'method',
+      'paymentReference',
       'reference',
       'kind',
       'receivedAt',
       'token',
     ],
-    required: ['leaseId', 'amount', 'method'],
+    required: ['leaseId', 'amount', 'method', 'paymentReference'],
   },
   'rent:scheduleReminders': {
     kind: 'mutation',
@@ -1961,12 +2005,8 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'subscriptions:renew': { kind: 'mutation', args: ['agencyId', 'token'], required: ['agencyId'] },
   'subscriptions:resume': { kind: 'mutation', args: ['agencyId', 'token'], required: ['agencyId'] },
   'subscriptions:sweep': { kind: 'mutation', args: ['token', 'cronToken'], required: [] },
-  'subscriptions:verifyPayment': {
-    kind: 'mutation',
-    args: ['input', 'token'],
-    required: ['input'],
-  },
   'tenants:getTenant': { kind: 'query', args: ['tenantId', 'token'], required: ['tenantId'] },
+  'tenants:listLandlordTenants': { kind: 'query', args: ['token'], required: [] },
   'tenants:listTenants': {
     kind: 'query',
     args: ['agencyId', 'propertyId', 'token'],
@@ -2019,6 +2059,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
       'token',
     ],
     required: ['tenantId'],
+  },
+  'tenants:verifyLandlordTenant': {
+    kind: 'mutation',
+    args: ['tenantId', 'kycStatus', 'notes', 'token'],
+    required: ['tenantId', 'kycStatus'],
   },
   'transactions:acceptOffer': {
     kind: 'mutation',
@@ -2079,6 +2124,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     ],
     required: ['agencyId', 'propertyId', 'amount'],
   },
+  'transactions:getMyDeal': {
+    kind: 'query',
+    args: ['transactionId', 'token'],
+    required: ['transactionId'],
+  },
   'transactions:getNegotiation': {
     kind: 'query',
     args: ['threadId', 'token'],
@@ -2089,6 +2139,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['transactionId', 'token'],
     required: ['transactionId'],
   },
+  'transactions:listMyDeals': { kind: 'query', args: ['token'], required: [] },
   'transactions:listOffers': {
     kind: 'query',
     args: ['agencyId', 'propertyId', 'status', 'token'],
@@ -2101,8 +2152,17 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'transactions:recordPayment': {
     kind: 'mutation',
-    args: ['agencyId', 'paymentId', 'amount', 'method', 'reference', 'receivedAt', 'token'],
-    required: ['agencyId', 'paymentId', 'amount'],
+    args: [
+      'agencyId',
+      'paymentId',
+      'amount',
+      'method',
+      'paymentReference',
+      'reference',
+      'receivedAt',
+      'token',
+    ],
+    required: ['agencyId', 'paymentId', 'amount', 'method', 'paymentReference'],
   },
   'transactions:respondToOffer': {
     kind: 'mutation',
@@ -2114,9 +2174,65 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['agencyId', 'transactionId', 'kind', 'amount', 'currency', 'dueDate', 'notes', 'token'],
     required: ['agencyId', 'transactionId', 'amount'],
   },
+  'trust:confirmListingAvailability': {
+    kind: 'mutation',
+    args: ['propertyId', 'token', 'availabilityStatus', 'notes'],
+    required: ['propertyId', 'availabilityStatus'],
+  },
+  'trust:decideDuplicateListingFlag': {
+    kind: 'mutation',
+    args: ['flagId', 'token', 'status', 'resolution'],
+    required: ['flagId', 'status'],
+  },
+  'trust:decideListingReport': {
+    kind: 'mutation',
+    args: ['reportId', 'token', 'status', 'resolution'],
+    required: ['reportId', 'status'],
+  },
+  'trust:decidePropertyVerification': {
+    kind: 'mutation',
+    args: ['verificationId', 'token', 'decision', 'reviewNotes'],
+    required: ['verificationId', 'decision'],
+  },
+  'trust:getListingFreshness': { kind: 'query', args: ['propertyId'], required: ['propertyId'] },
+  'trust:getPublicPropertyReviews': {
+    kind: 'query',
+    args: ['propertyId'],
+    required: ['propertyId'],
+  },
+  'trust:listDuplicateListingFlags': { kind: 'query', args: ['token'], required: [] },
+  'trust:listListingReports': { kind: 'query', args: ['token', 'status'], required: [] },
+  'trust:listPropertyReviewsForModeration': { kind: 'query', args: ['token'], required: [] },
+  'trust:listPropertyVerificationQueue': { kind: 'query', args: ['token'], required: [] },
+  'trust:moderatePropertyReview': {
+    kind: 'mutation',
+    args: ['reviewId', 'token', 'decision'],
+    required: ['reviewId', 'decision'],
+  },
+  'trust:scanDuplicateListings': { kind: 'mutation', args: ['token'], required: [] },
+  'trust:submitListingReport': {
+    kind: 'mutation',
+    args: ['propertyId', 'token', 'category', 'description', 'evidenceStorageIds'],
+    required: ['propertyId', 'category', 'description'],
+  },
+  'trust:submitPropertyReview': {
+    kind: 'mutation',
+    args: ['propertyId', 'token', 'rating', 'comment'],
+    required: ['propertyId', 'rating'],
+  },
+  'trust:submitPropertyVerification': {
+    kind: 'mutation',
+    args: ['propertyId', 'token', 'evidenceReferences', 'inspectionRequired'],
+    required: ['propertyId'],
+  },
   'users:getPublicProfile': { kind: 'query', args: ['userId'], required: ['userId'] },
   'users:me': { kind: 'query', args: ['token'], required: [] },
   'users:myAgencies': { kind: 'query', args: ['token'], required: [] },
+  'users:registerPushToken': {
+    kind: 'mutation',
+    args: ['token', 'pushToken', 'platform', 'deviceName'],
+    required: ['pushToken', 'platform'],
+  },
   'users:updateProfile': { kind: 'mutation', args: ['token', 'input'], required: ['input'] },
   'viewingPackages:createPackage': {
     kind: 'mutation',
@@ -2171,11 +2287,7 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['input', 'token'],
     required: ['input'],
   },
-  'viewingPayments:startViewing': {
-    kind: 'mutation',
-    args: ['input', 'token'],
-    required: ['input'],
-  },
+  'viewingPayments:startViewing': { kind: 'action', args: ['input', 'token'], required: ['input'] },
   'viewings:acknowledgeViewing': {
     kind: 'mutation',
     args: ['bookingId', 'token'],
@@ -2236,6 +2348,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     kind: 'mutation',
     args: ['bookingId', 'token'],
     required: ['bookingId'],
+  },
+  'viewings:submitPostViewingDecision': {
+    kind: 'mutation',
+    args: ['bookingId', 'accessCode', 'decision', 'notes', 'token'],
+    required: ['bookingId', 'decision'],
   },
   'viewings:submitViewingFeedback': {
     kind: 'mutation',

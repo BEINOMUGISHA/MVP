@@ -3,10 +3,13 @@ import { useCallback, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { presentInAppPaymentMethod } from '@webinfo-net/shared';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Text, Text as MutedText } from '@/components/ui/text';
 import { FaultForm } from '@/features/tenancy/fault-form';
+import { PaymentSheet } from '@/features/tenancy/payment-sheet';
 import {
   answerRenewal,
   getMobileInvoices,
@@ -41,6 +44,7 @@ export default function TenancyScreen() {
   const [renewals, setRenewals] = useState<MobileRenewal[]>([]);
   const [loading, setLoading] = useState(true);
   const [faultSheet, setFaultSheet] = useState(false);
+  const [payingInvoice, setPayingInvoice] = useState<MobileInvoice | null>(null);
 
   /**
    * Load the tenancy whenever the screen comes back into focus.
@@ -249,6 +253,17 @@ export default function TenancyScreen() {
                       UGX {invoice.balance.toLocaleString('en-UG')} still owing
                     </MutedText>
                   ) : null}
+
+                  {invoice.balance > 0 ? (
+                    <Button
+                      variant="outline"
+                      onPress={() => {
+                        setPayingInvoice(invoice);
+                      }}
+                    >
+                      <Text className="font-medium text-foreground">Pay this bill</Text>
+                    </Button>
+                  ) : null}
                 </CardContent>
               </Card>
             ))}
@@ -267,7 +282,7 @@ export default function TenancyScreen() {
                       UGX {payment.amount.toLocaleString('en-UG')}
                     </Text>
                     <Text className="text-xs uppercase tracking-wide text-muted-foreground">
-                      {payment.method}
+                      {presentInAppPaymentMethod(payment.method)}
                     </Text>
                   </View>
                   <MutedText className="text-xs">
@@ -288,6 +303,29 @@ export default function TenancyScreen() {
           </Button>
         </Link>
       </ScrollView>
+
+      {payingInvoice ? (
+        <Modal
+          visible
+          animationType="slide"
+          transparent
+          onRequestClose={() => setPayingInvoice(null)}
+        >
+          <View className="flex-1 justify-end bg-black/40">
+            <View className="max-h-[90%] rounded-t-2xl bg-background">
+              <PaymentSheet
+                invoice={{ id: payingInvoice.id, amount: payingInvoice.balance }}
+                onDismiss={() => setPayingInvoice(null)}
+                onPaid={async () => {
+                  setPayingInvoice(null);
+                  setInvoices(await getMobileInvoices());
+                  setPayments(await getMobilePayments());
+                }}
+              />
+            </View>
+          </View>
+        </Modal>
+      ) : null}
 
       {lease ? (
         <Modal

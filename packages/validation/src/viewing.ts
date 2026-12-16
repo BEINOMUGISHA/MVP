@@ -312,7 +312,7 @@ export type CompleteViewingFollowUpInput = z.infer<typeof completeViewingFollowU
 /* -------------------------------------------------------------------------- */
 
 /** How a customer wants to travel to a viewing. */
-export const routeModeSchema = z.enum(['driving', 'walking']);
+export const routeModeSchema = z.enum(['driving', 'walking', 'boda-boda']);
 
 export type RouteModeInput = z.infer<typeof routeModeSchema>;
 
@@ -359,7 +359,13 @@ export type MapLocationRequestInput = z.infer<typeof mapLocationRequestSchema>;
  * These are the keys the gateway knows, and they are spelled out here so that
  * the interface cannot offer a method the backend will refuse.
  */
-export const VIEWING_PAYMENT_PROVIDERS = ['mtn-momo', 'airtel-money', 'bank', 'card'] as const;
+export const VIEWING_PAYMENT_PROVIDERS = [
+  'mtn-momo',
+  'airtel-money',
+  'bank',
+  'card',
+  'flutterwave',
+] as const;
 
 /** A payment provider a customer may pay a viewing fee with. */
 export type ViewingPaymentProvider = (typeof VIEWING_PAYMENT_PROVIDERS)[number];

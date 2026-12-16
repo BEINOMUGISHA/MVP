@@ -12,7 +12,7 @@
  */
 import { z } from 'zod';
 
-import { CURRENCIES, PAYMENT_PERIODS } from '@webinfo-net/shared';
+import { CURRENCIES, IN_APP_PAYMENT_METHODS, PAYMENT_PERIODS } from '@webinfo-net/shared';
 
 import {
   idSchema,
@@ -306,7 +306,22 @@ export const recordTransactionPaymentSchema = z.object({
   paymentId: idSchema,
   /** How much was received. */
   amount: positiveUgxAmountSchema,
-  method: z.string().trim().max(60).optional(),
+  /**
+   * How the money was paid.
+   *
+   * Every method the app takes itself, and nothing else. A deal payment that
+   * was handed over in cash is not a payment this platform can record, because
+   * it cannot prove it happened.
+   */
+  method: z.enum(IN_APP_PAYMENT_METHODS),
+  /**
+   * The gateway's reference for the payment that was taken in the app.
+   *
+   * The backend checks it against the gateway's own record: the payment has to
+   * exist, to have settled, and to be for this agency, this amount and this
+   * method. A payment the platform did not take cannot be recorded.
+   */
+  paymentReference: z.string().trim().min(4).max(120),
   reference: z.string().trim().max(120).optional(),
   /** When the money arrived, when it was not today. */
   receivedAt: timestampSchema.optional(),

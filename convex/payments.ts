@@ -1,4 +1,5 @@
 import { ConvexError, v } from 'convex/values';
+import { makeFunctionReference } from 'convex/server';
 
 import { availableCredits } from '@webinfo-net/business-logic';
 import type { Currency } from '@webinfo-net/shared';
@@ -25,7 +26,18 @@ import { applyCreditMovement } from './lib/credits';
 import { now, requireAgencyAccess, requirePlatformPermission, requireUser } from './lib/auth';
 import { issueViewingPassEntitlement } from './lib/passSettlement';
 import { findAdapter, listProviderDescriptors } from './lib/payments/registry';
-import { mutation, query, type Ctx, type Doc, type Id, type MutationCtx } from './lib/types';
+import { settleSubscriptionPayment } from './subscriptions';
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  mutation,
+  query,
+  type Ctx,
+  type Doc,
+  type Id,
+  type MutationCtx,
+} from './lib/types';
 
 /**
  * The payment gateway.
@@ -144,23 +156,41 @@ export interface Payer {
  * The request is idempotent: the same idempotency key returns the payment
  * that already exists rather than raising a second one.
  */
-export async function createPayment(
+export interface ReadyPaymentInitiation {
+  kind: 'ready';
+  transactionId: Id<'paymentTransactions'>;
+  reference: string;
+  provider: PaymentProviderKey;
+  method: PaymentMethod;
+  amount: number;
+  currency: string;
+  narration?: string;
+  payer: {
+    key: string;
+    name?: string;
+    phone?: string;
+    email?: string;
+  };
+}
+
+export type BeginPaymentResult =
+  { kind: 'existing'; transaction: TransactionDoc } | ReadyPaymentInitiation;
+
+/**
+ * Reserve a payment transaction row in the database before calling the external
+ * payment provider. No network calls happen inside this mutation.
+ */
+export async function beginPaymentTransaction(
   ctx: MutationCtx,
   input: {
-    /** What the money is for. */
     purpose: PaymentPurpose;
-    /** The provider that should take the money. */
     provider: PaymentProviderKey;
-    /** How the payer is paying. */
     method: PaymentMethod;
-    /** Who is paying. */
     payer: Payer;
-    /** The key that makes this request idempotent. */
     idempotencyKey?: string;
-    /** The price, worked out on the server. */
     quote: () => Promise<Quote>;
   },
-): Promise<TransactionDoc> {
+): Promise<BeginPaymentResult> {
   const adapter = findAdapter(input.provider);
 
   if (!adapter) {
@@ -209,7 +239,7 @@ export async function createPayment(
       });
     }
 
-    return existing;
+    return { kind: 'existing', transaction: existing };
   }
 
   const timestamp = now();
@@ -249,66 +279,86 @@ export async function createPayment(
     receivedAt: timestamp,
   });
 
-  let initiation;
+  return {
+    kind: 'ready',
+    transactionId,
+    reference,
+    provider: adapter.key,
+    method: input.method,
+    amount: quote.amount,
+    currency: quote.currency,
+    narration: quote.narration,
+    payer: {
+      key: input.payer.key,
+      name: input.payer.name,
+      phone: input.payer.phone,
+      email: input.payer.email,
+    },
+  };
+}
 
-  try {
-    initiation = await adapter.initiate({
-      reference,
-      amount: quote.amount,
-      currency: quote.currency as never,
-      method: input.method,
-      payerId: input.payer.key,
-      payerPhone: input.payer.phone,
-      payerEmail: input.payer.email,
-      narration: quote.narration,
-    });
-  } catch (error) {
-    const reason = describe(error);
+/** Mark a pending payment transaction failed when gateway initiation fails. */
+export async function recordFailedPaymentInitiation(
+  ctx: MutationCtx,
+  args: {
+    transactionId: Id<'paymentTransactions'>;
+    provider: string;
+    reference: string;
+    reason: string;
+  },
+): Promise<void> {
+  const timestamp = now();
 
-    await ctx.db.patch(transactionId, {
-      status: 'failed',
-      failureReason: reason,
-      updatedAt: timestamp,
-    });
+  await ctx.db.patch(args.transactionId, {
+    status: 'failed',
+    failureReason: args.reason,
+    updatedAt: timestamp,
+  });
 
-    await recordEvent(ctx, {
-      transactionId,
-      reference,
-      provider: adapter.key,
-      type: 'initiation',
-      outcome: 'rejected',
-      reason,
-      receivedAt: timestamp,
-    });
+  await recordEvent(ctx, {
+    transactionId: args.transactionId,
+    reference: args.reference,
+    provider: args.provider,
+    type: 'initiation',
+    outcome: 'rejected',
+    reason: args.reason,
+    receivedAt: timestamp,
+  });
+}
 
-    throw new ConvexError({
-      code: 'unavailable',
-      message: `The payment could not be started: ${reason}`,
-    });
-  }
+/** Move a pending payment transaction to `processing` after gateway initiation succeeds. */
+export async function recordCompletedPaymentInitiation(
+  ctx: MutationCtx,
+  args: {
+    transactionId: Id<'paymentTransactions'>;
+    providerReference?: string;
+    instruction?: TransactionDoc['instruction'];
+  },
+): Promise<TransactionDoc> {
+  const timestamp = now();
 
-  await ctx.db.patch(transactionId, {
-    providerReference: initiation.providerReference,
-    instruction: initiation.instruction,
+  await ctx.db.patch(args.transactionId, {
+    providerReference: args.providerReference,
+    instruction: args.instruction,
     status: 'processing',
     updatedAt: timestamp,
   });
 
-  const transaction = await ctx.db.get(transactionId);
-
+  const transaction = await ctx.db.get(args.transactionId);
   return transaction!;
 }
 
-/**
- * Start a payment.
- *
- * The client says what it wants to pay for and how it wants to pay. The
- * server says how much that is, and refuses to take the client's word for it.
- *
- * The request is idempotent: the same idempotency key returns the payment
- * that already exists rather than raising a second one.
- */
-export const initiatePayment = mutation({
+const preparePaymentInitiationRef = makeFunctionReference<'mutation'>(
+  'payments:preparePaymentInitiation',
+);
+const failPaymentInitiationRef = makeFunctionReference<'mutation'>(
+  'payments:failPaymentInitiation',
+);
+const completePaymentInitiationRef = makeFunctionReference<'mutation'>(
+  'payments:completePaymentInitiation',
+);
+
+export const preparePaymentInitiation = internalMutation({
   args: {
     input: v.any(),
     token: v.optional(v.string()),
@@ -317,7 +367,7 @@ export const initiatePayment = mutation({
     const user = await requireUser(ctx, args.token);
     const input = initiatePaymentSchema.parse(args.input);
 
-    const transaction = await createPayment(ctx, {
+    const begun = await beginPaymentTransaction(ctx, {
       purpose: input.purpose,
       provider: input.provider,
       method: input.method,
@@ -332,7 +382,112 @@ export const initiatePayment = mutation({
       quote: () => quotePayment(ctx, user, input),
     });
 
+    if (begun.kind === 'existing') {
+      return {
+        kind: 'existing' as const,
+        transaction: presentTransaction(begun.transaction),
+      };
+    }
+
+    return begun;
+  },
+});
+
+export const failPaymentInitiation = internalMutation({
+  args: {
+    transactionId: v.id('paymentTransactions'),
+    provider: v.string(),
+    reference: v.string(),
+    reason: v.string(),
+  },
+  handler: async (ctx, args) => {
+    await recordFailedPaymentInitiation(ctx, args);
+  },
+});
+
+export const completePaymentInitiation = internalMutation({
+  args: {
+    transactionId: v.id('paymentTransactions'),
+    providerReference: v.optional(v.string()),
+    instruction: v.optional(v.any()),
+  },
+  handler: async (ctx, args) => {
+    const transaction = await recordCompletedPaymentInitiation(ctx, {
+      transactionId: args.transactionId,
+      providerReference: args.providerReference,
+      instruction: args.instruction,
+    });
     return presentTransaction(transaction);
+  },
+});
+
+/**
+ * Start a payment.
+ *
+ * The client says what it wants to pay for and how it wants to pay. The
+ * server says how much that is, and refuses to take the client's word for it.
+ *
+ * The request is idempotent: the same idempotency key returns the payment
+ * that already exists rather than raising a second one.
+ */
+export const initiatePayment = action({
+  args: {
+    input: v.any(),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args): Promise<ReturnType<typeof presentTransaction>> => {
+    const prep = (await ctx.runMutation(preparePaymentInitiationRef, args)) as
+      | { kind: 'existing'; transaction: ReturnType<typeof presentTransaction> }
+      | ReadyPaymentInitiation;
+
+    if (prep.kind === 'existing') {
+      return prep.transaction;
+    }
+
+    const adapter = findAdapter(prep.provider);
+
+    if (!adapter) {
+      throw new ConvexError({
+        code: 'not-found',
+        message: 'That payment method is not available.',
+      });
+    }
+
+    let initiation;
+
+    try {
+      initiation = await adapter.initiate({
+        reference: prep.reference,
+        amount: prep.amount,
+        currency: prep.currency as never,
+        method: prep.method,
+        payerId: prep.payer.key,
+        payerName: prep.payer.name,
+        payerPhone: prep.payer.phone,
+        payerEmail: prep.payer.email,
+        narration: prep.narration ?? 'Payment',
+      });
+    } catch (error) {
+      const reason = describe(error);
+
+      await ctx.runMutation(failPaymentInitiationRef, {
+        transactionId: prep.transactionId,
+        provider: adapter.key,
+        reference: prep.reference,
+        reason,
+      });
+
+      throw new ConvexError({
+        code: 'unavailable',
+        message: `The payment could not be started: ${reason}`,
+      });
+    }
+
+    return (await ctx.runMutation(completePaymentInitiationRef, {
+      transactionId: prep.transactionId,
+      providerReference: initiation.providerReference,
+      instruction: initiation.instruction,
+    })) as ReturnType<typeof presentTransaction>;
   },
 });
 
@@ -415,7 +570,7 @@ async function quotePayment(
     purpose: PaymentPurpose;
     relatedId?: string;
     agencyId?: string;
-    amount: number;
+    amount?: number;
     currency: string;
     narration?: string;
   },
@@ -480,8 +635,19 @@ async function quotePayment(
         throw new ConvexError({ code: 'conflict', message: 'That bill has already been settled.' });
       }
 
+      if (invoice.balance <= 0) {
+        throw new ConvexError({
+          code: 'conflict',
+          message: 'That bill has nothing left to pay.',
+        });
+      }
+
+      // A tenant pays what is left on the bill; the server decides the price
+      // from the invoice record rather than trusting the client amount.
+      const amount = invoice.balance;
+
       return {
-        amount: invoice.balance,
+        amount,
         currency: invoice.currency,
         agencyId: invoice.agencyId,
         relatedType: 'rentInvoice',
@@ -509,9 +675,23 @@ async function quotePayment(
 
       await requireAgencyAccess(ctx, user, subscription.agencyId, 'subscription:manage');
 
+      // The bill is what the agency is actually being asked for, so the bill
+      // is what the gateway prices — a plan priced monthly and invoiced
+      // yearly would otherwise be charged the wrong sum.
+      const invoices = await ctx.db
+        .query('subscriptionInvoices')
+        .withIndex('by_subscription', (q) => q.eq('subscriptionId', subscription._id))
+        .collect();
+
+      const unpaid = invoices
+        .filter((invoice) => invoice.status === 'issued')
+        .sort((a, b) => a.createdAt - b.createdAt);
+
+      const invoice = unpaid[0];
+
       return {
-        amount: subscription.amount,
-        currency: subscription.currency,
+        amount: invoice?.amount ?? subscription.amount,
+        currency: invoice?.currency ?? subscription.currency,
         agencyId: subscription.agencyId,
         relatedType: 'subscription',
         relatedId: subscription._id,
@@ -520,10 +700,71 @@ async function quotePayment(
     }
 
     case 'authorized-transaction': {
+      // When paying for an existing deal's scheduled/due transactionPayment,
+      // allow either the customer on the deal or agency staff, and price from
+      // the remaining balance on the deal payment item.
+      if (input.relatedId) {
+        const scheduled = await ctx.db.get(input.relatedId as Id<'transactionPayments'>);
+
+        if (!scheduled) {
+          throw new ConvexError({
+            code: 'not-found',
+            message: 'That scheduled payment does not exist.',
+          });
+        }
+
+        const deal = await ctx.db.get(scheduled.transactionId);
+
+        if (!deal) {
+          throw new ConvexError({
+            code: 'not-found',
+            message: 'The transaction for this payment no longer exists.',
+          });
+        }
+
+        let authorisedCustomer = false;
+        if (deal.customerId) {
+          const customer = await ctx.db.get(deal.customerId);
+          authorisedCustomer = customer?.userId === user._id;
+        }
+
+        if (!authorisedCustomer) {
+          await requireAgencyAccess(ctx, user, scheduled.agencyId, 'payment:record');
+        }
+
+        const remaining = Math.max(0, scheduled.amount - scheduled.amountPaid);
+
+        if (remaining <= 0) {
+          throw new ConvexError({
+            code: 'conflict',
+            message: 'That deal payment has already been paid.',
+          });
+        }
+
+        return {
+          amount: remaining,
+          currency: scheduled.currency as Currency,
+          agencyId: scheduled.agencyId,
+          relatedType: 'transactionPayment',
+          relatedId: scheduled._id as string,
+          narration: input.narration ?? scheduled.notes ?? `Final payment: ${deal.title}`,
+        };
+      }
+
       if (!input.agencyId) {
         throw new ConvexError({
           code: 'invalid-argument',
           message: 'Choose the agency this payment is for.',
+        });
+      }
+
+      // This is the one purpose the client prices, because the platform has no
+      // record of the amount — so the client has to say what it is, and it has
+      // to have the permission to take money for the agency at all.
+      if (!input.amount) {
+        throw new ConvexError({
+          code: 'invalid-argument',
+          message: 'Enter the amount to charge.',
         });
       }
 
@@ -867,7 +1108,16 @@ export const handleProviderCallback = mutation({
  * never used: the server asks the provider, and the provider's answer — which
  * is checked in the same way a callback is — is what moves the payment.
  */
-export const syncPaymentStatus = mutation({
+const preparePaymentStatusSyncRef = makeFunctionReference<'query'>(
+  'payments:preparePaymentStatusSync',
+);
+const applyPaymentStatusSyncRef = makeFunctionReference<'mutation'>(
+  'payments:applyPaymentStatusSync',
+);
+const preparePaymentRefundRef = makeFunctionReference<'query'>('payments:preparePaymentRefund');
+const commitPaymentRefundRef = makeFunctionReference<'mutation'>('payments:commitPaymentRefund');
+
+export const preparePaymentStatusSync = internalQuery({
   args: {
     reference: v.string(),
     token: v.optional(v.string()),
@@ -895,29 +1145,93 @@ export const syncPaymentStatus = mutation({
       });
     }
 
-    const timestamp = now();
-    const outcome = await adapter.query({
+    return {
       reference: transaction.reference,
+      provider: transaction.provider,
       providerReference: transaction.providerReference,
-    });
+    };
+  },
+});
 
+export const applyPaymentStatusSync = internalMutation({
+  args: {
+    reference: v.string(),
+    status: v.string(),
+    amount: v.optional(v.number()),
+    providerReference: v.optional(v.string()),
+    reason: v.optional(v.string()),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const transaction = await findByReference(ctx, args.reference);
+
+    if (!transaction) {
+      throw new ConvexError({ code: 'not-found', message: 'That payment does not exist.' });
+    }
+
+    await authoriseTransactionAccess(ctx, user, transaction);
+
+    const timestamp = now();
     const event: ProviderEvent = {
       eventId: `sync-${transaction.reference}-${timestamp}`,
       reference: transaction.reference,
-      status: outcome.status,
-      amount: outcome.amount,
-      providerReference: outcome.providerReference,
-      reason: outcome.reason,
+      status: args.status as ProviderEvent['status'],
+      amount: args.amount,
+      providerReference: args.providerReference,
+      reason: args.reason,
     };
 
-    const applied = await applyProviderEvent(ctx, transaction, event, {
+    return applyProviderEvent(ctx, transaction, event, {
       providerEventId: undefined,
       eventKey: undefined,
       receivedAt: timestamp,
       type: 'status-check',
     });
+  },
+});
 
-    return applied;
+/**
+ * Ask the provider what happened to a payment, and apply the answer.
+ *
+ * This is the answer to "the browser says it paid". The browser's claim is
+ * never used: the server asks the provider, and the provider's answer — which
+ * is checked in the same way a callback is — is what moves the payment.
+ */
+export const syncPaymentStatus = action({
+  args: {
+    reference: v.string(),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const prep = (await ctx.runQuery(preparePaymentStatusSyncRef, args)) as {
+      reference: string;
+      provider: PaymentProviderKey;
+      providerReference?: string;
+    };
+
+    const adapter = findAdapter(prep.provider);
+
+    if (!adapter || !adapter.capabilities.statusChecks) {
+      throw new ConvexError({
+        code: 'unavailable',
+        message: 'That payment provider cannot be asked about a payment.',
+      });
+    }
+
+    const outcome = await adapter.query({
+      reference: prep.reference,
+      providerReference: prep.providerReference,
+    });
+
+    return ctx.runMutation(applyPaymentStatusSyncRef, {
+      reference: prep.reference,
+      status: outcome.status,
+      amount: outcome.amount,
+      providerReference: outcome.providerReference,
+      reason: outcome.reason,
+      token: args.token,
+    });
   },
 });
 
@@ -925,15 +1239,7 @@ export const syncPaymentStatus = mutation({
 /* Refunds                                                                        */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Return money.
- *
- * Where the provider can do it itself, the refund is asked for. Where it
- * cannot — MTN and Airtel have no refund call in their collection API — the
- * refund is recorded as one an administrator has to complete, because the
- * customer is owed the money either way.
- */
-export const requestRefund = mutation({
+export const preparePaymentRefund = internalQuery({
   args: {
     input: v.any(),
     token: v.optional(v.string()),
@@ -982,35 +1288,68 @@ export const requestRefund = mutation({
       throw new ConvexError({ code: 'not-found', message: 'That payment provider is not known.' });
     }
 
+    return {
+      reference: transaction.reference,
+      provider: transaction.provider,
+      providerReference: transaction.providerReference,
+      amount,
+      currency: transaction.currency,
+      reason: input.reason,
+    };
+  },
+});
+
+export const commitPaymentRefund = internalMutation({
+  args: {
+    input: v.any(),
+    outcome: v.object({
+      status: v.union(v.literal('pending'), v.literal('succeeded'), v.literal('failed')),
+      providerReference: v.optional(v.string()),
+      reason: v.optional(v.string()),
+    }),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const input = refundPaymentSchema.parse(args.input);
+
+    const transaction = await findByReference(ctx, input.reference);
+
+    if (!transaction) {
+      throw new ConvexError({ code: 'not-found', message: 'That payment does not exist.' });
+    }
+
+    await authoriseTransactionAccess(ctx, user, transaction);
+
+    if (!transaction.agencyId) {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: 'This payment does not belong to an agency that can refund it.',
+      });
+    }
+
+    await requireAgencyAccess(ctx, user, transaction.agencyId, 'payment:record');
+
+    if (transaction.status !== 'succeeded' && transaction.status !== 'partially-refunded') {
+      throw new ConvexError({
+        code: 'conflict',
+        message: 'Only a settled payment can be refunded.',
+      });
+    }
+
+    const outstanding = transaction.amount - transaction.refundedAmount;
+    const amount = input.amount ?? outstanding;
+
+    if (amount <= 0 || amount > outstanding) {
+      throw new ConvexError({
+        code: 'invalid-argument',
+        message: `That payment has ${outstanding} left to refund.`,
+      });
+    }
+
     const timestamp = now();
     const refundReference = `RFD-${transaction.reference}-${transaction.refundedAmount + amount}`;
-
-    let outcome: {
-      status: 'pending' | 'succeeded' | 'failed';
-      providerReference?: string;
-      reason?: string;
-    };
-
-    if (adapter.capabilities.refunds) {
-      try {
-        outcome = await adapter.refund({
-          reference: transaction.reference,
-          providerReference: transaction.providerReference,
-          amount,
-          currency: transaction.currency as never,
-          reason: input.reason ?? 'Refund requested',
-        });
-      } catch (error) {
-        outcome = { status: 'failed', reason: describe(error) };
-      }
-    } else {
-      outcome = {
-        status: 'pending',
-        reason:
-          `${adapter.label} cannot return money through this gateway. ` +
-          'The refund has been recorded and an administrator must complete it.',
-      };
-    }
+    const outcome = args.outcome;
 
     const refundId = await ctx.db.insert('paymentRefunds', {
       transactionId: transaction._id,
@@ -1089,6 +1428,70 @@ export const requestRefund = mutation({
       manual: outcome.status === 'pending',
       reason: outcome.reason,
     };
+  },
+});
+
+/**
+ * Return money.
+ *
+ * Where the provider can do it itself, the refund is asked for. Where it
+ * cannot — MTN and Airtel have no refund call in their collection API — the
+ * refund is recorded as one an administrator has to complete, because the
+ * customer is owed the money either way.
+ */
+export const requestRefund = action({
+  args: {
+    input: v.any(),
+    token: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
+    const prep = (await ctx.runQuery(preparePaymentRefundRef, args)) as {
+      reference: string;
+      provider: PaymentProviderKey;
+      providerReference?: string;
+      amount: number;
+      currency: string;
+      reason?: string;
+    };
+
+    const adapter = findAdapter(prep.provider);
+
+    if (!adapter) {
+      throw new ConvexError({ code: 'not-found', message: 'That payment provider is not known.' });
+    }
+
+    let outcome: {
+      status: 'pending' | 'succeeded' | 'failed';
+      providerReference?: string;
+      reason?: string;
+    };
+
+    if (adapter.capabilities.refunds) {
+      try {
+        outcome = await adapter.refund({
+          reference: prep.reference,
+          providerReference: prep.providerReference,
+          amount: prep.amount,
+          currency: prep.currency as never,
+          reason: prep.reason ?? 'Refund requested',
+        });
+      } catch (error) {
+        outcome = { status: 'failed', reason: describe(error) };
+      }
+    } else {
+      outcome = {
+        status: 'pending',
+        reason:
+          `${adapter.label} cannot return money through this gateway. ` +
+          'The refund has been recorded and an administrator must complete it.',
+      };
+    }
+
+    return ctx.runMutation(commitPaymentRefundRef, {
+      input: args.input,
+      outcome,
+      token: args.token,
+    });
   },
 });
 
@@ -1225,9 +1628,16 @@ async function applyProviderEvent(
   let entitlementId: string | undefined;
   let credits: number | undefined;
 
+  const settledTransaction: TransactionDoc = {
+    ...transaction,
+    status: event.status,
+    providerReference: event.providerReference ?? transaction.providerReference,
+    settledAt: event.status === 'succeeded' ? timestamp : transaction.settledAt,
+  };
+
   if (event.status === 'succeeded' && !wasSucceeded) {
     await recordSettlement(ctx, {
-      transaction,
+      transaction: settledTransaction,
       amount: event.amount ?? transaction.amount,
       providerReference: event.providerReference,
       settledAt: timestamp,
@@ -1236,15 +1646,15 @@ async function applyProviderEvent(
 
     const grant = await grantBenefits(
       ctx,
-      transaction,
+      settledTransaction,
       timestamp,
       event.amount ?? transaction.amount,
     );
     entitlementId = grant?.entitlementId;
     credits = grant?.credits;
 
-    await issueReceipt(ctx, transaction, timestamp);
-    await applyToRelatedRecord(ctx, transaction, timestamp);
+    await issueReceipt(ctx, settledTransaction, timestamp);
+    await applyToRelatedRecord(ctx, settledTransaction, timestamp);
   }
 
   if (event.status === 'reversed' || event.status === 'refunded') {
@@ -1581,17 +1991,78 @@ async function applyToRelatedRecord(
     return;
   }
 
+  if (transaction.relatedType === 'transactionPayment') {
+    const dealPayment = await ctx.db.get(transaction.relatedId as Id<'transactionPayments'>);
+    if (!dealPayment) return;
+
+    const amountPaid = dealPayment.amountPaid + transaction.amount;
+    const paid = amountPaid >= dealPayment.amount;
+
+    await ctx.db.patch(dealPayment._id, {
+      amountPaid,
+      status: paid ? 'paid' : 'partially-paid',
+      paidAt: paid ? timestamp : dealPayment.paidAt,
+      method: transaction.method,
+      reference: transaction.reference,
+      updatedAt: timestamp,
+    });
+
+    const deal = await ctx.db.get(dealPayment.transactionId);
+
+    if (deal && deal.stage !== 'completed' && deal.stage !== 'cancelled') {
+      const siblings = await ctx.db
+        .query('transactionPayments')
+        .withIndex('by_transaction', (q) => q.eq('transactionId', deal._id))
+        .collect();
+
+      const allPaid = siblings.every((sibling) =>
+        sibling._id === dealPayment._id ? paid : sibling.status === 'paid',
+      );
+
+      if (allPaid) {
+        await ctx.db.patch(deal._id, {
+          stage: 'awaiting-payment',
+          updatedAt: timestamp,
+        });
+      }
+
+      if (deal.leadAgentId) {
+        await ctx.db.insert('notifications', {
+          userId: deal.leadAgentId,
+          agencyId: deal.agencyId,
+          type: 'payment',
+          title: `Final payment received for ${deal.title}`,
+          body: `${transaction.payerName ?? 'The client'} paid ${transaction.amount.toLocaleString('en-UG')} ${transaction.currency} (Ref ${transaction.reference}).`,
+          href: `/dashboard/transactions/${deal._id}`,
+          isRead: false,
+          createdAt: timestamp,
+        });
+      }
+    }
+
+    return;
+  }
+
   if (transaction.relatedType === 'subscription') {
     const subscription = await ctx.db.get(transaction.relatedId as Id<'subscriptions'>);
     if (!subscription) return;
 
-    await ctx.db.patch(subscription._id, {
-      status: 'active',
-      providerSubscriptionId: transaction.providerReference ?? subscription.providerSubscriptionId,
-      currentPeriodStart: timestamp,
-      currentPeriodEnd: timestamp + 30 * 24 * 60 * 60 * 1000,
-      updatedAt: timestamp,
+    // The money has arrived and the provider has said so, so the bill is paid,
+    // the ledger is written and the subscription moves into the period it has
+    // paid for. The platform says all of that on its own — there is no step in
+    // which somebody confirms that the payment really happened.
+    await settleSubscriptionPayment(ctx, {
+      subscription,
+      amount: transaction.amount,
+      currency: transaction.currency,
+      provider: transaction.provider,
+      providerReference: transaction.providerReference ?? transaction.reference,
+      method: transaction.method,
+      paymentReference: transaction.reference,
+      timestamp,
     });
+
+    return;
   }
 }
 

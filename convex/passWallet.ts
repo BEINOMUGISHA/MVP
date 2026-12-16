@@ -301,6 +301,15 @@ export const myWallet = query({
       .withIndex('by_user', (q) => q.eq('userId', user._id))
       .collect();
 
+    // The payments that bought a pass through the gateway. These are the
+    // purchases that happened inside the app, and they are the ones the
+    // customer sees next to the older ones — a wallet that hid half its
+    // payments would be a wallet the customer could not trust.
+    const gatewayPayments = await ctx.db
+      .query('paymentTransactions')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .collect();
+
     const live = passes.filter((pass) => pass.effectiveStatus === 'active');
     const expiries = passes.map((pass) => pass.expiresAt).filter((at) => at > timestamp);
 
@@ -341,9 +350,8 @@ export const myWallet = query({
           createdAt: booking.createdAt,
         })),
       /** The payments that bought the passes. */
-      payments: payments
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .map((payment) => ({
+      payments: [
+        ...payments.map((payment) => ({
           id: payment._id as string,
           packageId: payment.packageId as string,
           paymentReference: payment.paymentReference,
@@ -355,6 +363,28 @@ export const myWallet = query({
           entitlementId: payment.entitlementId as string | undefined,
           createdAt: payment.createdAt,
         })),
+        ...gatewayPayments
+          .filter((transaction) => transaction.purpose === 'viewing-pass')
+          .map((transaction) => ({
+            id: transaction._id as string,
+            packageId: (transaction.relatedId ?? '') as string,
+            paymentReference: transaction.reference,
+            amount: transaction.amount,
+            currency: transaction.currency,
+            method: transaction.method,
+            status:
+              transaction.status === 'succeeded'
+                ? ('verified' as const)
+                : transaction.status === 'failed'
+                  ? ('failed' as const)
+                  : transaction.status === 'refunded'
+                    ? ('refunded' as const)
+                    : ('pending' as const),
+            verifiedAt: transaction.settledAt,
+            entitlementId: transaction.entitlementId as string | undefined,
+            createdAt: transaction.createdAt,
+          })),
+      ].sort((a, b) => b.createdAt - a.createdAt),
     };
   },
 });

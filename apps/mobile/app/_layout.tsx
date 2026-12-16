@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors } from '@/lib/colors';
 import { SessionProvider } from '@/providers/session-provider';
+import { LocaleProvider } from '@/providers/locale-provider';
 
 /**
  * The two variable fonts the phone draws with.
@@ -58,41 +59,40 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-            // A short push, so moving between screens reads as one surface
-            // sliding rather than a page being replaced.
-            animation: 'slide_from_right',
-          }}
-        >
-          <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
-          <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-          <Stack.Screen name="(app)" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
-          <Stack.Screen name="listings" options={{ headerShown: true }} />
-          <Stack.Screen name="agencies" options={{ headerShown: true }} />
-          <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
-          <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
-          <Stack.Screen name="map" options={{ headerShown: true }} />
-          <Stack.Screen name="compare" options={{ headerShown: true }} />
-          <Stack.Screen name="pricing" options={{ headerShown: true }} />
-          <Stack.Screen name="passes" options={{ headerShown: true }} />
-          <Stack.Screen name="support" options={{ headerShown: true }} />
-          <Stack.Screen name="about" options={{ headerShown: true }} />
-          <Stack.Screen name="contact" options={{ headerShown: true }} />
-          <Stack.Screen
-            name="workspace"
-            options={{
+      <LocaleProvider>
+        <SessionProvider>
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
               headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
               animation: 'slide_from_right',
             }}
-          />
-        </Stack>
-      </SessionProvider>
+          >
+            <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+            <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+            <Stack.Screen name="(app)" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
+            <Stack.Screen name="listings" options={{ headerShown: true }} />
+            <Stack.Screen name="agencies" options={{ headerShown: true }} />
+            <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
+            <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
+            <Stack.Screen name="map" options={{ headerShown: true }} />
+            <Stack.Screen name="compare" options={{ headerShown: true }} />
+            <Stack.Screen name="pricing" options={{ headerShown: true }} />
+            <Stack.Screen name="passes" options={{ headerShown: true }} />
+            <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
+            <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
+            <Stack.Screen name="support" options={{ headerShown: true }} />
+            <Stack.Screen name="about" options={{ headerShown: true }} />
+            <Stack.Screen name="contact" options={{ headerShown: true }} />
+            <Stack.Screen
+              name="workspace"
+              options={{ headerShown: false, animation: 'slide_from_right' }}
+            />
+          </Stack>
+        </SessionProvider>
+      </LocaleProvider>
     </SafeAreaProvider>
   );
 }

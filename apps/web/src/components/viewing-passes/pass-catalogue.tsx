@@ -8,6 +8,7 @@ import * as React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { InAppPayment } from '@/components/payments/in-app-payment';
 import type { PassPackage } from '@/lib/data/types';
 import { cn } from '@/lib/utils';
 
@@ -43,66 +44,12 @@ const SCOPE_LABEL: Record<PassPackage['scope'], string> = {
 };
 
 /**
- * A reference the payment gateway would have given us.
- *
- * It is generated on the client so that a double submit — a flaky connection,
- * an impatient click — carries the same reference and is therefore the same
- * payment.
- */
-function paymentReference(packageId: string): string {
-  const random =
-    typeof crypto !== 'undefined' && 'randomUUID' in crypto
-      ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
-      : Math.random().toString(36).slice(2, 18);
-
-  return `web-${packageId.replace(/[^a-zA-Z0-9]/g, '').slice(-8)}-${random}`;
-}
-
-/**
  * One package on sale.
  */
 function PackageCard({ pkg }: { pkg: PassPackage }) {
   const router = useRouter();
-  const [buying, setBuying] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const [done, setDone] = React.useState<string | null>(null);
-
-  /** Buy the package. */
-  const buy = async () => {
-    setBuying(true);
-    setError(null);
-
-    try {
-      const response = await fetch('/api/viewing-passes/purchase', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          packageId: pkg.id,
-          paymentReference: paymentReference(pkg.id),
-          amount: pkg.price,
-          currency: pkg.currency,
-          method: 'mobile-money',
-        }),
-      });
-
-      const payload = (await response.json()) as {
-        error?: string;
-        payment?: { paymentReference: string };
-      };
-
-      if (!response.ok) {
-        setError(payload.error ?? 'The payment could not be recorded. Please try again.');
-        return;
-      }
-
-      setDone(payload.payment?.paymentReference ?? '');
-      router.refresh();
-    } catch {
-      setError('The payment could not be recorded. Check your connection and try again.');
-    } finally {
-      setBuying(false);
-    }
-  };
+  const [paying, setPaying] = React.useState(false);
+  const [done, setDone] = React.useState(false);
 
   return (
     <Card className="flex h-full flex-col">
@@ -182,27 +129,28 @@ function PackageCard({ pkg }: { pkg: PassPackage }) {
             <div className="flex flex-col gap-2">
               <p className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-[13px] text-emerald-900">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>
-                  Payment recorded as <span className="font-mono text-[12px]">{done}</span>. Your
-                  credits appear in your wallet as soon as the payment settles.
-                </span>
+                <span>Payment confirmed. Your credits are in your wallet now.</span>
               </p>
               <Button size="sm" variant="outline" asChild>
                 <Link href="/wallet">Go to my wallet</Link>
               </Button>
             </div>
+          ) : paying ? (
+            <InAppPayment
+              purpose="viewing-pass"
+              relatedId={pkg.id}
+              currency={pkg.currency}
+              label={`Pay UGX ${pkg.price.toLocaleString('en-UG')}`}
+              onSettled={() => {
+                setDone(true);
+                router.refresh();
+              }}
+            />
           ) : (
-            <>
-              <Button variant="action" size="md" onClick={buy} loading={buying}>
-                <CreditCard aria-hidden />
-                Buy for UGX {pkg.price.toLocaleString('en-UG')}
-              </Button>
-              {error ? (
-                <p role="alert" className="text-[12px] text-danger">
-                  {error}
-                </p>
-              ) : null}
-            </>
+            <Button variant="action" size="md" onClick={() => setPaying(true)}>
+              <CreditCard aria-hidden />
+              Buy for UGX {pkg.price.toLocaleString('en-UG')}
+            </Button>
           )}
         </div>
       </CardContent>

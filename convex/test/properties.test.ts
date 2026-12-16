@@ -38,6 +38,25 @@ import type { World } from './fixtures.js';
 
 let world: World;
 
+const SUPER_ADMIN_SUBJECT = 'auth|test-super-admin';
+
+function signInSuperAdmin(world: World): void {
+  const timestamp = 1_700_000_000_000;
+  world.store.insert('users', {
+    email: 'super@webinfo-net.test',
+    phone: '+256772100099',
+    fullName: 'Test Super Administrator',
+    role: 'platform-super-admin',
+    isVerified: true,
+    isSuspended: false,
+    kycStatus: 'verified',
+    authSubject: SUPER_ADMIN_SUBJECT,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+  world.store.signIn(SUPER_ADMIN_SUBJECT);
+}
+
 beforeEach(() => {
   world = createWorld();
   world.store.signIn(AGENT_SUBJECT);
@@ -291,7 +310,7 @@ describe('publishing a listing', () => {
       input: listingInput(),
     });
 
-    world.store.signIn(OWNER_SUBJECT);
+    signInSuperAdmin(world);
     await invoke(setPropertyVerification, world.ctx, { propertyId, isVerified: true });
 
     const property = await readProperty(world, propertyId);
@@ -415,7 +434,7 @@ describe('searching for listings', () => {
     assert.equal(unverified.total, 0);
 
     const propertyId = await publishListing();
-    world.store.signIn(OWNER_SUBJECT);
+    signInSuperAdmin(world);
     await invoke(setPropertyVerification, world.ctx, { propertyId, isVerified: true });
 
     const verified = await invoke(listProperties, world.ctx, {

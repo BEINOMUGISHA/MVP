@@ -10,6 +10,7 @@ import type {
   VerificationStatus,
 } from './constants/property.js';
 import type { District } from './constants/uganda.js';
+import type { InAppPaymentMethod } from './payments.js';
 
 /**
  * Where a piece of data came from.
@@ -927,7 +928,7 @@ export interface RouteStep {
 
 /** A route to a viewing. */
 export interface RouteSummary {
-  mode: 'driving' | 'walking';
+  mode: 'driving' | 'walking' | 'boda-boda';
   distanceMeters: number;
   durationSeconds: number;
   /** The encoded path the map draws. */
@@ -942,7 +943,8 @@ export interface WalletPayment {
   paymentReference: string;
   amount: number;
   currency: Currency;
-  method: 'mobile-money' | 'card' | 'bank-transfer' | 'cash';
+  /** How the payer paid. Every method is one the app takes itself. */
+  method: InAppPaymentMethod;
   status: 'pending' | 'verified' | 'failed' | 'refunded';
   verifiedAt?: number;
   entitlementId?: string;
@@ -1504,6 +1506,26 @@ export interface AgentEnquiry {
   contactPreference: string;
   isRead: boolean;
   isResolved: boolean;
+  /**
+   * The agent who owns the listing the enquiry is about.
+   *
+   * It is the agent who is told first, so it is worth saying who that was.
+   */
+  agentName?: string;
+  /**
+   * The landlord who owns the listing, when there is one on file.
+   *
+   * The landlord is not told about an enquiry until the agent decides to tell
+   * them, so their name is here for the agent to look at while they decide.
+   */
+  landlordName?: string;
+  /**
+   * When the agent told the landlord about this enquiry.
+   *
+   * Absent until they have. This is the record of the second half of the
+   * conversation — the agent's half is automatic and leaves no such mark.
+   */
+  landlordNotifiedAt?: number;
   createdAt: number;
 }
 

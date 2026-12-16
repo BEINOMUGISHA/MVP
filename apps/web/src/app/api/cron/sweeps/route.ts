@@ -172,6 +172,12 @@ export async function GET(request: Request) {
     ),
   );
 
+  sweeps.savedSearches = await run('savedSearches', () =>
+    convexMutation<{ checked: number; alerted: number }>('activity:runSavedSearchAlerts', {
+      cronToken: sweepSecret,
+    }),
+  );
+
   const failures = Object.entries(sweeps)
     .filter(([, outcome]) => !outcome.ok)
     .map(([name, outcome]) => ({ name, error: outcome.error }));
