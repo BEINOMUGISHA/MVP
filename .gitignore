@@ -85,3 +85,6 @@ backups/
 .doh-proxy.log
 .doh-proxy.err.log
 .next-start.log
+
+.vercel
+.env*
