@@ -3,7 +3,7 @@
  */
 import { z } from 'zod';
 
-import { AGENCY_ROLES, CURRENCIES, DISTRICTS } from '@webinfo-net/shared';
+import { AGENCY_ROLES, APP_LOCALES, CURRENCIES, DISTRICTS } from '@webinfo-net/shared';
 
 import {
   emailSchema,
@@ -54,6 +54,7 @@ export const updateProfileSchema = z.object({
   smsNotifications: z.boolean().optional(),
   pushNotifications: z.boolean().optional(),
   marketingOptIn: z.boolean().optional(),
+  preferredLanguage: z.enum(APP_LOCALES).optional(),
 });
 
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

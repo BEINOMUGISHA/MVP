@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { getMessage, isAppLocale } from '@webinfo-net/shared';
+import { getMessage, isAppLocale, localeTag } from '@webinfo-net/shared';
 import type { AppLocale, MessageKey } from '@webinfo-net/shared';
 
 interface LocaleContextValue {
@@ -23,13 +23,20 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    document.documentElement.lang = locale === 'en' ? 'en-UG' : locale;
+    document.documentElement.lang = localeTag(locale);
   }, [locale]);
 
   const setLocale = useCallback((next: AppLocale) => {
     setLocaleState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
-    document.documentElement.lang = next === 'en' ? 'en-UG' : next;
+    document.documentElement.lang = localeTag(next);
+    void fetch('/api/profile/preferences', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preferredLanguage: next }),
+    }).catch(() => {
+      // Guest choices remain local until the account can be reached.
+    });
   }, []);
 
   const value = useMemo<LocaleContextValue>(

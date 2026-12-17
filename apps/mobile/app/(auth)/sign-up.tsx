@@ -11,6 +11,9 @@ import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { signUp } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 import { emailSchema, fullNameSchema, ugandanPhoneSchema } from '@webinfo-net/validation';
+import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import { useLocale } from '@/providers/locale-provider';
+import type { AppLocale } from '@webinfo-net/shared';
 
 const ROLE_OPTIONS = [
   {
@@ -57,6 +60,7 @@ type SelfServiceRole = (typeof ROLE_OPTIONS)[number]['value'];
 export default function SignUpScreen() {
   const router = useRouter();
   const { refresh, setAccount } = useSession();
+  const { locale, setLocale, t } = useLocale();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -97,7 +101,15 @@ export default function SignUpScreen() {
 
     setBusy(true);
     setError(null);
-    const result = await signUp({ fullName, email, phone, password, role, acceptedTerms: true });
+    const result = await signUp({
+      fullName,
+      email,
+      phone,
+      password,
+      role,
+      preferredLanguage: locale,
+      acceptedTerms: true,
+    });
     setBusy(false);
 
     if (!result.ok) {
@@ -183,6 +195,25 @@ export default function SignUpScreen() {
                   </Pressable>
                 );
               })}
+              <SectionTitle>{t('language')}</SectionTitle>
+              <View className="flex-row flex-wrap gap-2">
+                {APP_LOCALE_REGISTRY.map((entry) => (
+                  <Button
+                    key={entry.id}
+                    variant={locale === entry.id ? 'default' : 'outline'}
+                    onPress={() => setLocale(entry.id as AppLocale)}
+                  >
+                    <Text
+                      className={
+                        locale === entry.id ? 'text-primary-foreground' : 'text-foreground'
+                      }
+                    >
+                      {entry.label}
+                      {entry.status === 'fallback-pending' ? ' (EN fallback)' : ''}
+                    </Text>
+                  </Button>
+                ))}
+              </View>
             </View>
           ) : null}
 

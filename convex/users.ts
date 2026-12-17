@@ -112,6 +112,9 @@ export const updateProfile = mutation({
     if (input.preferredCurrency !== undefined) {
       profilePatch.preferredCurrency = input.preferredCurrency;
     }
+    if (input.preferredLanguage !== undefined) {
+      profilePatch.preferredLanguage = input.preferredLanguage;
+    }
     if (input.emailNotifications !== undefined) {
       profilePatch.emailNotifications = input.emailNotifications;
     }
@@ -141,6 +144,7 @@ export const updateProfile = mutation({
         emergencyContactName: input.emergencyContactName,
         emergencyContactPhone: input.emergencyContactPhone,
         preferredCurrency: input.preferredCurrency,
+        preferredLanguage: input.preferredLanguage,
         emailNotifications: input.emailNotifications ?? true,
         smsNotifications: input.smsNotifications ?? true,
         pushNotifications: input.pushNotifications ?? true,

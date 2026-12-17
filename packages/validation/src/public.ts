@@ -7,6 +7,7 @@
  * so the two can never disagree about what a valid submission looks like.
  */
 import { z } from 'zod';
+import { APP_LOCALES } from '@webinfo-net/shared';
 
 import {
   emailSchema,
@@ -95,6 +96,7 @@ export const registerSchema = z.object({
   phone: ugandanPhoneSchema,
   password: passwordSchema,
   role: z.enum(SELF_SERVICE_ROLES).default('customer'),
+  preferredLanguage: z.enum(APP_LOCALES).default('en'),
   acceptedTerms: z.literal(true, { error: 'You must accept the terms to continue' }),
 });
 

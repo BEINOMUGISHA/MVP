@@ -13,6 +13,7 @@ export * from './types/domain.js';
 export * from './types/platform.js';
 export * from './utils/base64.js';
 export * from './utils/currency.js';
+export * from './utils/locale.js';
 export * from './utils/cursor.js';
 export * from './utils/date.js';
 export * from './utils/media.js';

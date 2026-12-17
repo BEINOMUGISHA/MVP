@@ -9,6 +9,9 @@ import { Screen } from '@/components/ui/screen';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { mobileRouteFor, signIn } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
+import { useLocale } from '@/providers/locale-provider';
+import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import type { AppLocale } from '@webinfo-net/shared';
 
 /**
  * Signing in.
@@ -20,6 +23,7 @@ import { useSession } from '@/providers/session-provider';
 export default function SignInScreen() {
   const router = useRouter();
   const { refresh } = useSession();
+  const { locale, setLocale, t } = useLocale();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -56,6 +60,26 @@ export default function SignInScreen() {
           <View className="gap-1">
             <SectionTitle>Sign in</SectionTitle>
             <Caption>Use your email address or your phone number.</Caption>
+          </View>
+
+          <View className="gap-2">
+            <SectionTitle>{t('language')}</SectionTitle>
+            <View className="flex-row flex-wrap gap-2">
+              {APP_LOCALE_REGISTRY.map((entry) => (
+                <Button
+                  key={entry.id}
+                  variant={locale === entry.id ? 'default' : 'outline'}
+                  onPress={() => setLocale(entry.id as AppLocale)}
+                >
+                  <Text
+                    className={locale === entry.id ? 'text-primary-foreground' : 'text-foreground'}
+                  >
+                    {entry.label}
+                    {entry.status === 'fallback-pending' ? ' (EN fallback)' : ''}
+                  </Text>
+                </Button>
+              ))}
+            </View>
           </View>
 
           <Input

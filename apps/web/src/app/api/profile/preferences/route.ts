@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { APP_LOCALES } from '@webinfo-net/shared';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
 import { getSessionToken } from '@/lib/auth/session';
@@ -7,11 +8,13 @@ import { convexMutation, convexQuery, isConvexConfigured } from '@/lib/data/conv
 
 const preferenceSchema = z
   .object({
-    emailNotifications: z.boolean(),
-    smsNotifications: z.boolean(),
-    pushNotifications: z.boolean(),
+    emailNotifications: z.boolean().optional(),
+    smsNotifications: z.boolean().optional(),
+    pushNotifications: z.boolean().optional(),
+    preferredLanguage: z.enum(APP_LOCALES).optional(),
   })
-  .strict();
+  .strict()
+  .refine((value) => Object.keys(value).length > 0);
 
 export async function GET() {
   if (!isConvexConfigured()) return unavailable('Profile preferences are unavailable.');
@@ -25,6 +28,7 @@ export async function GET() {
         emailNotifications: boolean;
         smsNotifications: boolean;
         pushNotifications: boolean;
+        preferredLanguage?: string;
       } | null;
     }>('users:me', {}, token);
     return NextResponse.json({ ok: true, profile: result.profile });

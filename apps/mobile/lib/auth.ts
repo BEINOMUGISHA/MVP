@@ -6,7 +6,7 @@ import {
   passwordResetRequestSchema,
   registerSchema,
 } from '@webinfo-net/validation';
-import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
+import type { AppLocale, DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
 import { clearSession, convexAction, convexMutation, convexQuery, persistSession } from './session';
 
@@ -91,6 +91,7 @@ export async function signUp(input: {
   phone: string;
   password: string;
   role?: 'customer' | 'buyer' | 'property-seeker' | 'tenant' | 'landlord' | 'agent';
+  preferredLanguage?: AppLocale;
   acceptedTerms: true;
 }): Promise<SignUpResult> {
   const parsed = registerSchema.safeParse(input);

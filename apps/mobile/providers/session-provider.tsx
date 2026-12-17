@@ -5,7 +5,9 @@ import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
 import { Text } from '@/components/ui/text';
 import { getAccountState, signOut as endSession } from '@/lib/auth';
-import { isSignedIn, restoreSession } from '@/lib/session';
+import { convexQuery, isSignedIn, restoreSession } from '@/lib/session';
+import { useLocale } from '@/providers/locale-provider';
+import { isAppLocale } from '@webinfo-net/shared';
 
 /**
  * Who is using the phone.
@@ -43,7 +45,9 @@ export interface SessionContextValue {
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const { setLocale } = useLocale();
   const [user, setUser] = useState<SessionUser | null>(null);
+  const userId = user?.id;
   const [dashboard, setDashboard] = useState<DashboardDestination | null>(null);
   const [restoring, setRestoring] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -68,6 +72,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  useEffect(() => {
+    if (!userId) return;
+    void convexQuery<{ profile?: { preferredLanguage?: unknown } | null }>('users:me')
+      .then((result) => {
+        const preferredLanguage = result?.profile?.preferredLanguage;
+        if (isAppLocale(preferredLanguage)) setLocale(preferredLanguage);
+      })
+      .catch(() => {
+        // A temporarily unavailable profile does not block account access.
+      });
+  }, [userId, setLocale]);
 
   useEffect(() => {
     let cancelled = false;

@@ -137,6 +137,7 @@ People with an account on the platform.
 | `kycStatus`               | enum    | `unverified`, `pending`, `verified`, `rejected`   |
 | `emailVerifiedAt`         | number? | When the email address was confirmed              |
 | `phoneVerifiedAt`         | number? | When the phone number was confirmed               |
+| `termsAcceptedAt`         | number? | When terms and privacy were accepted at sign-up   |
 | `lastLoginAt`             | number? | Last successful sign-in                           |
 | `failedLoginCount`        | number? | Consecutive failed sign-in attempts               |
 | `lockedUntil`             | number? | Refuses sign-in until this moment                 |
@@ -215,6 +216,7 @@ never touch a credential.
 | `country`                    | string    |                      |
 | `emergencyContactName/Phone` | string?   |                      |
 | `preferredCurrency`          | currency? |                      |
+| `preferredLanguage`          | string?   | Stable locale ID     |
 | `emailNotifications`         | boolean   |                      |
 | `smsNotifications`           | boolean   |                      |
 | `pushNotifications`          | boolean   |                      |
@@ -222,6 +224,11 @@ never touch a credential.
 | `createdAt` / `updatedAt`    | number    |                      |
 
 **Indexes:** `by_user`
+
+`preferredLanguage` uses `en`, `sw`, `lg`, `nyn`, `xog`, `ach`, `laj`, `teo`
+or `lgg`. It is a display preference, not a translated database value. A
+client falls back to English whenever the selected locale has no reviewed
+translation catalog.
 
 ---
 

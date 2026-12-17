@@ -416,6 +416,8 @@ export default defineSchema({
     emailVerifiedAt: v.optional(v.number()),
     /** When the phone number was confirmed. */
     phoneVerifiedAt: v.optional(v.number()),
+    /** When the person accepted the Terms of Service and Privacy Policy at sign-up. */
+    termsAcceptedAt: v.optional(v.number()),
     /** When the account last signed in successfully. */
     lastLoginAt: v.optional(v.number()),
     /** How many consecutive sign-in attempts have failed. */
@@ -615,6 +617,20 @@ export default defineSchema({
     emergencyContactName: v.optional(v.string()),
     emergencyContactPhone: v.optional(v.string()),
     preferredCurrency: v.optional(currency),
+    /** Selected interface language; stores an internal locale ID, never translated copy. */
+    preferredLanguage: v.optional(
+      v.union(
+        v.literal('en'),
+        v.literal('sw'),
+        v.literal('lg'),
+        v.literal('nyn'),
+        v.literal('xog'),
+        v.literal('ach'),
+        v.literal('laj'),
+        v.literal('teo'),
+        v.literal('lgg'),
+      ),
+    ),
     emailNotifications: v.boolean(),
     smsNotifications: v.boolean(),
     pushNotifications: v.boolean(),

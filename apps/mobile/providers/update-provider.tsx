@@ -8,8 +8,8 @@ import {
   activateDownloadedUpdate,
   canRunOTAUpdates,
   checkAndDownloadUpdate,
-  OTAStatus,
 } from '@/lib/ota-updates';
+import type { OTAStatus } from '@/lib/ota-updates';
 import { OTA_RETRY_COOLDOWN_MS, shouldCheckOTA } from '@/lib/ota-update-policy';
 
 interface UpdateContextValue {
@@ -105,7 +105,7 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
   return (
     <UpdateContext.Provider value={value}>
       {children}
-      {(showReady || showError) ? (
+      {showReady || showError ? (
         <View className="absolute bottom-6 left-4 right-4 z-50">
           <Card className="rounded-xl">
             <CardContent className="gap-3 p-3">
@@ -113,7 +113,9 @@ export function UpdateProvider({ children }: { children: React.ReactNode }) {
                 <>
                   <View className="flex-row items-center gap-3">
                     <ActivityIndicator color="#123B31" size="small" />
-                    <Text className="flex-1 font-medium">A new version of WEB INFO-NET is ready.</Text>
+                    <Text className="flex-1 font-medium">
+                      A new version of WEB INFO-NET is ready.
+                    </Text>
                   </View>
                   <View className="flex-row justify-end gap-2">
                     <Button

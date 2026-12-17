@@ -5,7 +5,7 @@ import { signInRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
 import { SESSION_COOKIE, sessionCookieOptions } from '@/lib/auth/session';
-import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
+import { convexMutation, convexQuery, isConvexConfigured } from '@/lib/data/convex-client';
 
 /**
  * Sign in.
@@ -51,6 +51,14 @@ export async function POST(request: Request) {
     const response = NextResponse.json({
       user: result.user,
       dashboard: result.dashboard ?? null,
+      preferredLanguage:
+        (
+          await convexQuery<{ profile?: { preferredLanguage?: string } | null }>(
+            'users:me',
+            {},
+            result.token,
+          )
+        ).profile?.preferredLanguage ?? null,
       ok: true,
     });
     response.cookies.set(SESSION_COOKIE, result.token, sessionCookieOptions);

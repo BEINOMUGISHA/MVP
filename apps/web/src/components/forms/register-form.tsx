@@ -20,7 +20,12 @@ import * as React from 'react';
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ROLE_GUIDANCE, dashboardDestinationForRole } from '@webinfo-net/shared';
+import {
+  APP_LOCALE_REGISTRY,
+  ROLE_GUIDANCE,
+  dashboardDestinationForRole,
+} from '@webinfo-net/shared';
+import { useLocale } from '@/providers/locale-provider';
 import {
   emailSchema,
   fullNameSchema,
@@ -43,6 +48,7 @@ export function RegisterForm({
   defaultRole?: 'customer' | 'buyer' | 'property-seeker' | 'tenant' | 'landlord' | 'agent';
 }) {
   const router = useRouter();
+  const { locale, setLocale, t } = useLocale();
 
   const [fullName, setFullName] = React.useState('');
   const [email, setEmail] = React.useState('');
@@ -85,6 +91,7 @@ export function RegisterForm({
       phone: phone.trim(),
       password,
       role,
+      preferredLanguage: locale,
       acceptedTerms,
     });
     if (!parsed.success) {
@@ -309,6 +316,31 @@ export function RegisterForm({
                 </label>
               ))}
             </div>
+            <label
+              className="mt-3 flex flex-col gap-1.5 text-[13px] font-semibold text-ink-800"
+              htmlFor="register-language"
+            >
+              {t('language')}
+              <select
+                id="register-language"
+                value={locale}
+                onChange={(event) =>
+                  setLocale(event.target.value as (typeof APP_LOCALE_REGISTRY)[number]['id'])
+                }
+                className="h-11 rounded-lg border border-ink-200 bg-white px-3 font-medium"
+              >
+                {APP_LOCALE_REGISTRY.map((entry) => (
+                  <option key={entry.id} value={entry.id}>
+                    {entry.label}
+                    {entry.status === 'fallback-pending'
+                      ? ' (English fallback)'
+                      : entry.status === 'review-pending'
+                        ? ' (review pending)'
+                        : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
           </fieldset>
         ) : null}
 

@@ -105,6 +105,14 @@ describe('creating an account', () => {
     assert.equal(profiles[0]?.fullName, 'Rita Kato');
   });
 
+  test('saves the selected interface language on the profile', async () => {
+    await invoke(signUp, ctx, {
+      input: registration({ role: 'buyer', preferredLanguage: 'nyn' }),
+    });
+
+    assert.equal(store.all('profiles')[0]?.preferredLanguage, 'nyn');
+  });
+
   test('refuses an email address that is already registered', async () => {
     await invoke(signUp, ctx, { input: registration() });
 

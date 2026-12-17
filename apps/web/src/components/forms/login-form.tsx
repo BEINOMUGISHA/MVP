@@ -14,6 +14,8 @@ import {
 import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useLocale } from '@/providers/locale-provider';
+import { isAppLocale } from '@webinfo-net/shared';
 
 /**
  * The sign-in form.
@@ -25,6 +27,7 @@ import { Input } from '@/components/ui/input';
  */
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const router = useRouter();
+  const { setLocale } = useLocale();
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -48,12 +51,15 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
       const payload = (await response.json()) as {
         error?: string;
         dashboard?: DashboardDestination | null;
+        preferredLanguage?: unknown;
         user?: { role?: string };
       };
 
       if (!response.ok) {
         throw new Error(payload.error ?? 'We could not sign you in.');
       }
+
+      if (isAppLocale(payload.preferredLanguage)) setLocale(payload.preferredLanguage);
 
       // The backend says where this account belongs. A requested path is
       // honoured only when it lies inside that account's own dashboard, so a

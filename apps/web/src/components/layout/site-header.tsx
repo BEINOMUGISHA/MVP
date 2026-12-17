@@ -9,6 +9,8 @@ import { Logo } from '@/components/brand/logo';
 import { PRIMARY_NAV, SECONDARY_NAV } from '@/components/layout/nav-config';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import type { AppLocale } from '@webinfo-net/shared';
 import { useLocale } from '@/providers/locale-provider';
 import { cn } from '@/lib/utils';
 
@@ -139,13 +141,20 @@ export function SiteHeader() {
             <select
               id="site-language"
               value={locale}
-              onChange={(event) => setLocale(event.target.value as 'en' | 'sw' | 'lg')}
+              onChange={(event) => setLocale(event.target.value as AppLocale)}
               aria-label={t('language')}
-              className="h-9 max-w-28 rounded-lg border border-ink-200 bg-white px-2 text-xs font-semibold text-ink-700"
+              className="h-9 max-w-48 rounded-lg border border-ink-200 bg-white px-2 text-xs font-semibold text-ink-700"
             >
-              <option value="en">English</option>
-              <option value="sw">Kiswahili</option>
-              <option value="lg">Luganda</option>
+              {APP_LOCALE_REGISTRY.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                  {entry.status === 'fallback-pending'
+                    ? ' (English fallback)'
+                    : entry.status === 'review-pending'
+                      ? ' (review pending)'
+                      : ''}
+                </option>
+              ))}
             </select>
             <Link
               href="/support"

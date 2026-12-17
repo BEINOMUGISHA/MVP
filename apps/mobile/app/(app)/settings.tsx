@@ -13,6 +13,8 @@ import { convexMutation, convexQuery } from '@/lib/session';
 import { formatRelativeTime } from '@/lib/format';
 import { useSession } from '@/providers/session-provider';
 import { useLocale } from '@/providers/locale-provider';
+import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import type { AppLocale } from '@webinfo-net/shared';
 
 /**
  * The account settings.
@@ -137,24 +139,17 @@ export default function SettingsScreen() {
         <Card>
           <CardContent className="gap-3">
             <SectionTitle>{t('language')}</SectionTitle>
-            <View className="flex-row gap-2">
-              {(
-                [
-                  ['en', 'English'],
-                  ['sw', 'Kiswahili'],
-                  ['lg', 'Luganda'],
-                ] as const
-              ).map(([value, label]) => (
+            <View className="flex-row flex-wrap gap-2">
+              {APP_LOCALE_REGISTRY.map(({ id, label, status }) => (
                 <Button
-                  key={value}
-                  variant={locale === value ? 'default' : 'outline'}
-                  className="flex-1"
-                  onPress={() => setLocale(value)}
+                  key={id}
+                  variant={locale === id ? 'default' : 'outline'}
+                  className="min-w-32"
+                  onPress={() => setLocale(id as AppLocale)}
                 >
-                  <Text
-                    className={locale === value ? 'text-primary-foreground' : 'text-foreground'}
-                  >
+                  <Text className={locale === id ? 'text-primary-foreground' : 'text-foreground'}>
                     {label}
+                    {status === 'fallback-pending' ? ' (EN fallback)' : ''}
                   </Text>
                 </Button>
               ))}

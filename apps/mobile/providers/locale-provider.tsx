@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 
 import { getMessage, isAppLocale } from '@webinfo-net/shared';
 import type { AppLocale, MessageKey } from '@webinfo-net/shared';
+import { convexMutation } from '@/lib/session';
 
 const STORAGE_KEY = 'webinfo.locale';
 
@@ -29,6 +30,9 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((next: AppLocale) => {
     setLocaleState(next);
     void SecureStore.setItemAsync(STORAGE_KEY, next);
+    void convexMutation('users:updateProfile', { input: { preferredLanguage: next } }).catch(() => {
+      // Keep a guest's choice locally; it can sync after sign-in.
+    });
   }, []);
 
   const value = useMemo<LocaleContextValue>(

@@ -1,12 +1,33 @@
-/** Supported interface languages for WEB INFO-NET. */
-export const APP_LOCALES = ['en', 'sw', 'lg'] as const;
+/** Stable application identifiers. `lg` stays as the existing Luganda key. */
+export const APP_LOCALES = ['en', 'sw', 'lg', 'nyn', 'xog', 'ach', 'laj', 'teo', 'lgg'] as const;
 export type AppLocale = (typeof APP_LOCALES)[number];
 
-export const LOCALE_LABELS: Record<AppLocale, string> = {
-  en: 'English',
-  sw: 'Kiswahili',
-  lg: 'Luganda',
-};
+export interface AppLocaleDefinition {
+  /** Stable internal key used in profiles and translation resources. */
+  id: AppLocale;
+  /** Registered BCP 47 tag, with the Uganda region for local languages. */
+  tag: string;
+  /** Endonym where known, otherwise the common English name. */
+  label: string;
+  /** `ready` means reviewed catalog copy exists; pending uses English fallback. */
+  status: 'ready' | 'review-pending' | 'fallback-pending';
+}
+
+export const APP_LOCALE_REGISTRY: readonly AppLocaleDefinition[] = [
+  { id: 'en', tag: 'en-UG', label: 'English', status: 'ready' },
+  { id: 'sw', tag: 'sw-UG', label: 'Kiswahili', status: 'review-pending' },
+  { id: 'lg', tag: 'lg-UG', label: 'Luganda', status: 'review-pending' },
+  { id: 'nyn', tag: 'nyn-UG', label: 'Runyankole', status: 'fallback-pending' },
+  { id: 'xog', tag: 'xog-UG', label: 'Lusoga', status: 'fallback-pending' },
+  { id: 'ach', tag: 'ach-UG', label: 'Acholi (Acoli)', status: 'fallback-pending' },
+  { id: 'laj', tag: 'laj-UG', label: 'Lango (Leblango)', status: 'fallback-pending' },
+  { id: 'teo', tag: 'teo-UG', label: 'Ateso', status: 'fallback-pending' },
+  { id: 'lgg', tag: 'lgg-UG', label: 'Lugbara', status: 'fallback-pending' },
+] as const;
+
+export const LOCALE_LABELS = Object.fromEntries(
+  APP_LOCALE_REGISTRY.map(({ id, label }) => [id, label]),
+) as Record<AppLocale, string>;
 
 /** Shared interface copy. Keep keys stable so web and native screens stay aligned. */
 export const MESSAGES = {
@@ -363,7 +384,16 @@ export const MESSAGES = {
 export type MessageKey = keyof typeof MESSAGES.en;
 
 export function getMessage(locale: AppLocale, key: MessageKey): string {
-  return MESSAGES[locale][key];
+  const catalog = MESSAGES[locale as keyof typeof MESSAGES];
+  return catalog?.[key] ?? MESSAGES.en[key];
+}
+
+export function localeTag(locale: AppLocale): string {
+  return APP_LOCALE_REGISTRY.find((entry) => entry.id === locale)?.tag ?? 'en-UG';
+}
+
+export function localeTranslationStatus(locale: AppLocale): AppLocaleDefinition['status'] {
+  return APP_LOCALE_REGISTRY.find((entry) => entry.id === locale)?.status ?? 'fallback-pending';
 }
 
 export function isAppLocale(value: unknown): value is AppLocale {
