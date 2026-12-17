@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { PropertyForm } from '@/components/property/property-form';
-import { getCurrentAgency } from '@/lib/data/repository';
+import { AgencyGate } from '@/components/dashboard/agency-gate';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
 
 export const metadata: Metadata = {
-  title: 'Register a property',
-  description: 'List a property on WEB INFO-NET — for rent or for sale.',
+  title: 'Post a property',
+  description: 'Create a property listing for your agency on WEB INFO-NET.',
   robots: { index: false, follow: false },
 };
 
@@ -19,38 +19,28 @@ export const metadata: Metadata = {
  * off the public search.
  */
 export default async function NewPropertyPage() {
-  const agency = await getCurrentAgency();
-
-  if (!agency) {
-    return (
-      <div className="container-page py-16">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
-          <h1 className="font-display text-h2 font-extrabold tracking-[-0.02em] text-ink-900">
-            Sign in to register a property
-          </h1>
-          <p className="text-body text-ink-500">
-            Registering a property needs an agency account, because every listing belongs to the
-            agency that manages it.
-          </p>
-          <Link
-            href="/login"
-            className="rounded-lg bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-900"
-          >
-            Sign in
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const context = await getDashboardContext();
 
   return (
-    <div className="container-page py-10 lg:py-14">
+    <AgencyGate context={context} title="Post a property" requirePermission="property:create">
+      {context.agency ? <PropertyRegistrationForm agency={context.agency} /> : null}
+    </AgencyGate>
+  );
+}
+
+function PropertyRegistrationForm({
+  agency,
+}: {
+  agency: NonNullable<Awaited<ReturnType<typeof getDashboardContext>>['agency']>;
+}) {
+  return (
+    <div className="mx-auto max-w-5xl">
       <header className="mb-8">
         <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
           {agency.name}
         </p>
         <h1 className="mt-2 font-display text-h1 font-extrabold tracking-[-0.024em] text-ink-900">
-          Register a property
+          Post a property
         </h1>
         <p className="mt-2 max-w-2xl text-body text-ink-500">
           Everything a visitor needs to decide whether to enquire. The listing is created as a draft

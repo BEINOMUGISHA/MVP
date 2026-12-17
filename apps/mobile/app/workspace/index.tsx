@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { useAsync } from '@/hooks/use-async';
 import { formatCurrency, formatRelativeTime } from '@/lib/format';
 import { getWorkspace } from '@/lib/workspace';
+import { rolePermissions } from '@webinfo-net/business-logic';
+import { AGENCY_ROLES, type AgencyRole } from '@webinfo-net/shared';
 
 import { WorkspaceMenu, WorkspaceScreen } from '@/features/workspace/workspace-screen';
 
@@ -50,6 +52,9 @@ export default function WorkspaceDashboardScreen() {
     openEnquiries.length === 0 &&
     nextViewings.length === 0 &&
     dueFollowUps.length === 0;
+  const canCreateProperty =
+    AGENCY_ROLES.includes(profile.agencyRole as AgencyRole) &&
+    rolePermissions(profile.agencyRole as AgencyRole).includes('property:create');
 
   return (
     <WorkspaceScreen title={profile.agencyName} subtitle={`Welcome back, ${profile.fullName}`}>
@@ -206,11 +211,13 @@ export default function WorkspaceDashboardScreen() {
         </View>
       ) : null}
 
-      <Link href="/workspace/properties/new" asChild>
-        <Button>
-          <Text className="font-medium text-primary-foreground">Publish a new listing</Text>
-        </Button>
-      </Link>
+      {canCreateProperty ? (
+        <Link href="/workspace/properties/new" asChild>
+          <Button>
+            <Text className="font-medium text-primary-foreground">Post a property</Text>
+          </Button>
+        </Link>
+      ) : null}
 
       <View className="gap-2">
         <SectionTitle>Everything else</SectionTitle>

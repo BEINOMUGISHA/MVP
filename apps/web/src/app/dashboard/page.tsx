@@ -214,9 +214,11 @@ async function AgentDashboard({
           <Button asChild size="sm" variant="outline">
             <Link href="/dashboard/viewings">View appointments</Link>
           </Button>
-          <Button asChild size="sm" variant="outline">
-            <Link href="/dashboard/properties/new">Add a listing</Link>
-          </Button>
+          {context.permissions.includes('property:create') ? (
+            <Button asChild size="sm" variant="outline">
+              <Link href="/dashboard/properties/new">Add a listing</Link>
+            </Button>
+          ) : null}
         </div>
       </div>
     </AppShell>

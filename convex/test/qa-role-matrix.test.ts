@@ -20,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, test } from 'node:test';
 
-import { can, roleGrants } from '@webinfo-net/business-logic';
+import { can, roleGrants, rolePermissions } from '@webinfo-net/business-logic';
 
 import { listMembers } from '../memberships.js';
 import { getIncomeStatement } from '../financials.js';
@@ -43,6 +43,27 @@ describe('legacy platform-admin permissions', () => {
     assert.equal(roleGrants('platform-admin', 'platform:configure'), false);
     assert.equal(roleGrants('platform-admin', 'user:manage'), false);
     assert.equal(roleGrants('platform-super-admin', 'platform:refund'), true);
+  });
+});
+
+describe('property posting permissions', () => {
+  test('allows property teams responsible for listings to create drafts', () => {
+    for (const role of [
+      'agent',
+      'property-manager',
+      'agency-manager',
+      'agency-admin',
+      'agency-owner',
+    ] as const) {
+      assert.equal(
+        rolePermissions(role).includes('property:create'),
+        true,
+        `${role} can create listings`,
+      );
+    }
+
+    assert.equal(roleGrants('landlord', 'property:create'), false);
+    assert.equal(roleGrants('platform-support-admin', 'property:create'), false);
   });
 });
 import type { SecurityWorld } from './fixtures.js';

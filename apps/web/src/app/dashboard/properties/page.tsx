@@ -1,4 +1,5 @@
 import { Building2 } from 'lucide-react';
+import Link from 'next/link';
 import type { Metadata } from 'next';
 
 import { AgencyGate } from '@/components/dashboard/agency-gate';
@@ -6,6 +7,7 @@ import { InventoryPanel } from '@/components/dashboard/agency-panels';
 import { DashboardCard, StatCard } from '@/components/dashboard/stat-card';
 import { AppShell } from '@/components/layout/app-shell';
 import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/states';
 import { getInventory } from '@/lib/data/agency-repository';
 import { getDashboardContext } from '@/lib/data/dashboard-context';
@@ -76,6 +78,13 @@ async function PropertiesBody({
       userName={context.userName}
       agencyName={agency.name}
       permissions={context.permissions}
+      actions={
+        context.permissions.includes('property:create') ? (
+          <Button asChild size="sm">
+            <Link href="/dashboard/properties/new">Post a property</Link>
+          </Button>
+        ) : undefined
+      }
     >
       <div className="flex flex-col gap-6">
         {properties.length === 0 ? (

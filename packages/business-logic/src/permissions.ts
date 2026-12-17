@@ -162,6 +162,7 @@ const AGENCY_ROLE_PERMISSIONS: Record<AgencyRole, readonly Permission[]> = {
     'ai:use',
   ],
   'property-manager': [
+    'property:create',
     'property:update',
     'lease:manage',
     'tenant:manage',

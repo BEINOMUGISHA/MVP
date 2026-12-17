@@ -13,6 +13,7 @@ import {
   Map,
   MessageSquare,
   Percent,
+  Plus,
   Receipt,
   Settings,
   ShieldCheck,
@@ -123,6 +124,12 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         href: '/dashboard/properties',
         icon: Building2,
         requires: 'property:update',
+      },
+      {
+        label: 'Post a property',
+        href: '/dashboard/properties/new',
+        icon: Plus,
+        requires: 'property:create',
       },
       {
         label: 'Customers',

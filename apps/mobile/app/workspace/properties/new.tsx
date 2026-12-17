@@ -12,15 +12,19 @@ import {
   TRANSACTION_TYPE_LABELS,
 } from '@webinfo-net/shared';
 import { createPropertySchema } from '@webinfo-net/validation';
+import { rolePermissions } from '@webinfo-net/business-logic';
+import { AGENCY_ROLES, type AgencyRole } from '@webinfo-net/shared';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
 import { convexMutation } from '@/lib/session';
-import { getAgencyId } from '@/lib/workspace';
+import { getAgencyId, getWorkspace } from '@/lib/workspace';
+import { useAsync } from '@/hooks/use-async';
 
 /**
  * Publishing a listing.
@@ -31,6 +35,7 @@ import { getAgencyId } from '@/lib/workspace';
  */
 export default function NewListingScreen() {
   const router = useRouter();
+  const workspace = useAsync(() => getWorkspace(), []);
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -47,6 +52,36 @@ export default function NewListingScreen() {
   const [images, setImages] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  if (workspace.loading) {
+    return <LoadingState label="Checking your listing access…" />;
+  }
+
+  if (workspace.error || !workspace.data) {
+    return (
+      <ErrorState
+        message={workspace.error ?? 'Your workspace could not be loaded.'}
+        onRetry={workspace.reload}
+      />
+    );
+  }
+
+  const agencyRole = workspace.data.profile.agencyRole;
+  const canCreateProperty =
+    AGENCY_ROLES.includes(agencyRole as AgencyRole) &&
+    rolePermissions(agencyRole as AgencyRole).includes('property:create');
+
+  if (!canCreateProperty) {
+    return (
+      <Screen>
+        <EmptyState
+          title="Your role cannot post properties"
+          description="Ask an agency administrator to update your role if you need to create listings."
+          action={{ label: 'Go back', onPress: () => router.back() }}
+        />
+      </Screen>
+    );
+  }
 
   const pickImages = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();

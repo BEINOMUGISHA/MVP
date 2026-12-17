@@ -7,7 +7,10 @@ import { Button } from '@/components/ui/button';
 import { Text, Caption } from '@/components/ui/text';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/state';
 import { formatCurrency } from '@/lib/format';
-import { listInventory } from '@/lib/workspace';
+import { getWorkspace, listInventory } from '@/lib/workspace';
+import { useAsync } from '@/hooks/use-async';
+import { rolePermissions } from '@webinfo-net/business-logic';
+import { AGENCY_ROLES, type AgencyRole } from '@webinfo-net/shared';
 
 import { WorkspaceScreen } from '@/features/workspace/workspace-screen';
 import { useAgencyData } from '@/features/workspace/use-agency-data';
@@ -21,6 +24,11 @@ import { useAgencyData } from '@/features/workspace/use-agency-data';
  */
 export default function WorkspacePropertiesScreen() {
   const inventory = useAgencyData((agencyId) => listInventory(agencyId));
+  const workspace = useAsync(() => getWorkspace(), []);
+  const agencyRole = workspace.data?.profile.agencyRole;
+  const canCreateProperty =
+    Boolean(agencyRole && AGENCY_ROLES.includes(agencyRole as AgencyRole)) &&
+    rolePermissions(agencyRole as AgencyRole).includes('property:create');
 
   return (
     <WorkspaceScreen title="Properties" subtitle="Every listing your agency holds.">
@@ -62,11 +70,13 @@ export default function WorkspacePropertiesScreen() {
         />
       ) : null}
 
-      <Link href="/workspace/properties/new" asChild>
-        <Button>
-          <Text className="font-medium text-primary-foreground">Publish a new listing</Text>
-        </Button>
-      </Link>
+      {canCreateProperty ? (
+        <Link href="/workspace/properties/new" asChild>
+          <Button>
+            <Text className="font-medium text-primary-foreground">Post a property</Text>
+          </Button>
+        </Link>
+      ) : null}
     </WorkspaceScreen>
   );
 }
