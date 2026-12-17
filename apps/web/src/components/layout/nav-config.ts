@@ -104,8 +104,6 @@ export const SECONDARY_NAV: NavItem[] = [
   { label: 'Viewing passes', href: '/viewing-pass', icon: TicketCheck },
   { label: 'Multi-property passes', href: '/passes', icon: TicketCheck },
   { label: 'My wallet', href: '/wallet', icon: Wallet },
-  { label: 'My viewings', href: '/viewings', icon: CalendarDays },
-  { label: 'My deals', href: '/deals', icon: FileText },
 ];
 
 /** Agency dashboard navigation, grouped into sections. */
