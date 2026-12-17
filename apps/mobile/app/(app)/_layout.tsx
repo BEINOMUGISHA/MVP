@@ -45,6 +45,7 @@ export default function AccountLayout() {
       <Stack.Screen name="notifications" />
       <Stack.Screen name="settings" />
       <Stack.Screen name="landlord-tenants" />
+      <Stack.Screen name="guide" options={{ title: 'Quick guide' }} />
     </Stack>
   );
 }

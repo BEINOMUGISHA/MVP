@@ -1,6 +1,6 @@
 'use client';
 
-import { LogOut, UserRound } from 'lucide-react';
+import { LogOut, Sparkles, UserRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
 
@@ -64,6 +64,11 @@ export function AccountMenu({
         <DropdownMenuItem onClick={() => router.push(accountHref)}>
           <UserRound className="size-4 shrink-0 text-ink-400" aria-hidden />
           Your account
+        </DropdownMenuItem>
+
+        <DropdownMenuItem onClick={() => router.push('/getting-started')}>
+          <Sparkles className="size-4 shrink-0 text-ink-400" aria-hidden />
+          Quick guide
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />

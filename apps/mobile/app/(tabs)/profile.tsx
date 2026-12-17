@@ -64,6 +64,7 @@ export default function ProfileScreen() {
         {signedIn ? (
           <View className="gap-2">
             <SectionTitle>Your account</SectionTitle>
+            <MenuLink href="/guide" label="Quick start guide" icon="book-open" />
             <MenuLink href="/viewings" label="Your viewings" icon="calendar" />
             <MenuLink href="/deals" label="Your deals & final payments" icon="file-text" />
             <MenuLink href="/passes" label="Viewing passes" icon="award" />

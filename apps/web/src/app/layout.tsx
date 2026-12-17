@@ -6,6 +6,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { PageTransition } from '@/components/motion';
 import { PwaManager } from '@/components/pwa/pwa-manager';
+import { SkipLink } from '@/components/layout/skip-link';
 import { ToastProvider } from '@/components/ui/toast';
 import { ConvexClientProvider } from '@/providers/convex-provider';
 import { LocaleProvider } from '@/providers/locale-provider';
@@ -139,17 +140,7 @@ export default function RootLayout({
         <noscript>
           <style>{'.reveal{opacity:1!important;transform:none!important}'}</style>
         </noscript>
-        <a
-          href="#main-content"
-          onClick={(event) => {
-            event.preventDefault();
-            window.history.replaceState(null, '', '#main-content');
-            document.getElementById('main-content')?.focus();
-          }}
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-emerald-950 focus:shadow-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/40"
-        >
-          Skip to main content
-        </a>
+        <SkipLink />
         <LocaleProvider>
           <ConvexClientProvider>
             <ToastProvider>

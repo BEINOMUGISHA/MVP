@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import { myAccount, signUp } from '../auth.js';
 import { myLandlordRecords } from '../crm.js';
+import { SELF_SERVICE_ROLES } from '@webinfo-net/validation';
 
 import { createTestContext, createTestStore, invoke } from './harness.js';
 
@@ -50,6 +51,25 @@ function insertAgency(store: ReturnType<typeof createTestStore>) {
 }
 
 describe('the dashboard a new account is sent to', () => {
+  it('creates accounts for every self-service role without granting a privileged role', async () => {
+    const store = createTestStore();
+    const ctx = createTestContext(store);
+
+    for (const [index, role] of SELF_SERVICE_ROLES.entries()) {
+      const result = await invoke(signUp, ctx, {
+        input: registration(
+          role,
+          `${role.replaceAll('-', '.')}@example.com`,
+          `+25677200000${index}`,
+        ),
+      });
+
+      assert.equal(result.user?.role, role);
+      assert.ok(result.token, `the ${role} account should open a session`);
+      assert.ok(result.dashboard, `the ${role} account should receive a dashboard destination`);
+    }
+  });
+
   it('sends a customer to their own account', async () => {
     const store = createTestStore();
     const ctx = createTestContext(store);

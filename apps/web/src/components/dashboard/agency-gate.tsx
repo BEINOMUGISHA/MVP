@@ -92,7 +92,11 @@ export function AgencyGate({
   }
 
   if (!agency) {
-    if (context.role === 'platform-super-admin' || context.role === 'platform-support-admin' || context.role === 'platform-admin') {
+    if (
+      context.role === 'platform-super-admin' ||
+      context.role === 'platform-support-admin' ||
+      context.role === 'platform-admin'
+    ) {
       redirect('/admin');
     }
     if (context.role === 'landlord') redirect('/account/landlord');

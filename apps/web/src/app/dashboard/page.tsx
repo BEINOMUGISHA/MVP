@@ -7,6 +7,7 @@ import { formatCurrency, formatDate } from '@webinfo-net/shared';
 import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { AgencyWidgetGrid } from '@/components/dashboard/agency-widgets';
 import { DashboardCard } from '@/components/dashboard/stat-card';
+import { RoleWelcome } from '@/components/onboarding/role-welcome';
 import { AppShell } from '@/components/layout/app-shell';
 import { LapsedBanner } from '@/components/subscription/lapsed-banner';
 import { Avatar } from '@/components/ui/avatar';
@@ -28,6 +29,7 @@ import {
   getAgencyOverview,
 } from '@/lib/data/agency-repository';
 import { getDashboardContext } from '@/lib/data/dashboard-context';
+import type { UserRole } from '@webinfo-net/shared';
 import { getSubscriptionAccess } from '@/lib/data/subscription-repository';
 import {
   formatCount,
@@ -100,6 +102,12 @@ async function AgentDashboard({
   }
 
   const performance = workspace.performance;
+  const firstUse =
+    workspace.properties.length === 0 &&
+    workspace.followUps.length === 0 &&
+    performance.properties === 0 &&
+    performance.openEnquiries === 0 &&
+    performance.viewingsThisMonth === 0;
   const cards = [
     { label: 'Assigned properties', value: performance.properties, href: '/dashboard/properties' },
     { label: 'Open enquiries', value: performance.openEnquiries, href: '/dashboard/enquiries' },
@@ -124,18 +132,28 @@ async function AgentDashboard({
       permissions={context.permissions}
     >
       <div className="flex flex-col gap-6">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {cards.map((card) => (
-            <Link
-              key={card.label}
-              href={card.href}
-              className="min-h-24 rounded-xl border border-ink-200 bg-white p-4 transition hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-            >
-              <p className="text-sm text-ink-500">{card.label}</p>
-              <p className="mt-2 font-display text-2xl font-bold text-ink-900">{card.value}</p>
-            </Link>
-          ))}
-        </div>
+        {firstUse ? (
+          <RoleWelcome
+            role="agent"
+            name={context.userName}
+            description="Your agency workspace is ready. Assigned properties, customer enquiries and appointments will show here as your manager adds them."
+            action={{ label: 'Open assigned properties', href: '/dashboard/properties' }}
+          />
+        ) : null}
+        {!firstUse ? (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {cards.map((card) => (
+              <Link
+                key={card.label}
+                href={card.href}
+                className="min-h-24 rounded-xl border border-ink-200 bg-white p-4 transition hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+              >
+                <p className="text-sm text-ink-500">{card.label}</p>
+                <p className="mt-2 font-display text-2xl font-bold text-ink-900">{card.value}</p>
+              </Link>
+            ))}
+          </div>
+        ) : null}
         <div className="grid gap-6 xl:grid-cols-2">
           <DashboardCard
             title="Follow-ups"
@@ -248,6 +266,12 @@ async function AgencyDashboard({
   }
 
   const performance = await getAgentPerformanceRows(agencyId);
+  const firstUse =
+    overview.properties.total === 0 &&
+    overview.agents.total <= 1 &&
+    overview.leads.openEnquiries === 0 &&
+    overview.viewings.today === 0 &&
+    overview.viewings.thisWeek === 0;
 
   return (
     <AppShell
@@ -286,79 +310,90 @@ async function AgencyDashboard({
           </div>
         ) : null}
 
-        <AgencyWidgetGrid overview={overview} />
+        {firstUse ? (
+          <RoleWelcome
+            role={context.role as UserRole}
+            name={context.userName}
+            description="Your agency workspace is ready. Add a property, invite your team, and manage daily work from the navigation."
+            action={{ label: 'Open properties', href: '/dashboard/properties' }}
+          />
+        ) : null}
+
+        {!firstUse ? <AgencyWidgetGrid overview={overview} /> : null}
 
         {/* Two tables: the team and the diary. */}
         <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-          <DashboardCard
-            title="Your team"
-            eyebrow="People"
-            description="How each member of the agency is performing this month."
-            action={
-              <Button size="sm" variant="ghost" asChild>
-                <Link href="/dashboard/agents">View all</Link>
-              </Button>
-            }
-            flush
-          >
-            {performance.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title="No team members yet"
-                description="Invite your first agent to see their performance here."
-              />
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead>Name</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead className="text-right">Listings</TableHead>
-                    <TableHead className="text-right">Viewings</TableHead>
-                    <TableHead className="text-right">Conversion</TableHead>
-                    <TableHead className="text-right">Commission</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {performance.slice(0, 8).map((row) => (
-                    <TableRow key={row.userId}>
-                      <TableCell>
-                        <Link
-                          href={`/dashboard/agents/${row.userId}`}
-                          className="flex items-center gap-3 hover:underline"
-                        >
-                          <Avatar name={row.fullName} size="xs" />
-                          <span className="min-w-0">
-                            <span className="block truncate font-semibold text-ink-900">
-                              {row.fullName}
-                            </span>
-                            <span className="block truncate text-[12px] text-ink-500">
-                              {row.email}
-                            </span>
-                          </span>
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="neutral" size="sm">
-                          {presentRole(row.agencyRole)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">{row.properties}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {row.completedViewings}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatPercent(row.conversionRate.percentage)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums font-semibold text-ink-900">
-                        {formatCount(row.commissionEarned)}
-                      </TableCell>
+          {!firstUse ? (
+            <DashboardCard
+              title="Your team"
+              eyebrow="People"
+              description="How each member of the agency is performing this month."
+              action={
+                <Button size="sm" variant="ghost" asChild>
+                  <Link href="/dashboard/agents">View all</Link>
+                </Button>
+              }
+              flush
+            >
+              {performance.length === 0 ? (
+                <EmptyState
+                  icon={Users}
+                  title="No team members yet"
+                  description="Invite your first agent to see their performance here."
+                />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Name</TableHead>
+                      <TableHead>Role</TableHead>
+                      <TableHead className="text-right">Listings</TableHead>
+                      <TableHead className="text-right">Viewings</TableHead>
+                      <TableHead className="text-right">Conversion</TableHead>
+                      <TableHead className="text-right">Commission</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </DashboardCard>
+                  </TableHeader>
+                  <TableBody>
+                    {performance.slice(0, 8).map((row) => (
+                      <TableRow key={row.userId}>
+                        <TableCell>
+                          <Link
+                            href={`/dashboard/agents/${row.userId}`}
+                            className="flex items-center gap-3 hover:underline"
+                          >
+                            <Avatar name={row.fullName} size="xs" />
+                            <span className="min-w-0">
+                              <span className="block truncate font-semibold text-ink-900">
+                                {row.fullName}
+                              </span>
+                              <span className="block truncate text-[12px] text-ink-500">
+                                {row.email}
+                              </span>
+                            </span>
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="neutral" size="sm">
+                            {presentRole(row.agencyRole)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{row.properties}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {row.completedViewings}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatPercent(row.conversionRate.percentage)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums font-semibold text-ink-900">
+                          {formatCount(row.commissionEarned)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </DashboardCard>
+          ) : null}
 
           <DashboardCard
             title="Quick links"
@@ -371,25 +406,33 @@ async function AgencyDashboard({
                   href: '/dashboard/properties',
                   icon: Building2,
                   title: 'Property inventory',
-                  detail: `${overview.properties.total} listings under management`,
+                  detail: firstUse
+                    ? 'Add and manage your listings'
+                    : `${overview.properties.total} listings under management`,
                 },
                 {
                   href: '/dashboard/viewings',
                   icon: CalendarCheck,
                   title: 'Viewings',
-                  detail: `${overview.viewings.today} booked for today`,
+                  detail: firstUse
+                    ? 'Open your appointments diary'
+                    : `${overview.viewings.today} booked for today`,
                 },
                 {
                   href: '/dashboard/leads',
                   icon: Handshake,
                   title: 'Leads',
-                  detail: `${overview.leads.openEnquiries} enquiries still open`,
+                  detail: firstUse
+                    ? 'Respond to customer enquiries'
+                    : `${overview.leads.openEnquiries} enquiries still open`,
                 },
                 {
                   href: '/dashboard/agents',
                   icon: Users,
                   title: 'Agents',
-                  detail: `${overview.agents.total} people in the agency`,
+                  detail: firstUse
+                    ? 'Invite and manage your team'
+                    : `${overview.agents.total} people in the agency`,
                 },
               ].map((link) => (
                 <li key={link.href}>
@@ -414,69 +457,71 @@ async function AgencyDashboard({
         </div>
 
         {/* The viewings and the status of the portfolio, as a short summary. */}
-        <div className="grid gap-6 sm:grid-cols-2">
-          <DashboardCard
-            title="Today's viewings"
-            eyebrow="Diary"
-            description={`${overview.viewings.today} booked for today, ${overview.viewings.thisWeek} this week.`}
-            action={
-              <Button size="sm" variant="ghost" asChild>
-                <Link href="/dashboard/viewings">Open diary</Link>
-              </Button>
-            }
-          >
-            {Object.keys(overview.viewings.todayByStatus).length === 0 ? (
-              <p className="text-[13px] text-ink-500">
-                Nothing is booked for today. The diary is clear.
-              </p>
-            ) : (
+        {!firstUse ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            <DashboardCard
+              title="Today's viewings"
+              eyebrow="Diary"
+              description={`${overview.viewings.today} booked for today, ${overview.viewings.thisWeek} this week.`}
+              action={
+                <Button size="sm" variant="ghost" asChild>
+                  <Link href="/dashboard/viewings">Open diary</Link>
+                </Button>
+              }
+            >
+              {Object.keys(overview.viewings.todayByStatus).length === 0 ? (
+                <p className="text-[13px] text-ink-500">
+                  Nothing is booked for today. The diary is clear.
+                </p>
+              ) : (
+                <ul className="flex flex-col divide-y divide-ink-100">
+                  {Object.entries(overview.viewings.todayByStatus).map(([status, count]) => {
+                    const presentation = presentStatus(status);
+
+                    return (
+                      <li key={status} className="flex items-center justify-between py-2.5">
+                        <Badge variant={statusBadgeVariant(presentation.tone)} size="sm" dot>
+                          {presentation.label}
+                        </Badge>
+                        <span className="text-[13px] font-semibold tabular-nums text-ink-900">
+                          {count}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </DashboardCard>
+
+            <DashboardCard
+              title="Portfolio"
+              eyebrow="Properties"
+              description="What the agency is holding and what it is working on."
+            >
               <ul className="flex flex-col divide-y divide-ink-100">
-                {Object.entries(overview.viewings.todayByStatus).map(([status, count]) => {
-                  const presentation = presentStatus(status);
-
-                  return (
-                    <li key={status} className="flex items-center justify-between py-2.5">
-                      <Badge variant={statusBadgeVariant(presentation.tone)} size="sm" dot>
-                        {presentation.label}
-                      </Badge>
-                      <span className="text-[13px] font-semibold tabular-nums text-ink-900">
-                        {count}
-                      </span>
-                    </li>
-                  );
-                })}
+                {[
+                  { label: 'Available', value: overview.properties.available },
+                  { label: 'Occupied', value: overview.properties.occupied },
+                  { label: 'Published', value: overview.properties.published },
+                  { label: 'In draft', value: overview.properties.draft },
+                  { label: 'For sale', value: overview.properties.forSale },
+                  { label: 'For rent', value: overview.properties.forRent },
+                ].map((row) => (
+                  <li key={row.label} className="flex items-center justify-between py-2.5">
+                    <span className="text-[13px] text-ink-600">{row.label}</span>
+                    <span className="text-[13px] font-semibold tabular-nums text-ink-900">
+                      {row.value}
+                    </span>
+                  </li>
+                ))}
               </ul>
-            )}
-          </DashboardCard>
-
-          <DashboardCard
-            title="Portfolio"
-            eyebrow="Properties"
-            description="What the agency is holding and what it is working on."
-          >
-            <ul className="flex flex-col divide-y divide-ink-100">
-              {[
-                { label: 'Available', value: overview.properties.available },
-                { label: 'Occupied', value: overview.properties.occupied },
-                { label: 'Published', value: overview.properties.published },
-                { label: 'In draft', value: overview.properties.draft },
-                { label: 'For sale', value: overview.properties.forSale },
-                { label: 'For rent', value: overview.properties.forRent },
-              ].map((row) => (
-                <li key={row.label} className="flex items-center justify-between py-2.5">
-                  <span className="text-[13px] text-ink-600">{row.label}</span>
-                  <span className="text-[13px] font-semibold tabular-nums text-ink-900">
-                    {row.value}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 border-t border-ink-100 pt-3 text-[12px] text-ink-400">
-              Read on {formatDate(currentTime())} · conversion measured over the last{' '}
-              {overview.period.conversionDays} days
-            </p>
-          </DashboardCard>
-        </div>
+              <p className="mt-4 border-t border-ink-100 pt-3 text-[12px] text-ink-400">
+                Read on {formatDate(currentTime())} · conversion measured over the last{' '}
+                {overview.period.conversionDays} days
+              </p>
+            </DashboardCard>
+          </div>
+        ) : null}
       </div>
     </AppShell>
   );

@@ -110,6 +110,28 @@ export default function TenancyScreen() {
 
         {loading ? <MutedText className="text-sm">Loading your tenancy…</MutedText> : null}
 
+        {!loading && !lease ? (
+          <Card className="border-primary/20 bg-accent">
+            <CardContent className="gap-3">
+              <Text className="text-base font-semibold text-foreground">Welcome, tenant</Text>
+              <MutedText className="text-sm">
+                Your agency links your account to a tenancy. Once linked, your lease, rent and
+                maintenance will appear here.
+              </MutedText>
+              <Link href="/support" asChild>
+                <Button>
+                  <Text className="font-medium text-primary-foreground">Ask for help</Text>
+                </Button>
+              </Link>
+              <Link href="/guide" asChild>
+                <Button variant="outline">
+                  <Text className="font-medium text-foreground">Take the quick guide</Text>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
+
         {/* The balance comes first: it is what a tenant opens the app for. */}
         {lease ? (
           <Card>

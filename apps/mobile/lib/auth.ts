@@ -8,13 +8,7 @@ import {
 } from '@webinfo-net/validation';
 import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
-import {
-  clearSession,
-  convexAction,
-  convexMutation,
-  convexQuery,
-  persistSession,
-} from './session';
+import { clearSession, convexAction, convexMutation, convexQuery, persistSession } from './session';
 
 export { mobileRouteFor, type MobileRoute } from './destination';
 
@@ -96,7 +90,8 @@ export async function signUp(input: {
   email: string;
   phone: string;
   password: string;
-  role?: string;
+  role?: 'customer' | 'buyer' | 'property-seeker' | 'tenant' | 'landlord' | 'agent';
+  acceptedTerms: true;
 }): Promise<SignUpResult> {
   const parsed = registerSchema.safeParse(input);
 
@@ -185,10 +180,9 @@ export async function requestOtp(input: {
   }
 
   try {
-    const result = await convexAction<{ sent: boolean; destination?: string }>(
-      'auth:requestOtp',
-      { input: parsed.data },
-    );
+    const result = await convexAction<{ sent: boolean; destination?: string }>('auth:requestOtp', {
+      input: parsed.data,
+    });
 
     return { ok: result.sent, destination: result.destination };
   } catch (error) {
@@ -291,7 +285,12 @@ export async function resetPassword(
 
 /** The message an error carries, in a form a person can read. */
 function messageOf(error: unknown): string {
-  if (error instanceof Error && error.message) return error.message;
+  if (error instanceof Error && error.message) {
+    if (/network|fetch failed|request failed|timed? ?out/i.test(error.message)) {
+      return 'We could not reach WEB INFO-NET. Check your connection and try again.';
+    }
+    return error.message;
+  }
 
   return 'Something went wrong. Try again in a moment.';
 }

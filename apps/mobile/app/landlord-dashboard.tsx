@@ -34,6 +34,7 @@ export default function LandlordDashboardScreen() {
   const properties = portfolio.data.flatMap((item) => item.properties);
   const income = portfolio.data.reduce((total, item) => total + item.totalIncome, 0);
   const occupied = portfolio.data.reduce((total, item) => total + item.occupiedProperties, 0);
+  const firstUse = properties.length === 0;
 
   return (
     <Screen>
@@ -42,7 +43,25 @@ export default function LandlordDashboardScreen() {
           <Text className="text-2xl font-bold text-foreground">Your property portfolio</Text>
           <Caption>Properties linked to your verified landlord account.</Caption>
         </View>
-        <View className="flex-row gap-3">
+        {firstUse ? (
+          <Card className="border-primary/20 bg-accent">
+            <CardContent className="gap-3">
+              <SectionTitle>Welcome, landlord</SectionTitle>
+              <Caption>Your agency links properties to your account. Once linked, your portfolio and income will appear here.</Caption>
+              <Link href="/support" asChild>
+                <Button>
+                  <Text className="font-medium text-primary-foreground">Ask for account help</Text>
+                </Button>
+              </Link>
+              <Link href="/guide" asChild>
+                <Button variant="outline">
+                  <Text className="font-medium text-foreground">Open the quick guide</Text>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
+        {!firstUse ? <View className="flex-row gap-3">
           <Card className="flex-1">
             <CardContent className="gap-1">
               <Caption>Properties</Caption>
@@ -55,14 +74,14 @@ export default function LandlordDashboardScreen() {
               <Text className="text-xl font-bold text-foreground">{occupied}</Text>
             </CardContent>
           </Card>
-        </View>
-        <Card>
+        </View> : null}
+        {!firstUse ? <Card>
           <CardContent className="gap-1">
             <Caption>Reported income</Caption>
             <Text className="text-xl font-bold text-primary">{formatCurrency(income)}</Text>
             <Caption>Based on agency statements available to your account.</Caption>
           </CardContent>
-        </Card>
+        </Card> : null}
         <View className="gap-2">
           <SectionTitle>Your properties</SectionTitle>
           {properties.length ? (
@@ -80,13 +99,7 @@ export default function LandlordDashboardScreen() {
                 </CardContent>
               </Card>
             ))
-          ) : (
-            <Card>
-              <CardContent className="gap-2">
-                <Caption>No properties are linked to your landlord account yet.</Caption>
-              </CardContent>
-            </Card>
-          )}
+          ) : null}
         </View>
         <Link href="/landlord-tenants" asChild>
           <Button variant="outline">

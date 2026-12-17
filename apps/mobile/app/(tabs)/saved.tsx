@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
 import { ListingList } from '@/components/listing/listing-list';
@@ -16,6 +16,7 @@ import {
   getSavedSearches,
 } from '@/lib/catalogue';
 import { useSession } from '@/providers/session-provider';
+import { ROLE_GUIDANCE } from '@webinfo-net/shared';
 
 /**
  * The saved listings.
@@ -25,7 +26,8 @@ import { useSession } from '@/providers/session-provider';
  * a fault.
  */
 export default function SavedScreen() {
-  const { signedIn, restoring } = useSession();
+  const router = useRouter();
+  const { signedIn, restoring, user, dashboard } = useSession();
 
   const saved = useAsync(async () => {
     if (!signedIn) return null;
@@ -94,6 +96,22 @@ export default function SavedScreen() {
 
   const listings = (saved.data ?? []).map((item) => item.property);
   const recentlyViewed = (recent.data ?? []).map((item) => item.property);
+  const role = user?.role ?? 'customer';
+  const guidance = ROLE_GUIDANCE[role as keyof typeof ROLE_GUIDANCE] ?? ROLE_GUIDANCE.customer;
+  const firstAction =
+    role === 'agent'
+      ? dashboard?.kind === 'agency'
+        ? { label: 'Open workspace', href: '/workspace' }
+        : { label: 'Find your agency', href: '/agencies' }
+      : role === 'tenant'
+        ? { label: 'Open my tenancy', href: '/tenancy' }
+        : role === 'landlord'
+          ? { label: 'Open my properties', href: '/landlord-dashboard' }
+          : role.startsWith('agency-') || role === 'property-manager'
+            ? { label: 'Open workspace', href: '/workspace' }
+            : role.startsWith('platform-')
+              ? { label: 'Open my profile', href: '/(tabs)/profile' }
+              : { label: 'Explore properties', href: '/listings' };
 
   return (
     <Screen>
@@ -112,13 +130,34 @@ export default function SavedScreen() {
       >
         <Text className="text-2xl font-bold text-foreground">Saved</Text>
 
+        {signedIn && listings.length === 0 && recentlyViewed.length === 0 ? (
+          <Card className="border-primary/20 bg-accent">
+            <CardContent className="gap-3">
+              <SectionTitle>
+                Welcome{user?.fullName ? `, ${user.fullName.split(' ')[0]}` : ''}
+              </SectionTitle>
+              <Caption>{guidance.summary}</Caption>
+              <Link href={firstAction.href as never} asChild>
+                <Button>
+                  <Text className="font-medium text-primary-foreground">{firstAction.label}</Text>
+                </Button>
+              </Link>
+              <Link href="/guide" asChild>
+                <Button variant="outline">
+                  <Text className="font-medium text-foreground">Take the quick guide</Text>
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        ) : null}
+
         {listings.length > 0 ? (
           <ListingList listings={listings} />
         ) : (
           <EmptyState
             title="Nothing saved yet"
             description="Tap Save on a property and it will appear here."
-            action={{ label: 'Browse the listings', onPress: () => undefined }}
+            action={{ label: 'Browse the listings', onPress: () => router.push('/listings') }}
           />
         )}
 

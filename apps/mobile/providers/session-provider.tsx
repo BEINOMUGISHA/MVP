@@ -36,6 +36,8 @@ export interface SessionContextValue {
   signOut: () => Promise<void>;
   /** Re-read the account, after something on the screen changed it. */
   refresh: () => Promise<void>;
+  /** Apply a signed-in account returned by a successful authentication action. */
+  setAccount: (user: SessionUser, dashboard: DashboardDestination | null) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -56,6 +58,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setError(cause instanceof Error ? cause.message : 'Could not refresh your session.');
     }
   }, []);
+
+  const setAccount = useCallback(
+    (nextUser: SessionUser, nextDashboard: DashboardDestination | null) => {
+      setUser(nextUser);
+      setDashboard(nextDashboard);
+      setError(null);
+      setRestoring(false);
+    },
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -99,8 +111,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signedIn: user !== null,
       signOut,
       refresh,
+      setAccount,
     }),
-    [user, dashboard, restoring, error, signOut, refresh],
+    [user, dashboard, restoring, error, signOut, refresh, setAccount],
   );
 
   return (

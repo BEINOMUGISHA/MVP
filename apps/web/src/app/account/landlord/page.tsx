@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatCurrency } from '@webinfo-net/shared';
 
 import { SignOutButton } from '@/components/layout/sign-out-button';
+import { RoleWelcome } from '@/components/onboarding/role-welcome';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -60,7 +61,17 @@ export default async function LandlordPage() {
           <h1 className="mt-2 font-display text-h1 font-extrabold tracking-[-0.024em] text-ink-900">
             Your properties
           </h1>
+          <Link
+            href="/getting-started"
+            className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-emerald-800 underline-offset-4 hover:underline"
+          >
+            Open the quick guide
+          </Link>
         </header>
+
+        <div className="mb-6">
+          <RoleWelcome role="landlord" name={user.fullName} />
+        </div>
 
         <Card>
           <CardContent className="py-8">
@@ -88,6 +99,12 @@ export default async function LandlordPage() {
         <p className="mt-2 max-w-2xl text-body text-ink-500">
           The properties you hold, and the agency looking after them for you.
         </p>
+        <Link
+          href="/getting-started"
+          className="mt-3 inline-flex min-h-10 items-center text-sm font-semibold text-emerald-800 underline-offset-4 hover:underline"
+        >
+          Open the quick guide
+        </Link>
       </header>
 
       <div className="flex flex-col gap-6">

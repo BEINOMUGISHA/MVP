@@ -232,6 +232,12 @@ export function AdminFrame({
 
           <div className="flex items-center gap-3">
             {actions}
+            <Link
+              href="/getting-started"
+              className="rounded-lg px-3 py-2 text-sm font-semibold text-ink-600 hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+            >
+              Quick guide
+            </Link>
             <span className="rounded-full bg-ink-100 px-3 py-1.5 text-[12px] font-semibold text-ink-600">
               {context.userName}
             </span>

@@ -10,6 +10,8 @@ import * as React from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors } from '@/lib/colors';
+import { Screen } from '@/components/ui/screen';
+import { LoadingState } from '@/components/ui/state';
 import { SessionProvider } from '@/providers/session-provider';
 import { LocaleProvider } from '@/providers/locale-provider';
 import { UpdateProvider } from '@/providers/update-provider';
@@ -55,7 +57,11 @@ export default function RootLayout() {
   // A font that fails to load must never hold the product hostage: the
   // interface falls back to the system face and the app carries on.
   if (!fontsLoaded && !fontError) {
-    return null;
+    return (
+      <Screen>
+        <LoadingState label="Preparing WEB INFO-NET…" />
+      </Screen>
+    );
   }
 
   return (

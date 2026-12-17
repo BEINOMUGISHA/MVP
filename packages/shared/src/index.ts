@@ -1,4 +1,5 @@
 export * from './constants/dashboard.js';
+export * from './constants/role-guidance.js';
 export * from './constants/property.js';
 export * from './constants/uganda.js';
 export * from './i18n.js';

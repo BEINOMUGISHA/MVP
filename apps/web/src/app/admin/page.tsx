@@ -2,6 +2,8 @@
 import type { Metadata } from 'next';
 
 import { AdminFrame } from '@/components/admin/admin-shell';
+import { RoleWelcome } from '@/components/onboarding/role-welcome';
+import type { UserRole } from '@webinfo-net/shared';
 import {
   DateCell,
   MetricGrid,
@@ -39,6 +41,16 @@ export default async function AdminOverviewPage({
   const [overview, metrics] = await Promise.all([getPlatformOverview(), getPlatformMetrics()]);
 
   const queues = overview?.queues;
+  const firstUse = Boolean(
+    overview &&
+    overview.counts.agencies === 0 &&
+    overview.counts.users === 0 &&
+    overview.counts.properties === 0 &&
+    overview.counts.viewingPassSales === 0 &&
+    overview.counts.completedViewings === 0 &&
+    overview.counts.rentalTransactions === 0 &&
+    overview.counts.salesTransactions === 0,
+  );
 
   /** A queue that has work in it. */
   function queueTile(
@@ -61,6 +73,14 @@ export default async function AdminOverviewPage({
       subtitle="How WEB INFO-NET is doing, and what is waiting for a person."
     >
       <div className="flex flex-col gap-8">
+        {firstUse ? (
+          <RoleWelcome
+            role={context.role as UserRole}
+            name={context.userName}
+            description="Your platform console is ready. Platform activity and review queues will appear here when there is work to manage."
+            action={{ label: 'Review agency area', href: '/admin/agencies' }}
+          />
+        ) : null}
         {notice && message ? (
           <Card
             className={
@@ -83,7 +103,7 @@ export default async function AdminOverviewPage({
           </Card>
         ) : null}
 
-        {overview ? (
+        {overview && !firstUse ? (
           <section>
             <SectionHeading
               title="The marketplace"
@@ -126,7 +146,7 @@ export default async function AdminOverviewPage({
           </section>
         ) : null}
 
-        {metrics ? (
+        {metrics && !firstUse ? (
           <section>
             <SectionHeading
               title="The money"
@@ -162,7 +182,7 @@ export default async function AdminOverviewPage({
           </section>
         ) : null}
 
-        {queues ? (
+        {queues && !firstUse ? (
           <section>
             <SectionHeading
               title="What needs a person"

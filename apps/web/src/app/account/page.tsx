@@ -3,9 +3,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { AGENCY_ROLES, formatDate } from '@webinfo-net/shared';
+import type { UserRole } from '@webinfo-net/shared';
 
 import { SignOutButton } from '@/components/layout/sign-out-button';
 import { ListingCard } from '@/components/property/listing-card';
+import { RoleWelcome } from '@/components/onboarding/role-welcome';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -72,6 +74,15 @@ export default async function AccountPage() {
     .slice(0, 4);
 
   const holdsAgencyRole = (AGENCY_ROLES as readonly string[]).includes(user.role);
+  const firstUse =
+    saved.status === 'fulfilled' &&
+    wallet.status === 'fulfilled' &&
+    viewings.status === 'fulfilled' &&
+    searches.status === 'fulfilled' &&
+    savedListings.length === 0 &&
+    (passWallet?.availableCredits ?? 0) === 0 &&
+    upcoming.length === 0 &&
+    savedSearches.length === 0;
 
   return (
     <div className="container-page py-10 lg:py-14">
@@ -85,35 +96,49 @@ export default async function AccountPage() {
         <p className="mt-2 max-w-2xl text-body text-ink-500">
           Everything here is yours. Nobody else can see it, and you cannot see anybody else&apos;s.
         </p>
+        <Link
+          href="/getting-started"
+          className="mt-3 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-emerald-800 underline-offset-4 hover:underline"
+        >
+          Open the quick guide
+        </Link>
       </header>
 
+      {firstUse ? (
+        <div className="mb-7">
+          <RoleWelcome role={user.role as UserRole} name={user.fullName} />
+        </div>
+      ) : null}
+
       {/* The four numbers that matter, all of them the account's own. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <AccountFigure
-          label="Saved properties"
-          value={savedListings.length}
-          icon={Heart}
-          href="/saved"
-        />
-        <AccountFigure
-          label="Viewing credits"
-          value={passWallet?.availableCredits ?? 0}
-          icon={TicketCheck}
-          href="/wallet"
-        />
-        <AccountFigure
-          label="Upcoming viewings"
-          value={upcoming.length}
-          icon={CalendarClock}
-          href="/viewings"
-        />
-        <AccountFigure
-          label="Saved searches"
-          value={savedSearches.length}
-          icon={Search}
-          href="/saved"
-        />
-      </div>
+      {!firstUse ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <AccountFigure
+            label="Saved properties"
+            value={savedListings.length}
+            icon={Heart}
+            href="/saved"
+          />
+          <AccountFigure
+            label="Viewing credits"
+            value={passWallet?.availableCredits ?? 0}
+            icon={TicketCheck}
+            href="/wallet"
+          />
+          <AccountFigure
+            label="Upcoming viewings"
+            value={upcoming.length}
+            icon={CalendarClock}
+            href="/viewings"
+          />
+          <AccountFigure
+            label="Saved searches"
+            value={savedSearches.length}
+            icon={Search}
+            href="/saved"
+          />
+        </div>
+      ) : null}
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         {/* The passes that unlock the directions. */}

@@ -45,70 +45,106 @@ export default function WorkspaceDashboardScreen() {
   const nextViewings = viewings.filter((viewing) => viewing.scheduledFor >= fetchedAt).slice(0, 3);
   const openEnquiries = enquiries.filter((enquiry) => !enquiry.isResolved).slice(0, 3);
   const dueFollowUps = followUps.filter((followUp) => followUp.status === 'pending').slice(0, 3);
+  const firstUse =
+    performance.properties === 0 &&
+    openEnquiries.length === 0 &&
+    nextViewings.length === 0 &&
+    dueFollowUps.length === 0;
 
   return (
     <WorkspaceScreen title={profile.agencyName} subtitle={`Welcome back, ${profile.fullName}`}>
-      <StatRow>
-        <Stat>
-          <Text className="text-xl font-bold text-foreground">{performance.openEnquiries}</Text>
-          <Caption>Open enquiries</Caption>
-        </Stat>
-        <Stat>
-          <Text className="text-xl font-bold text-foreground">{performance.viewingsThisMonth}</Text>
-          <Caption>Viewings this month</Caption>
-        </Stat>
-      </StatRow>
-
-      <StatRow>
-        <Stat>
-          <Text className="text-xl font-bold text-foreground">{performance.properties}</Text>
-          <Caption>Your listings</Caption>
-        </Stat>
-        <Stat>
-          <Text className="text-xl font-bold text-foreground">{performance.customers}</Text>
-          <Caption>Customers</Caption>
-        </Stat>
-      </StatRow>
-
-      <StatRow>
-        <Stat>
-          <Text className="text-xl font-bold text-primary">
-            {formatCurrency(performance.commissionThisMonth)}
-          </Text>
-          <Caption>Commission this month</Caption>
-        </Stat>
-        <Stat>
-          <Text className="text-xl font-bold text-primary">
-            {formatCurrency(performance.commissionPending)}
-          </Text>
-          <Caption>Commission pending</Caption>
-        </Stat>
-      </StatRow>
-
-      <Card>
-        <CardContent className="gap-1">
-          <SectionTitle>Your month</SectionTitle>
-          <CardRow>
-            <Caption>Enquiries</Caption>
-            <Text className="text-sm text-foreground">
-              {performance.enquiries} ({performance.enquiryTrend >= 0 ? '+' : ''}
-              {performance.enquiryTrend}% on last month)
+      {firstUse ? (
+        <Card className="border-primary/20 bg-accent">
+          <CardContent className="gap-3">
+            <SectionTitle>Welcome to your workspace</SectionTitle>
+            <Caption>
+              Assigned listings, leads and appointments will appear as your agency adds work for
+              you.
+            </Caption>
+            <Link href="/workspace/properties" asChild>
+              <Button>
+                <Text className="font-medium text-primary-foreground">See assigned properties</Text>
+              </Button>
+            </Link>
+            <Link href="/(tabs)/profile" asChild>
+              <Button variant="outline">
+                <Text className="font-medium text-foreground">Open the quick guide</Text>
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      ) : null}
+      {!firstUse ? (
+        <StatRow>
+          <Stat>
+            <Text className="text-xl font-bold text-foreground">{performance.openEnquiries}</Text>
+            <Caption>Open enquiries</Caption>
+          </Stat>
+          <Stat>
+            <Text className="text-xl font-bold text-foreground">
+              {performance.viewingsThisMonth}
             </Text>
-          </CardRow>
-          <CardRow>
-            <Caption>Viewings completed</Caption>
-            <Text className="text-sm text-foreground">{performance.completedViewings}</Text>
-          </CardRow>
-          <CardRow>
-            <Caption>Conversion rate</Caption>
-            <Text className="text-sm text-foreground">{performance.conversionRate}%</Text>
-          </CardRow>
-          <CardRow>
-            <Caption>Your share of the agency&apos;s viewings</Caption>
-            <Text className="text-sm text-foreground">{performance.agencyShare}%</Text>
-          </CardRow>
-        </CardContent>
-      </Card>
+            <Caption>Viewings this month</Caption>
+          </Stat>
+        </StatRow>
+      ) : null}
+
+      {!firstUse ? (
+        <StatRow>
+          <Stat>
+            <Text className="text-xl font-bold text-foreground">{performance.properties}</Text>
+            <Caption>Your listings</Caption>
+          </Stat>
+          <Stat>
+            <Text className="text-xl font-bold text-foreground">{performance.customers}</Text>
+            <Caption>Customers</Caption>
+          </Stat>
+        </StatRow>
+      ) : null}
+
+      {!firstUse ? (
+        <StatRow>
+          <Stat>
+            <Text className="text-xl font-bold text-primary">
+              {formatCurrency(performance.commissionThisMonth)}
+            </Text>
+            <Caption>Commission this month</Caption>
+          </Stat>
+          <Stat>
+            <Text className="text-xl font-bold text-primary">
+              {formatCurrency(performance.commissionPending)}
+            </Text>
+            <Caption>Commission pending</Caption>
+          </Stat>
+        </StatRow>
+      ) : null}
+
+      {!firstUse ? (
+        <Card>
+          <CardContent className="gap-1">
+            <SectionTitle>Your month</SectionTitle>
+            <CardRow>
+              <Caption>Enquiries</Caption>
+              <Text className="text-sm text-foreground">
+                {performance.enquiries} ({performance.enquiryTrend >= 0 ? '+' : ''}
+                {performance.enquiryTrend}% on last month)
+              </Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Viewings completed</Caption>
+              <Text className="text-sm text-foreground">{performance.completedViewings}</Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Conversion rate</Caption>
+              <Text className="text-sm text-foreground">{performance.conversionRate}%</Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Your share of the agency&apos;s viewings</Caption>
+              <Text className="text-sm text-foreground">{performance.agencyShare}%</Text>
+            </CardRow>
+          </CardContent>
+        </Card>
+      ) : null}
 
       {openEnquiries.length > 0 ? (
         <View className="gap-2">
