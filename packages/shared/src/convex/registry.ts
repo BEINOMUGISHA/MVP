@@ -79,6 +79,7 @@ export type ConvexFunctionName =
   | 'auth:listSessions'
   | 'auth:myAccount'
   | 'auth:requestOtp'
+  | 'auth:sendPrivilegedMfaCode'
   | 'auth:requestPasswordReset'
   | 'auth:requestPasswordResetLink'
   | 'auth:resetPassword'
@@ -91,6 +92,7 @@ export type ConvexFunctionName =
   | 'auth:signUp'
   | 'auth:touchSession'
   | 'auth:verifyOtp'
+  | 'auth:verifyPrivilegedMfa'
   | 'automation:deleteWorkflow'
   | 'automation:listWorkflowRuns'
   | 'automation:listWorkflows'
@@ -729,6 +731,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'auth:listSessions': { kind: 'query', args: ['token'], required: [] },
   'auth:myAccount': { kind: 'query', args: ['token'], required: [] },
   'auth:requestOtp': { kind: 'action', args: ['input'], required: ['input'] },
+  'auth:sendPrivilegedMfaCode': {
+    kind: 'action',
+    args: ['challengeToken'],
+    required: ['challengeToken'],
+  },
   'auth:requestPasswordReset': { kind: 'action', args: ['input'], required: ['input'] },
   'auth:requestPasswordResetLink': { kind: 'action', args: ['input'], required: ['input'] },
   'auth:resetPassword': { kind: 'mutation', args: ['input'], required: ['input'] },
@@ -745,6 +752,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'auth:signUp': { kind: 'mutation', args: ['input'], required: ['input'] },
   'auth:touchSession': { kind: 'mutation', args: ['token'], required: ['token'] },
   'auth:verifyOtp': { kind: 'mutation', args: ['input'], required: ['input'] },
+  'auth:verifyPrivilegedMfa': {
+    kind: 'mutation',
+    args: ['challengeToken', 'code'],
+    required: ['challengeToken', 'code'],
+  },
   'automation:deleteWorkflow': {
     kind: 'mutation',
     args: ['token', 'agencyId', 'workflowId'],

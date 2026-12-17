@@ -20,7 +20,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, test } from 'node:test';
 
-import { can } from '@webinfo-net/business-logic';
+import { can, roleGrants } from '@webinfo-net/business-logic';
 
 import { listMembers } from '../memberships.js';
 import { getIncomeStatement } from '../financials.js';
@@ -33,6 +33,18 @@ import { listUsers } from '../platform/users.js';
 
 import { invoke, type RegisteredFunction } from './harness.js';
 import { SUBJECTS, createSecurityWorld } from './fixtures.js';
+
+describe('legacy platform-admin permissions', () => {
+  test('keeps platform reads while requiring super-admin for decisions', () => {
+    assert.equal(roleGrants('platform-admin', 'platform:read'), true);
+    assert.equal(roleGrants('platform-admin', 'report:read'), true);
+    assert.equal(roleGrants('platform-admin', 'platform:refund'), false);
+    assert.equal(roleGrants('platform-admin', 'platform:moderate'), false);
+    assert.equal(roleGrants('platform-admin', 'platform:configure'), false);
+    assert.equal(roleGrants('platform-admin', 'user:manage'), false);
+    assert.equal(roleGrants('platform-super-admin', 'platform:refund'), true);
+  });
+});
 import type { SecurityWorld } from './fixtures.js';
 
 let world: SecurityWorld;

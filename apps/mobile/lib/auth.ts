@@ -31,6 +31,9 @@ export interface SignInResult {
   dashboard?: DashboardDestination | null;
   /** Whether the account still has to verify an email address or a number. */
   verificationRequired?: string[];
+  mfaRequired?: boolean;
+  mfaChallengeToken?: string;
+  mfaDestination?: string;
 }
 
 /** The outcome of a sign-up attempt. */
@@ -60,10 +63,25 @@ export async function signIn(identifier: string, password: string): Promise<Sign
       user?: SessionUser | null;
       dashboard?: DashboardDestination | null;
       verificationRequired?: string[];
+      mfaRequired?: boolean;
+      challengeToken?: string;
     }>('auth:signInWithIdentifier', { input: input.data });
 
     if (!result.ok) {
       return { ok: false, error: result.error ?? 'Those details were not accepted.' };
+    }
+
+    if (result.mfaRequired && result.challengeToken) {
+      const delivery = await convexAction<{ sent: boolean; destination?: string }>(
+        'auth:sendPrivilegedMfaCode',
+        { challengeToken: result.challengeToken },
+      );
+      return {
+        ok: true,
+        mfaRequired: true,
+        mfaChallengeToken: result.challengeToken,
+        mfaDestination: delivery.destination,
+      };
     }
 
     if (result.token) await persistSession(result.token);
@@ -74,6 +92,27 @@ export async function signIn(identifier: string, password: string): Promise<Sign
       dashboard: result.dashboard ?? null,
       verificationRequired: result.verificationRequired,
     };
+  } catch (error) {
+    return { ok: false, error: messageOf(error) };
+  }
+}
+
+/** Complete a password-verified privileged login with its email code. */
+export async function verifyPrivilegedMfa(
+  challengeToken: string,
+  code: string,
+): Promise<SignInResult> {
+  try {
+    const result = await convexMutation<{
+      token?: string;
+      user?: SessionUser | null;
+      dashboard?: DashboardDestination | null;
+      error?: { message: string };
+    }>('auth:verifyPrivilegedMfa', { challengeToken, code });
+    if (!result.token)
+      return { ok: false, error: result.error?.message ?? 'The code was not accepted.' };
+    await persistSession(result.token);
+    return { ok: true, user: result.user ?? null, dashboard: result.dashboard ?? null };
   } catch (error) {
     return { ok: false, error: messageOf(error) };
   }

@@ -19,6 +19,21 @@ export type UserDoc = Doc<'users'>;
 export type AgencyDoc = Doc<'agencies'>;
 export type SessionDoc = Doc<'sessions'>;
 
+/** Account roles and live memberships that require a second factor. */
+async function requiresMfa(ctx: Ctx, user: UserDoc): Promise<boolean> {
+  if (user.role.startsWith('platform-')) return true;
+  if (['agency-owner', 'agency-admin', 'agency-manager'].includes(user.role)) return true;
+  const memberships = await ctx.db
+    .query('agencyMemberships')
+    .withIndex('by_user', (q) => q.eq('userId', user._id))
+    .collect();
+  return memberships.some(
+    (membership) =>
+      membership.isActive &&
+      ['agency-owner', 'agency-admin', 'agency-manager'].includes(membership.agencyRole),
+  );
+}
+
 /**
  * Resolve the signed-in user.
  *
@@ -55,7 +70,9 @@ export async function getOptionalUser(ctx: Ctx, token?: string): Promise<UserDoc
 
     if (!session || session.expiresAt < Date.now() || session.revokedAt) return null;
 
-    return ctx.db.get(session.userId);
+    const user = await ctx.db.get(session.userId);
+    if (user && (await requiresMfa(ctx, user)) && session.mfaVerified !== true) return null;
+    return user;
   }
 
   return resolveIdentityUser(ctx);
@@ -77,7 +94,9 @@ export async function resolveSessionUser(ctx: Ctx, token: string): Promise<UserD
   if (session.expiresAt < Date.now()) return null;
   if (session.revokedAt) return null;
 
-  return ctx.db.get(session.userId);
+  const user = await ctx.db.get(session.userId);
+  if (user && (await requiresMfa(ctx, user)) && session.mfaVerified !== true) return null;
+  return user;
 }
 
 /**
@@ -90,10 +109,12 @@ export async function resolveIdentityUser(ctx: Ctx): Promise<UserDoc | null> {
   const identity = await ctx.auth.getUserIdentity();
   if (!identity) return null;
 
-  return ctx.db
+  const user = await ctx.db
     .query('users')
     .withIndex('by_auth_subject', (q) => q.eq('authSubject', identity.subject))
     .first();
+  if (user && (await requiresMfa(ctx, user)) && identity.mfaVerified !== true) return null;
+  return user;
 }
 
 /** The session a token belongs to, whether or not it is still valid. */

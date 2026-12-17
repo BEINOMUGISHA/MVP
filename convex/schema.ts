@@ -2898,6 +2898,18 @@ export default defineSchema({
     .index('by_user', ['userId'])
     .index('by_user_created', ['userId', 'createdAt']),
 
+  /** Short-lived, password-verified challenge required before privileged MFA. */
+  privilegedMfaChallenges: defineTable({
+    userId: v.id('users'),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    attempts: v.number(),
+    createdAt: v.number(),
+    consumedAt: v.optional(v.number()),
+  })
+    .index('by_token_hash', ['tokenHash'])
+    .index('by_user_created', ['userId', 'createdAt']),
+
   /**
    * A one-time code sent to an email address or a phone number.
    *
@@ -2969,6 +2981,9 @@ export default defineSchema({
     event: v.union(
       v.literal('sign-up'),
       v.literal('sign-in'),
+      v.literal('mfa-challenge-issued'),
+      v.literal('mfa-verified'),
+      v.literal('mfa-failed'),
       v.literal('sign-out'),
       v.literal('sign-in-failed'),
       v.literal('account-locked'),

@@ -635,4 +635,30 @@ describe('the platform administration area', () => {
       await assert.rejects(() => invoke(listPayments, world.ctx, {}), /permission/i);
     });
   });
+
+  describe('platform personal-data minimisation', () => {
+    test('support readers can search accounts without receiving contact or sign-in details', async () => {
+      as(SUBJECTS.supportAdmin);
+
+      const result = await invoke(listUsers, world.ctx, { search: 'agent-a' });
+      const row = result.rows.find((candidate: { id: string }) => candidate.id === world.agentA);
+
+      assert.ok(row);
+      assert.equal('email' in row, false);
+      assert.equal('phone' in row, false);
+      assert.equal('fullName' in row, false);
+      assert.equal('failedLoginCount' in row, false);
+    });
+
+    test('super administrators can access account details for governance work', async () => {
+      as(SUBJECTS.superAdmin);
+
+      const result = await invoke(listUsers, world.ctx, { search: 'agent-a' });
+      const row = result.rows.find((candidate: { id: string }) => candidate.id === world.agentA);
+
+      assert.ok(row);
+      assert.equal(typeof row.email, 'string');
+      assert.equal(typeof row.phone, 'string');
+    });
+  });
 });

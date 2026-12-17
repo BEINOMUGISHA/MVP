@@ -246,7 +246,7 @@ export class ConvexTestStore {
   private readonly writeVersion = new Map<string, number>();
 
   /** The signed-in identity, or null for an anonymous caller. */
-  identity: { subject: string; email?: string } | null = null;
+  identity: { subject: string; email?: string; mfaVerified?: boolean } | null = null;
 
   /** The files uploaded through the fake storage, keyed by storage id. */
   readonly storage = new Map<string, string>();
@@ -396,7 +396,8 @@ export class ConvexTestStore {
 
   /** Sign in as the user with the given auth subject. */
   signIn(subject: string): void {
-    this.identity = { subject };
+    // Test identities model the external identity provider's signed MFA claim.
+    this.identity = { subject, mfaVerified: true };
   }
 
   /** Sign out. */
@@ -808,7 +809,11 @@ export interface TestContext {
     delete: (id: string) => Promise<void>;
   };
   auth: {
-    getUserIdentity: () => Promise<{ subject: string; email?: string } | null>;
+    getUserIdentity: () => Promise<{
+      subject: string;
+      email?: string;
+      mfaVerified?: boolean;
+    } | null>;
   };
   storage: {
     generateUploadUrl: () => Promise<string>;

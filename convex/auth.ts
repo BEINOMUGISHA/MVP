@@ -68,6 +68,8 @@ import {
 
 /** How long a session stays valid. */
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Privileged sessions expire sooner even when their MFA challenge succeeded. */
+const PRIVILEGED_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 
 /** How long a one-time code stays valid. */
 const OTP_TTL_MS = 10 * 60 * 1000;
@@ -93,6 +95,7 @@ const OTP_REQUEST_WINDOW_MS = 60 * 60 * 1000;
 const MAX_OTP_REQUESTS_PER_HOUR = 5;
 
 const issueOtpRef = makeFunctionReference<'mutation'>('auth:issueOtp');
+const issuePrivilegedMfaCodeRef = makeFunctionReference<'mutation'>('auth:issuePrivilegedMfaCode');
 const issuePasswordResetCodeRef = makeFunctionReference<'mutation'>('auth:issuePasswordResetCode');
 const issuePasswordResetLinkRef = makeFunctionReference<'mutation'>('auth:issuePasswordResetLink');
 const recordDeliveryFailureRef = makeFunctionReference<'mutation'>('auth:recordDeliveryFailure');
@@ -276,6 +279,7 @@ async function issueSession(
   ctx: MutationCtx,
   userId: Id<'users'>,
   meta?: { ipAddress?: string; userAgent?: string; deviceLabel?: string },
+  mfaVerified = false,
 ): Promise<string> {
   const token = createOpaqueToken();
   const timestamp = now();
@@ -284,11 +288,12 @@ async function issueSession(
     token,
     userId,
     createdAt: timestamp,
-    expiresAt: timestamp + SESSION_TTL_MS,
+    expiresAt: timestamp + (mfaVerified ? PRIVILEGED_SESSION_TTL_MS : SESSION_TTL_MS),
     lastSeenAt: timestamp,
     ipAddress: meta?.ipAddress,
     userAgent: meta?.userAgent,
     deviceLabel: meta?.deviceLabel,
+    mfaVerified,
   });
 
   return token;
@@ -307,6 +312,9 @@ async function recordAuthEvent(
     event:
       | 'sign-up'
       | 'sign-in'
+      | 'mfa-challenge-issued'
+      | 'mfa-verified'
+      | 'mfa-failed'
       | 'sign-out'
       | 'sign-in-failed'
       | 'account-locked'
@@ -503,10 +511,12 @@ export const signInWithIdentifier = mutation({
 export type SignInOutcome =
   | {
       ok: true;
-      token: string;
-      user: ReturnType<typeof toPublicUser> | null;
+      token?: string;
+      user?: ReturnType<typeof toPublicUser> | null;
       /** The dashboard this account belongs to. */
-      dashboard: DashboardDestination | null;
+      dashboard?: DashboardDestination | null;
+      mfaRequired?: true;
+      challengeToken?: string;
       error?: undefined;
     }
   | {
@@ -658,6 +668,35 @@ async function authenticate(
   await clearFailures(ctx, normalised.key);
   await recordAttempt(ctx, { identifier: normalised.key, ipAddress, success: true });
 
+  if (await requiresPrivilegedMfa(ctx, user)) {
+    const oldChallenges = await ctx.db
+      .query('privilegedMfaChallenges')
+      .withIndex('by_user_created', (q) => q.eq('userId', user._id))
+      .collect();
+    for (const oldChallenge of oldChallenges) {
+      if (oldChallenge.consumedAt || oldChallenge.expiresAt <= now()) {
+        await ctx.db.delete(oldChallenge._id);
+      }
+    }
+    const challengeToken = createOpaqueToken();
+    await ctx.db.insert('privilegedMfaChallenges', {
+      userId: user._id,
+      tokenHash: await hashSecret(challengeToken),
+      expiresAt: now() + OTP_TTL_MS,
+      attempts: 0,
+      createdAt: now(),
+    });
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'mfa-challenge-issued',
+      identifier: trimmed,
+      channel,
+      success: true,
+      ipAddress,
+    });
+    return { ok: true, mfaRequired: true, challengeToken };
+  }
+
   await ctx.db.patch(user._id, {
     failedLoginCount: 0,
     lockedUntil: undefined,
@@ -678,6 +717,21 @@ async function authenticate(
   return { ok: true, token, user: toPublicUser(user), dashboard: await dashboardFor(ctx, user) };
 }
 
+/** Platform staff and agency governance memberships must complete MFA. */
+async function requiresPrivilegedMfa(ctx: MutationCtx, user: UserDoc): Promise<boolean> {
+  if (user.role.startsWith('platform-')) return true;
+  if (['agency-owner', 'agency-admin', 'agency-manager'].includes(user.role)) return true;
+  const memberships = await ctx.db
+    .query('agencyMemberships')
+    .withIndex('by_user', (q) => q.eq('userId', user._id))
+    .collect();
+  return memberships.some(
+    (membership) =>
+      membership.isActive &&
+      ['agency-owner', 'agency-admin', 'agency-manager'].includes(membership.agencyRole),
+  );
+}
+
 /**
  * Ask for a one-time code.
  *
@@ -688,6 +742,12 @@ export const requestOtp = action({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = otpRequestSchema.parse(args.input);
+    if (input.purpose === 'login-2fa') {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: 'A password-verified sign-in challenge is required for this code.',
+      });
+    }
     if (!exposeCodes()) emailDeliveryConfig();
 
     const issued = (await ctx.runMutation(issueOtpRef, { input })) as {
@@ -728,6 +788,12 @@ export const issueOtp = internalMutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = otpRequestSchema.parse(args.input);
+    if (input.purpose === 'login-2fa') {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: 'Use the privileged sign-in challenge to issue this code.',
+      });
+    }
     const identifier = input.identifier.trim();
     await recordOtpRequest(ctx, identifier);
 
@@ -767,6 +833,189 @@ export const issueOtp = internalMutation({
   },
 });
 
+/** Email a second-factor code only for a short-lived password-verified challenge. */
+export const sendPrivilegedMfaCode = action({
+  args: { challengeToken: v.string() },
+  handler: async (ctx, args) => {
+    if (!exposeCodes()) emailDeliveryConfig();
+    const issued = (await ctx.runMutation(issuePrivilegedMfaCodeRef, args)) as {
+      sent: boolean;
+      destination?: string;
+      code?: string;
+      codeId?: Id<'authOtpCodes'>;
+      identifier?: string;
+    };
+    const response: CodeResponse = { sent: issued.sent };
+    if (issued.destination) response.destination = maskEmail(issued.destination);
+    if (exposeCodes()) {
+      if (issued.code) response.code = issued.code;
+      return response;
+    }
+    if (!issued.code || !issued.destination || !issued.codeId || !issued.identifier)
+      return response;
+    try {
+      await sendEmail(
+        issued.destination,
+        'Your WEB INFO-NET administrator sign-in code',
+        `Your administrator sign-in code is ${issued.code}. It expires in 10 minutes. If you did not sign in, contact platform security immediately.`,
+      );
+    } catch (error) {
+      await ctx.runMutation(recordDeliveryFailureRef, {
+        codeId: issued.codeId,
+        identifier: issued.identifier,
+      });
+      console.error('Privileged MFA email delivery failed.', error);
+      throw new ConvexError({
+        code: 'unavailable',
+        message: 'The sign-in code could not be delivered.',
+      });
+    }
+    return response;
+  },
+});
+
+export const issuePrivilegedMfaCode = internalMutation({
+  args: { challengeToken: v.string() },
+  handler: async (ctx, args) => {
+    const tokenHash = await hashSecret(args.challengeToken);
+    const challenge = await ctx.db
+      .query('privilegedMfaChallenges')
+      .withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
+      .first();
+    if (!challenge || challenge.consumedAt || challenge.expiresAt <= now()) {
+      throw new ConvexError({
+        code: 'unauthenticated',
+        message: 'Sign-in challenge expired. Please sign in again.',
+      });
+    }
+    const user = await ctx.db.get(challenge.userId);
+    if (!user || user.isSuspended || !(await requiresPrivilegedMfa(ctx, user))) {
+      throw new ConvexError({
+        code: 'unauthenticated',
+        message: 'Sign-in challenge expired. Please sign in again.',
+      });
+    }
+    const identifierHash = await hashSecret(normaliseIdentifier(user.email).key);
+    const cutoff = now() - OTP_REQUEST_WINDOW_MS;
+    const recent = await ctx.db
+      .query('authRequestAttempts')
+      .withIndex('by_identifier_hash_created', (q) =>
+        q.eq('identifierHash', identifierHash).gte('createdAt', cutoff),
+      )
+      .collect();
+    if (recent.length >= MAX_OTP_REQUESTS_PER_HOUR) {
+      throw new ConvexError({
+        code: 'rate-limited',
+        message: 'Too many code requests. Try again later.',
+      });
+    }
+    await ctx.db.insert('authRequestAttempts', { identifierHash, createdAt: now() });
+    const activeCodes = await ctx.db
+      .query('authOtpCodes')
+      .withIndex('by_user_purpose', (q) => q.eq('userId', user._id).eq('purpose', 'login-2fa'))
+      .collect();
+    for (const code of activeCodes) {
+      if (!code.consumedAt) await ctx.db.patch(code._id, { consumedAt: now() });
+    }
+    const code = createOtpCode();
+    const codeId = await ctx.db.insert('authOtpCodes', {
+      userId: user._id,
+      purpose: 'login-2fa',
+      channel: 'email',
+      destination: user.email,
+      codeHash: await hashSecret(code),
+      attempts: 0,
+      expiresAt: now() + OTP_TTL_MS,
+      createdAt: now(),
+    });
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'mfa-challenge-issued',
+      identifier: user.email,
+      channel: 'email',
+      success: true,
+    });
+    return { sent: true, destination: user.email, code, codeId, identifier: user.email };
+  },
+});
+
+/** Complete privileged sign-in and mint an MFA-verified session. */
+export const verifyPrivilegedMfa = mutation({
+  args: { challengeToken: v.string(), code: v.string() },
+  handler: async (ctx, args) => {
+    const tokenHash = await hashSecret(args.challengeToken);
+    const challenge = await ctx.db
+      .query('privilegedMfaChallenges')
+      .withIndex('by_token_hash', (q) => q.eq('tokenHash', tokenHash))
+      .first();
+    if (!challenge || challenge.consumedAt || challenge.expiresAt <= now()) {
+      throw new ConvexError({
+        code: 'unauthenticated',
+        message: 'The sign-in code is invalid or expired.',
+      });
+    }
+    const user = await ctx.db.get(challenge.userId);
+    if (!user || user.isSuspended || !(await requiresPrivilegedMfa(ctx, user))) {
+      throw new ConvexError({
+        code: 'unauthenticated',
+        message: 'The sign-in code is invalid or expired.',
+      });
+    }
+    const codes = await ctx.db
+      .query('authOtpCodes')
+      .withIndex('by_user_purpose', (q) => q.eq('userId', user._id).eq('purpose', 'login-2fa'))
+      .collect();
+    const usable = codes.filter((item) => !item.consumedAt && item.expiresAt > now());
+    const candidateHash = await hashSecret(args.code);
+    const match = usable.find((item) => item.codeHash === candidateHash);
+    if (!match) {
+      const attempts = challenge.attempts + 1;
+      await ctx.db.patch(challenge._id, {
+        attempts,
+        consumedAt: attempts >= MAX_OTP_ATTEMPTS ? now() : undefined,
+      });
+      const latest = usable.sort((a, b) => b.createdAt - a.createdAt)[0];
+      if (latest) {
+        const codeAttempts = latest.attempts + 1;
+        await ctx.db.patch(latest._id, {
+          attempts: codeAttempts,
+          consumedAt: codeAttempts >= MAX_OTP_ATTEMPTS ? now() : undefined,
+        });
+      }
+      await recordAuthEvent(ctx, {
+        userId: user._id,
+        event: 'mfa-failed',
+        identifier: user.email,
+        channel: 'email',
+        success: false,
+      });
+      return { error: { code: 'invalid', message: 'The sign-in code is invalid or expired.' } };
+    }
+    await ctx.db.patch(match._id, { consumedAt: now() });
+    await ctx.db.patch(challenge._id, { consumedAt: now() });
+    await ctx.db.patch(user._id, {
+      failedLoginCount: 0,
+      lockedUntil: undefined,
+      lastLoginAt: now(),
+      updatedAt: now(),
+    });
+    const token = await issueSession(ctx, user._id, undefined, true);
+    await recordAuthEvent(ctx, {
+      userId: user._id,
+      event: 'mfa-verified',
+      identifier: user.email,
+      channel: 'email',
+      success: true,
+    });
+    return {
+      token,
+      user: toPublicUser(user),
+      dashboard: await dashboardFor(ctx, user),
+      error: undefined,
+    };
+  },
+});
+
 /**
  * Enter a one-time code.
  *
@@ -777,6 +1026,12 @@ export const verifyOtp = mutation({
   args: { input: v.any() },
   handler: async (ctx, args) => {
     const input = otpVerifySchema.parse(args.input);
+    if (input.purpose === 'login-2fa') {
+      throw new ConvexError({
+        code: 'forbidden',
+        message: 'Use the password-verified privileged sign-in challenge.',
+      });
+    }
     const identifier = input.identifier.trim();
 
     const user = await resolveAccount(ctx, identifier);

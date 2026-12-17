@@ -17,7 +17,7 @@ import { v } from 'convex/values';
 import { ConvexError } from 'convex/values';
 
 import { now } from '../lib/auth.js';
-import { mutation, query } from '../lib/types.js';
+import { mutation, query, type MutationCtx } from '../lib/types.js';
 import {
   indexAgencies,
   indexUsers,
@@ -28,6 +28,25 @@ import {
   requirePlatformReader,
   type ListArgs,
 } from './lib.js';
+
+/** Keep at least one usable platform root account after a governance change. */
+async function assertAnotherActiveSuperAdmin(
+  ctx: MutationCtx,
+  exceptUserId: string,
+): Promise<void> {
+  const admins = await ctx.db
+    .query('users')
+    .withIndex('by_role', (q) => q.eq('role', 'platform-super-admin'))
+    .collect();
+  const remaining = admins.filter((user) => user._id !== exceptUserId && !user.isSuspended);
+
+  if (remaining.length === 0) {
+    throw new ConvexError({
+      code: 'invalid-argument',
+      message: 'The last active platform super administrator cannot be removed or suspended.',
+    });
+  }
+}
 
 /**
  * Every account on the platform.
@@ -49,7 +68,8 @@ export const listUsers = query({
     pageSize: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await requirePlatformReader(ctx, args.token);
+    const reader = await requirePlatformReader(ctx, args.token);
+    const canReadPersonalData = reader.role === 'platform-super-admin';
 
     const [users, memberships, agencies] = await Promise.all([
       ctx.db.query('users').collect(),
@@ -77,18 +97,22 @@ export const listUsers = query({
 
       return {
         id: user._id as string,
-        fullName: user.fullName,
-        email: user.email,
-        phone: user.phone,
+        ...(canReadPersonalData
+          ? { fullName: user.fullName, email: user.email, phone: user.phone }
+          : {}),
         role: user.role,
         isVerified: user.isVerified,
         isSuspended: user.isSuspended,
         kycStatus: user.kycStatus,
-        emailVerifiedAt: user.emailVerifiedAt,
-        phoneVerifiedAt: user.phoneVerifiedAt,
-        lastLoginAt: user.lastLoginAt,
-        lockedUntil: user.lockedUntil,
-        failedLoginCount: user.failedLoginCount,
+        ...(canReadPersonalData
+          ? {
+              emailVerifiedAt: user.emailVerifiedAt,
+              phoneVerifiedAt: user.phoneVerifiedAt,
+              lastLoginAt: user.lastLoginAt,
+              lockedUntil: user.lockedUntil,
+              failedLoginCount: user.failedLoginCount,
+            }
+          : {}),
         defaultAgencyId: user.defaultAgencyId as string | undefined,
         defaultAgencyName: user.defaultAgencyId
           ? agencies.get(user.defaultAgencyId as string)?.name
@@ -99,6 +123,9 @@ export const listUsers = query({
         })),
         membershipCount: userMemberships.length,
         createdAt: user.createdAt,
+        searchName: user.fullName,
+        searchEmail: user.email,
+        searchPhone: user.phone,
       };
     });
 
@@ -109,15 +136,17 @@ export const listUsers = query({
       if (args.kycStatus && args.kycStatus !== 'all' && row.kycStatus !== args.kycStatus)
         return false;
       return matchesSearch(args.search, [
-        row.fullName,
-        row.email,
-        row.phone,
+        row.searchName,
+        row.searchEmail,
+        row.searchPhone,
         row.defaultAgencyName,
       ]);
     });
 
     return paginate(
-      filtered.sort((a, b) => b.createdAt - a.createdAt),
+      filtered
+        .map(({ searchName: _searchName, searchEmail: _searchEmail, searchPhone: _searchPhone, ...row }) => row)
+        .sort((a, b) => b.createdAt - a.createdAt),
       args as ListArgs,
     );
   },
@@ -154,12 +183,15 @@ export const setUserSuspended = mutation({
       });
     }
 
+    if (target.role === 'platform-super-admin' && args.isSuspended && !target.isSuspended) {
+      await assertAnotherActiveSuperAdmin(ctx, target._id as string);
+    }
+
     // A platform role is the authority that is being used to suspend. Taking
     // it away from somebody else needs to be a deliberate, separate act, so
     // that one mistake cannot quietly strip the platform of its administrators.
     if (target.role.startsWith('platform-') && target.role !== 'platform-super-admin') {
-      const isSuperAdmin = actor.role === 'platform-super-admin' || actor.role === 'platform-admin';
-      if (!isSuperAdmin) {
+      if (actor.role !== 'platform-super-admin') {
         throw new ConvexError({
           code: 'forbidden',
           message: 'Only a platform super administrator may suspend a staff account.',
@@ -234,6 +266,14 @@ export const setUserRole = mutation({
       return { userId: args.userId as string, role: args.role };
     }
 
+    if (
+      target.role === 'platform-super-admin' &&
+      args.role !== 'platform-super-admin' &&
+      !target.isSuspended
+    ) {
+      await assertAnotherActiveSuperAdmin(ctx, target._id as string);
+    }
+
     await ctx.db.patch(args.userId, {
       role: args.role,
       updatedAt: now(),
@@ -268,7 +308,8 @@ export const listAgentVerifications = query({
     pageSize: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await requirePlatformReader(ctx, args.token);
+    const reader = await requirePlatformReader(ctx, args.token);
+    const canReadPersonalData = reader.role === 'platform-super-admin';
 
     const [users, profiles, agencies] = await Promise.all([
       ctx.db.query('users').collect(),
@@ -284,9 +325,9 @@ export const listAgentVerifications = query({
         const profile = profileByUser.get(user._id as string)!;
         return {
           id: user._id as string,
-          fullName: user.fullName,
-          email: user.email,
-          phone: user.phone,
+          ...(canReadPersonalData
+            ? { fullName: user.fullName, email: user.email, phone: user.phone }
+            : {}),
           kycStatus: user.kycStatus,
           isVerified: user.isVerified,
           isSuspended: user.isSuspended,
@@ -295,18 +336,22 @@ export const listAgentVerifications = query({
           title: profile.title,
           specialisations: profile.specialisations,
           profileId: profile._id as string,
-          lastLoginAt: user.lastLoginAt,
+          ...(canReadPersonalData ? { lastLoginAt: user.lastLoginAt } : {}),
+          searchName: user.fullName,
+          searchEmail: user.email,
           createdAt: user.createdAt,
         };
       });
 
     const filtered = rows.filter((row) => {
       if (args.status && args.status !== 'all' && row.kycStatus !== args.status) return false;
-      return matchesSearch(args.search, [row.fullName, row.email, row.agencyName]);
+      return matchesSearch(args.search, [row.searchName, row.searchEmail, row.agencyName]);
     });
 
     return paginate(
-      filtered.sort((a, b) => b.createdAt - a.createdAt),
+      filtered
+        .map(({ searchName: _searchName, searchEmail: _searchEmail, ...row }) => row)
+        .sort((a, b) => b.createdAt - a.createdAt),
       args as ListArgs,
     );
   },
@@ -385,7 +430,8 @@ export const listLandlordVerifications = query({
     pageSize: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    await requirePlatformReader(ctx, args.token);
+    const reader = await requirePlatformReader(ctx, args.token);
+    const canReadPersonalData = reader.role === 'platform-super-admin';
 
     const [landlords, agencies, users] = await Promise.all([
       ctx.db.query('landlords').collect(),
@@ -395,35 +441,45 @@ export const listLandlordVerifications = query({
 
     const rows = landlords.map((landlord) => ({
       id: landlord._id as string,
-      fullName: landlord.fullName,
-      companyName: landlord.companyName,
-      email: landlord.email,
-      phone: landlord.phone,
-      nationalIdNumber: landlord.nationalIdNumber,
-      tinNumber: landlord.tinNumber,
+      ...(canReadPersonalData
+        ? {
+            fullName: landlord.fullName,
+            companyName: landlord.companyName,
+            email: landlord.email,
+            phone: landlord.phone,
+            nationalIdNumber: landlord.nationalIdNumber,
+            tinNumber: landlord.tinNumber,
+            linkedUserId: landlord.userId as string | undefined,
+            linkedUserName: landlord.userId ? users.get(landlord.userId as string) : undefined,
+          }
+        : {}),
       district: landlord.district,
       isVerified: landlord.isVerified,
       agencyId: landlord.agencyId as string,
       agencyName: agencies.get(landlord.agencyId as string)?.name ?? 'Unknown agency',
-      linkedUserId: landlord.userId as string | undefined,
-      linkedUserName: landlord.userId ? users.get(landlord.userId as string) : undefined,
       createdAt: landlord.createdAt,
+      searchName: landlord.fullName,
+      searchCompany: landlord.companyName,
+      searchEmail: landlord.email,
+      searchPhone: landlord.phone,
     }));
 
     const filtered = rows.filter((row) => {
       if (args.status === 'verified' && !row.isVerified) return false;
       if (args.status === 'unverified' && row.isVerified) return false;
       return matchesSearch(args.search, [
-        row.fullName,
-        row.companyName,
-        row.email,
-        row.phone,
+        row.searchName,
+        row.searchCompany,
+        row.searchEmail,
+        row.searchPhone,
         row.agencyName,
       ]);
     });
 
     return paginate(
-      filtered.sort((a, b) => b.createdAt - a.createdAt),
+      filtered
+        .map(({ searchName: _searchName, searchCompany: _searchCompany, searchEmail: _searchEmail, searchPhone: _searchPhone, ...row }) => row)
+        .sort((a, b) => b.createdAt - a.createdAt),
       args as ListArgs,
     );
   },

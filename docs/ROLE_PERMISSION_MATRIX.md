@@ -1,26 +1,35 @@
 # Role and permission matrix
 
-The matrix records intended access boundaries. Effective agency permissions are calculated from the active agency membership, role, scope, individual grants and explicit denials in `packages/business-logic/src/permissions.ts`. Platform role does not grant agency data access without a separate active agency membership.
+This matrix reflects roles and permission structure found in the schema and business rules. Agency roles apply only through an active membership in the addressed agency. Resource ownership/assignment and field redaction further constrain access. `✓` means the role is designed to perform that category; it does not bypass resource checks.
 
-| Role | Agency data | Platform data | Own account | Sensitive actions |
-| --- | --- | --- | --- | --- |
-| `platform-super-admin` | Membership required | Broad platform authority | Yes | Platform decisions, configuration and role administration |
-| `platform-admin` | Membership required | Platform authority per role policy | Yes | Only explicitly granted platform decisions |
-| `platform-support-admin` | Membership required | Support-limited platform records | Yes | No unrestricted money or platform decisions |
-| `agency-owner` | Own agency membership | No | Yes | Agency management, subject to enforced policy |
-| `agency-admin` | Own agency membership | No | Yes | Agency management, subject to enforced policy |
-| `agency-manager` | Own agency membership | No | Yes | Management in granted scope |
-| `property-manager` | Own agency membership | No | Yes | Property/rental operations in granted scope |
-| `agent` | Own assignments and allowed agency records | No | Yes | Listing, enquiry and viewing work in granted scope |
-| `landlord` | No agency-wide access | No | Yes | Own landlord portfolio only |
-| `tenant` | No agency-wide access | No | Yes | Own tenancy only |
-| `buyer`, `property-seeker`, `customer` | No | No | Yes | Own saved items, viewings and wallet |
+| Role | Platform governance | Agency team governance | Agency operations | Own property/tenancy | Marketplace / own viewing |
+|---|---:|---:|---:|---:|---:|
+| platform-super-admin | ✓ | No implicit membership | No implicit membership | No implicit owner access | Public/own interactions |
+| platform-support-admin | Read/support subset | — | — | — | Public/own interactions |
+| platform-admin (legacy) | Read-only platform operations | — | — | — | Public/own interactions |
+| agency-owner | — | ✓ own agency | ✓ own agency | If separately owner | ✓ |
+| agency-admin | — | ✓ delegated own agency | ✓ own agency | If separately owner | ✓ |
+| agency-manager | — | Limited delegated | ✓ own agency | If separately owner | ✓ |
+| property-manager | — | — | Property-scoped | If separately owner | ✓ |
+| agent | — | — | Assigned work | If separately owner | ✓ |
+| landlord | — | — | Explicit agency delegation only | ✓ owned/delegated | ✓ |
+| tenant | — | — | — | Own tenancy only | ✓ |
+| buyer | — | — | — | — | ✓ |
+| property-seeker | — | — | — | — | Search/public access |
+| customer (legacy) | — | — | — | Own account only | Public/own interactions |
 
-| Operation | Enforcement expectation |
-| --- | --- |
-| View/create/edit/delete | Permission plus resource/agency ownership and resource-state checks |
-| Approve/reject/publish/unpublish | Separate permission and valid workflow state; never inferred from UI visibility |
-| Assign/transfer | Membership, scope and target-resource checks |
-| Export/configure/manage | Explicit permission and audit where sensitive |
+## Agency permission baseline
 
-Backend probes in `convex/test/qa-role-matrix.test.ts`, `tenantIsolation.test.ts`, `accessControl.test.ts` and `publicLimits.test.ts` are the executable baseline. A route-specific, exhaustive UI acceptance matrix remains to be run before claiming total coverage.
+The authoritative detailed rules are `packages/business-logic/src/permissions.ts` (`AGENCY_ROLE_PERMISSIONS`, `PLATFORM_ROLE_PERMISSIONS`, and `Permission`). Memberships may carry extra permissions and denied permissions; explicit denial wins. Some capability grants depend on subscription/agency state. Do not copy this summary into enforcement code.
+
+| Agency membership role | Team management | Agency settings | Operational/report access | Property workflow |
+|---|---:|---:|---:|---:|
+| agency-owner | Full own agency | Full own agency | Full own agency | Full own agency, subject to workflow |
+| agency-admin | Delegated own agency | Delegated own agency | Own agency | Own agency, subject to workflow |
+| agency-manager | Limited delegation | Limited | Operational | Delegated resources |
+| property-manager | No general team governance | No general settings | Property-scoped | Delegated resources |
+| agent | No | No | Assigned scope | Assigned scope |
+
+## Sensitive operations
+
+Platform decisions (such as moderation, suspension, refund, disputes, role changes, and reconciliation) are restricted to `platform-super-admin`; platform reads use reader gates. `platform-admin` is retained for compatibility but now has read-only platform permissions pending account migration. A platform identity does not thereby become a member of every agency. Financial status must come from verified provider callbacks or authorized reconciliation; ordinary users cannot authoritatively mark payments successful. For exact operation-level permissions, consult the permission constants and the named backend function's guard.

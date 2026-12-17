@@ -131,6 +131,8 @@ export type Permission = (typeof PERMISSIONS)[number];
  * The distinction is deliberate: read freely, write rarely.
  */
 const SUPPORT_ADMIN_EXCEPTIONS: readonly Permission[] = [
+  'user:manage',
+  'support:impersonate',
   'platform:configure',
   'platform:moderate',
   'platform:approve',
@@ -282,11 +284,20 @@ const PLATFORM_PERMISSIONS: readonly Permission[] = [
 ];
 
 const PLATFORM_ROLE_PERMISSIONS: Record<
-  'platform-super-admin' | 'platform-support-admin',
+  'platform-super-admin' | 'platform-support-admin' | 'platform-admin',
   readonly Permission[]
 > = {
   'platform-super-admin': PLATFORM_PERMISSIONS,
   'platform-support-admin': PLATFORM_PERMISSIONS.filter(
+    (permission) =>
+      PLATFORM_PERMISSIONS.includes(permission) && !SUPPORT_ADMIN_EXCEPTIONS.includes(permission),
+  ),
+  // `platform-admin` is a legacy account role. Keep existing accounts able
+  // to read platform operations while requiring an explicit migration to a
+  // governed role before they can make platform decisions. In particular,
+  // never let this compatibility role authorize refunds, moderation, role
+  // changes, or configuration changes by itself.
+  'platform-admin': PLATFORM_PERMISSIONS.filter(
     (permission) =>
       PLATFORM_PERMISSIONS.includes(permission) && !SUPPORT_ADMIN_EXCEPTIONS.includes(permission),
   ),
@@ -328,11 +339,11 @@ export function isPlatformStaff(role: UserRole): boolean {
 
 /** True when the platform role alone grants the permission. */
 export function roleGrants(role: UserRole, permission: Permission): boolean {
-  if (role === 'platform-super-admin' || role === 'platform-admin') {
+  if (role === 'platform-super-admin') {
     return PLATFORM_ROLE_PERMISSIONS['platform-super-admin'].includes(permission);
   }
-  if (role === 'platform-support-admin')
-    return PLATFORM_ROLE_PERMISSIONS['platform-support-admin'].includes(permission);
+  if (role === 'platform-support-admin' || role === 'platform-admin')
+    return PLATFORM_ROLE_PERMISSIONS[role].includes(permission);
   return false;
 }
 

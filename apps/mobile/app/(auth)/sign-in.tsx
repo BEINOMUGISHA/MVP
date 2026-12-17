@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
-import { mobileRouteFor, signIn } from '@/lib/auth';
+import { mobileRouteFor, signIn, verifyPrivilegedMfa } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 import { useLocale } from '@/providers/locale-provider';
 import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
@@ -29,17 +29,27 @@ export default function SignInScreen() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [mfaChallengeToken, setMfaChallengeToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState('');
 
   const submit = async () => {
     setBusy(true);
     setError(null);
 
-    const result = await signIn(identifier, password);
+    const result = mfaChallengeToken
+      ? await verifyPrivilegedMfa(mfaChallengeToken, mfaCode)
+      : await signIn(identifier, password);
 
     setBusy(false);
 
     if (!result.ok) {
       setError(result.error ?? 'Those details were not accepted.');
+      return;
+    }
+
+    if (result.mfaRequired && result.mfaChallengeToken) {
+      setMfaChallengeToken(result.mfaChallengeToken);
+      setPassword('');
       return;
     }
 
@@ -82,30 +92,66 @@ export default function SignInScreen() {
             </View>
           </View>
 
-          <Input
-            label="Email address or phone number"
-            value={identifier}
-            onChangeText={setIdentifier}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            textContentType="username"
-            placeholder="name@example.com"
-          />
+          {mfaChallengeToken ? (
+            <>
+              <Caption>
+                Enter the administrator sign-in code sent to{' '}
+                {identifier ? 'your account email' : 'your email'}.
+              </Caption>
+              <Input
+                label="Administrator sign-in code"
+                value={mfaCode}
+                onChangeText={setMfaCode}
+                keyboardType="number-pad"
+                textContentType="oneTimeCode"
+                placeholder="Enter your code"
+                error={error ?? undefined}
+              />
+              <Button
+                variant="outline"
+                onPress={() => {
+                  setMfaChallengeToken(null);
+                  setMfaCode('');
+                  setError(null);
+                }}
+              >
+                <Text className="font-medium text-foreground">Start sign-in again</Text>
+              </Button>
+            </>
+          ) : (
+            <>
+              <Input
+                label="Email address or phone number"
+                value={identifier}
+                onChangeText={setIdentifier}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                textContentType="username"
+                placeholder="name@example.com"
+              />
 
-          <Input
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            textContentType="password"
-            placeholder="Your password"
-            error={error ?? undefined}
-          />
+              <Input
+                label="Password"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                textContentType="password"
+                placeholder="Your password"
+                error={error ?? undefined}
+              />
+            </>
+          )}
 
           <FullWidthButton onPress={submit} disabled={busy}>
             <Text className="font-medium text-primary-foreground">
-              {busy ? 'Signing in…' : 'Sign in'}
+              {busy
+                ? mfaChallengeToken
+                  ? 'Verifying code…'
+                  : 'Signing in…'
+                : mfaChallengeToken
+                  ? 'Verify code'
+                  : 'Sign in'}
             </Text>
           </FullWidthButton>
 

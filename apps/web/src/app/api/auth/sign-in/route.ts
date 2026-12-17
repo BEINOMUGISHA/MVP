@@ -5,7 +5,12 @@ import { signInRequestSchema } from '@webinfo-net/validation';
 
 import { readJsonBody, unavailable } from '@/lib/api/body';
 import { SESSION_COOKIE, sessionCookieOptions } from '@/lib/auth/session';
-import { convexMutation, convexQuery, isConvexConfigured } from '@/lib/data/convex-client';
+import {
+  convexAction,
+  convexMutation,
+  convexQuery,
+  isConvexConfigured,
+} from '@/lib/data/convex-client';
 
 /**
  * Sign in.
@@ -29,10 +34,32 @@ export async function POST(request: Request) {
   try {
     const result = await convexMutation<{
       token?: string;
+      mfaRequired?: boolean;
+      challengeToken?: string;
       user?: { id: string; email: string; fullName: string; role: string };
       dashboard?: DashboardDestination | null;
       error?: { code: string; message: string };
     }>('auth:signIn', { input });
+
+    if (result.mfaRequired && result.challengeToken) {
+      const delivery = await convexAction<{ sent: boolean; destination?: string }>(
+        'auth:sendPrivilegedMfaCode',
+        { challengeToken: result.challengeToken },
+      );
+      const response = NextResponse.json({
+        ok: true,
+        mfaRequired: true,
+        destination: delivery.destination,
+      });
+      response.cookies.set('win_mfa_challenge', result.challengeToken, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/api/auth/mfa',
+        maxAge: 10 * 60,
+      });
+      return response;
+    }
 
     // A refused sign-in comes back as a value rather than as a thrown error,
     // because the backend has to record the failed attempt before refusing —

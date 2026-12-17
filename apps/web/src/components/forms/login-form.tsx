@@ -31,6 +31,8 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 
   const [email, setEmail] = React.useState('');
   const [password, setPassword] = React.useState('');
+  const [mfaCode, setMfaCode] = React.useState('');
+  const [mfaRequired, setMfaRequired] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
 
   const [status, setStatus] = React.useState<'idle' | 'sending' | 'error'>('idle');
@@ -42,10 +44,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
     setError(null);
 
     try {
-      const response = await fetch('/api/auth/sign-in', {
+      const response = await fetch(mfaRequired ? '/api/auth/mfa/verify' : '/api/auth/sign-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input: { email, password } }),
+        body: JSON.stringify(mfaRequired ? { code: mfaCode } : { input: { email, password } }),
       });
 
       const payload = (await response.json()) as {
@@ -53,10 +55,20 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         dashboard?: DashboardDestination | null;
         preferredLanguage?: unknown;
         user?: { role?: string };
+        mfaRequired?: boolean;
+        destination?: string;
       };
 
       if (!response.ok) {
         throw new Error(payload.error ?? 'We could not sign you in.');
+      }
+
+      if (!mfaRequired && payload.mfaRequired) {
+        setMfaRequired(true);
+        setStatus('idle');
+        setPassword('');
+        setError(null);
+        return;
       }
 
       if (isAppLocale(payload.preferredLanguage)) setLocale(payload.preferredLanguage);
@@ -79,55 +91,89 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <div className="flex flex-col gap-4">
-        <TextField
-          id="login-email"
-          label="Email address"
-          type="email"
-          required
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@example.com"
-        />
-
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-3">
-            <label htmlFor="login-password" className="text-[13px] font-semibold text-ink-800">
-              Password
-            </label>
-            <Link
-              href="/forgot-password"
-              className="rounded text-[12px] font-semibold text-emerald-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
-            >
-              Forgotten your password?
-            </Link>
-          </div>
-
-          <div className="relative">
-            <Input
-              id="login-password"
-              type={showPassword ? 'text' : 'password'}
+        {mfaRequired ? (
+          <>
+            <p className="text-sm text-ink-600">
+              We sent an administrator sign-in code to your account email. Enter it to finish
+              signing in.
+            </p>
+            <TextField
+              id="login-mfa-code"
+              label="Administrator sign-in code"
+              type="text"
               required
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Your password"
-              className="pr-11"
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              value={mfaCode}
+              onChange={(event) => setMfaCode(event.target.value)}
+              placeholder="Enter your code"
             />
             <button
               type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+              onClick={() => {
+                setMfaRequired(false);
+                setMfaCode('');
+                setError(null);
+                setStatus('idle');
+              }}
+              className="self-start text-sm font-semibold text-emerald-700 underline-offset-2 hover:underline"
             >
-              {showPassword ? (
-                <EyeOff className="size-4" aria-hidden />
-              ) : (
-                <Eye className="size-4" aria-hidden />
-              )}
+              Start sign-in again
             </button>
-          </div>
-        </div>
+          </>
+        ) : (
+          <>
+            <TextField
+              id="login-email"
+              label="Email address"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@example.com"
+            />
+
+            <div className="flex flex-col gap-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <label htmlFor="login-password" className="text-[13px] font-semibold text-ink-800">
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="rounded text-[12px] font-semibold text-emerald-700 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+                >
+                  Forgotten your password?
+                </Link>
+              </div>
+
+              <div className="relative">
+                <Input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Your password"
+                  className="pr-11"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1.5 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-md text-ink-400 transition-colors hover:bg-ink-100 hover:text-ink-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+                >
+                  {showPassword ? (
+                    <EyeOff className="size-4" aria-hidden />
+                  ) : (
+                    <Eye className="size-4" aria-hidden />
+                  )}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
 
         {error ? (
           <p
@@ -143,10 +189,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           variant="action"
           size="lg"
           loading={status === 'sending'}
-          loadingText="Signing in"
+          loadingText={mfaRequired ? 'Verifying code' : 'Signing in'}
         >
           <LogIn aria-hidden />
-          Sign in
+          {mfaRequired ? 'Verify code' : 'Sign in'}
         </Button>
       </div>
     </form>

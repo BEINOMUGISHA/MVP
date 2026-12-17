@@ -18,6 +18,7 @@ process.env.AUTH_EXPOSE_OTP = 'true';
 import {
   changePassword,
   currentUser,
+  issuePrivilegedMfaCode,
   listSessions,
   requestOtp,
   requestPasswordReset,
@@ -31,6 +32,7 @@ import {
   signOut,
   signUp,
   verifyOtp,
+  verifyPrivilegedMfa,
 } from '../auth.js';
 
 import { invoke } from './harness.js';
@@ -281,6 +283,85 @@ describe('signing in', () => {
 
     const events = store.all('authEvents');
     assert.ok(events.some((event) => event.event === 'sign-in' && event.success === true));
+  });
+});
+
+describe('privileged multi-factor sign-in', () => {
+  async function createPrivilegedChallenge(role = 'platform-support-admin') {
+    const account = await invoke(signUp, ctx, { input: registration() });
+    assert.ok(account.user);
+    store.patch(account.user.id as never, { role });
+    const outcome = await invoke(signIn, ctx, {
+      input: { email: 'rita.kato@example.test', password: 'Sunrise-Kilimanjaro-77' },
+    });
+    assert.equal(outcome.ok, true);
+    assert.equal(outcome.mfaRequired, true);
+    assert.ok(outcome.challengeToken);
+    assert.equal(outcome.token, undefined);
+    return { account, challengeToken: outcome.challengeToken! };
+  }
+
+  test('password acceptance alone does not create a platform session', async () => {
+    const { account, challengeToken } = await createPrivilegedChallenge();
+    assert.ok(challengeToken);
+    const sessions = store.all('sessions');
+    assert.equal(sessions.length, 1, 'only the earlier self-registration session exists');
+    assert.equal(sessions[0]?.mfaVerified, false);
+    assert.equal(await invoke(currentUser, ctx, { token: account.token }), null);
+  });
+
+  test('agency governance accounts also require MFA', async () => {
+    const { challengeToken } = await createPrivilegedChallenge('agency-owner');
+    assert.ok(challengeToken);
+    assert.equal(store.all('sessions').length, 1);
+  });
+
+  test('only a code for the password-verified challenge creates an MFA session', async () => {
+    const { challengeToken } = await createPrivilegedChallenge();
+    const issued = await invoke(issuePrivilegedMfaCode, ctx, { challengeToken });
+    const verified = await invoke(verifyPrivilegedMfa, ctx, {
+      challengeToken,
+      code: issued.code,
+    });
+
+    assert.ok(verified.token);
+    const session = store.all('sessions').find((item) => item.token === verified.token);
+    assert.equal(session?.mfaVerified, true);
+    assert.ok(session);
+    assert.equal(Number(session.expiresAt) - Number(session.createdAt), 12 * 60 * 60 * 1000);
+    const account = await invoke(currentUser, ctx, { token: verified.token });
+    assert.equal(account?.role, 'platform-support-admin');
+    await assert.rejects(
+      () => invoke(verifyPrivilegedMfa, ctx, { challengeToken, code: issued.code }),
+      /expired/i,
+    );
+  });
+
+  test('wrong codes persist an attempt and do not create a session', async () => {
+    const { challengeToken } = await createPrivilegedChallenge();
+    await invoke(issuePrivilegedMfaCode, ctx, { challengeToken });
+    const result = await invoke(verifyPrivilegedMfa, ctx, { challengeToken, code: '000000' });
+
+    assert.ok(result.error);
+    assert.equal(store.all('privilegedMfaChallenges')[0]?.attempts, 1);
+    assert.equal(store.all('sessions').length, 1);
+  });
+
+  test('generic OTP endpoints cannot be used as a privileged login bypass', async () => {
+    await assert.rejects(
+      () =>
+        invoke(requestOtp, ctx, {
+          input: { identifier: 'rita.kato@example.test', purpose: 'login-2fa' },
+        }),
+      /password-verified/i,
+    );
+    await assert.rejects(
+      () =>
+        invoke(verifyOtp, ctx, {
+          input: { identifier: 'rita.kato@example.test', code: '123456', purpose: 'login-2fa' },
+        }),
+      /password-verified/i,
+    );
   });
 });
 
