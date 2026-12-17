@@ -1,4 +1,5 @@
 import { Building2, LockKeyhole, PlugZap } from 'lucide-react';
+import { redirect } from 'next/navigation';
 import * as React from 'react';
 
 import type { Permission } from '@webinfo-net/business-logic';
@@ -91,6 +92,14 @@ export function AgencyGate({
   }
 
   if (!agency) {
+    if (context.role === 'platform-super-admin' || context.role === 'platform-support-admin' || context.role === 'platform-admin') {
+      redirect('/admin');
+    }
+    if (context.role === 'landlord') redirect('/account/landlord');
+    if (context.role === 'tenant') redirect('/account/tenancy');
+
+    redirect('/account');
+
     return (
       <AppShell title={title} subtitle={subtitle ?? userName} {...shellProps}>
         <Card>

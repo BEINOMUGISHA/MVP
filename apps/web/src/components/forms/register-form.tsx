@@ -1,6 +1,6 @@
 'use client';
 
-import { Building2, Check, Eye, EyeOff, UserPlus } from 'lucide-react';
+import { Building2, Check, Eye, EyeOff, Home, KeyRound, Search, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import * as React from 'react';
@@ -20,7 +20,11 @@ import type { DashboardDestination } from '@webinfo-net/shared';
  * works for an agency. The form says plainly that browsing does not require
  * either.
  */
-export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'customer' | 'agent' }) {
+export function RegisterForm({
+  defaultRole = 'customer',
+}: {
+  defaultRole?: 'customer' | 'buyer' | 'property-seeker' | 'tenant' | 'landlord' | 'agent';
+}) {
   const router = useRouter();
 
   const [fullName, setFullName] = React.useState('');
@@ -28,7 +32,9 @@ export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'cust
   const [phone, setPhone] = React.useState('');
   const [password, setPassword] = React.useState('');
   const [confirmPassword, setConfirmPassword] = React.useState('');
-  const [role, setRole] = React.useState<'customer' | 'agent'>(defaultRole);
+  const [role, setRole] = React.useState<
+    'customer' | 'buyer' | 'property-seeker' | 'tenant' | 'landlord' | 'agent'
+  >(defaultRole as 'customer' | 'buyer' | 'property-seeker' | 'tenant' | 'landlord' | 'agent');
   const [acceptedTerms, setAcceptedTerms] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
 
@@ -99,19 +105,43 @@ export function RegisterForm({ defaultRole = 'customer' }: { defaultRole?: 'cust
             What are you creating an account for?
           </legend>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {(
               [
                 {
                   value: 'customer',
-                  label: 'Looking for property',
-                  description: 'Save properties, get alerts and message agencies.',
+                  label: 'Customer',
+                  description: 'Browse, save properties and book viewings.',
                   icon: UserPlus,
+                },
+                {
+                  value: 'buyer',
+                  label: 'Buyer',
+                  description: 'Save homes and track purchases and deals.',
+                  icon: Home,
+                },
+                {
+                  value: 'property-seeker',
+                  label: 'Property seeker',
+                  description: 'Search rentals or sales and compare listings.',
+                  icon: Search,
+                },
+                {
+                  value: 'tenant',
+                  label: 'Tenant',
+                  description: 'View tenancy, rent and maintenance records.',
+                  icon: KeyRound,
+                },
+                {
+                  value: 'landlord',
+                  label: 'Landlord',
+                  description: 'Follow linked properties, income and occupancy.',
+                  icon: Building2,
                 },
                 {
                   value: 'agent',
                   label: 'Working for an agency',
-                  description: 'Join your agency and publish its listings.',
+                  description: 'Join an agency and manage listings and enquiries.',
                   icon: Building2,
                 },
               ] as const

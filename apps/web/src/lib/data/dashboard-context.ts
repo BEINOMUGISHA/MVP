@@ -23,6 +23,8 @@ export interface DashboardContext {
   signedIn: boolean;
   /** The signed-in person's name. */
   userName: string;
+  /** The account role held by the signed-in person. */
+  role: string;
   /** The agency they belong to, if any. */
   agency: CurrentAgency | null;
   /** What they may do inside that agency. */
@@ -46,6 +48,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
       configured: false,
       signedIn: false,
       userName: 'Signed out',
+      role: 'customer',
       agency: null,
       permissions: [],
     };
@@ -58,15 +61,18 @@ export async function getDashboardContext(): Promise<DashboardContext> {
       configured: true,
       signedIn: false,
       userName: 'Signed out',
+      role: 'customer',
       agency: null,
       permissions: [],
     };
   }
 
   const [account, agency] = await Promise.all([
-    convexQuery<{ account: { fullName: string } } | null>('auth:myAccount', {}, token).catch(
-      () => null,
-    ),
+    convexQuery<{ account: { fullName: string; role: string } } | null>(
+      'auth:myAccount',
+      {},
+      token,
+    ).catch(() => null),
     getCurrentAgency(),
   ]);
 
@@ -74,6 +80,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
     configured: true,
     signedIn: Boolean(account),
     userName: account?.account.fullName ?? 'Signed in',
+    role: account?.account.role ?? 'customer',
     agency,
     permissions: agency ? permissionsFor(agency) : [],
   };
