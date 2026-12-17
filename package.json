@@ -31,7 +31,11 @@
     "seed:convex": "node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/seed-convex.ts",
     "deploy:check": "node tools/deploy/production.mjs --check",
     "deploy:production": "node tools/deploy/production.mjs",
-    "assets:mobile": "python tools/generate-app-assets.py"
+    "assets:mobile": "python tools/generate-app-assets.py",
+    "mobile:ota:preview": "pnpm --filter @webinfo-net/mobile ota:preview",
+    "mobile:ota:production": "pnpm --filter @webinfo-net/mobile ota:production",
+    "mobile:ota:list": "pnpm --filter @webinfo-net/mobile ota:list",
+    "mobile:build:release-apk": "pnpm --filter @webinfo-net/mobile build:release-apk"
   },
   "dependencies": {
     "convex": "1.51.0"

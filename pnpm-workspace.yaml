@@ -92,3 +92,4 @@ minimumReleaseAgeExclude:
   - '@babel/template@7.29.17'
   - '@babel/traverse@7.29.17'
   - '@babel/types@7.29.17'
+  - expo-updates@58.0.24

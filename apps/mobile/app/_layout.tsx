@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { colors } from '@/lib/colors';
 import { SessionProvider } from '@/providers/session-provider';
 import { LocaleProvider } from '@/providers/locale-provider';
+import { UpdateProvider } from '@/providers/update-provider';
 
 /**
  * The two variable fonts the phone draws with.
@@ -60,8 +61,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <LocaleProvider>
-        <SessionProvider>
-          <StatusBar style="dark" />
+        <UpdateProvider>
+          <SessionProvider>
+            <StatusBar style="dark" />
           <Stack
             screenOptions={{
               headerShown: false,
@@ -90,7 +92,8 @@ export default function RootLayout() {
               options={{ headerShown: false, animation: 'slide_from_right' }}
             />
           </Stack>
-        </SessionProvider>
+          </SessionProvider>
+        </UpdateProvider>
       </LocaleProvider>
     </SafeAreaProvider>
   );

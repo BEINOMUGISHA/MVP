@@ -6,6 +6,13 @@
     "orientation": "portrait",
     "scheme": "webinfonet",
     "userInterfaceStyle": "light",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "checkAutomatically": "ON_LOAD"
+    },
     "newArchEnabled": true,
     "assetBundlePatterns": ["**/*"],
     "icon": "./assets/icon.png",
