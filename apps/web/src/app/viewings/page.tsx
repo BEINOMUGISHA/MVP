@@ -67,8 +67,8 @@ export default async function ViewingsPage() {
               icon={CalendarPlus}
               title="Sign in to see your viewings"
               description="Your viewings live in your account, so you can see what is coming, move a booking and leave feedback after a viewing."
-              action={{ label: 'Sign in', href: '/login' }}
-              secondaryAction={{ label: 'Browse viewing passes', href: '/passes' }}
+              action={{ label: 'Look up with a viewing code', href: '/viewings/access' }}
+              secondaryAction={{ label: 'Sign in to my account', href: '/login' }}
             />
           </CardContent>
         </Card>

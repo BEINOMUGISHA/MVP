@@ -54,6 +54,9 @@ export default async function PassesPage() {
             <Button variant="outline" asChild>
               <Link href="/listings">Browse properties</Link>
             </Button>
+            <Button variant="outline" asChild>
+              <Link href="/viewings/access">Already booked? View your pass</Link>
+            </Button>
           </div>
         </header>
 

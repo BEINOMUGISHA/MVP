@@ -17,10 +17,10 @@ export const metadata: Metadata = {
 
 const INCLUDED = [
   'Browse unlimited verified photos free before paying anything',
-  'Pay once for a physical viewing or bundle visits with a multi-property pass',
-  'Instant official receipt + reference code when viewing payment confirms',
-  'Exact address and Google Maps directions (Car, Boda-boda, or Walk) unlocked automatically',
-  'Direct post-viewing option to proceed to final payment or view another property',
+  'Choose a time for one listing; any viewing fee is shown before you book',
+  'Get a reference code to check your booking later without signing in',
+  'Open exact directions after the agency confirms and any fee is paid',
+  'Contact the agent directly if you need help with your visit',
 ];
 
 const NOT_INCLUDED = [
@@ -34,17 +34,17 @@ const FAQS = [
   {
     question: 'Does a viewing pass cost anything?',
     answer:
-      'Browsing property photos online is always free. When you want a physical tour, each listing states whether it charges a one-time viewing fee — or you can buy a multi-property pass so subsequent eligible viewings carry no extra viewing fee.',
+      'Browsing property photos is always free. Some listings have a viewing fee and others are free; the listing shows the amount before you choose a time. Multi-property passes are optional.',
   },
   {
     question: 'Do I really not need an account?',
     answer:
-      'You can book a single listing viewing without creating an account using your name, phone number, and slot. When payment confirms, you receive an official receipt and reference code that unlocks Google Maps directions.',
+      'No. Book with your name and phone number, then keep the reference code. Use it on the View your viewing pass page to check the booking and open directions when they are ready.',
   },
   {
     question: 'How long is a pass valid for?',
     answer:
-      'A confirmed pass is valid for seven days from the moment the agency confirms it. That gives you room to arrange a second visit if you need to see the property again, or to bring somebody with you.',
+      'Your reference code stays tied to the appointment you booked. If you need to change the time, contact the agent using the number shown with your booking.',
   },
   {
     question: 'What happens after I request a pass?',
@@ -59,7 +59,7 @@ const FAQS = [
   {
     question: 'Is the pass a reservation?',
     answer:
-      'No. A pass gives you the right to look. If you decide you want the property, you arrange it with the agency from there — and if it is a rental, the agency may ask for a holding deposit to take it off the market.',
+      'It confirms a viewing appointment, not a rental or sale. If you decide you want the property, arrange that with the agency; they may ask for a holding deposit to take it off the market.',
   },
   {
     question: 'What if the agency does not reply?',
@@ -126,6 +126,22 @@ export default function ViewingPassPage() {
               </Button>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="border-b border-ink-200 bg-white">
+        <div className="container-page flex flex-col items-start gap-3 py-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-h5 font-bold text-ink-900">
+              Already booked a viewing?
+            </h2>
+            <p className="mt-1 text-[13px] text-ink-500">
+              Use your reference code to check the booking and open directions when they are ready.
+            </p>
+          </div>
+          <Button variant="primary" size="sm" asChild>
+            <Link href="/viewings/access">View your pass</Link>
+          </Button>
         </div>
       </section>
 
@@ -235,26 +251,26 @@ export default function ViewingPassPage() {
               How long a pass lasts
             </h2>
             <p className="mt-3 text-body text-ink-500">
-              A pass is issued per listing, and it is valid for seven days once the agency confirms
-              it. That is long enough to arrange a second visit or to bring somebody with you.
+              Your reference code is tied to one property and one appointment. Keep it so you can
+              check whether the agency confirmed and open directions when they are ready.
             </p>
 
             <div className="mt-7 flex flex-col gap-3">
               {[
                 {
                   icon: Clock,
-                  label: 'Seven days',
-                  detail: 'From the moment the agency confirms.',
+                  label: 'Your appointment',
+                  detail: 'The code is tied to the time you selected.',
                 },
                 {
                   icon: TicketCheck,
                   label: 'One listing',
-                  detail: 'Each pass is issued for a specific property.',
+                  detail: 'One booking code for one property.',
                 },
                 {
                   icon: ShieldCheck,
-                  label: 'Free',
-                  detail: 'No payment, no deposit, no obligation.',
+                  label: 'No sign-in',
+                  detail: 'Use your reference code to return to the booking.',
                 },
               ].map((item) => (
                 <div
@@ -294,8 +310,8 @@ export default function ViewingPassPage() {
               Ready to look?
             </h2>
             <p className="mt-3 text-body text-emerald-100/80">
-              Find a property you like and request a pass from its page. It takes a minute, and it
-              costs nothing.
+              Find a property you like and choose a viewing time. Any fee is shown before you
+              confirm the booking.
             </p>
           </div>
 

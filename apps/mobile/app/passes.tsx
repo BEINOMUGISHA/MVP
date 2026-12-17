@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Link, useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 
 import { MobileInAppPayment } from '@/components/payments/in-app-payment';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +20,6 @@ import { formatCurrency } from '@/lib/format';
  * same packages the website sells, read from the same place.
  */
 export default function PassesScreen() {
-  const router = useRouter();
   const packages = useAsync(() => getPassCatalogue(), []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -49,6 +48,12 @@ export default function PassesScreen() {
             A pass buys you a number of viewings at the agencies taking part, for a set period.
           </Caption>
         </View>
+
+        <Link href="/viewing-pass" asChild>
+          <Button variant="outline">
+            <Text className="font-medium text-foreground">Already booked? View your pass</Text>
+          </Button>
+        </Link>
 
         {packages.data && packages.data.length > 0 ? (
           packages.data.map((item) => (
@@ -92,9 +97,9 @@ export default function PassesScreen() {
                       purpose="viewing-pass"
                       relatedId={item.id}
                       currency={item.currency}
+                      allowedMethods={['mobile-money']}
                       narration={item.name}
                       label={`Pay ${formatCurrency(item.price)}`}
-                      onSettled={() => router.replace('/wallet')}
                     />
                   </View>
                 ) : null}

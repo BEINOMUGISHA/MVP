@@ -517,6 +517,24 @@ export default function BookViewingScreen() {
               </FullWidthButton>
             ) : null}
 
+            {journey.receipt ? (
+              <Card>
+                <CardContent className="gap-2">
+                  <Badge tone="success">Official system receipt</Badge>
+                  <Text className="font-bold text-foreground">{journey.receipt.receiptNumber}</Text>
+                  <Caption>
+                    {formatCurrency(journey.receipt.amount)} · {journey.receipt.providerLabel}
+                  </Caption>
+                  <Caption>Payment reference: {journey.receipt.reference}</Caption>
+                  {Platform.OS === 'web' ? (
+                    <Button variant="outline" onPress={() => window.print()}>
+                      <Text className="font-medium text-foreground">Print receipt</Text>
+                    </Button>
+                  ) : null}
+                </CardContent>
+              </Card>
+            ) : null}
+
             <FullWidthButton size="lg" disabled={busy} onPress={checkPayment}>
               <Text className="font-medium text-primary-foreground">
                 {busy ? 'Checking…' : 'I have paid'}
@@ -526,6 +544,14 @@ export default function BookViewingScreen() {
             <Caption className="text-center">
               Your reference is {journey.accessCode}. Keep it — you show it when you arrive.
             </Caption>
+            <FullWidthButton
+              variant="outline"
+              onPress={() =>
+                router.push({ pathname: '/viewing-pass', params: { code: journey.accessCode } })
+              }
+            >
+              <Text className="font-medium text-foreground">View this pass later</Text>
+            </FullWidthButton>
           </View>
         ) : null}
 
@@ -565,6 +591,11 @@ export default function BookViewingScreen() {
                   <Caption>
                     {journey.receipt.providerLabel} · Ref {journey.receipt.reference}
                   </Caption>
+                  {Platform.OS === 'web' ? (
+                    <Button variant="outline" onPress={() => window.print()}>
+                      <Text className="font-medium text-foreground">Print receipt</Text>
+                    </Button>
+                  ) : null}
                 </CardContent>
               </Card>
             ) : null}
@@ -598,6 +629,15 @@ export default function BookViewingScreen() {
                 ) : null}
               </CardContent>
             </Card>
+
+            <Button
+              variant="outline"
+              onPress={() =>
+                router.push({ pathname: '/viewing-pass', params: { code: journey.accessCode } })
+              }
+            >
+              <Text className="font-medium text-foreground">View this pass later</Text>
+            </Button>
 
             {map?.location ? (
               <View className="gap-3">

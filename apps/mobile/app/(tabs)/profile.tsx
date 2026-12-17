@@ -126,6 +126,7 @@ export default function ProfileScreen() {
           <MenuLink href="/map" label="Map" icon="map" />
           <MenuLink href="/pricing" label="Pricing" icon="tag" />
           <MenuLink href="/passes" label="Viewing passes" icon="award" />
+          <MenuLink href="/viewing-pass" label="Find my viewing pass" icon="award" />
           <MenuLink href="/support" label="Support" icon="help-circle" />
           <MenuLink href="/contact" label="Contact us" icon="mail" />
           <MenuLink href="/about" label="About" icon="info" />

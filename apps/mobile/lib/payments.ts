@@ -44,6 +44,20 @@ export interface MobileStartedPayment {
   failureReason?: string | null;
 }
 
+/** The provider-confirmed receipt issued by the payment system. */
+export interface MobilePaymentReceipt {
+  receiptNumber: string;
+  reference: string;
+  purpose: string;
+  provider: string;
+  amount: number;
+  currency: string;
+  payerName?: string;
+  payerPhone?: string;
+  paidAt: number;
+  issuedAt?: number;
+}
+
 /** The ways a payer can pay, ready for a picker. */
 export const MOBILE_PAYMENT_METHODS = IN_APP_PAYMENT_METHOD_OPTIONS;
 
@@ -105,4 +119,9 @@ export async function getMobilePaymentStatus(reference: string): Promise<{ statu
 /** Sync live gateway status from the provider when checking a pending mobile payment. */
 export async function syncMobilePaymentStatus(reference: string): Promise<{ status: string }> {
   return convexAction<{ status: string }>('payments:syncPaymentStatus', { reference });
+}
+
+/** Retrieve the automatic receipt created after the provider settles payment. */
+export async function getMobilePaymentReceipt(reference: string): Promise<MobilePaymentReceipt> {
+  return convexQuery<MobilePaymentReceipt>('payments:getPaymentReceipt', { reference });
 }

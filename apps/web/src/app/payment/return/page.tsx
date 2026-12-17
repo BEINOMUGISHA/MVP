@@ -71,11 +71,11 @@ export default async function PaymentReturnPage({
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <Link
-            href="/viewings"
+            href="/viewings/access"
             className="inline-flex items-center gap-2 rounded-lg bg-emerald-900 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-800"
           >
             <TicketCheck className="size-4" aria-hidden />
-            Find your viewing
+            Look up a viewing pass
           </Link>
 
           <Link

@@ -8,6 +8,31 @@
  */
 @import '@webinfo-net/design-tokens/tokens.css';
 
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .system-receipt,
+  .system-receipt * {
+    visibility: visible !important;
+  }
+
+  .system-receipt {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #111827 !important;
+    background: #fff !important;
+  }
+
+  .receipt-no-print {
+    display: none !important;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /* -------------------------------------------------------------------------- */

@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InAppPayment } from '@/components/payments/in-app-payment';
+import { SystemReceipt, type SystemReceiptData } from '@/components/payments/system-receipt';
 import type { PassPackage } from '@/lib/data/types';
 import { cn } from '@/lib/utils';
 
@@ -50,6 +51,29 @@ function PackageCard({ pkg }: { pkg: PassPackage }) {
   const router = useRouter();
   const [paying, setPaying] = React.useState(false);
   const [done, setDone] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<SystemReceiptData | null>(null);
+  const [receiptError, setReceiptError] = React.useState<string | null>(null);
+  const [paymentReference, setPaymentReference] = React.useState<string | null>(null);
+
+  async function loadReceipt(reference: string) {
+    setDone(true);
+    setPaymentReference(reference);
+    setReceiptError(null);
+    try {
+      const response = await fetch(
+        `/api/payments/receipt?reference=${encodeURIComponent(reference)}`,
+      );
+      const body = (await response.json()) as { receipt?: SystemReceiptData; error?: string };
+      if (!response.ok || !body.receipt) {
+        setReceiptError(body.error ?? 'Payment confirmed. Your receipt is still being prepared.');
+        return;
+      }
+      setReceipt(body.receipt);
+      setDone(true);
+    } catch {
+      setReceiptError('Payment confirmed. Reopen your wallet to load the system receipt.');
+    }
+  }
 
   return (
     <Card className="flex h-full flex-col">
@@ -134,15 +158,31 @@ function PackageCard({ pkg }: { pkg: PassPackage }) {
               <Button size="sm" variant="outline" asChild>
                 <Link href="/wallet">Go to my wallet</Link>
               </Button>
+              {receipt ? <SystemReceipt receipt={receipt} itemLabel={pkg.name} /> : null}
+              {receiptError ? (
+                <div role="status" className="flex flex-col gap-2 text-[12px] text-ink-500">
+                  <p>{receiptError}</p>
+                  {paymentReference ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => void loadReceipt(paymentReference)}
+                    >
+                      Load receipt
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           ) : paying ? (
             <InAppPayment
               purpose="viewing-pass"
               relatedId={pkg.id}
               currency={pkg.currency}
+              allowedMethods={['mobile-money']}
               label={`Pay UGX ${pkg.price.toLocaleString('en-UG')}`}
-              onSettled={() => {
-                setDone(true);
+              onSettled={(payment) => {
+                void loadReceipt(payment.reference);
                 router.refresh();
               }}
             />

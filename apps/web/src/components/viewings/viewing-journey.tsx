@@ -20,6 +20,7 @@ import * as React from 'react';
 import { TextAreaField, TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { DirectionsPanel } from '@/components/viewings/directions-panel';
+import { SystemReceipt } from '@/components/payments/system-receipt';
 import type { MapLocation } from '@/lib/data/types';
 import { cn } from '@/lib/utils';
 
@@ -721,35 +722,18 @@ export function ViewingJourney({
           </div>
 
           {journey.receipt ? (
-            <div className="rounded-xl border border-emerald-300 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-900">
-                  <Check className="size-3.5" aria-hidden />
-                  Receipt confirmed
-                </span>
-                <span className="text-[12px] font-semibold tabular-nums text-ink-600">
-                  {journey.receipt.receiptNumber}
-                </span>
-              </div>
-              <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-3">
-                <div>
-                  <dt className="text-[11px] text-ink-500">Amount paid</dt>
-                  <dd className="font-bold text-ink-900">
-                    {journey.receipt.amount.toLocaleString('en-UG')} {journey.receipt.currency}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-ink-500">Method</dt>
-                  <dd className="font-semibold text-ink-800">{journey.receipt.providerLabel}</dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-ink-500">Payment reference</dt>
-                  <dd className="font-mono text-[12px] text-ink-700">
-                    {journey.receipt.reference}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+            <SystemReceipt
+              itemLabel={journey.property.title}
+              receipt={{
+                receiptNumber: journey.receipt.receiptNumber,
+                reference: journey.receipt.reference,
+                purpose: 'viewing-fee',
+                provider: journey.receipt.providerLabel,
+                amount: journey.receipt.amount,
+                currency: journey.receipt.currency,
+                paidAt: journey.receipt.paidAt,
+              }}
+            />
           ) : null}
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
@@ -797,6 +781,11 @@ export function ViewingJourney({
               <span className="font-semibold text-ink-800">{journey.accessCode}</span>. Keep it —
               you show it when you arrive.
             </p>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/viewings/access?code=${encodeURIComponent(journey.accessCode)}`}>
+                View this pass later
+              </Link>
+            </Button>
           </div>
         </section>
       ) : null}
@@ -827,35 +816,18 @@ export function ViewingJourney({
           </div>
 
           {journey.receipt ? (
-            <div className="rounded-xl border border-emerald-300 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-emerald-900">
-                  <Check className="size-3.5" aria-hidden />
-                  Receipt confirmed
-                </span>
-                <span className="text-[12px] font-semibold tabular-nums text-ink-600">
-                  {journey.receipt.receiptNumber}
-                </span>
-              </div>
-              <dl className="mt-3 grid gap-2 text-[13px] sm:grid-cols-3">
-                <div>
-                  <dt className="text-[11px] text-ink-500">Amount paid</dt>
-                  <dd className="font-bold text-ink-900">
-                    {journey.receipt.amount.toLocaleString('en-UG')} {journey.receipt.currency}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-ink-500">Method</dt>
-                  <dd className="font-semibold text-ink-800">{journey.receipt.providerLabel}</dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-ink-500">Payment reference</dt>
-                  <dd className="font-mono text-[12px] text-ink-700">
-                    {journey.receipt.reference}
-                  </dd>
-                </div>
-              </dl>
-            </div>
+            <SystemReceipt
+              itemLabel={journey.property.title}
+              receipt={{
+                receiptNumber: journey.receipt.receiptNumber,
+                reference: journey.receipt.reference,
+                purpose: 'viewing-fee',
+                provider: journey.receipt.providerLabel,
+                amount: journey.receipt.amount,
+                currency: journey.receipt.currency,
+                paidAt: journey.receipt.paidAt,
+              }}
+            />
           ) : null}
 
           <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
@@ -874,6 +846,11 @@ export function ViewingJourney({
             <p className="mt-2 text-[12px] text-ink-600">
               Show this at the gate. It is also how you find this viewing again.
             </p>
+            <Button variant="outline" size="sm" className="mt-3" asChild>
+              <Link href={`/viewings/access?code=${encodeURIComponent(journey.accessCode)}`}>
+                View this pass later
+              </Link>
+            </Button>
           </div>
 
           <dl className="flex flex-col gap-3 rounded-xl border border-ink-200 bg-white p-4 text-[13px]">

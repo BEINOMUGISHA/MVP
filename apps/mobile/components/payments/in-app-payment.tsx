@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import { type InAppPaymentMethod } from '@webinfo-net/shared';
 
 import { Button, FullWidthButton } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { formatCurrency } from '@/lib/format';
+import { getMobilePaymentReceipt, type MobilePaymentReceipt } from '@/lib/payments';
 import {
   getMobilePaymentStatus,
   MOBILE_PAYMENT_METHODS,
@@ -38,6 +39,7 @@ export interface MobileInAppPaymentProps {
   payerPhone?: string;
   narration?: string;
   label?: string;
+  allowedMethods?: readonly InAppPaymentMethod[];
   onSettled?: (payment: MobileStartedPayment) => void;
 }
 
@@ -51,9 +53,10 @@ export function MobileInAppPayment({
   payerPhone: initialPhone = '',
   narration,
   label = 'Pay now',
+  allowedMethods = MOBILE_PAYMENT_METHODS.map((item) => item.value),
   onSettled,
 }: MobileInAppPaymentProps) {
-  const [method, setMethod] = useState<InAppPaymentMethod>('mobile-money');
+  const [method, setMethod] = useState<InAppPaymentMethod>(allowedMethods[0] ?? 'mobile-money');
   const [provider, setProvider] = useState<string>('flutterwave');
   const [payerName, setPayerName] = useState(initialName);
   const [payerPhone, setPayerPhone] = useState(initialPhone);
@@ -61,6 +64,7 @@ export function MobileInAppPayment({
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<MobilePaymentReceipt | null>(null);
 
   const availableProviders = PROVIDERS_BY_METHOD[method] ?? PROVIDERS_BY_METHOD['mobile-money'];
 
@@ -145,6 +149,23 @@ export function MobileInAppPayment({
     return () => clearInterval(timer);
   }, [started, onSettled]);
 
+  useEffect(() => {
+    if (started?.status !== 'succeeded') return;
+    let cancelled = false;
+    getMobilePaymentReceipt(started.reference)
+      .then((value) => {
+        if (!cancelled) setReceipt(value);
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : 'Payment confirmed; receipt is loading.');
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [started?.reference, started?.status]);
+
   if (started) {
     return (
       <Card>
@@ -160,6 +181,26 @@ export function MobileInAppPayment({
 
           {started.instruction?.message ? (
             <Text className="text-sm text-foreground">{started.instruction.message}</Text>
+          ) : null}
+
+          {receipt ? (
+            <View className="gap-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
+              <Text className="font-bold text-foreground">
+                Official receipt {receipt.receiptNumber}
+              </Text>
+              <Caption>
+                {formatCurrency(receipt.amount)} · {receipt.provider} ·{' '}
+                {new Date(receipt.paidAt).toLocaleString()}
+              </Caption>
+              <Caption>Payment reference: {receipt.reference}</Caption>
+              {Platform.OS === 'web' ? (
+                <Button variant="outline" onPress={() => window.print()}>
+                  <Text className="font-medium text-foreground">Print receipt</Text>
+                </Button>
+              ) : null}
+            </View>
+          ) : started.status === 'succeeded' ? (
+            <Caption>Payment confirmed. Your system receipt is being prepared…</Caption>
           ) : null}
 
           {started.instruction?.dial ? (
@@ -197,28 +238,36 @@ export function MobileInAppPayment({
   return (
     <Card>
       <CardContent className="gap-3">
-        <View className="flex-row flex-wrap gap-2">
-          {MOBILE_PAYMENT_METHODS.map((item) => {
-            const active = method === item.value;
-            return (
-              <Pressable
-                key={item.value}
-                onPress={() => selectMethod(item.value)}
-                className={`rounded-lg border px-3 py-2 ${
-                  active ? 'border-primary bg-primary' : 'border-border bg-card'
-                }`}
-              >
-                <Text
-                  className={`text-xs font-semibold ${
-                    active ? 'text-primary-foreground' : 'text-foreground'
-                  }`}
-                >
-                  {item.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {allowedMethods.length > 1 ? (
+          <View className="flex-row flex-wrap gap-2">
+            {MOBILE_PAYMENT_METHODS.filter((item) => allowedMethods.includes(item.value)).map(
+              (item) => {
+                const active = method === item.value;
+                return (
+                  <Pressable
+                    key={item.value}
+                    onPress={() => selectMethod(item.value)}
+                    className={`rounded-lg border px-3 py-2 ${
+                      active ? 'border-primary bg-primary' : 'border-border bg-card'
+                    }`}
+                  >
+                    <Text
+                      className={`text-xs font-semibold ${
+                        active ? 'text-primary-foreground' : 'text-foreground'
+                      }`}
+                    >
+                      {item.label}
+                    </Text>
+                  </Pressable>
+                );
+              },
+            )}
+          </View>
+        ) : (
+          <Caption className="font-semibold text-primary">
+            Pay securely with mobile money in the app.
+          </Caption>
+        )}
 
         <View className="flex-row flex-wrap gap-2">
           {availableProviders.map((item) => {

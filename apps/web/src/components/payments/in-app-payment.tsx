@@ -125,6 +125,8 @@ export interface InAppPaymentProps {
   label?: string;
   /** The providers to offer. Defaults to the platform's own list. */
   providers?: readonly PaymentProviderOption[];
+  /** Limit the payment methods for a purpose-specific checkout. */
+  allowedMethods?: readonly InAppPaymentMethod[];
   /**
    * Called once the provider has confirmed the payment.
    *
@@ -145,9 +147,12 @@ export function InAppPayment({
   narration,
   label = 'Pay now',
   providers = DEFAULT_PROVIDERS,
+  allowedMethods = IN_APP_PAYMENT_METHOD_OPTIONS.map((option) => option.value),
   onSettled,
 }: InAppPaymentProps) {
-  const [method, setMethod] = React.useState<InAppPaymentMethod>('mobile-money');
+  const [method, setMethod] = React.useState<InAppPaymentMethod>(
+    allowedMethods[0] ?? 'mobile-money',
+  );
   const [provider, setProvider] = React.useState('flutterwave');
   const [payment, setPayment] = React.useState<StartedPayment | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -362,21 +367,26 @@ export function InAppPayment({
         </p>
       ) : null}
 
-      <Field
-        htmlFor="payment-method"
-        label="How would you like to pay?"
-        hint="Every payment is made here in the app, and the provider confirms it for us."
-      >
-        <Select
-          id="payment-method"
-          value={method}
-          onChange={(event) => setMethod(event.target.value as InAppPaymentMethod)}
-          options={IN_APP_PAYMENT_METHOD_OPTIONS.map((option) => ({
-            value: option.value,
-            label: option.label,
-          }))}
-        />
-      </Field>
+      {allowedMethods.length > 1 ? (
+        <Field
+          htmlFor="payment-method"
+          label="How would you like to pay?"
+          hint="Every payment is made here in the app, and the provider confirms it for us."
+        >
+          <Select
+            id="payment-method"
+            value={method}
+            onChange={(event) => setMethod(event.target.value as InAppPaymentMethod)}
+            options={IN_APP_PAYMENT_METHOD_OPTIONS.filter((option) =>
+              allowedMethods.includes(option.value),
+            ).map((option) => ({ value: option.value, label: option.label }))}
+          />
+        </Field>
+      ) : (
+        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] font-semibold text-emerald-900">
+          Pay securely with mobile money in the app.
+        </p>
+      )}
 
       {available.length > 1 ? (
         <Field htmlFor="payment-provider" label="Pay with">
