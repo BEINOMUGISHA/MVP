@@ -271,12 +271,14 @@ describe('the transaction workflow', () => {
   let world: DealWorld;
 
   beforeEach(() => {
+    process.env.PAYMENT_SANDBOX_SECRET = 'transaction-test-sandbox-secret';
     setTestClock(NOW);
     world = createDealWorld();
     world.store.signIn(SUBJECTS.ownerA);
   });
 
   afterEach(() => {
+    delete process.env.PAYMENT_SANDBOX_SECRET;
     setTestClock(null);
   });
 

@@ -690,12 +690,14 @@ describe('the commission ledger', () => {
   let world: CommissionWorld;
 
   beforeEach(() => {
+    process.env.PAYMENT_SANDBOX_SECRET = 'commission-test-sandbox-secret';
     setTestClock(NOW);
     world = createCommissionWorld();
     world.store.signIn(SUBJECTS.ownerA);
   });
 
   afterEach(() => {
+    delete process.env.PAYMENT_SANDBOX_SECRET;
     setTestClock(null);
   });
 

@@ -57,11 +57,13 @@ const START = 1_700_000_000_000;
 let world: SubscriptionWorld;
 
 beforeEach(() => {
+  process.env.PAYMENT_SANDBOX_SECRET = 'subscription-test-sandbox-secret';
   world = createSubscriptionWorld();
   setTestClock(START);
 });
 
 afterEach(() => {
+  delete process.env.PAYMENT_SANDBOX_SECRET;
   setTestClock(null);
 });
 

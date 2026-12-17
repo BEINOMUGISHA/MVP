@@ -15,7 +15,7 @@
  * 10. and the credits cannot be edited from the outside.
  */
 import assert from 'node:assert/strict';
-import { beforeEach, describe, test } from 'node:test';
+import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import {
   cancelViewing,
@@ -71,10 +71,13 @@ interface PassWorld {
 }
 
 const TIMESTAMP = 1700000000000;
+const SANDBOX_SECRET = 'viewing-pass-test-sandbox-secret';
 
 let world: PassWorld;
 
 beforeEach(() => {
+  process.env.PAYMENT_SANDBOX_SECRET = SANDBOX_SECRET;
+
   const store = createTestStore();
   registerInternalFunctions(store);
   const ctx = createTestContext(store);
@@ -279,6 +282,10 @@ beforeEach(() => {
     partnerPropertyId,
     rivalPropertyId,
   };
+});
+
+afterEach(() => {
+  delete process.env.PAYMENT_SANDBOX_SECRET;
 });
 
 /** Sign in as somebody. */

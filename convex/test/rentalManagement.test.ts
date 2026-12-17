@@ -329,11 +329,13 @@ function createRentalWorld(): RentalWorld {
 let world: RentalWorld;
 
 beforeEach(() => {
+  process.env.PAYMENT_SANDBOX_SECRET = 'rental-test-sandbox-secret';
   setTestClock(NOW);
   world = createRentalWorld();
 });
 
 afterEach(() => {
+  delete process.env.PAYMENT_SANDBOX_SECRET;
   setTestClock(null);
 });
 
