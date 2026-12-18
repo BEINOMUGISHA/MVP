@@ -299,9 +299,10 @@
     font-family: var(--font-display);
   }
 
-  /* One consistent focus ring across the whole product. */
+  /* One visible keyboard focus ring for controls without a local treatment. */
   :focus-visible {
-    outline: none;
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   ::selection {

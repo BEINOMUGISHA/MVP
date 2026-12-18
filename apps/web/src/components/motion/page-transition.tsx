@@ -30,8 +30,8 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <main data-page-state={restart ? 'enter-b' : 'enter-a'} className="flex-1">
+    <div data-page-state={restart ? 'enter-b' : 'enter-a'} className="flex-1">
       {children}
-    </main>
+    </div>
   );
 }

@@ -6,10 +6,9 @@ import type { Permission } from '@webinfo-net/business-logic';
 
 import { Logo } from '@/components/brand/logo';
 import { AccountMenu } from '@/components/layout/account-menu';
-import { DASHBOARD_NAV, visibleDashboardNav } from '@/components/layout/nav-config';
+import { SidebarLinks } from '@/components/layout/sidebar-links';
 import { MobileDashboardNav } from '@/components/layout/mobile-dashboard-nav';
 import { Avatar } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -54,8 +53,6 @@ export function Sidebar({
    */
   permissions?: readonly Permission[];
 }) {
-  const groups = permissions ? visibleDashboardNav(permissions) : DASHBOARD_NAV;
-
   return (
     <aside
       className={cn(
@@ -72,40 +69,7 @@ export function Sidebar({
         </Link>
       </div>
 
-      <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3 py-5">
-        {groups.map((group) => (
-          <div key={group.section} className="mb-6 last:mb-0">
-            <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
-              {group.section}
-            </p>
-            <ul className="flex flex-col gap-0.5">
-              {group.items.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className={cn(
-                      'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-semibold',
-                      'text-white/70 transition-colors hover:bg-white/10 hover:text-white',
-                      'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-gold-500/40',
-                    )}
-                  >
-                    <item.icon
-                      className="size-[18px] shrink-0 text-white/50 transition-colors group-hover:text-gold-400"
-                      aria-hidden
-                    />
-                    <span className="flex-1">{item.label}</span>
-                    {item.count ? (
-                      <Badge variant="gold" size="sm">
-                        {item.count}
-                      </Badge>
-                    ) : null}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
+      <SidebarLinks permissions={permissions} />
 
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
