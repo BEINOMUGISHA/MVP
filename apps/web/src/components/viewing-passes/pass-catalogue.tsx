@@ -54,6 +54,7 @@ function PackageCard({ pkg }: { pkg: PassPackage }) {
   const [receipt, setReceipt] = React.useState<SystemReceiptData | null>(null);
   const [receiptError, setReceiptError] = React.useState<string | null>(null);
   const [paymentReference, setPaymentReference] = React.useState<string | null>(null);
+  const [sandboxPayment, setSandboxPayment] = React.useState(false);
 
   async function loadReceipt(reference: string) {
     setDone(true);
@@ -153,12 +154,18 @@ function PackageCard({ pkg }: { pkg: PassPackage }) {
             <div className="flex flex-col gap-2">
               <p className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-[13px] text-emerald-900">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-                <span>Payment confirmed. Your credits are in your wallet now.</span>
+                <span>
+                  {sandboxPayment
+                    ? 'Sandbox payment confirmed. Your test credits are in your wallet.'
+                    : 'Payment confirmed. Your credits are in your wallet now.'}
+                </span>
               </p>
               <Button size="sm" variant="outline" asChild>
                 <Link href="/wallet">Go to my wallet</Link>
               </Button>
-              {receipt ? <SystemReceipt receipt={receipt} itemLabel={pkg.name} /> : null}
+              {receipt ? (
+                <SystemReceipt receipt={receipt} itemLabel={pkg.name} sandbox={sandboxPayment} />
+              ) : null}
               {receiptError ? (
                 <div role="status" className="flex flex-col gap-2 text-[12px] text-ink-500">
                   <p>{receiptError}</p>
@@ -182,6 +189,7 @@ function PackageCard({ pkg }: { pkg: PassPackage }) {
               allowedMethods={['mobile-money']}
               label={`Pay UGX ${pkg.price.toLocaleString('en-UG')}`}
               onSettled={(payment) => {
+                setSandboxPayment(payment.mode === 'sandbox');
                 void loadReceipt(payment.reference);
                 router.refresh();
               }}

@@ -12,6 +12,7 @@ import { getMobilePaymentReceipt, type MobilePaymentReceipt } from '@/lib/paymen
 import {
   getMobilePaymentStatus,
   MOBILE_PAYMENT_METHODS,
+  completeMobileSandboxPassPayment,
   startMobilePayment,
   syncMobilePaymentStatus,
   type MobileStartedPayment,
@@ -132,6 +133,23 @@ export function MobileInAppPayment({
     }
   }
 
+  async function completeSandboxPayment() {
+    if (!started || checking) return;
+    setChecking(true);
+    setError(null);
+    try {
+      const result = await completeMobileSandboxPassPayment(started.reference);
+      if (result.status !== 'succeeded') throw new Error('Test payment is still processing.');
+      const updated = { ...started, status: 'succeeded' };
+      setStarted(updated);
+      onSettled?.(updated);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not complete the test payment.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
   useEffect(() => {
     if (!started || started.status === 'succeeded' || started.status === 'failed') return;
 
@@ -173,12 +191,25 @@ export function MobileInAppPayment({
         <CardContent className="gap-3">
           <SectionTitle>
             {started.status === 'succeeded'
-              ? 'Payment confirmed'
+              ? started.mode === 'sandbox'
+                ? 'Test payment confirmed'
+                : 'Payment confirmed'
               : `Approve ${formatCurrency(started.amount)}`}
           </SectionTitle>
           <Caption>
             Reference: {started.reference} · {started.providerLabel}
           </Caption>
+          {started.mode === 'sandbox' && started.purpose === 'viewing-pass' ? (
+            <Caption className="text-amber-800">
+              Test mode — no real money will be charged. Completing this confirms the test credits
+              and receipt flow.
+            </Caption>
+          ) : null}
+          {started.status === 'succeeded' &&
+          started.mode === 'sandbox' &&
+          started.purpose === 'viewing-pass' ? (
+            <Caption>Your test viewing credits are ready in your wallet.</Caption>
+          ) : null}
 
           {started.instruction?.message ? (
             <Text className="text-sm text-foreground">{started.instruction.message}</Text>
@@ -187,7 +218,8 @@ export function MobileInAppPayment({
           {receipt ? (
             <View className="gap-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
               <Text className="font-bold text-foreground">
-                Official receipt {receipt.receiptNumber}
+                {started.mode === 'sandbox' ? 'Test receipt' : 'Official receipt'}{' '}
+                {receipt.receiptNumber}
               </Text>
               <Caption>
                 {formatCurrency(receipt.amount)} · {receipt.provider} ·{' '}
@@ -215,7 +247,9 @@ export function MobileInAppPayment({
             </Text>
           ) : null}
 
-          {started.instruction?.url && started.status !== 'succeeded' ? (
+          {started.instruction?.url &&
+          started.status !== 'succeeded' &&
+          started.mode !== 'sandbox' ? (
             <FullWidthButton
               onPress={() =>
                 Linking.openURL(started.instruction!.url!).catch(() =>
@@ -228,11 +262,21 @@ export function MobileInAppPayment({
           ) : null}
 
           {started.status !== 'succeeded' ? (
-            <Button variant="outline" disabled={checking} onPress={() => void checkStatus()}>
-              <Text className="font-medium text-foreground">
-                {checking ? 'Checking…' : 'I have paid — check status'}
-              </Text>
-            </Button>
+            started.mode === 'sandbox' &&
+            started.purpose === 'viewing-pass' &&
+            started.provider === 'flutterwave' ? (
+              <FullWidthButton disabled={checking} onPress={() => void completeSandboxPayment()}>
+                <Text className="font-medium text-primary-foreground">
+                  {checking ? 'Completing test payment…' : 'Complete test payment'}
+                </Text>
+              </FullWidthButton>
+            ) : (
+              <Button variant="outline" disabled={checking} onPress={() => void checkStatus()}>
+                <Text className="font-medium text-foreground">
+                  {checking ? 'Checking…' : 'I have paid — check status'}
+                </Text>
+              </Button>
+            )
           ) : null}
 
           {error ? <Text className="text-xs text-destructive">{error}</Text> : null}

@@ -27,11 +27,13 @@ import { now, requireAgencyAccess, requirePlatformPermission, requireUser } from
 import { createViewingAccessCode } from './lib/crypto';
 import { issueViewingPassEntitlement } from './lib/passSettlement';
 import { findAdapter, listProviderDescriptors } from './lib/payments/registry';
+import { buildSandboxCallback } from './lib/payments/sandbox';
 import { settleSubscriptionPayment } from './subscriptions';
 import {
   action,
   internalMutation,
   internalQuery,
+  mutation,
   query,
   type Ctx,
   type Doc,
@@ -853,6 +855,59 @@ export const getPaymentStatus = query({
       ...presentTransaction(transaction),
       receiptNumber: receipt?.receiptNumber,
     };
+  },
+});
+
+/**
+ * Complete a viewing-pass purchase in Flutterwave sandbox mode. The caller
+ * must own the transaction; the server builds and verifies a signed sandbox
+ * callback through the same settlement path used by provider notifications.
+ */
+export const simulateSandboxPassPayment = mutation({
+  args: { reference: v.string(), token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const transaction = await findByReference(ctx, args.reference);
+    const provider = findAdapter('flutterwave');
+
+    if (
+      !transaction ||
+      transaction.userId !== user._id ||
+      transaction.purpose !== 'viewing-pass' ||
+      transaction.provider !== 'flutterwave' ||
+      transaction.mode !== 'sandbox' ||
+      provider?.mode !== 'sandbox'
+    ) {
+      throw new ConvexError({
+        code: 'unavailable',
+        message:
+          'Test payment completion is available only for your Flutterwave viewing-pass purchase in sandbox mode.',
+      });
+    }
+
+    if (transaction.status === 'succeeded') {
+      return { accepted: true, status: 'succeeded' };
+    }
+    if (!['pending', 'processing'].includes(transaction.status)) {
+      throw new ConvexError({
+        code: 'conflict',
+        message: 'This payment can no longer be completed.',
+      });
+    }
+
+    const callback = await buildSandboxCallback({
+      provider: 'flutterwave',
+      reference: transaction.reference,
+      status: 'succeeded',
+      amount: transaction.amount,
+      currency: transaction.currency,
+    });
+
+    return applyProviderCallback._handler(ctx as never, {
+      provider: 'flutterwave',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
   },
 });
 

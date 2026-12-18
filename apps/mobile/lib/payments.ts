@@ -1,6 +1,6 @@
 import { IN_APP_PAYMENT_METHOD_OPTIONS, type InAppPaymentMethod } from '@webinfo-net/shared';
 
-import { convexAction, convexQuery } from './session';
+import { convexAction, convexMutation, convexQuery } from './session';
 
 /**
  * Paying, on the phone.
@@ -114,6 +114,16 @@ export async function startMobilePayment(input: {
  */
 export async function getMobilePaymentStatus(reference: string): Promise<{ status: string }> {
   return convexQuery<{ status: string }>('payments:getPaymentStatus', { reference });
+}
+
+/** Complete a Flutterwave viewing-pass transaction in sandbox mode only. */
+export async function completeMobileSandboxPassPayment(
+  reference: string,
+): Promise<{ accepted: boolean; status: string }> {
+  return convexMutation<{ accepted: boolean; status: string }>(
+    'payments:simulateSandboxPassPayment',
+    { reference },
+  );
 }
 
 /** Sync live gateway status from the provider when checking a pending mobile payment. */

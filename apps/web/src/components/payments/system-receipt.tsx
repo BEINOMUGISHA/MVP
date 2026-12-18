@@ -21,9 +21,11 @@ export interface SystemReceiptData {
 export function SystemReceipt({
   receipt,
   itemLabel,
+  sandbox = false,
 }: {
   receipt: SystemReceiptData;
   itemLabel?: string;
+  sandbox?: boolean;
 }) {
   return (
     <section className="system-receipt rounded-xl border border-emerald-200 bg-white p-5 text-ink-900">
@@ -31,7 +33,7 @@ export function SystemReceipt({
         <div>
           <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-800">
             <ShieldCheck className="size-3.5" aria-hidden />
-            Official payment receipt
+            {sandbox ? 'Sandbox test receipt' : 'Official payment receipt'}
           </p>
           <h2 className="mt-1 font-display text-h5 font-bold">WEB INFO-NET</h2>
         </div>
@@ -49,7 +51,7 @@ export function SystemReceipt({
       <dl className="mt-4 grid gap-x-5 gap-y-3 text-[13px] sm:grid-cols-2">
         {itemLabel ? <ReceiptLine label="For" value={itemLabel} /> : null}
         <ReceiptLine
-          label="Amount paid"
+          label={sandbox ? 'Test amount' : 'Amount paid'}
           value={`${receipt.amount.toLocaleString('en-UG')} ${receipt.currency}`}
         />
         <ReceiptLine label="Paid by" value={receipt.payerName || 'Customer'} />
@@ -67,7 +69,9 @@ export function SystemReceipt({
         />
       </dl>
       <p className="receipt-no-print mt-4 border-t border-ink-100 pt-3 text-[11px] text-ink-500">
-        This receipt was issued by WEB INFO-NET after payment confirmation from the provider.
+        {sandbox
+          ? 'This test receipt was issued by WEB INFO-NET in sandbox mode. No real money was charged.'
+          : 'This receipt was issued by WEB INFO-NET after payment confirmation from the provider.'}
       </p>
     </section>
   );

@@ -240,6 +240,7 @@ export type ConvexFunctionName =
   | 'payments:listPaymentHistory'
   | 'payments:listPaymentProviders'
   | 'payments:requestRefund'
+  | 'payments:simulateSandboxPassPayment'
   | 'payments:syncPaymentStatus'
   | 'plans:archivePlan'
   | 'plans:createPlan'
@@ -1504,6 +1505,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'payments:listPaymentProviders': { kind: 'query', args: [], required: [] },
   'payments:requestRefund': { kind: 'action', args: ['input', 'token'], required: ['input'] },
+  'payments:simulateSandboxPassPayment': {
+    kind: 'mutation',
+    args: ['reference', 'token'],
+    required: ['reference'],
+  },
   'payments:syncPaymentStatus': {
     kind: 'action',
     args: ['reference', 'token'],

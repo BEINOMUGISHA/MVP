@@ -257,6 +257,29 @@ export function InAppPayment({
     }
   };
 
+  const completeSandboxPass = async () => {
+    if (!payment) return;
+    setChecking(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/payments/sandbox-pass', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reference: payment.reference }),
+      });
+      const payload = (await response.json()) as { status?: string; error?: string };
+      if (!response.ok || payload.status !== 'succeeded') {
+        setError(payload.error ?? 'The test payment could not be completed.');
+        return;
+      }
+      onSettled?.({ ...payment, status: 'succeeded' });
+    } catch {
+      setError('The test payment could not be completed. Check your connection and try again.');
+    } finally {
+      setChecking(false);
+    }
+  };
+
   /** Copy the reference, so the payer can quote it. */
   const copyReference = async () => {
     if (!payment) return;
@@ -274,6 +297,11 @@ export function InAppPayment({
     return (
       <div className="flex flex-col gap-4">
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+          {payment.mode === 'sandbox' && payment.purpose === 'viewing-pass' ? (
+            <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-900">
+              Test mode — no real money will be charged.
+            </p>
+          ) : null}
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-[13px] font-semibold text-ink-800">Amount</span>
             <span className="font-display text-xl font-bold text-ink-900">
@@ -316,7 +344,9 @@ export function InAppPayment({
         </div>
 
         <div className="flex flex-col gap-3">
-          {payment.instruction?.kind === 'redirect' && payment.instruction.url ? (
+          {payment.instruction?.kind === 'redirect' &&
+          payment.instruction.url &&
+          payment.mode !== 'sandbox' ? (
             <Button
               variant="action"
               size="lg"
@@ -329,9 +359,17 @@ export function InAppPayment({
             </Button>
           ) : null}
 
-          <Button variant="action" size="lg" loading={checking} onClick={check}>
-            {checking ? 'Checking…' : 'I have paid'}
-          </Button>
+          {payment.mode === 'sandbox' &&
+          payment.purpose === 'viewing-pass' &&
+          payment.provider === 'flutterwave' ? (
+            <Button variant="action" size="lg" loading={checking} onClick={completeSandboxPass}>
+              {checking ? 'Completing test payment…' : 'Complete test payment'}
+            </Button>
+          ) : (
+            <Button variant="action" size="lg" loading={checking} onClick={check}>
+              {checking ? 'Checking…' : 'I have paid'}
+            </Button>
+          )}
 
           <div className="flex items-center justify-between gap-3 rounded-xl border border-ink-200 bg-white px-4 py-3">
             <div className="min-w-0">
@@ -347,7 +385,9 @@ export function InAppPayment({
           </div>
 
           <p className="text-center text-[12px] text-ink-500">
-            We confirm every payment with the provider, so there is nothing to send us.
+            {payment.mode === 'sandbox' && payment.purpose === 'viewing-pass'
+              ? 'This test confirms the checkout, credits and receipt flow. No real money moves.'
+              : 'We confirm every payment with the provider, so there is nothing to send us.'}
           </p>
         </div>
       </div>
