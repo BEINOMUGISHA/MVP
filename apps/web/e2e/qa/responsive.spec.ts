@@ -11,7 +11,7 @@ import { horizontalOverflow } from './support';
  * behind a screen edge.
  */
 
-const WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1920];
+const WIDTHS = [320, 360, 390, 414, 430, 768, 1024, 1280, 1440, 1920];
 
 const PAGES = [
   { name: 'the home page', path: '/' },

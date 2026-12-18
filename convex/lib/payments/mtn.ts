@@ -166,12 +166,18 @@ export function createMtnAdapter(provider: ResolvedProvider): PaymentProviderAda
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
         },
-      )) as { status?: string; amount?: string | number; reason?: string };
+      )) as {
+        status?: string;
+        amount?: string | number;
+        currency?: ProviderStatusOutcome['currency'];
+        reason?: string;
+      };
 
       return {
         status: mapMtnStatus(response.status),
         providerReference: transactionId,
         amount: response.amount === undefined ? undefined : Number(response.amount),
+        currency: response.currency,
         reason: response.reason,
         raw: response,
       };

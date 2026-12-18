@@ -169,7 +169,14 @@ export function createAirtelAdapter(provider: ResolvedProvider): PaymentProvider
           method: 'GET',
           headers: { Authorization: `Bearer ${token}` },
         },
-      )) as { data?: { status?: string; amount?: number; reason?: string } };
+      )) as {
+        data?: {
+          status?: string;
+          amount?: number;
+          currency?: ProviderStatusOutcome['currency'];
+          reason?: string;
+        };
+      };
 
       const data = response.data ?? {};
 
@@ -177,6 +184,7 @@ export function createAirtelAdapter(provider: ResolvedProvider): PaymentProvider
         status: mapAirtelStatus(data.status),
         providerReference: request.providerReference,
         amount: data.amount,
+        currency: data.currency,
         reason: data.reason,
         raw: response,
       };

@@ -20,6 +20,7 @@ import { authorizeModelCall, recordModelUsage } from '../ai/internal.js';
 import { resolveDirectionsContext } from '../maps.js';
 import {
   applyPaymentStatusSync,
+  applyProviderCallback,
   commitPaymentRefund,
   completePaymentInitiation,
   failPaymentInitiation,
@@ -43,6 +44,10 @@ import { createTestContext, createTestStore } from './harness.js';
  * harness has to know those functions by name to be able to run them.
  */
 export function registerInternalFunctions(store: ConvexTestStore): void {
+  store.registerInternal(
+    'payments:applyProviderCallback',
+    applyProviderCallback as unknown as Parameters<typeof store.registerInternal>[1],
+  );
   store.registerInternal(
     'auth:issueOtp',
     issueOtp as unknown as Parameters<typeof store.registerInternal>[1],

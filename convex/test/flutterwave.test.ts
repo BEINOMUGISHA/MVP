@@ -63,6 +63,15 @@ function v3Notification(overrides: Record<string, unknown> = {}) {
 /* -------------------------------------------------------------------------- */
 
 describe('the amount', () => {
+  test('USD callback amounts return to integer minor units', async () => {
+    const adapter = createFlutterwaveAdapter(liveProvider());
+    const result = await adapter.verifyCallback({
+      rawBody: v3Notification({ amount: '19.99', currency: 'USD' }),
+      headers: { 'verif-hash': SECRET },
+    });
+    assert.equal(result.ok, true);
+    if (result.ok) assert.equal(result.event.amount, 1999);
+  });
   test('UGX has no minor unit, so it is sent whole', () => {
     assert.equal(flutterwaveAmount(150_000, 'UGX'), 150_000);
     assert.equal(flutterwaveAmount(1_500, 'UGX'), 1_500);

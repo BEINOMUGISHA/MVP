@@ -152,6 +152,101 @@ async function buyPass(overrides: Record<string, unknown> = {}) {
   });
 }
 
+describe('settlement identity and currency regression', () => {
+  for (const invalid of ['currency', 'missing-amount', 'provider'] as const) {
+    test(`rejects a signed callback with mismatched ${invalid}`, async () => {
+      const payment = await buyPass();
+      const provider = invalid === 'provider' ? 'bank' : 'mtn-momo';
+      const callback = await buildSandboxCallback({
+        provider,
+        reference: payment.reference,
+        status: 'succeeded',
+        amount: PASS_PRICE,
+        currency: invalid === 'currency' ? 'USD' : 'UGX',
+      });
+      if (invalid === 'missing-amount') {
+        const body = JSON.parse(callback.rawBody);
+        delete body.amount;
+        callback.rawBody = JSON.stringify(body);
+        callback.headers['x-signature'] = await computeHmacSignature(
+          callback.rawBody,
+          SANDBOX_SECRET,
+        );
+      }
+      const outcome = await invoke(handleProviderCallback, world.ctx, { provider, ...callback });
+      assert.equal(outcome.accepted, false);
+      assert.equal(entitlements().length, 0);
+      assert.equal(settlements().length, 0);
+      assert.notEqual(transactions()[0]!.status, 'succeeded');
+    });
+  }
+});
+
+describe('Flutterwave server verification contract (simulated HTTP)', () => {
+  for (const scenario of [
+    'success',
+    'wrong-reference',
+    'wrong-currency',
+    'wrong-amount',
+    'pending',
+  ] as const) {
+    test(`uses the provider verification response: ${scenario}`, async (t) => {
+      const payment = await buyPass({ provider: 'flutterwave' });
+      const keys = ['PAYMENT_GATEWAY_MODE', 'FLUTTERWAVE_SECRET_KEY', 'FLUTTERWAVE_WEBHOOK_SECRET'];
+      const saved = keys.map((key) => process.env[key]);
+      t.after(() =>
+        keys.forEach((key, i) => {
+          if (saved[i] === undefined) delete process.env[key];
+          else process.env[key] = saved[i];
+        }),
+      );
+      process.env.PAYMENT_GATEWAY_MODE = 'live';
+      process.env.FLUTTERWAVE_SECRET_KEY = 'synthetic-api-credential';
+      process.env.FLUTTERWAVE_WEBHOOK_SECRET = SANDBOX_SECRET;
+      const calls: string[] = [];
+      t.mock.method(globalThis, 'fetch', async (url: string) => {
+        calls.push(String(url));
+        return new Response(
+          JSON.stringify({
+            status: 'success',
+            data: {
+              id: 12345,
+              tx_ref: scenario === 'wrong-reference' ? 'another-payment' : payment.reference,
+              status: scenario === 'pending' ? 'pending' : 'successful',
+              amount: scenario === 'wrong-amount' ? 1 : PASS_PRICE,
+              currency: scenario === 'wrong-currency' ? 'USD' : 'UGX',
+            },
+          }),
+          { status: 200 },
+        );
+      });
+      const call = () =>
+        invoke(handleProviderCallback, world.ctx, {
+          provider: 'flutterwave',
+          rawBody: JSON.stringify({
+            event: 'charge.completed',
+            data: {
+              id: 12345,
+              tx_ref: payment.reference,
+              status: 'successful',
+              amount: PASS_PRICE,
+              currency: 'UGX',
+            },
+          }),
+          headers: { 'verif-hash': SANDBOX_SECRET },
+        });
+      if (scenario === 'wrong-reference' || scenario === 'pending') {
+        await assert.rejects(call, /reference|verified/i);
+      } else {
+        assert.equal((await call()).accepted, scenario === 'success');
+      }
+      assert.equal(calls.length, 1, 'verification must actually be requested');
+      assert.match(calls[0]!, /transactions\/12345\/verify$/);
+      assert.equal(entitlements().length, scenario === 'success' ? 1 : 0);
+    });
+  }
+});
+
 /**
  * The amount a payment was made for.
  *
@@ -972,7 +1067,7 @@ describe('reconciling the books', () => {
 
 describe('the callback signature', () => {
   test('a body signed with the right secret is accepted', async () => {
-    const payment = await buyPass();
+    const payment = await buyPass({ provider: 'bank', method: 'bank-transfer' });
 
     const body = JSON.stringify({
       eventId: 'BNK-0001',

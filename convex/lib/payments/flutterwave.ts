@@ -220,7 +220,10 @@ export function createFlutterwaveAdapter(provider: ResolvedProvider): PaymentPro
         eventId,
         reference,
         status: mapFlutterwaveStatus(transaction.status),
-        amount: transaction.amount === undefined ? undefined : Number(transaction.amount),
+        amount:
+          transaction.amount === undefined
+            ? undefined
+            : flutterwaveMinorAmount(transaction.amount, transaction.currency),
         currency: transaction.currency as ProviderEvent['currency'],
         providerReference: transaction.id === undefined ? undefined : String(transaction.id),
         reason: transaction.reason ?? undefined,
@@ -252,11 +255,19 @@ export function createFlutterwaveAdapter(provider: ResolvedProvider): PaymentPro
         };
       }
 
+      if (transaction.tx_ref !== request.reference) {
+        throw new Error('Flutterwave returned a transaction for a different reference.');
+      }
+
       return {
         status: mapFlutterwaveStatus(transaction.status),
         providerReference:
           transaction.id === undefined ? request.providerReference : String(transaction.id),
-        amount: transaction.amount === undefined ? undefined : Number(transaction.amount),
+        amount:
+          transaction.amount === undefined
+            ? undefined
+            : flutterwaveMinorAmount(transaction.amount, transaction.currency),
+        currency: transaction.currency as ProviderStatusOutcome['currency'],
         reason: transaction.status,
         raw: transaction,
       };
@@ -367,11 +378,19 @@ async function verifyTransaction(
 
   const response = (await requestJson(
     'Flutterwave',
-    `${base}/transactions?tx_ref=${encodeURIComponent(request.reference)}`,
+    `${base}/transactions/verify_by_reference?tx_ref=${encodeURIComponent(request.reference)}`,
     { method: 'GET', headers },
-  )) as { data?: FlutterwaveTransaction[] };
+  )) as { data?: FlutterwaveTransaction };
 
-  return response?.data?.[0] ?? null;
+  return response?.data ?? null;
+}
+
+/** Convert provider major units back to our integer monetary representation. */
+function flutterwaveMinorAmount(amount: number | string, currency?: string): number {
+  if (!currency || !(currency in MINOR_UNIT_DIGITS)) return NaN;
+  const scaled = Number(amount) * 10 ** MINOR_UNIT_DIGITS[currency]!;
+  const rounded = Math.round(scaled);
+  return Number.isSafeInteger(rounded) && Math.abs(scaled - rounded) < 0.000001 ? rounded : NaN;
 }
 
 /**

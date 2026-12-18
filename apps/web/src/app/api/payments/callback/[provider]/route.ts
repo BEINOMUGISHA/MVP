@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { unavailable } from '@/lib/api/body';
-import { convexMutation, isConvexConfigured } from '@/lib/data/convex-client';
+import { convexAction, isConvexConfigured } from '@/lib/data/convex-client';
 
 /**
  * The provider's webhook.
@@ -40,7 +40,7 @@ export async function POST(
   }
 
   try {
-    const result = await convexMutation<{
+    const result = await convexAction<{
       accepted: boolean;
       duplicate: boolean;
       reference: string;

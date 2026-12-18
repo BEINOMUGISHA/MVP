@@ -32,7 +32,6 @@ import {
   action,
   internalMutation,
   internalQuery,
-  mutation,
   query,
   type Ctx,
   type Doc,
@@ -985,13 +984,57 @@ export interface CallbackOutcome {
  * signature. The amount is checked against what was asked for, and the state
  * the payment may move to is checked against the state machine.
  */
-export const handleProviderCallback = mutation({
+// Verify provider state outside the database transaction; settle atomically.
+export const handleProviderCallback = action({
+  args: {
+    provider: v.string(),
+    rawBody: v.string(),
+    headers: v.optional(v.record(v.string(), v.string())),
+  },
+  handler: async (ctx, args): Promise<CallbackOutcome> => {
+    const adapter = findAdapter(args.provider);
+    if (!adapter)
+      throw new ConvexError({
+        code: 'not-found',
+        message: 'That payment provider is not known to this platform.',
+      });
+    const verification = await adapter.verifyCallback({
+      rawBody: args.rawBody,
+      headers: normaliseHeaders(args.headers),
+    });
+    let verifiedStatus;
+    if (
+      verification.ok &&
+      adapter.key === 'flutterwave' &&
+      adapter.mode === 'live' &&
+      verification.event.status === 'succeeded'
+    ) {
+      verifiedStatus = await adapter.query({
+        reference: verification.event.reference,
+        providerReference: verification.event.providerReference,
+      });
+      if (verifiedStatus.status !== 'succeeded') {
+        throw new ConvexError({
+          code: 'unavailable',
+          message: 'Flutterwave has not verified this payment as successful.',
+        });
+      }
+    }
+    return ctx.runMutation(makeFunctionReference<'mutation'>('payments:applyProviderCallback'), {
+      ...args,
+      ...(verifiedStatus ? { verifiedStatus } : {}),
+    });
+  },
+});
+
+export const applyProviderCallback = internalMutation({
   args: {
     provider: v.string(),
     /** The body exactly as it arrived. */
     rawBody: v.string(),
     /** The headers that came with it, keyed by lower-case name. */
     headers: v.optional(v.record(v.string(), v.string())),
+    verifiedStatus: v.optional(v.any()),
   },
   handler: async (ctx, args): Promise<CallbackOutcome> => {
     const adapter = findAdapter(args.provider);
@@ -1030,6 +1073,17 @@ export const handleProviderCallback = mutation({
     }
 
     const event = verification.event;
+    if (adapter.key === 'flutterwave' && adapter.mode === 'live' && event.status === 'succeeded') {
+      if (args.verifiedStatus?.status !== 'succeeded') {
+        throw new ConvexError({
+          code: 'unauthorized',
+          message: 'Server-side payment verification is required.',
+        });
+      }
+      event.amount = args.verifiedStatus.amount;
+      event.currency = args.verifiedStatus.currency;
+      event.providerReference = args.verifiedStatus.providerReference;
+    }
     // A redelivered callback is the same bytes, so the digest of the body is
     // the same. A notification that says something new differs in at least one
     // byte. The provider's own event id is kept for the record, but the body
@@ -1085,6 +1139,25 @@ export const handleProviderCallback = mutation({
         reference: event.reference,
         status: event.status,
         reason: 'unknown-payment',
+      };
+    }
+
+    if (transaction.provider !== adapter.key) {
+      await recordEvent(ctx, {
+        transactionId: transaction._id,
+        reference: transaction.reference,
+        provider: adapter.key,
+        type: 'callback',
+        outcome: 'rejected',
+        reason: 'The callback provider does not match the payment provider.',
+        receivedAt: timestamp,
+      });
+      return {
+        accepted: false,
+        duplicate: false,
+        reference: transaction.reference,
+        status: transaction.status,
+        reason: 'provider-mismatch',
       };
     }
 
@@ -1159,6 +1232,7 @@ export const applyPaymentStatusSync = internalMutation({
     reference: v.string(),
     status: v.string(),
     amount: v.optional(v.number()),
+    currency: v.optional(v.string()),
     providerReference: v.optional(v.string()),
     reason: v.optional(v.string()),
     token: v.optional(v.string()),
@@ -1179,6 +1253,7 @@ export const applyPaymentStatusSync = internalMutation({
       reference: transaction.reference,
       status: args.status as ProviderEvent['status'],
       amount: args.amount,
+      currency: args.currency as Currency | undefined,
       providerReference: args.providerReference,
       reason: args.reason,
     };
@@ -1229,6 +1304,7 @@ export const syncPaymentStatus = action({
       reference: prep.reference,
       status: outcome.status,
       amount: outcome.amount,
+      currency: outcome.currency,
       providerReference: outcome.providerReference,
       reason: outcome.reason,
       token: args.token,
@@ -1535,6 +1611,25 @@ async function applyProviderEvent(
     receivedAt: timestamp,
   };
 
+  // A successful status is not proof of an amount or currency. Fail closed
+  // without changing the original payment or granting any benefits.
+  if (
+    event.status === 'succeeded' &&
+    (!Number.isSafeInteger(event.amount) ||
+      event.amount! <= 0 ||
+      event.currency !== transaction.currency)
+  ) {
+    const reason = 'The provider must confirm a valid amount and the payment currency.';
+    await recordEvent(ctx, { ...record, outcome: 'rejected', reason, status: event.status });
+    return {
+      accepted: false,
+      duplicate: false,
+      reference: transaction.reference,
+      status: transaction.status,
+      reason,
+    };
+  }
+
   // The money has to be the money that was asked for.
   if (
     event.status === 'succeeded' &&
@@ -1791,7 +1886,11 @@ async function confirmPaidViewing(
 
   const alreadyConfirmed = booking.status === 'confirmed' || booking.status === 'in-progress';
 
-  if (!alreadyConfirmed && booking.viewingFee !== undefined && booking.viewingFee !== settledAmount) {
+  if (
+    !alreadyConfirmed &&
+    booking.viewingFee !== undefined &&
+    booking.viewingFee !== settledAmount
+  ) {
     throw new ConvexError({
       code: 'conflict',
       message: 'The price of that viewing has changed since the payment was started.',

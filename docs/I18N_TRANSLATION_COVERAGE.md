@@ -1,6 +1,6 @@
 # Translation catalog coverage
 
-Generated 2026-12-18T10:53:06.666Z. This report measures the shared dictionary only; it does not claim that every screen uses translation keys.
+Generated 2026-12-18T14:11:27.538Z. This report measures the shared dictionary only; it does not claim that every screen uses translation keys.
 
 | Locale | BCP 47 | Catalog keys | Coverage | Status |
 | --- | --- | ---: | ---: | --- |
