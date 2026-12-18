@@ -671,7 +671,7 @@ export async function getListingFreshness(propertyId: string): Promise<{
     confirmedAt?: number;
     nextConfirmationDueAt?: number;
     fresh: boolean;
-  } | null>('properties:getListingFreshness' as Parameters<typeof convexQuery>[0], {
+  } | null>('trust:getListingFreshness', {
     propertyId,
   });
 }
