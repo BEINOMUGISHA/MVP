@@ -7,8 +7,8 @@ import * as React from 'react';
 /**
  * The installable app.
  *
- * Two things a browser only offers to a native application: putting it on the
- * home screen, and telling the visitor when the connection has gone.
+ * App installation and connection status across browsers that provide native
+ * install events, plus manual installation steps on browsers that do not.
  *
  * ## Why the prompt is not on every page
  *
@@ -29,6 +29,8 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+type InstallPlatform = 'ios' | 'safari-desktop' | 'other' | null;
+
 /** Where the dismissal is remembered. */
 const DISMISSED_KEY = 'webinfo-install-dismissed';
 
@@ -39,6 +41,10 @@ export function PwaManager() {
   const pathname = usePathname();
 
   const [installEvent, setInstallEvent] = React.useState<BeforeInstallPromptEvent | null>(null);
+  const [installPlatform, setInstallPlatform] = React.useState<InstallPlatform>(null);
+  const [showInstallHelp, setShowInstallHelp] = React.useState(false);
+  const [installDismissed, setInstallDismissed] = React.useState(false);
+  const [isInstalled, setIsInstalled] = React.useState(false);
   const [online, setOnline] = React.useState(true);
 
   // The worker. Registered after the page has settled, so it never competes
@@ -66,11 +72,45 @@ export function PwaManager() {
   /**
    * The install prompt.
    *
-   * The browser fires this only when the site can genuinely be installed, and
-   * only in the browser — so it is also the moment to ask whether the customer
-   * has already said no. Reading the dismissal here rather than on mount keeps
-   * the server's render and the browser's first render identical.
+   * The browser fires this only when the site can genuinely be installed. The
+   * install card also provides manual steps for browsers without this event.
    */
+  React.useEffect(() => {
+    const userAgent = navigator.userAgent;
+    const isIOS =
+      /iPhone|iPad|iPod/i.test(userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isSafari =
+      /Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|FxiOS/i.test(userAgent);
+    const standalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+    setInstallPlatform(isIOS ? 'ios' : isSafari ? 'safari-desktop' : 'other');
+    setIsInstalled(standalone);
+
+    try {
+      setInstallDismissed(window.localStorage.getItem(DISMISSED_KEY) === 'yes');
+    } catch {
+      // The install guidance remains available when storage is blocked.
+    }
+
+    const onDisplayModeChange = (event: MediaQueryListEvent) => setIsInstalled(event.matches);
+    const displayMode = window.matchMedia('(display-mode: standalone)');
+    displayMode.addEventListener?.('change', onDisplayModeChange);
+
+    const onAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallEvent(null);
+    };
+    window.addEventListener('appinstalled', onAppInstalled);
+
+    return () => {
+      displayMode.removeEventListener?.('change', onDisplayModeChange);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
   React.useEffect(() => {
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
@@ -82,6 +122,7 @@ export function PwaManager() {
         // That is a small price for the visitor being able to install it.
       }
 
+      setInstallDismissed(false);
       setInstallEvent(event as BeforeInstallPromptEvent);
     };
 
@@ -106,11 +147,15 @@ export function PwaManager() {
 
   /** Install the app on the home screen. */
   async function install() {
-    if (!installEvent) return;
+    if (!installEvent) {
+      setShowInstallHelp((visible) => !visible);
+      return;
+    }
 
     await installEvent.prompt();
-    await installEvent.userChoice;
+    const choice = await installEvent.userChoice;
 
+    if (choice.outcome === 'accepted') setIsInstalled(true);
     setInstallEvent(null);
   }
 
@@ -123,10 +168,16 @@ export function PwaManager() {
     } catch {
       // Nothing to do: the prompt simply comes back.
     }
+    setInstallDismissed(true);
+    setShowInstallHelp(false);
   }
 
   const onAPromptPage = PROMPT_PATHS.includes(pathname);
-  const showPrompt = Boolean(installEvent) && onAPromptPage;
+  const showPrompt =
+    !isInstalled &&
+    !installDismissed &&
+    onAPromptPage &&
+    (Boolean(installEvent) || installPlatform !== null);
 
   return (
     <>
@@ -141,37 +192,61 @@ export function PwaManager() {
       ) : null}
 
       {showPrompt ? (
-        <div className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-4 pb-4 sm:bottom-6">
-          <div className="flex items-start gap-3 rounded-2xl border border-ink-200/80 bg-white p-4 shadow-lg">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
-              <Download className="size-4.5" aria-hidden />
-            </span>
+        <div className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 sm:pb-0">
+          <div className="rounded-2xl border border-ink-200/80 bg-white p-4 shadow-lg">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800">
+                <Download className="size-4.5" aria-hidden />
+              </span>
 
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-[15px] font-bold text-ink-900">
-                Add WEB INFO-NET to your home screen
-              </p>
-              <p className="mt-0.5 text-[12px] leading-snug text-ink-500">
-                It opens like an app, full screen, and opens faster on a weak connection.
-              </p>
+              <div className="min-w-0 flex-1">
+                <p className="font-display text-[15px] font-bold text-ink-900">
+                  {installEvent ? 'Add WEB INFO-NET to your device' : 'Use WEB INFO-NET like an app'}
+                </p>
+                <p className="mt-0.5 text-[12px] leading-snug text-ink-500">
+                  Install it for quick access from your home screen or apps menu.
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={install}
+                  aria-expanded={!installEvent && showInstallHelp}
+                  className="rounded-lg bg-green-600 px-3 py-2 text-[13px] font-semibold text-white hover:bg-green-700"
+                >
+                  {installEvent ? 'Install' : showInstallHelp ? 'Hide steps' : 'Show install steps'}
+                </button>
+                <button
+                  type="button"
+                  onClick={dismiss}
+                  className="rounded-lg px-3 py-2 text-[13px] font-medium text-ink-500 hover:text-ink-900"
+                >
+                  Not now
+                </button>
+              </div>
             </div>
 
-            <div className="flex shrink-0 flex-col gap-2">
-              <button
-                type="button"
-                onClick={install}
-                className="rounded-lg bg-green-600 px-3 py-2 text-[13px] font-semibold text-white hover:bg-green-700"
-              >
-                Install
-              </button>
-              <button
-                type="button"
-                onClick={dismiss}
-                className="rounded-lg px-3 py-2 text-[13px] font-medium text-ink-500 hover:text-ink-900"
-              >
-                Not now
-              </button>
-            </div>
+            {showInstallHelp ? (
+              <div className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-3 text-[13px] leading-relaxed text-emerald-950">
+                {installPlatform === 'ios' ? (
+                  <p>
+                    In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>,
+                    then tap <strong>Add</strong>.
+                  </p>
+                ) : installPlatform === 'safari-desktop' ? (
+                  <p>
+                    In Safari, open the <strong>File</strong> menu and choose <strong>Add to Dock</strong>{' '}
+                    if it is available on your macOS version.
+                  </p>
+                ) : (
+                  <p>
+                    Open your browser menu and, if available, choose <strong>Install app</strong> or{' '}
+                    <strong>Add to Home Screen</strong>.
+                  </p>
+                )}
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}

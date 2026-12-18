@@ -21,7 +21,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/?source=pwa',
     scope: '/',
     display: 'standalone',
-    orientation: 'portrait',
+    // Let phones and larger devices use the orientation they are held in.
+    orientation: 'any',
     background_color: '#F4F6F5',
     theme_color: '#123B31',
     categories: ['business', 'shopping', 'lifestyle', 'navigation'],
