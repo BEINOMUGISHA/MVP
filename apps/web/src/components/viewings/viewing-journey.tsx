@@ -73,9 +73,11 @@ interface Journey {
     id: string;
     reference: string;
     providerLabel: string;
+    mode: 'live' | 'sandbox';
     status: string;
     amount: number;
     currency: string;
+    payerPhone?: string;
     instruction?: { kind: string; message?: string; dial?: string; url?: string } | null;
     failureReason?: string | null;
   } | null;
@@ -356,6 +358,29 @@ export function ViewingJourney({
       }
     } catch {
       setError('We could not check the payment. Check your connection and try again.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  async function confirmSandboxPayment() {
+    if (!journey?.payment?.reference) return;
+    setChecking(true);
+    setError(null);
+    try {
+      const response = await fetch('/api/viewings/sandbox-payment', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reference: journey.payment.reference }),
+      });
+      const body = (await response.json()) as { error?: string };
+      if (!response.ok) {
+        setError(body.error ?? 'The sandbox payment could not be confirmed.');
+        return;
+      }
+      await checkPayment();
+    } catch {
+      setError('The sandbox payment could not be confirmed. Check your connection and try again.');
     } finally {
       setChecking(false);
     }
@@ -710,6 +735,16 @@ export function ViewingJourney({
               </span>
             </div>
 
+            <p className="mt-3 flex items-center gap-2 border-t border-emerald-200 pt-3 text-[13px] text-ink-700">
+              <Phone className="size-4 shrink-0 text-emerald-700" aria-hidden />
+              <span>
+                Mobile money number:{' '}
+                <strong className="font-semibold text-ink-900">
+                  {journey.payment.payerPhone ?? phone}
+                </strong>
+              </span>
+            </p>
+
             {journey.payment.instruction ? (
               <p className="mt-3 flex items-start gap-2 text-[13px] leading-relaxed text-ink-700">
                 <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
@@ -741,6 +776,17 @@ export function ViewingJourney({
             <Button variant="action" size="lg" loading={checking} onClick={checkPayment}>
               {checking ? 'Checking…' : 'I have paid'}
             </Button>
+
+            {journey.payment.mode === 'sandbox' ? (
+              <Button
+                variant="outline"
+                size="lg"
+                loading={checking}
+                onClick={confirmSandboxPayment}
+              >
+                Complete sandbox payment for demo
+              </Button>
+            ) : null}
 
             <p className="text-center text-[12px] text-ink-500">
               Payment reference:{' '}

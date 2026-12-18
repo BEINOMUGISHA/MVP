@@ -425,6 +425,7 @@ export type ConvexFunctionName =
   | 'viewingPasses:requestViewingPass'
   | 'viewingPayments:expireUnpaidViewings'
   | 'viewingPayments:getViewingAccess'
+  | 'viewingPayments:simulateSandboxViewingPayment'
   | 'viewingPayments:startViewing'
   | 'viewings:acknowledgeViewing'
   | 'viewings:addViewingFollowUp'
@@ -2306,6 +2307,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     kind: 'query',
     args: ['input', 'token'],
     required: ['input'],
+  },
+  'viewingPayments:simulateSandboxViewingPayment': {
+    kind: 'mutation',
+    args: ['reference'],
+    required: ['reference'],
   },
   'viewingPayments:startViewing': { kind: 'action', args: ['input', 'token'], required: ['input'] },
   'viewings:acknowledgeViewing': {

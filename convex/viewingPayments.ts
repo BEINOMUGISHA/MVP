@@ -44,11 +44,13 @@ import {
 } from './lib/types';
 import { isScheduledRun } from './lib/sweeps';
 import { findAdapter } from './lib/payments/registry';
+import { buildSandboxCallback } from './lib/payments/sandbox';
 import {
   beginPaymentTransaction,
   presentTransaction,
   recordCompletedPaymentInitiation,
   recordFailedPaymentInitiation,
+  applyProviderCallback,
   type ReadyPaymentInitiation,
 } from './payments';
 
@@ -486,6 +488,54 @@ export const startViewing = action({
       providerReference: initiation.providerReference,
       instruction: initiation.instruction,
     })) as ViewingJourneyResult;
+  },
+});
+
+/**
+ * Finish a viewing payment in the provider sandbox for a guided demonstration.
+ * The transaction reference is random, and the signed sandbox callback still
+ * goes through the normal payment reconciliation path. Live transactions and
+ * payments for other purposes are refused.
+ */
+export const simulateSandboxViewingPayment = mutation({
+  args: { reference: v.string() },
+  handler: async (ctx, args) => {
+    const provider = findAdapter('flutterwave');
+    const transaction = await ctx.db
+      .query('paymentTransactions')
+      .withIndex('by_reference', (q) => q.eq('reference', args.reference))
+      .unique();
+
+    if (
+      !transaction ||
+      !provider ||
+      provider.mode !== 'sandbox' ||
+      transaction.purpose !== 'viewing-fee' ||
+      transaction.provider !== 'flutterwave' ||
+      transaction.method !== 'mobile-money' ||
+      transaction.mode !== 'sandbox'
+    ) {
+      throw new ConvexError({
+        code: 'unavailable',
+        message: 'Sandbox payment confirmation is available only for viewing demonstrations.',
+      });
+    }
+
+    if (transaction.status === 'succeeded') return { accepted: true, status: 'succeeded' };
+
+    const callback = await buildSandboxCallback({
+      provider: 'flutterwave',
+      reference: transaction.reference,
+      status: 'succeeded',
+      amount: transaction.amount,
+      currency: transaction.currency,
+    });
+
+    return applyProviderCallback._handler(ctx as never, {
+      provider: 'flutterwave',
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
   },
 });
 
