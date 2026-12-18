@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, Platform, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { type InAppPaymentMethod } from '@webinfo-net/shared';
 
 import { Button, FullWidthButton } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { formatCurrency } from '@/lib/format';
+import { printPaymentReceipt } from '@/lib/print-receipt';
 import { getMobilePaymentReceipt, type MobilePaymentReceipt } from '@/lib/payments';
 import {
   getMobilePaymentStatus,
@@ -193,11 +194,16 @@ export function MobileInAppPayment({
                 {new Date(receipt.paidAt).toLocaleString()}
               </Caption>
               <Caption>Payment reference: {receipt.reference}</Caption>
-              {Platform.OS === 'web' ? (
-                <Button variant="outline" onPress={() => window.print()}>
-                  <Text className="font-medium text-foreground">Print receipt</Text>
-                </Button>
-              ) : null}
+              <Button
+                variant="outline"
+                onPress={() =>
+                  void printPaymentReceipt(receipt, narration).catch(() =>
+                    setError('The receipt could not be opened for printing. Please try again.'),
+                  )
+                }
+              >
+                <Text className="font-medium text-foreground">Print receipt</Text>
+              </Button>
             </View>
           ) : started.status === 'succeeded' ? (
             <Caption>Payment confirmed. Your system receipt is being prepared…</Caption>

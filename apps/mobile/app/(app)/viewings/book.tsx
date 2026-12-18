@@ -13,6 +13,7 @@ import { DirectionsPanel } from '@/features/map/directions-panel';
 import { getListing } from '@/lib/catalogue';
 import { colors } from '@/lib/colors';
 import { formatCurrency } from '@/lib/format';
+import { printPaymentReceipt } from '@/lib/print-receipt';
 import {
   getMobileMapLocation,
   getMobileNavigation,
@@ -526,11 +527,27 @@ export default function BookViewingScreen() {
                     {formatCurrency(journey.receipt.amount)} · {journey.receipt.providerLabel}
                   </Caption>
                   <Caption>Payment reference: {journey.receipt.reference}</Caption>
-                  {Platform.OS === 'web' ? (
-                    <Button variant="outline" onPress={() => window.print()}>
-                      <Text className="font-medium text-foreground">Print receipt</Text>
-                    </Button>
-                  ) : null}
+                  <Button
+                    variant="outline"
+                    onPress={() =>
+                      void printPaymentReceipt(
+                        {
+                          receiptNumber: journey.receipt!.receiptNumber,
+                          reference: journey.receipt!.reference,
+                          purpose: 'viewing-fee',
+                          provider: journey.receipt!.providerLabel,
+                          amount: journey.receipt!.amount,
+                          currency: journey.receipt!.currency,
+                          paidAt: journey.receipt!.paidAt,
+                        },
+                        listing?.title,
+                      ).catch(() =>
+                        setError('The receipt could not be opened for printing. Please try again.'),
+                      )
+                    }
+                  >
+                    <Text className="font-medium text-foreground">Print receipt</Text>
+                  </Button>
                 </CardContent>
               </Card>
             ) : null}
@@ -591,11 +608,27 @@ export default function BookViewingScreen() {
                   <Caption>
                     {journey.receipt.providerLabel} · Ref {journey.receipt.reference}
                   </Caption>
-                  {Platform.OS === 'web' ? (
-                    <Button variant="outline" onPress={() => window.print()}>
-                      <Text className="font-medium text-foreground">Print receipt</Text>
-                    </Button>
-                  ) : null}
+                  <Button
+                    variant="outline"
+                    onPress={() =>
+                      void printPaymentReceipt(
+                        {
+                          receiptNumber: journey.receipt!.receiptNumber,
+                          reference: journey.receipt!.reference,
+                          purpose: 'viewing-fee',
+                          provider: journey.receipt!.providerLabel,
+                          amount: journey.receipt!.amount,
+                          currency: journey.receipt!.currency,
+                          paidAt: journey.receipt!.paidAt,
+                        },
+                        listing?.title,
+                      ).catch(() =>
+                        setError('The receipt could not be opened for printing. Please try again.'),
+                      )
+                    }
+                  >
+                    <Text className="font-medium text-foreground">Print receipt</Text>
+                  </Button>
                 </CardContent>
               </Card>
             ) : null}
