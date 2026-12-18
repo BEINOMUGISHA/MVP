@@ -3,6 +3,10 @@
 How WEB INFO-NET is run: put into production, watched, protected, and undone
 when it has to be.
 
+Start with the [Working and Operations Playbook](../WORKING_AND_OPERATIONS.md)
+for the end-to-end operating sequence; use the runbooks below for detailed
+procedures.
+
 | Document                                            | What it covers                                                                        |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- |
 | [Deployment](deployment.md)                         | The backend, the website and the application, in the order they go out.               |

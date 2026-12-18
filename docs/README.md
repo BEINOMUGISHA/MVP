@@ -3,9 +3,15 @@
 Extended notes for WEB INFO-NET. The primary documents live at the repository
 root and are the ones to read first.
 
+Start with the [Project Guide](PROJECT_GUIDE.md) for the system map, setup,
+development, deployment, integrations, security and current release caveats.
+For daily engineering workflow and operational procedures, see the
+[Working and Operations Playbook](WORKING_AND_OPERATIONS.md).
+
 | Document                                         | Purpose                             |
 | ------------------------------------------------ | ----------------------------------- |
 | [../README.md](../README.md)                     | Project overview, setup, commands   |
+| [PROJECT_GUIDE.md](PROJECT_GUIDE.md)              | Full project guide and documentation map |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md)         | System design and key decisions     |
 | [../DATABASE.md](../DATABASE.md)                 | Every table, index and relationship |
 | [../SECURITY.md](../SECURITY.md)                 | Security model, tenancy rules, gaps |
