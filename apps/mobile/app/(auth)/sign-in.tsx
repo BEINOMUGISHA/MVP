@@ -10,7 +10,7 @@ import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { mobileRouteFor, signIn, verifyPrivilegedMfa } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 import { useLocale } from '@/providers/locale-provider';
-import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 
 /**
@@ -84,8 +84,7 @@ export default function SignInScreen() {
                   <Text
                     className={locale === entry.id ? 'text-primary-foreground' : 'text-foreground'}
                   >
-                    {entry.label}
-                    {entry.status === 'fallback-pending' ? ' (EN fallback)' : ''}
+                    {entry.label} {localeStatusLabel(entry.status)}
                   </Text>
                 </Button>
               ))}

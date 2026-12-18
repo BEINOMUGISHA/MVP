@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   APP_LOCALE_REGISTRY,
+  localeStatusLabel,
   ROLE_GUIDANCE,
   dashboardDestinationForRole,
 } from '@webinfo-net/shared';
@@ -331,12 +332,7 @@ export function RegisterForm({
               >
                 {APP_LOCALE_REGISTRY.map((entry) => (
                   <option key={entry.id} value={entry.id}>
-                    {entry.label}
-                    {entry.status === 'fallback-pending'
-                      ? ' (English fallback)'
-                      : entry.status === 'review-pending'
-                        ? ' (review pending)'
-                        : ''}
+                    {entry.label} {localeStatusLabel(entry.status)}
                   </option>
                 ))}
               </select>

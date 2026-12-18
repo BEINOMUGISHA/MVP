@@ -15,7 +15,7 @@ import { convexMutation, convexQuery } from '@/lib/session';
 import { formatRelativeTime } from '@/lib/format';
 import { useSession } from '@/providers/session-provider';
 import { useLocale } from '@/providers/locale-provider';
-import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 import { profileEmojiFor } from '@webinfo-net/shared';
 
@@ -212,8 +212,7 @@ export default function SettingsScreen() {
                   onPress={() => setLocale(id as AppLocale)}
                 >
                   <Text className={locale === id ? 'text-primary-foreground' : 'text-foreground'}>
-                    {label}
-                    {status === 'fallback-pending' ? ' (EN fallback)' : ''}
+                    {label} {localeStatusLabel(status)}
                   </Text>
                 </Button>
               ))}

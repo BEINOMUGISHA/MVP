@@ -30,9 +30,9 @@ The changes are in the shared locale registry/formatters, validation and profile
 - Registration stores the selected internal locale ID in the Convex profile.
 - Signed-in preference changes are written to the profile; guests retain the choice locally.
 - Mobile account restoration reads the saved profile language. Web sign-in returns the saved language and applies it.
-- Missing catalog entries resolve to English. Selectors mark languages that use English fallback; Kiswahili and Luganda remain selectable and are marked for native review.
+- Kiswahili and Luganda are enabled alongside English. The six additional locales remain selectable with an explicit review-pending English fallback label.
 
-This is the preference and shared-catalog foundation, not a translation of every workflow.
+English, Kiswahili and Luganda are enabled in the shared UI catalog. This does not yet translate every workflow or every screen.
 
 ## 6. Measured translation coverage
 
@@ -41,8 +41,8 @@ The generated report measures only 114 shared dictionary keys. It does not measu
 | Language       | Shared catalog coverage | Application-surface coverage                           |
 | -------------- | ----------------------: | ------------------------------------------------------ |
 | English        |          114/114 (100%) | Not fully migrated; hardcoded user-facing text remains |
-| Kiswahili      |          114/114 (100%) | Not fully migrated; native review pending              |
-| Luganda        |          114/114 (100%) | Not fully migrated; native review pending              |
+| Kiswahili      |          114/114 (100%) | Enabled; most screens still contain inline English; native review pending |
+| Luganda        |          114/114 (100%) | Enabled; most screens still contain inline English; native review pending |
 | Runyankole     |              0/114 (0%) | English fallback; native translation pending           |
 | Lusoga         |              0/114 (0%) | English fallback; native translation pending           |
 | Acholi/Acoli   |              0/114 (0%) | English fallback; native translation pending           |
@@ -60,6 +60,7 @@ The generated report measures only 114 shared dictionary keys. It does not measu
 ## 7. Review and quality status
 
 - Native-language review is still needed for the existing Kiswahili and Luganda catalogs.
+- The screen-copy export now inventories 3,189 strings per locale from web and mobile JSX for reviewers. It is an inventory only; the blank `reviewedTranslation` cells must be completed and approved before those strings can be shipped as translated.
 - Qualified translators are needed to produce and review the six new indigenous-language catalogs. No unreviewed machine translations were added.
 - Real estate terminology glossary, translation import/export, approval interface, and administrative change audit are not implemented.
 
@@ -88,6 +89,6 @@ Language values are profile preferences only. Roles, authorization, payment refe
 
 ## 10. Limitations and next steps
 
-Production-wide acceptance is not complete: most of the 156 audited route files and reusable components still contain hardcoded English; notification and email templates are not localized; missing catalogs need native speakers; and Android, iOS and mobile-web layout/accessibility workflows still require end-to-end checks. New locale options currently use visibly marked English fallback.
+Production-wide acceptance is not complete: most of the 156 audited route files and reusable components still contain hardcoded English; notification and email templates are not localized; screen copy and the Luganda/Kiswahili catalogs still need native review; missing catalogs need native speakers; and Android, iOS and mobile-web layout/accessibility workflows still require end-to-end checks. The six additional locales use visibly marked English fallback.
 
 To add a language, add a unique internal ID and registered BCP 47 tag in `APP_LOCALE_REGISTRY`, add a reviewed catalog with the English key set, record native-language review, add it to profile validation and the Convex profile validator, then run `pnpm i18n:coverage`, `pnpm typecheck` and `pnpm test`. Do not reuse another language's ISO code.

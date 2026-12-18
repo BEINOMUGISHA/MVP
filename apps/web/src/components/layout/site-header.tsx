@@ -9,7 +9,7 @@ import { Logo } from '@/components/brand/logo';
 import { PRIMARY_NAV, SECONDARY_NAV } from '@/components/layout/nav-config';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { APP_LOCALE_REGISTRY } from '@webinfo-net/shared';
+import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 import { useLocale } from '@/providers/locale-provider';
 import { cn } from '@/lib/utils';
@@ -147,12 +147,7 @@ export function SiteHeader() {
             >
               {APP_LOCALE_REGISTRY.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.label}
-                  {entry.status === 'fallback-pending'
-                    ? ' (English fallback)'
-                    : entry.status === 'review-pending'
-                      ? ' (review pending)'
-                      : ''}
+                  {entry.label} {localeStatusLabel(entry.status)}
                 </option>
               ))}
             </select>

@@ -22,8 +22,8 @@ Internal IDs are distinct from display text. Registered BCP 47 tags use the Ugan
 | Language         | Internal ID | BCP 47 tag | Catalog state                           |
 | ---------------- | ----------- | ---------- | --------------------------------------- |
 | English          | `en`        | `en-UG`    | Complete source catalog                 |
-| Kiswahili        | `sw`        | `sw-UG`    | Existing catalog; native review pending |
-| Luganda          | `lg`        | `lg-UG`    | Existing catalog; native review pending |
+| Kiswahili        | `sw`        | `sw-UG`    | Enabled catalog; screen copy still needs native review |
+| Luganda          | `lg`        | `lg-UG`    | Enabled catalog; screen copy still needs native review |
 | Runyankole       | `nyn`       | `nyn-UG`   | English fallback; translation pending   |
 | Lusoga           | `xog`       | `xog-UG`   | English fallback; translation pending   |
 | Acholi / Acoli   | `ach`       | `ach-UG`   | English fallback; translation pending   |
@@ -37,7 +37,7 @@ The duplicate `lgg` in the supplied language list was resolved: ISO 639-3 `lgg` 
 
 - Translation-key integration does not cover all screens, including most dashboard pages, complex forms, status tables, chart labels and dialogs.
 - New Ugandan-language catalogs are not supplied. The UI explicitly marks them as English fallback; no unreviewed translations were fabricated.
-- Swahili and Luganda catalogs have not been reviewed by qualified native-language reviewers as part of this change.
+- Swahili and Luganda are enabled in the shared UI catalog, but screen-level copy still needs qualified native-language review.
 - Server-generated OTP/reset email content and validation errors remain English.
 - Notification templates, template review/approval tooling, glossary management, administrative catalog editing, import/export, and audit records for translation edits remain unimplemented.
 - Cross-platform typography, long-label layout, screen-reader output, RTL extensibility and OS/browser-native controls have not been systematically checked.

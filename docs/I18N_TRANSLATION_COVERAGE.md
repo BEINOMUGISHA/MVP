@@ -1,18 +1,18 @@
 # Translation catalog coverage
 
-Generated 2026-12-17T16:20:38.726Z. This report measures the shared dictionary only; it does not claim that every screen uses translation keys.
+Generated 2026-12-18T10:53:06.666Z. This report measures the shared dictionary only; it does not claim that every screen uses translation keys.
 
-| Locale                 | BCP 47   | Catalog keys | Coverage | Status           |
-| ---------------------- | -------- | -----------: | -------: | ---------------- |
-| English (en)           | `en-UG`  |      114/114 |     100% | ready            |
-| Kiswahili (sw)         | `sw-UG`  |      114/114 |     100% | review-pending   |
-| Luganda (lg)           | `lg-UG`  |      114/114 |     100% | review-pending   |
-| Runyankole (nyn)       | `nyn-UG` |        0/114 |       0% | fallback-pending |
-| Lusoga (xog)           | `xog-UG` |        0/114 |       0% | fallback-pending |
-| Acholi (Acoli) (ach)   | `ach-UG` |        0/114 |       0% | fallback-pending |
-| Lango (Leblango) (laj) | `laj-UG` |        0/114 |       0% | fallback-pending |
-| Ateso (teo)            | `teo-UG` |        0/114 |       0% | fallback-pending |
-| Lugbara (lgg)          | `lgg-UG` |        0/114 |       0% | fallback-pending |
+| Locale | BCP 47 | Catalog keys | Coverage | Status |
+| --- | --- | ---: | ---: | --- |
+| English (en) | `en-UG` | 114/114 | 100% | ready |
+| Kiswahili (sw) | `sw-UG` | 114/114 | 100% | ready |
+| Luganda (lg) | `lg-UG` | 114/114 | 100% | ready |
+| Runyankole (nyn) | `nyn-UG` | 0/114 | 0% | fallback-pending |
+| Lusoga (xog) | `xog-UG` | 0/114 | 0% | fallback-pending |
+| Acholi (Acoli) (ach) | `ach-UG` | 0/114 | 0% | fallback-pending |
+| Lango (Leblango) (laj) | `laj-UG` | 0/114 | 0% | fallback-pending |
+| Ateso (teo) | `teo-UG` | 0/114 | 0% | fallback-pending |
+| Lugbara (lgg) | `lgg-UG` | 0/114 | 0% | fallback-pending |
 
 ## Missing catalog keys
 

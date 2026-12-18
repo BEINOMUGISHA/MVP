@@ -9,14 +9,14 @@ export interface AppLocaleDefinition {
   tag: string;
   /** Endonym where known, otherwise the common English name. */
   label: string;
-  /** `ready` means reviewed catalog copy exists; pending uses English fallback. */
+  /** `ready` is enabled; pending locales use provisional copy or English fallback. */
   status: 'ready' | 'review-pending' | 'fallback-pending';
 }
 
 export const APP_LOCALE_REGISTRY: readonly AppLocaleDefinition[] = [
   { id: 'en', tag: 'en-UG', label: 'English', status: 'ready' },
-  { id: 'sw', tag: 'sw-UG', label: 'Kiswahili', status: 'review-pending' },
-  { id: 'lg', tag: 'lg-UG', label: 'Luganda', status: 'review-pending' },
+  { id: 'sw', tag: 'sw-UG', label: 'Kiswahili', status: 'ready' },
+  { id: 'lg', tag: 'lg-UG', label: 'Luganda', status: 'ready' },
   { id: 'nyn', tag: 'nyn-UG', label: 'Runyankole', status: 'fallback-pending' },
   { id: 'xog', tag: 'xog-UG', label: 'Lusoga', status: 'fallback-pending' },
   { id: 'ach', tag: 'ach-UG', label: 'Acholi (Acoli)', status: 'fallback-pending' },
@@ -394,6 +394,13 @@ export function localeTag(locale: AppLocale): string {
 
 export function localeTranslationStatus(locale: AppLocale): AppLocaleDefinition['status'] {
   return APP_LOCALE_REGISTRY.find((entry) => entry.id === locale)?.status ?? 'fallback-pending';
+}
+
+/** Clear status text for locale selectors on web and mobile. */
+export function localeStatusLabel(status: AppLocaleDefinition['status']): string {
+  if (status === 'fallback-pending') return '(review pending · English fallback)';
+  if (status === 'review-pending') return '(review pending)';
+  return '';
 }
 
 export function isAppLocale(value: unknown): value is AppLocale {
