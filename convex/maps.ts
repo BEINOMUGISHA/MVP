@@ -148,7 +148,7 @@ async function findEntitlingBooking(
     : undefined;
 
   if (byCode && byCode.propertyId === propertyId) {
-    if (isGuestEntitledToExactDirections(byCode, accessCode)) {
+    if (isGuestEntitledToExactDirections(byCode, accessCode, now())) {
       return { booking: byCode, reason: 'confirmed-viewing' };
     }
 
@@ -163,7 +163,7 @@ async function findEntitlingBooking(
     const booking = await ctx.db.get(bookingId);
     if (!booking) return { reason: 'no-booking' };
     if (booking.userId !== viewer._id) return { reason: 'booking-not-yours' };
-    if (!isEligibleForExactDirections(booking, viewer._id as string)) {
+    if (!isEligibleForExactDirections(booking, viewer._id as string, now())) {
       return { booking, reason: 'booking-not-confirmed' };
     }
     return { booking, reason: 'confirmed-viewing' };
@@ -178,7 +178,7 @@ async function findEntitlingBooking(
 
   const match = bookings
     .filter((booking) => booking.propertyId === propertyId)
-    .filter((booking) => isEligibleForExactDirections(booking, viewer._id as string))
+    .filter((booking) => isEligibleForExactDirections(booking, viewer._id as string, now()))
     .sort((a, b) => b.scheduledFor - a.scheduledFor)[0];
 
   if (!match) {

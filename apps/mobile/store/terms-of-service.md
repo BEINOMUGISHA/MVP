@@ -69,10 +69,10 @@ platform does not change it after you have asked to pay.
 
 ## 5. Bookings, viewing fees and cancellations
 
-Some listings charge a **viewing fee** for a particular appointment. Where a
-fee is charged, the platform confirms the viewing only once the fee has
-settled, and the exact address of the property is released to you at that
-point.
+A viewing booking costs **UGX 5,000**, payable by mobile money. The platform
+confirms the viewing and issues its access code only after the payment
+provider confirms settlement. The exact address and directions are then
+available until the end of the booked slot.
 
 - You choose a slot from the times the agent has published, and the platform
   holds that slot while the payment settles.
@@ -81,7 +81,7 @@ point.
 - You may cancel or move a booking through the platform. The rules about
   credits and refunds in section 4 apply to those changes.
 - A viewing fee that has settled is not refunded merely because you did not
-  attend. The fee buys the appointment, and the agent held the time for you.
+  attend. The fee holds the appointment time for you.
 - The platform may cancel a booking where the property is withdrawn, the agency
   cancels, or the platform has to correct the listing.
 

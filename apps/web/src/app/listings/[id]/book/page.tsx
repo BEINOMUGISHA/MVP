@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getListing } from '@/lib/data/repository';
+import { VIEWING_FEE_UGX } from '@webinfo-net/shared';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -31,14 +32,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: 'Listing not found' };
   }
 
-  const fee = listing.viewingFee ?? 0;
+  const fee = VIEWING_FEE_UGX;
 
   return {
     title: `Book a viewing — ${listing.title}`,
     description:
-      fee > 0
-        ? `Choose a time to view ${listing.title}. The viewing fee is ${fee.toLocaleString('en-UG')} ${listing.currency}, and no account is needed.`
-        : `Choose a time to view ${listing.title}. It is free, and no account is needed.`,
+      `Choose a time to view ${listing.title}. Pay ${fee.toLocaleString('en-UG')} UGX by mobile money to receive your viewing pass.`,
     robots: { index: false, follow: false },
   };
 }
@@ -52,7 +51,7 @@ export default async function BookViewingPage({ params }: PageProps) {
   }
 
   const user = await getCurrentUser();
-  const fee = listing.viewingFee ?? 0;
+  const fee = VIEWING_FEE_UGX;
 
   return (
     <div className="container-page py-8 lg:py-12">
@@ -75,23 +74,18 @@ export default async function BookViewingPage({ params }: PageProps) {
             </p>
           </div>
 
-          <Badge variant={fee > 0 ? 'soft' : 'outline'} size="md">
-            {fee > 0
-              ? `${fee.toLocaleString('en-UG')} ${listing.currency} viewing fee`
-              : 'Free viewing'}
+          <Badge variant="soft" size="md">
+            {`${fee.toLocaleString('en-UG')} UGX viewing pass`}
           </Badge>
         </div>
 
-        {fee > 0 ? (
-          <p className="flex items-start gap-2 rounded-xl border border-ink-200 bg-surface-canvas px-4 py-3 text-[13px] leading-relaxed text-ink-700">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
-            <span>
-              The fee is the agency&rsquo;s own arrangement fee, shown here before you commit —
-              never afterwards. You pay it by mobile money, and the address and directions open the
-              moment it clears.
-            </span>
-          </p>
-        ) : null}
+        <p className="flex items-start gap-2 rounded-xl border border-ink-200 bg-surface-canvas px-4 py-3 text-[13px] leading-relaxed text-ink-700">
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-700" aria-hidden />
+          <span>
+            Pay UGX 5,000 by mobile money. We issue your viewing code and unlock directions after
+            payment is confirmed. Your pass expires at the end of your booked slot.
+          </span>
+        </p>
 
         <ViewingJourney
           propertyId={listing.id}

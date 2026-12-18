@@ -60,6 +60,7 @@ interface Slot {
 interface Journey {
   bookingId: string;
   accessCode: string;
+  accessExpiresAt: number | null;
   confirmed: boolean;
   directionsUnlocked: boolean;
   fee: number;
@@ -123,12 +124,6 @@ const LONG_DATE = new Intl.DateTimeFormat('en-UG', {
  * a deployment without an MTN or Airtel subscription of its own it is the only
  * one of these that takes real money.
  */
-const PAYMENT_PROVIDERS = [
-  { key: 'flutterwave' as const, label: 'Mobile money or card' },
-  { key: 'mtn-momo' as const, label: 'MTN Mobile Money' },
-  { key: 'airtel-money' as const, label: 'Airtel Money' },
-];
-
 type Step = (typeof STEPS)[number];
 
 /** A key that makes a retry the same booking rather than a second one. */
@@ -164,9 +159,7 @@ export function ViewingJourney({
   const [phone, setPhone] = React.useState(customer?.phone ?? '');
   const [email, setEmail] = React.useState(customer?.email ?? '');
   const [notes, setNotes] = React.useState('');
-  const [provider, setProvider] = React.useState<'flutterwave' | 'mtn-momo' | 'airtel-money'>(
-    'flutterwave',
-  );
+  const provider = 'flutterwave' as const;
 
   const router = useRouter();
   const [journey, setJourney] = React.useState<Journey | null>(null);
@@ -187,7 +180,7 @@ export function ViewingJourney({
   /** The key that makes a retry the same booking. */
   const keyRef = React.useRef<string>(requestKey());
 
-  const isFree = viewingFee <= 0;
+  const isFree = false;
 
   /**
    * The checkout to send the customer to, when the provider hosts one.
@@ -327,7 +320,7 @@ export function ViewingJourney({
       }
 
       setJourney(body.journey);
-      setStep(body.journey.payment ? 'pay' : 'done');
+      setStep(body.journey.confirmed ? 'done' : 'pay');
     } catch {
       setError('The viewing could not be arranged. Check your connection and try again.');
     } finally {
@@ -337,14 +330,14 @@ export function ViewingJourney({
 
   /** Ask whether the money has arrived. */
   async function checkPayment() {
-    if (!journey?.accessCode) return;
+    if (!journey?.payment?.reference) return;
 
     setChecking(true);
     setError(null);
 
     try {
       const response = await fetch(
-        `/api/viewings/access?code=${encodeURIComponent(journey.accessCode)}&propertyId=${encodeURIComponent(
+        `/api/viewings/access?paymentReference=${encodeURIComponent(journey.payment.reference)}&propertyId=${encodeURIComponent(
           propertyId,
         )}`,
       );
@@ -653,40 +646,13 @@ export function ViewingJourney({
             </div>
           ) : null}
 
-          {!isFree ? (
-            <fieldset className="rounded-xl border border-ink-200 bg-surface-canvas px-4 py-3">
-              <legend className="text-[13px] font-semibold text-ink-800">
-                How would you like to pay?
-              </legend>
-
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {PAYMENT_PROVIDERS.map((option) => {
-                  const active = provider === option.key;
-
-                  return (
-                    <button
-                      key={option.key}
-                      type="button"
-                      onClick={() => setProvider(option.key)}
-                      aria-pressed={active}
-                      className={cn(
-                        'rounded-lg border px-3 py-2.5 text-[13px] font-semibold transition-colors',
-                        active
-                          ? 'border-emerald-900 bg-emerald-900 text-white'
-                          : 'border-ink-200 bg-white text-ink-800 hover:border-emerald-300',
-                      )}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <p className="mt-2 text-[12px] text-ink-500">
-                The money comes from {phone}. You will approve it on your phone.
-              </p>
-            </fieldset>
-          ) : null}
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+            <p className="text-[13px] font-semibold text-ink-800">Mobile money · UGX 5,000</p>
+            <p className="mt-1 text-[12px] text-ink-500">
+              Approve the payment on the phone number you entered. Your viewing code is issued only
+              after payment confirmation.
+            </p>
+          </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-ink-200 pt-5">
             <Button variant="ghost" onClick={() => setStep('time')}>
@@ -698,12 +664,12 @@ export function ViewingJourney({
               size="lg"
               loading={busy}
               loadingText="Arranging…"
-              disabled={name.trim().length < 2 || phone.trim().length === 0}
+              disabled={
+                name.trim().length < 2 || phone.trim().length === 0 || email.trim().length === 0
+              }
               onClick={arrange}
             >
-              {isFree
-                ? 'Request this viewing'
-                : `Pay ${viewingFee.toLocaleString('en-UG')} ${currency}`}
+              Pay UGX {viewingFee.toLocaleString('en-UG')} with mobile money
             </Button>
           </div>
         </section>
@@ -777,15 +743,10 @@ export function ViewingJourney({
             </Button>
 
             <p className="text-center text-[12px] text-ink-500">
-              Your reference is{' '}
-              <span className="font-semibold text-ink-800">{journey.accessCode}</span>. Keep it —
-              you show it when you arrive.
+              Payment reference:{' '}
+              <span className="font-semibold text-ink-800">{journey.payment.reference}</span>. The
+              viewing code and directions unlock when the UGX 5,000 payment clears.
             </p>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/viewings/access?code=${encodeURIComponent(journey.accessCode)}`}>
-                View this pass later
-              </Link>
-            </Button>
           </div>
         </section>
       ) : null}
@@ -846,6 +807,14 @@ export function ViewingJourney({
             <p className="mt-2 text-[12px] text-ink-600">
               Show this at the gate. It is also how you find this viewing again.
             </p>
+            {journey.accessExpiresAt ? (
+              <p className="mt-1 text-[12px] font-medium text-amber-800">
+                Pass expires at the end of this slot:{' '}
+                {new Intl.DateTimeFormat('en-UG', { dateStyle: 'medium', timeStyle: 'short' }).format(
+                  new Date(journey.accessExpiresAt),
+                )}
+              </p>
+            ) : null}
             <Button variant="outline" size="sm" className="mt-3" asChild>
               <Link href={`/viewings/access?code=${encodeURIComponent(journey.accessCode)}`}>
                 View this pass later

@@ -450,18 +450,6 @@ export function PropertyForm({
             }))}
           />
 
-          <TextField
-            id="property-viewing-fee"
-            label="Viewing fee"
-            hint="Leave empty for a free viewing. A fee is paid by the customer by mobile money, and the address opens when it clears."
-            type="number"
-            min={0}
-            step={5000}
-            error={errors.viewingFee}
-            value={values.viewingFee}
-            onChange={(event) => set('viewingFee', event.target.value)}
-          />
-
           {isRental ? (
             <SelectField
               id="property-period"

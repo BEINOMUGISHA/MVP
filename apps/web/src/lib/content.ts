@@ -50,11 +50,11 @@ export const VALUE_PROPOSITIONS: ValueProposition[] = [
   {
     title: 'Viewings without a back-and-forth',
     description:
-      'A viewing pass lets you arrange to see a property with a reference code, without registering and without paying a viewing fee. You choose the slot, the agency confirms it, and you turn up.',
+      'Book a viewing for UGX 5,000 by mobile money. Once payment is confirmed, your viewing code and directions unlock until the end of your booked slot.',
     points: [
       'Request a pass from any listing',
-      'A reference code confirms the booking',
-      'Valid for seven days, so you can visit twice',
+      'Your code is issued after mobile money payment confirms',
+      'Your pass and directions expire at the end of the booked slot',
     ],
   },
   {
@@ -92,9 +92,9 @@ export const HOME_FAQS: FaqItem[] = [
       'Yes — searching, viewing photos and contacting the agency are free for everyone. Agencies pay to publish listings and use the management tools, not to put a visitor in front of a property.',
   },
   {
-    question: 'What is a viewing pass?',
+    question: 'How does a viewing pass work?',
     answer:
-      'A viewing pass is a free, no-signup permission to visit a listed property. You request one with a date and time that suits you, the agency confirms it and issues a reference code, and you show the code on arrival. It stays valid for seven days, so you can go back a second time if you need to.',
+      'Choose an available slot and pay UGX 5,000 by mobile money. Once payment is confirmed, your viewing code and directions unlock. The pass expires at the end of your booked slot.',
   },
   {
     question: 'What does the Verified badge mean?',
@@ -138,7 +138,7 @@ export const SUPPORT_FAQS: FaqItem[] = [
   {
     question: 'Can I book a viewing without an account?',
     answer:
-      'Yes. Use the viewing pass form on any listing. You give a name, a phone number and the date that suits you, and the agency confirms with a reference code. No registration, no deposit.',
+      'Yes. Choose an available time, give your name and phone number, then pay UGX 5,000 by mobile money. We issue your viewing code and unlock directions after payment confirms. No registration is needed.',
   },
   {
     question: 'The price on a listing does not match what the agent told me.',
@@ -288,7 +288,7 @@ export const COMPANY_TIMELINE = [
     year: '2025',
     title: 'Viewing passes launch',
     description:
-      'Agents tell us too many viewings were wasted visits. The viewing pass gives every visitor a confirmed slot and a reference code, free of charge.',
+      'Agents tell us too many viewings were wasted visits. A paid viewing pass ties every visitor to a confirmed slot and a reference code.',
   },
   {
     year: '2026',

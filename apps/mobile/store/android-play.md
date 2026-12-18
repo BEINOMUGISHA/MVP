@@ -32,8 +32,9 @@ WHAT YOU CAN DO
   watermark, no charge.
 • Compare properties side by side, and see the ones that are similar to the
   one you are looking at.
-• Buy a viewing pass and book a viewing at a property you have chosen. One
-  pass can cover several properties.
+• Book a viewing for UGX 5,000 by mobile money. Your viewing code and
+  directions unlock after payment confirmation and expire at the end of the
+  booked slot.
 • Follow a viewing to its end: the address and the directions are released
   once the viewing is confirmed, and only to you.
 • Keep track of a tenancy. Rent, invoices and arrears are in one place.
@@ -53,7 +54,8 @@ actually live in them.
 
 FREE TO LOOK, HONEST ABOUT THE REST
 
-Browsing is free and always will be. A viewing pass is what a viewing costs
+Browsing listings is free. Booking a viewing costs UGX 5,000 by mobile money;
+the viewing pass and directions unlock after payment is confirmed.
 — that is the arrangement, stated plainly, before you pay for anything.
 ```
 

@@ -1133,6 +1133,7 @@ export const moveViewing = mutation({
       slotStart: input.scheduledFor,
       slotEnd: input.slotEnd,
       slot: input.slot,
+      ...(booking.paymentId ? { accessExpiresAt: input.slotEnd } : {}),
       previousScheduledFor: booking.scheduledFor,
       rescheduledAt: timestamp,
       notes: input.notes ?? booking.notes,

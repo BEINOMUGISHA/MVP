@@ -1,4 +1,9 @@
-import { AMENITY_LABELS, FURNISHING_LABELS, formatRelativeTime } from '@webinfo-net/shared';
+import {
+  AMENITY_LABELS,
+  FURNISHING_LABELS,
+  formatRelativeTime,
+  VIEWING_FEE_UGX,
+} from '@webinfo-net/shared';
 import {
   Bath,
   BedDouble,
@@ -84,8 +89,7 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
 
   const price = listingPrice(listing);
   const source = mayUseSampleData() ? 'sample' : 'live';
-  /** What the agency charges for one viewing of this property. */
-  const viewingFee = listing.viewingFee ?? 0;
+  const viewingFee = VIEWING_FEE_UGX;
 
   const [similar, history, freshness] = await Promise.all([
     getSimilarListings(listing.slug, 3),
@@ -467,9 +471,8 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
                 Want to see it in person?
               </h2>
               <p className="mt-1.5 text-[13px] leading-relaxed text-ink-600">
-                {viewingFee > 0
-                  ? `Pick a time that suits you. The viewing fee is ${viewingFee.toLocaleString('en-UG')} ${listing.currency}, paid by mobile money, and you do not need to register.`
-                  : 'Pick a time that suits you. It is free, and you do not need to register.'}
+                Pick a time that suits you. Pay UGX {viewingFee.toLocaleString('en-UG')} by mobile
+                money to receive your pass and directions. You do not need to register.
               </p>
 
               <Button variant="action" size="lg" asChild className="mt-4">

@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { AMENITY_LABELS } from '@webinfo-net/shared';
+import { AMENITY_LABELS, VIEWING_FEE_UGX } from '@webinfo-net/shared';
 
 import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-list';
 import { AnimatedHeart } from '@/components/motion';
@@ -430,18 +430,14 @@ export default function PropertyDetailScreen() {
         >
           <Feather name="calendar" size={15} color="#ffffff" />
           <Text className="font-medium text-primary-foreground">
-            {listing.viewingFee && listing.viewingFee > 0
-              ? `Book a viewing · ${formatCurrency(listing.viewingFee)}`
-              : 'Book a viewing'}
+            {`Book a viewing · ${formatCurrency(VIEWING_FEE_UGX)}`}
           </Text>
         </Button>
 
-        {listing.viewingFee && listing.viewingFee > 0 ? (
-          <Caption className="text-center">
-            The viewing fee is the agency&apos;s own arrangement fee, shown before you commit. No
-            account needed.
-          </Caption>
-        ) : null}
+        <Caption className="text-center">
+          Pay {formatCurrency(VIEWING_FEE_UGX)} by mobile money. Your pass expires at the end of your
+          booked slot.
+        </Caption>
 
         {similar.length > 0 ? (
           <View className="gap-3">

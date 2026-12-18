@@ -409,11 +409,18 @@ export function resolveLocationPrecision(input: LocationAccessInput): MapLocatio
  * unlock the address.
  */
 export function isEligibleForExactDirections(
-  booking: { status: ViewingBookingStatus; userId?: string; scheduledFor?: number },
+  booking: {
+    status: ViewingBookingStatus;
+    userId?: string;
+    scheduledFor?: number;
+    accessExpiresAt?: number;
+  },
   viewerUserId?: string,
+  timestamp = Date.now(),
 ): boolean {
   if (!viewerUserId) return false;
   if (booking.userId && booking.userId !== viewerUserId) return false;
+  if (booking.accessExpiresAt !== undefined && booking.accessExpiresAt <= timestamp) return false;
   return isBookingLive(booking.status);
 }
 
@@ -430,10 +437,16 @@ export function isEligibleForExactDirections(
  * does for an account holder.
  */
 export function isGuestEntitledToExactDirections(
-  booking: { status: ViewingBookingStatus; accessCode?: string | null },
+  booking: {
+    status: ViewingBookingStatus;
+    accessCode?: string | null;
+    accessExpiresAt?: number;
+  },
   presentedCode?: string | null,
+  timestamp = Date.now(),
 ): boolean {
   if (!booking.accessCode || !presentedCode) return false;
+  if (booking.accessExpiresAt !== undefined && booking.accessExpiresAt <= timestamp) return false;
   if (!isBookingLive(booking.status)) return false;
   return booking.accessCode === presentedCode;
 }

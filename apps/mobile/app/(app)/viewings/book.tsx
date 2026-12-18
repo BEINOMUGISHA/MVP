@@ -14,6 +14,7 @@ import { getListing } from '@/lib/catalogue';
 import { colors } from '@/lib/colors';
 import { formatCurrency } from '@/lib/format';
 import { printPaymentReceipt } from '@/lib/print-receipt';
+import { VIEWING_FEE_UGX } from '@webinfo-net/shared';
 import {
   getMobileMapLocation,
   getMobileNavigation,
@@ -64,9 +65,7 @@ export default function BookViewingScreen() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [provider, setProvider] = useState<'flutterwave' | 'mtn-momo' | 'airtel-money'>(
-    'flutterwave',
-  );
+  const provider = 'flutterwave' as const;
 
   const [journey, setJourney] = useState<MobileJourney | null>(null);
   const [busy, setBusy] = useState(false);
@@ -105,7 +104,7 @@ export default function BookViewingScreen() {
       .catch(() => undefined);
   }, [propertyId]);
 
-  const isFree = (listing?.viewingFee ?? 0) <= 0;
+  const isFree = false;
 
   /** The next three weeks, as local dates. */
   const dates = useMemo(() => {
@@ -208,17 +207,21 @@ export default function BookViewingScreen() {
     }
 
     setJourney(result.journey);
-    setStep(result.journey.payment ? 'pay' : 'done');
+    setStep(result.journey.confirmed ? 'done' : 'pay');
   }
 
   /** Ask whether the money has arrived. */
   async function checkPayment() {
-    if (!journey?.accessCode || !propertyId) return;
+    if (!journey?.payment?.reference || !propertyId) return;
 
     setBusy(true);
     setError(null);
 
-    const result = await getMobileViewingAccess(journey.accessCode, String(propertyId));
+    const result = await getMobileViewingAccess(
+      undefined,
+      String(propertyId),
+      journey.payment.reference,
+    );
 
     setBusy(false);
 
@@ -301,7 +304,7 @@ export default function BookViewingScreen() {
         {listing ? (
           <View className="flex-row items-center gap-2">
             <Badge tone={isFree ? 'success' : 'brand'}>
-              {isFree ? 'Free viewing' : `${formatCurrency(listing.viewingFee ?? 0)} viewing fee`}
+              `${formatCurrency(VIEWING_FEE_UGX)} viewing pass`
             </Badge>
           </View>
         ) : null}
@@ -419,35 +422,18 @@ export default function BookViewingScreen() {
               placeholder="you@example.com"
             />
 
-            {!isFree ? (
-              <View className="gap-2">
-                <SectionTitle>How would you like to pay?</SectionTitle>
-
-                <View className="flex-row gap-2">
-                  {[
-                    { key: 'flutterwave' as const, label: 'Mobile money or card' },
-                    { key: 'mtn-momo' as const, label: 'MTN Mobile Money' },
-                    { key: 'airtel-money' as const, label: 'Airtel Money' },
-                  ].map((option) => (
-                    <Pressable
-                      key={option.key}
-                      className="flex-1"
-                      onPress={() => setProvider(option.key)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: provider === option.key }}
-                    >
-                      <Card className={provider === option.key ? 'border-primary' : undefined}>
-                        <CardContent>
-                          <Text className="text-sm font-semibold text-foreground">
-                            {option.label}
-                          </Text>
-                        </CardContent>
-                      </Card>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            ) : null}
+            <Card>
+              <CardContent className="gap-1">
+                <SectionTitle>Pay by mobile money</SectionTitle>
+                <Text className="text-sm font-semibold text-foreground">
+                  {formatCurrency(VIEWING_FEE_UGX)}
+                </Text>
+                <Caption>
+                  Your viewing pass and directions unlock after payment is confirmed. The pass
+                  expires at the end of your booked slot.
+                </Caption>
+              </CardContent>
+            </Card>
 
             <View className="flex-row gap-3">
               <Button variant="outline" className="flex-1" onPress={() => setStep('time')}>
@@ -465,11 +451,7 @@ export default function BookViewingScreen() {
                 onPress={arrange}
               >
                 <Text className="font-medium text-primary-foreground">
-                  {busy
-                    ? 'Arranging…'
-                    : isFree
-                      ? 'Request the viewing'
-                      : `Pay ${formatCurrency(listing?.viewingFee ?? 0)}`}
+                  {busy ? 'Starting payment…' : `Pay ${formatCurrency(VIEWING_FEE_UGX)} by mobile money`}
                 </Text>
               </FullWidthButton>
             </View>
@@ -559,16 +541,9 @@ export default function BookViewingScreen() {
             </FullWidthButton>
 
             <Caption className="text-center">
-              Your reference is {journey.accessCode}. Keep it — you show it when you arrive.
+              Payment reference: {journey.payment.reference}. Your viewing code and directions unlock
+              after payment confirmation.
             </Caption>
-            <FullWidthButton
-              variant="outline"
-              onPress={() =>
-                router.push({ pathname: '/viewing-pass', params: { code: journey.accessCode } })
-              }
-            >
-              <Text className="font-medium text-foreground">View this pass later</Text>
-            </FullWidthButton>
           </View>
         ) : null}
 
@@ -640,6 +615,15 @@ export default function BookViewingScreen() {
                   {journey.accessCode}
                 </Text>
                 <Caption>Show this at the gate.</Caption>
+                {journey.accessExpiresAt ? (
+                  <Caption>
+                    Pass expires{' '}
+                    {new Intl.DateTimeFormat('en-UG', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }).format(new Date(journey.accessExpiresAt))}
+                  </Caption>
+                ) : null}
               </CardContent>
             </Card>
 

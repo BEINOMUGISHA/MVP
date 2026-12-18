@@ -272,6 +272,8 @@ export interface MobileJourney {
   bookingId: string;
   /** The reference the customer shows when they arrive. */
   accessCode: string;
+  /** The pass expires at the end of its booked slot. */
+  accessExpiresAt: number | null;
   /** Whether the viewing is confirmed. */
   confirmed: boolean;
   /** Whether the directions are unlocked for this customer. */
@@ -338,12 +340,13 @@ export async function startMobileViewing(input: {
  * Look up a viewing by the reference the customer was given.
  */
 export async function getMobileViewingAccess(
-  code: string,
+  code: string | undefined,
   propertyId?: string,
+  paymentReference?: string,
 ): Promise<{ ok: true; journey: MobileJourney } | { ok: false; error: string }> {
   try {
     const journey = await convexQuery<MobileJourney>('viewingPayments:getViewingAccess', {
-      input: { code, propertyId },
+      input: { code, propertyId, paymentReference },
     });
 
     return { ok: true, journey };

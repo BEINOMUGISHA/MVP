@@ -358,7 +358,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="The viewing pass"
             title="How viewing passes work"
-            description="A free, no-signup permit to see a property. Four steps, and none of them ask you to create an account."
+            description="Book a viewing for UGX 5,000 by mobile money. Your code and directions unlock after payment confirms. No account needed."
             align="center"
             action={
               <Button variant="action" asChild>

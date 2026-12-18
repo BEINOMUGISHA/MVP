@@ -37,6 +37,9 @@ const OTP_DIGITS = 6;
 /** The identifier that marks a stored value as a PBKDF2 digest. */
 const ALGORITHM = 'pbkdf2-sha256';
 
+/** Alphabet used for the customer-facing viewing access code. */
+const VIEWING_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
 /**
  * The secret pepper, read from the environment.
  *
@@ -72,6 +75,11 @@ export function createRandomCode(alphabet: string, length: number): string {
 
   const bytes = crypto.getRandomValues(new Uint8Array(length));
   return Array.from(bytes, (byte) => alphabet.charAt(byte % alphabet.length)).join('');
+}
+
+/** Create a readable viewing code only once a viewing payment has settled. */
+export function createViewingAccessCode(): string {
+  return `VW-${createRandomCode(VIEWING_CODE_ALPHABET, 4)}-${createRandomCode(VIEWING_CODE_ALPHABET, 4)}`;
 }
 
 /** A numeric one-time code of the given length. */

@@ -16,6 +16,9 @@ export const CURRENCY = {
   locale: 'en-UG',
 } as const;
 
+/** Flat platform fee for one booked viewing, charged in whole UGX. */
+export const VIEWING_FEE_UGX = 5_000;
+
 /** International dialling prefix and local prefixes. */
 export const PHONE = {
   countryCode: '+256',

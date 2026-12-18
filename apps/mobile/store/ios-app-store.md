@@ -41,10 +41,9 @@ side, and see the ones that are similar to the one you have chosen.
 
 BOOK A VIEWING
 
-When you are ready to go and see a property, buy a viewing pass. One pass
-can cover several properties. Book a viewing for the time that suits you, get
-a reminder before it, and the address and the directions are released once
-the viewing is confirmed — to you, and only to you.
+When you are ready to see a property, choose an available time and pay UGX
+5,000 by mobile money. Your viewing code and directions unlock after the
+payment is confirmed, and the pass expires at the end of your booked slot.
 
 FOLLOW A TENANCY
 
@@ -66,7 +65,8 @@ listings are written for the people who will actually live in them.
 
 FREE TO LOOK, HONEST ABOUT THE REST
 
-Browsing is free and always will be. A viewing pass is what a viewing costs.
+Browsing listings is free. Booking a viewing costs UGX 5,000 by mobile money;
+the viewing pass and directions unlock after payment is confirmed.
 That is the arrangement, stated plainly, before you pay for anything.
 ```
 

@@ -24,6 +24,7 @@ import { initiatePaymentSchema, refundPaymentSchema } from '@webinfo-net/validat
 import { writeAudit } from './lib/audit';
 import { applyCreditMovement } from './lib/credits';
 import { now, requireAgencyAccess, requirePlatformPermission, requireUser } from './lib/auth';
+import { createViewingAccessCode } from './lib/crypto';
 import { issueViewingPassEntitlement } from './lib/passSettlement';
 import { findAdapter, listProviderDescriptors } from './lib/payments/registry';
 import { settleSubscriptionPayment } from './subscriptions';
@@ -1788,11 +1789,9 @@ async function confirmPaidViewing(
     throw new ConvexError({ code: 'not-found', message: 'That viewing no longer exists.' });
   }
 
-  // Already confirmed: the provider may say it settled more than once, and a
-  // viewing that has begun must not be confirmed twice.
-  if (booking.status === 'confirmed' || booking.status === 'in-progress') return;
+  const alreadyConfirmed = booking.status === 'confirmed' || booking.status === 'in-progress';
 
-  if (booking.viewingFee !== undefined && booking.viewingFee !== settledAmount) {
+  if (!alreadyConfirmed && booking.viewingFee !== undefined && booking.viewingFee !== settledAmount) {
     throw new ConvexError({
       code: 'conflict',
       message: 'The price of that viewing has changed since the payment was started.',
@@ -1800,9 +1799,12 @@ async function confirmPaidViewing(
   }
 
   await ctx.db.patch(booking._id, {
-    status: 'confirmed',
+    status: alreadyConfirmed ? booking.status : 'confirmed',
     agentConfirmedAt: booking.agentConfirmedAt ?? timestamp,
     confirmedAt: booking.confirmedAt ?? timestamp,
+    accessCode: booking.accessCode ?? createViewingAccessCode(),
+    accessExpiresAt:
+      booking.accessExpiresAt ?? booking.slotEnd ?? booking.scheduledFor + 30 * 60_000,
     updatedAt: timestamp,
   });
 }

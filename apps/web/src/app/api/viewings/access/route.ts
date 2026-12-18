@@ -17,12 +17,14 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
 
   const parsed = viewingAccessSchema.safeParse({
-    code: url.searchParams.get('code') ?? '',
+    code: url.searchParams.get('code') ?? undefined,
+    paymentReference: url.searchParams.get('paymentReference') ?? undefined,
     propertyId: url.searchParams.get('propertyId') ?? undefined,
   });
 
   if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? 'Enter the reference code you were given.';
+    const message =
+      parsed.error.issues[0]?.message ?? 'Enter the viewing code or payment reference.';
 
     return NextResponse.json({ error: message }, { status: 400 });
   }

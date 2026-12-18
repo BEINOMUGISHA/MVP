@@ -423,15 +423,21 @@ export type StartViewingInput = z.infer<typeof startViewingSchema>;
  * is the only thing this request carries.
  */
 export const viewingAccessSchema = z.object({
-  /** The reference the customer was given, e.g. `VW-7K2M-9QX4`. */
+  /** The pass code, which is only issued after the payment settles. */
   code: z
     .string()
     .trim()
     .min(4, 'Enter the reference code')
     .max(40, 'That reference code is not right')
-    .transform((value) => value.toUpperCase()),
+    .transform((value) => value.toUpperCase())
+    .optional(),
+  /** A payment reference can check settlement before a pass code exists. */
+  paymentReference: z.string().trim().min(8).max(100).optional(),
   /** The listing, when the customer is asking about one in particular. */
   propertyId: idSchema.optional(),
+}).refine((value) => Boolean(value.code || value.paymentReference), {
+  path: ['code'],
+  message: 'Enter a viewing code or payment reference.',
 });
 
 export type ViewingAccessInput = z.infer<typeof viewingAccessSchema>;

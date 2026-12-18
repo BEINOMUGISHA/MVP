@@ -2,23 +2,19 @@
  * The viewing journey: arrange a viewing, and pay for it.
  *
  * This module carries the whole of the customer's last two minutes. The
- * customer picks a slot, gives a name and a number, and — where the listing
- * charges a viewing fee — pays. No account is required at any point: a
- * customer with no account is given a reference code instead, and the code is
- * what they show at the gate and what unlocks the directions.
+ * customer picks a slot, gives their details, and pays the flat UGX 5,000
+ * fee by mobile money. A viewing code is not generated until the provider
+ * confirms payment; the code and directions expire at the end of the slot.
  *
  * Two rules shape everything here:
  *
- *  - **The price comes from the listing, never from the request.** The customer
- *    says which listing they want to view; the backend says what that costs.
+ *  - **The platform fixes the price.** The customer cannot change the amount.
  *  - **The slot is held from the moment the customer starts paying.** The
  *    booking is written before the money moves, so the agent's time belongs to
  *    that customer while the payment is in flight, and is given back if the
  *    payment fails.
  *
- * A free viewing follows the path it always has: the customer asks, and the
- * agency confirms. A paid viewing is confirmed by the money instead, which is
- * what lets the customer walk straight to the door.
+ * Payment settlement confirms the viewing and grants its time-limited access.
  */
 import { ConvexError, v } from 'convex/values';
 import { makeFunctionReference } from 'convex/server';
@@ -26,16 +22,14 @@ import { makeFunctionReference } from 'convex/server';
 import {
   isGuestEntitledToExactDirections,
   localDateKey,
-  resolveViewingFee,
   slotPeriod,
   type ViewingPaymentState,
 } from '@webinfo-net/business-logic';
 import { hashToHex } from '@webinfo-net/payments';
 import { startViewingSchema, viewingAccessSchema } from '@webinfo-net/validation';
-import type { Currency } from '@webinfo-net/shared';
+import { CURRENCY, VIEWING_FEE_UGX, type Currency } from '@webinfo-net/shared';
 
 import { getOptionalUser, now } from './lib/auth';
-import { createRandomCode } from './lib/crypto';
 import { notify } from './lib/notifications';
 import { assertAgentIsFree, viewingPaymentState, type BookingDoc } from './lib/viewingBookings';
 import {
@@ -59,19 +53,6 @@ import {
 } from './payments';
 
 /**
- * Characters used to build a viewing reference.
- *
- * Ambiguous glyphs (0/O, 1/I) are left out so a code read over the phone is
- * never misheard.
- */
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-/** Build a readable reference such as `VW-7K2M-9QX4`. */
-function buildAccessCode(): string {
-  return `VW-${createRandomCode(CODE_ALPHABET, 4)}-${createRandomCode(CODE_ALPHABET, 4)}`;
-}
-
-/**
  * The key that makes a journey idempotent.
  *
  * The client's key is joined to the listing's id, so that the same key used
@@ -84,42 +65,14 @@ function journeyKey(requestId: string, propertyId: string): string {
   return `journey-${hashToHex(`${requestId}:${propertyId}`, 24)}`;
 }
 
-/**
- * The provider that takes the money for a viewing, and how it is paid.
- *
- * Mobile money is the default because it is how a customer in Uganda actually
- * pays: no card, no account, no waiting.
- *
- * Flutterwave is the one that reaches a real mobile money rail. The direct
- * MTN and Airtel adapters need a subscription of their own, and a deployment
- * without one is sandboxed — so Flutterwave is what makes a viewing fee
- * actually take money.
- */
-function providerFor(requested?: string): {
-  provider: 'mtn-momo' | 'airtel-money' | 'bank' | 'card' | 'flutterwave';
-  method: 'mobile-money' | 'bank-transfer' | 'card';
-} {
-  switch (requested) {
-    case 'airtel-money':
-      return { provider: 'airtel-money', method: 'mobile-money' };
-    case 'bank':
-      return { provider: 'bank', method: 'bank-transfer' };
-    case 'card':
-      return { provider: 'card', method: 'card' };
-    case 'flutterwave':
-      return { provider: 'flutterwave', method: 'mobile-money' };
-    case 'mtn-momo':
-    default:
-      return { provider: 'mtn-momo', method: 'mobile-money' };
-  }
-}
-
 /** What the customer is told once the journey has been completed. */
 interface ViewingJourneyResult {
   /** The booking that was written. */
   bookingId: string;
   /** The reference the customer shows at the gate. */
   accessCode: string;
+  /** The viewing code and directions stop working at this time. */
+  accessExpiresAt: number | null;
   /** Whether the viewing is confirmed and the address is known. */
   confirmed: boolean;
   /** Whether the money for this viewing has arrived. */
@@ -196,13 +149,20 @@ async function presentJourney(
   // viewing whose payment is still in flight keeps its address to itself,
   // however the booking itself is marked.
   const paymentState = await viewingPaymentState(ctx, booking);
+  const accessExpiresAt = booking.accessExpiresAt ?? booking.slotEnd ?? booking.scheduledFor + 30 * 60_000;
+  const accessIsLive = accessExpiresAt > now();
 
   return {
     bookingId: booking._id as string,
     accessCode: booking.accessCode ?? '',
+    accessExpiresAt,
     confirmed,
     paymentState,
-    directionsUnlocked: confirmed && paymentState !== 'unpaid' && (ownsBooking || guestEntitled),
+    directionsUnlocked:
+      accessIsLive &&
+      confirmed &&
+      paymentState !== 'unpaid' &&
+      (ownsBooking || guestEntitled),
     fee: booking.viewingFee ?? 0,
     currency: payment?.currency ?? property?.currency ?? 'UGX',
     isFree: (booking.viewingFee ?? 0) === 0,
@@ -275,8 +235,8 @@ export const prepareViewingStart = internalMutation({
       });
     }
 
-    const fee = resolveViewingFee(property.viewingFee);
-    const currency = property.currency ?? 'UGX';
+    const fee = VIEWING_FEE_UGX;
+    const currency = CURRENCY.code;
     const agentId = property.agentId;
 
     // The same request key means the same journey, so a customer who taps
@@ -318,19 +278,17 @@ export const prepareViewingStart = internalMutation({
     await assertAgentIsFree(ctx, agentId, input.scheduledFor, input.slotEnd);
 
     const timestamp = now();
-    const accessCode = buildAccessCode();
-
     const bookingId = await ctx.db.insert('viewingBookings', {
       agencyId: property.agencyId,
       propertyId: property._id,
       agentId,
       userId: viewer?._id,
-      accessCode,
       status: 'requested',
       scheduledFor: input.scheduledFor,
       slotStart: input.scheduledFor,
       slotEnd: input.slotEnd,
       slot: input.slot,
+      viewingFee: fee,
       guestName: input.name,
       guestPhone: input.phone,
       guestEmail: input.email,
@@ -345,29 +303,13 @@ export const prepareViewingStart = internalMutation({
       userId: agentId,
       agencyId: property.agencyId,
       type: 'viewing',
-      title: fee > 0 ? 'New viewing booked' : 'New viewing request',
-      body:
-        fee > 0
-          ? `${input.name} has booked a viewing on ${property.title}. The fee clears shortly.`
-          : `${input.name} has asked to view ${property.title}.`,
+      title: 'New viewing booking',
+      body: `${input.name} has reserved a viewing on ${property.title}. Payment is pending.`,
       href: `/dashboard/viewings/${bookingId}`,
     });
 
-    // A free viewing is the path it always was: the customer asks, and the
-    // agency confirms. Nothing is charged and nothing is confirmed yet.
-    if (fee === 0) {
-      const booking = await ctx.db.get(bookingId);
-
-      return {
-        kind: 'done' as const,
-        journey: await presentJourney(ctx, booking!, {
-          viewerId: viewer?._id,
-          accessCode,
-        }),
-      };
-    }
-
-    const { provider, method } = providerFor(input.provider);
+    const provider = 'flutterwave';
+    const method = 'mobile-money';
 
     // The payment is started after the booking is written, so the slot is
     // held while the money is in flight. If the payment fails, the booking is
@@ -407,7 +349,7 @@ export const prepareViewingStart = internalMutation({
         kind: 'done' as const,
         journey: await presentJourney(ctx, booking!, {
           viewerId: viewer?._id,
-          accessCode,
+          accessCode: booking?.accessCode,
         }),
       };
     }
@@ -422,7 +364,6 @@ export const prepareViewingStart = internalMutation({
       kind: 'initiate' as const,
       bookingId,
       viewerId: viewer?._id,
-      accessCode,
       begin: begun,
     };
   },
@@ -459,7 +400,6 @@ export const completeViewingPaymentStart = internalMutation({
     bookingId: v.id('viewingBookings'),
     transactionId: v.id('paymentTransactions'),
     viewerId: v.optional(v.id('users')),
-    accessCode: v.string(),
     providerReference: v.optional(v.string()),
     instruction: v.optional(v.any()),
   },
@@ -474,7 +414,7 @@ export const completeViewingPaymentStart = internalMutation({
 
     return presentJourney(ctx, booking!, {
       viewerId: args.viewerId,
-      accessCode: args.accessCode,
+      accessCode: booking?.accessCode,
     });
   },
 });
@@ -492,7 +432,6 @@ export const startViewing = action({
           kind: 'initiate';
           bookingId: Id<'viewingBookings'>;
           viewerId?: Id<'users'>;
-          accessCode: string;
           begin: ReadyPaymentInitiation;
         };
 
@@ -544,7 +483,6 @@ export const startViewing = action({
       bookingId: prep.bookingId,
       transactionId: prep.begin.transactionId,
       viewerId: prep.viewerId,
-      accessCode: prep.accessCode,
       providerReference: initiation.providerReference,
       instruction: initiation.instruction,
     })) as ViewingJourneyResult;
@@ -661,10 +599,28 @@ export const getViewingAccess = query({
     const input = viewingAccessSchema.parse(args.input);
     const viewer = await getOptionalUser(ctx, args.token);
 
-    const booking = await ctx.db
-      .query('viewingBookings')
-      .withIndex('by_access_code', (q) => q.eq('accessCode', input.code))
-      .first();
+    let booking = input.code
+      ? await ctx.db
+          .query('viewingBookings')
+          .withIndex('by_access_code', (q) => q.eq('accessCode', input.code))
+          .first()
+      : null;
+
+    if (!booking && input.paymentReference) {
+      const payment = await ctx.db
+        .query('paymentTransactions')
+        .withIndex('by_reference', (q) => q.eq('reference', input.paymentReference!))
+        .first();
+
+      if (
+        payment?.purpose === 'viewing-fee' &&
+        payment.relatedType === 'viewingBooking' &&
+        payment.relatedId
+      ) {
+        const candidate = await ctx.db.get(payment.relatedId as Id<'viewingBookings'>);
+        if (candidate?.paymentId === payment._id) booking = candidate;
+      }
+    }
 
     if (!booking) {
       throw new ConvexError({
@@ -683,7 +639,7 @@ export const getViewingAccess = query({
     // A signed-in customer may look up their own booking without the code.
     const owns = Boolean(viewer) && booking.userId === viewer!._id;
 
-    if (!owns && booking.accessCode !== input.code) {
+    if (!owns && booking.accessCode !== input.code && !input.paymentReference) {
       throw new ConvexError({
         code: 'forbidden',
         message: 'That reference does not match this viewing.',
@@ -692,7 +648,7 @@ export const getViewingAccess = query({
 
     return presentJourney(ctx, booking, {
       viewerId: viewer?._id,
-      accessCode: owns ? booking.accessCode : input.code,
+      accessCode: owns || input.paymentReference ? booking.accessCode : input.code,
     });
   },
 });
