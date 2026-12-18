@@ -2,6 +2,27 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD, type PHASE_TYPE } from 'next/constants';
 
+/** Allow only the Sentry ingest origin named by the public browser DSN. */
+function sentryIngestOrigin(): string | undefined {
+  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  if (!dsn) return undefined;
+
+  try {
+    const url = new URL(dsn);
+    if (
+      url.protocol === 'https:' &&
+      /^o\d+\.ingest(?:\.[a-z0-9-]+)?\.sentry\.io$/i.test(url.hostname)
+    ) {
+      return url.origin;
+    }
+  } catch {
+    // An invalid DSN cannot enable browser reporting and adds no CSP origin.
+  }
+
+  return undefined;
+}
+
+const sentryOrigin = sentryIngestOrigin();
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com" +
@@ -9,7 +30,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.r2.cloudflarestorage.com https://*.s3.amazonaws.com https://*.backblazeb2.com https://maps.googleapis.com https://routes.googleapis.com",
+  `connect-src 'self' https://*.convex.cloud wss://*.convex.cloud https://*.r2.cloudflarestorage.com https://*.s3.amazonaws.com https://*.backblazeb2.com https://maps.googleapis.com https://routes.googleapis.com${sentryOrigin ? ` ${sentryOrigin}` : ''}`,
   "worker-src 'self' blob:",
   "media-src 'self' blob:",
   "object-src 'none'",
