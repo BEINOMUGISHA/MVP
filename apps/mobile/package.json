@@ -8,6 +8,7 @@
     "dev": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "eas-build-post-install": "pnpm -w run test:build",
     "build": "expo export --platform android --output-dir dist --clear",
     "export:web": "expo export --platform web --output-dir dist-web --clear",
     "start": "expo start",
