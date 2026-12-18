@@ -10,13 +10,12 @@
       "policy": "appVersion"
     },
     "updates": {
+      "url": "https://u.expo.dev/c22eec31-6de0-47cf-b4fa-d93efe71644d",
       "fallbackToCacheTimeout": 0,
       "checkAutomatically": "ON_LOAD"
     },
     "newArchEnabled": true,
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
@@ -33,7 +32,7 @@
     },
     "android": {
       "package": "com.webinfonet.mobile",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#123B31"
@@ -77,27 +76,21 @@
                   "data": {
                     "scheme": "google.navigation"
                   },
-                  "category": [
-                    "DEFAULT"
-                  ]
+                  "category": ["DEFAULT"]
                 },
                 {
                   "action": "VIEW",
                   "data": {
                     "scheme": "https"
                   },
-                  "category": [
-                    "DEFAULT"
-                  ]
+                  "category": ["DEFAULT"]
                 },
                 {
                   "action": "DIAL",
                   "data": {
                     "scheme": "tel"
                   },
-                  "category": [
-                    "DEFAULT"
-                  ]
+                  "category": ["DEFAULT"]
                 }
               ]
             }

@@ -40,14 +40,19 @@ export default function LandlordDashboardScreen() {
     <Screen>
       <View className="flex-1 gap-4 p-4">
         <View className="gap-1">
-          <Text className="text-2xl font-bold text-foreground">Your property portfolio</Text>
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            Your property portfolio
+          </Text>
           <Caption>Properties linked to your verified landlord account.</Caption>
         </View>
         {firstUse ? (
           <Card className="border-primary/20 bg-accent">
             <CardContent className="gap-3">
               <SectionTitle>Welcome, landlord</SectionTitle>
-              <Caption>Your agency links properties to your account. Once linked, your portfolio and income will appear here.</Caption>
+              <Caption>
+                Your agency links properties to your account. Once linked, your portfolio and income
+                will appear here.
+              </Caption>
               <Link href="/support" asChild>
                 <Button>
                   <Text className="font-medium text-primary-foreground">Ask for account help</Text>
@@ -61,45 +66,50 @@ export default function LandlordDashboardScreen() {
             </CardContent>
           </Card>
         ) : null}
-        {!firstUse ? <View className="flex-row gap-3">
-          <Card className="flex-1">
+        {!firstUse ? (
+          <View className="flex-row gap-3">
+            <Card className="flex-1">
+              <CardContent className="gap-1">
+                <Caption>Properties</Caption>
+                <Text className="text-xl font-bold text-foreground">{properties.length}</Text>
+              </CardContent>
+            </Card>
+            <Card className="flex-1">
+              <CardContent className="gap-1">
+                <Caption>Occupied</Caption>
+                <Text className="text-xl font-bold text-foreground">{occupied}</Text>
+              </CardContent>
+            </Card>
+          </View>
+        ) : null}
+        {!firstUse ? (
+          <Card>
             <CardContent className="gap-1">
-              <Caption>Properties</Caption>
-              <Text className="text-xl font-bold text-foreground">{properties.length}</Text>
+              <Caption>Reported income</Caption>
+              <Text className="text-xl font-bold text-primary">{formatCurrency(income)}</Text>
+              <Caption>Based on agency statements available to your account.</Caption>
             </CardContent>
           </Card>
-          <Card className="flex-1">
-            <CardContent className="gap-1">
-              <Caption>Occupied</Caption>
-              <Text className="text-xl font-bold text-foreground">{occupied}</Text>
-            </CardContent>
-          </Card>
-        </View> : null}
-        {!firstUse ? <Card>
-          <CardContent className="gap-1">
-            <Caption>Reported income</Caption>
-            <Text className="text-xl font-bold text-primary">{formatCurrency(income)}</Text>
-            <Caption>Based on agency statements available to your account.</Caption>
-          </CardContent>
-        </Card> : null}
+        ) : null}
         <View className="gap-2">
           <SectionTitle>Your properties</SectionTitle>
-          {properties.length ? (
-            properties.map((property) => (
-              <Card key={property.propertyId}>
-                <CardContent className="gap-1">
-                  <Text className="font-semibold text-foreground">{property.title}</Text>
-                  <Caption>
-                    {property.district ?? 'Uganda'} · {property.isOccupied ? 'Occupied' : 'Vacant'}
-                  </Caption>
-                  <Caption>
-                    Rent {formatCurrency(property.rentAmount)} · Income{' '}
-                    {formatCurrency(property.income)}
-                  </Caption>
-                </CardContent>
-              </Card>
-            ))
-          ) : null}
+          {properties.length
+            ? properties.map((property) => (
+                <Card key={property.propertyId}>
+                  <CardContent className="gap-1">
+                    <Text className="font-semibold text-foreground">{property.title}</Text>
+                    <Caption>
+                      {property.district ?? 'Uganda'} ·{' '}
+                      {property.isOccupied ? 'Occupied' : 'Vacant'}
+                    </Caption>
+                    <Caption>
+                      Rent {formatCurrency(property.rentAmount)} · Income{' '}
+                      {formatCurrency(property.income)}
+                    </Caption>
+                  </CardContent>
+                </Card>
+              ))
+            : null}
         </View>
         <Link href="/landlord-tenants" asChild>
           <Button variant="outline">

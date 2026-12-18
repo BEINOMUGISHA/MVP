@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 import type { PressableProps } from 'react-native';
 import { twMerge } from 'tailwind-merge';
 
-type Variant = 'default' | 'outline' | 'secondary' | 'ghost' | 'destructive';
+type Variant = 'default' | 'action' | 'gold' | 'outline' | 'secondary' | 'ghost' | 'destructive';
 type Size = 'default' | 'sm' | 'lg';
 
 /**
@@ -12,10 +12,12 @@ type Size = 'default' | 'sm' | 'lg';
  * thumb can hit reliably; `sm` is a smaller button, not a smaller target.
  */
 const base =
-  'min-h-11 items-center justify-center rounded-xl flex-row gap-2 transition duration-150 active:opacity-80 active:scale-[0.97] disabled:opacity-50';
+  'min-h-11 items-center justify-center rounded-lg flex-row gap-2 transition duration-150 active:opacity-80 active:scale-[0.97] disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
   default: 'bg-primary active:bg-emerald-800',
+  action: 'bg-green-600 active:bg-green-700',
+  gold: 'bg-gold-500 active:bg-gold-400',
   outline: 'border border-input bg-card active:bg-secondary',
   secondary: 'bg-secondary active:bg-ink-200',
   ghost: 'bg-transparent active:bg-secondary',

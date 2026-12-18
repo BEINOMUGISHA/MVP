@@ -78,7 +78,9 @@ export function ExploreView() {
   return (
     <Screen>
       <View className="flex-1 gap-3 p-4">
-        <Text className="text-2xl font-bold text-foreground">Explore</Text>
+        <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+          Explore
+        </Text>
 
         <View className="flex-row gap-2">
           <Input

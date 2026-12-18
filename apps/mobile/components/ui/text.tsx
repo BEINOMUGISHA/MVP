@@ -12,7 +12,7 @@ export function ScreenTitle({ className, ...props }: TextProps) {
   return (
     <RNText
       className={twMerge(
-        'font-display text-2xl font-extrabold tracking-tight text-foreground',
+        'font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground',
         className,
       )}
       {...props}

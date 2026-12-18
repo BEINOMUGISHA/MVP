@@ -102,7 +102,9 @@ export default function TenancyScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <ScrollView className="flex-1" contentContainerClassName="gap-6 p-4 pb-10">
         <View className="gap-1">
-          <Text className="text-2xl font-bold text-foreground">My tenancy</Text>
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            My tenancy
+          </Text>
           <MutedText className="text-sm">
             Where you live, what you owe, and what has happened since.
           </MutedText>

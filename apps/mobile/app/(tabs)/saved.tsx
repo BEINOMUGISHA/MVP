@@ -58,7 +58,9 @@ export default function SavedScreen() {
     return (
       <Screen>
         <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4">
-          <Text className="text-2xl font-bold text-foreground">Saved</Text>
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            Saved
+          </Text>
           <Card>
             <CardContent className="gap-3">
               <SectionTitle>Sign in to save properties</SectionTitle>
@@ -128,7 +130,9 @@ export default function SavedScreen() {
           />
         }
       >
-        <Text className="text-2xl font-bold text-foreground">Saved</Text>
+        <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+          Saved
+        </Text>
 
         {signedIn && listings.length === 0 && recentlyViewed.length === 0 ? (
           <Card className="border-primary/20 bg-accent">

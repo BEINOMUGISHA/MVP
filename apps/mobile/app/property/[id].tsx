@@ -158,7 +158,9 @@ export default function PropertyDetailScreen() {
             {listing.isFeatured ? <Badge tone="warning">Featured</Badge> : null}
           </View>
 
-          <Text className="text-2xl font-bold text-foreground">{listing.title}</Text>
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            {listing.title}
+          </Text>
           <Text className="text-sm text-muted-foreground">{listingLocation(listing)}</Text>
           <Text className="text-xl font-bold text-primary">{listingPrice(listing)}</Text>
 
@@ -435,8 +437,8 @@ export default function PropertyDetailScreen() {
         </Button>
 
         <Caption className="text-center">
-          Pay {formatCurrency(VIEWING_FEE_UGX)} by mobile money. Your pass expires at the end of your
-          booked slot.
+          Pay {formatCurrency(VIEWING_FEE_UGX)} by mobile money. Your pass expires at the end of
+          your booked slot.
         </Caption>
 
         {similar.length > 0 ? (

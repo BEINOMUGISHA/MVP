@@ -53,7 +53,9 @@ export default function ViewingsScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <ScrollView className="flex-1" contentContainerClassName="gap-6 p-4 pb-10">
         <View className="gap-1">
-          <Text className="text-2xl font-bold text-foreground">My viewings</Text>
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            My viewings
+          </Text>
           <MutedText className="text-sm">
             Where you are going, when, and who you are meeting.
           </MutedText>
