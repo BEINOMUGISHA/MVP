@@ -25,13 +25,8 @@ export interface SearchOption {
   hint?: string;
 }
 
-/**
- * Locations offered in the search.
- *
- * The first entries are the districts with the most activity; the full list of
- * districts follows so no part of the country is unreachable from search.
- */
-export const LOCATION_OPTIONS: SearchOption[] = [
+/** Popular locations are pinned first, followed by every remaining district. */
+const POPULAR_LOCATION_OPTIONS: SearchOption[] = [
   { value: '', label: 'Anywhere in Uganda' },
   { value: 'Kampala', label: 'Kampala', hint: 'Ntinda, Kololo, Kisementi' },
   { value: 'Wakiso', label: 'Wakiso', hint: 'Kisubi, Kireka, Nansana' },
@@ -39,10 +34,18 @@ export const LOCATION_OPTIONS: SearchOption[] = [
   { value: 'Jinja', label: 'Jinja' },
   { value: 'Masaka', label: 'Masaka' },
   { value: 'Hoima', label: 'Hoima' },
-  { value: 'Luweero', label: 'Luweero' },
+  { value: 'Luwero', label: 'Luwero' },
   { value: 'Nakaseke', label: 'Nakaseke' },
   { value: 'Mpigi', label: 'Mpigi' },
   { value: 'Entebbe', label: 'Entebbe' },
+];
+
+/** Locations offered in the homepage search, including every district. */
+export const LOCATION_OPTIONS: SearchOption[] = [
+  ...POPULAR_LOCATION_OPTIONS,
+  ...DISTRICTS.filter(
+    (district) => !POPULAR_LOCATION_OPTIONS.some((option) => option.value === district),
+  ).map((district) => ({ value: district, label: district })),
 ];
 
 /** Every district, for the listings filter panel. */

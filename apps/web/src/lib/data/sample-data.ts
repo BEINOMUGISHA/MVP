@@ -1074,7 +1074,7 @@ const SAMPLE_LISTINGS: SampleListing[] = [
     bedrooms: 0,
     bathrooms: 1,
     sizeSqm: 60,
-    district: 'Luweero',
+    district: 'Luwero',
     area: 'Luweero Town',
     address: 'Plot 33, Main Road, Luweero Town',
     latitude: 0.5044,
