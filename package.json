@@ -28,6 +28,8 @@
     "convex:dev": "convex dev",
     "convex:deploy": "convex deploy",
     "convex:codegen": "convex codegen",
+    "i18n:review-export": "node --experimental-strip-types tools/i18n/export-review.ts",
+    "i18n:screen-copy-export": "node --experimental-strip-types tools/i18n/export-screen-copy.ts",
     "i18n:coverage": "node --experimental-strip-types tools/i18n/coverage.ts",
     "seed:convex": "node --experimental-strip-types --import ./tools/register-ts-resolver.mjs tools/seed-convex.ts",
     "deploy:check": "node tools/deploy/production.mjs --check",

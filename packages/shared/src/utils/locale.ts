@@ -1,8 +1,9 @@
-import { localeTag, localeTranslationStatus } from '../i18n.js';
+import { localeTag } from '../i18n.js';
 import type { AppLocale } from '../i18n.js';
 
 function formattingTag(locale: AppLocale): string {
-  return localeTranslationStatus(locale) === 'fallback-pending' ? 'en-UG' : localeTag(locale);
+  const tag = localeTag(locale);
+  return Intl.NumberFormat.supportedLocalesOf(tag).length > 0 ? tag : 'en-UG';
 }
 
 /** Format a number with the selected locale's separators. */
