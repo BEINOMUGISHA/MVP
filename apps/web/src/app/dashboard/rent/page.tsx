@@ -70,6 +70,7 @@ async function RentBody({ context }: { context: Awaited<ReturnType<typeof getDas
       title="Rent"
       subtitle={`${agency.name} · ${invoices.length} invoices`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

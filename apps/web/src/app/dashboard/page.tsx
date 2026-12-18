@@ -85,6 +85,7 @@ async function AgentDashboard({
         title="Agent workspace"
         subtitle={context.agency?.name}
         userName={context.userName}
+        userAvatarUrl={context.userAvatarUrl}
         agencyName={context.agency?.name}
         permissions={context.permissions}
       >
@@ -128,6 +129,7 @@ async function AgentDashboard({
       title="Agent workspace"
       subtitle={workspace.profile.agencyName}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={workspace.profile.agencyName}
       permissions={context.permissions}
     >
@@ -251,6 +253,7 @@ async function AgencyDashboard({
         title="Dashboard"
         subtitle={agency.name}
         userName={context.userName}
+        userAvatarUrl={context.userAvatarUrl}
         agencyName={agency.name}
         permissions={context.permissions}
       >
@@ -280,6 +283,7 @@ async function AgencyDashboard({
       title="Dashboard"
       subtitle={`${agency.name} · ${overview.period.monthKey}`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

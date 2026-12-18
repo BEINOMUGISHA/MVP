@@ -29,10 +29,12 @@ import { endWebSession } from '@/lib/auth/sign-out';
  */
 export function AccountMenu({
   userName,
+  avatarUrl,
   accountHref = '/account',
 }: {
   /** The signed-in person's name. */
   userName: string;
+  avatarUrl?: string;
   /** Where "Your account" goes. */
   accountHref?: string;
 }) {
@@ -53,7 +55,7 @@ export function AccountMenu({
       label="Account menu"
       trigger={
         <DropdownMenuTrigger className="rounded-full border-0 bg-transparent p-0 shadow-none hover:bg-transparent">
-          <Avatar name={userName} size="sm" verified />
+          <Avatar name={userName} src={avatarUrl} size="sm" verified />
         </DropdownMenuTrigger>
       }
     >

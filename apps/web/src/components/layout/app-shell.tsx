@@ -37,11 +37,13 @@ import { cn } from '@/lib/utils';
 export function Sidebar({
   className,
   userName = 'Innocent Beinomugisha',
+  userAvatarUrl,
   agencyName = 'Beinom Properties Ltd',
   permissions,
 }: {
   className?: string;
   userName?: string;
+  userAvatarUrl?: string;
   agencyName?: string;
   /**
    * What the signed-in person may do.
@@ -107,7 +109,7 @@ export function Sidebar({
 
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <Avatar name={userName} size="sm" />
+          <Avatar name={userName} src={userAvatarUrl} size="sm" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold text-white">{userName}</p>
             <p className="truncate text-[11px] text-white/50">{agencyName}</p>
@@ -129,6 +131,7 @@ export function TopBar({
   subtitle,
   actions,
   userName = 'Innocent Beinomugisha',
+  userAvatarUrl,
   className,
 }: {
   title: string;
@@ -136,6 +139,7 @@ export function TopBar({
   actions?: React.ReactNode;
   /** The signed-in person's name, shown on the account button. */
   userName?: string;
+  userAvatarUrl?: string;
   className?: string;
 }) {
   return (
@@ -171,7 +175,7 @@ export function TopBar({
           >
             <Bell className="size-[18px]" aria-hidden />
           </Link>
-          <AccountMenu userName={userName} />
+          <AccountMenu userName={userName} avatarUrl={userAvatarUrl} />
         </div>
       </div>
     </header>
@@ -189,6 +193,7 @@ export function AppShell({
   subtitle,
   actions,
   userName,
+  userAvatarUrl,
   agencyName,
   permissions,
   children,
@@ -198,6 +203,7 @@ export function AppShell({
   actions?: React.ReactNode;
   /** The signed-in person's name. */
   userName?: string;
+  userAvatarUrl?: string;
   /** The agency they belong to. */
   agencyName?: string;
   /** What they may do, used to decide which links to show. */
@@ -206,9 +212,20 @@ export function AppShell({
 }) {
   return (
     <div className="min-h-screen bg-surface-canvas">
-      <Sidebar userName={userName} agencyName={agencyName} permissions={permissions} />
+      <Sidebar
+        userName={userName}
+        userAvatarUrl={userAvatarUrl}
+        agencyName={agencyName}
+        permissions={permissions}
+      />
       <div className="lg:pl-[17rem]">
-        <TopBar title={title} subtitle={subtitle} actions={actions} userName={userName} />
+        <TopBar
+          title={title}
+          subtitle={subtitle}
+          actions={actions}
+          userName={userName}
+          userAvatarUrl={userAvatarUrl}
+        />
         <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</div>
       </div>
       <MobileDashboardNav permissions={permissions} />

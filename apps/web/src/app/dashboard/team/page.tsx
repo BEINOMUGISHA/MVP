@@ -67,6 +67,7 @@ async function TeamBody({ context }: { context: Awaited<ReturnType<typeof getDas
       title="Team"
       subtitle={`${agency.name} · ${members.length} people`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

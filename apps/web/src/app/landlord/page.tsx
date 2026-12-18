@@ -40,7 +40,12 @@ export default async function LandlordDashboardPage() {
     portfolios = await convexQuery<LandlordPortfolio[]>('portfolio:myPortfolio', {}, token);
   } catch {
     return (
-      <AppShell title="Landlord portfolio" permissions={[]} userName={user.fullName}>
+      <AppShell
+        title="Landlord portfolio"
+        permissions={[]}
+        userName={user.fullName}
+        userAvatarUrl={user.avatarUrl}
+      >
         <Card>
           <CardContent className="py-6">
             <ErrorState
@@ -63,6 +68,7 @@ export default async function LandlordDashboardPage() {
       subtitle="Properties linked to your landlord account"
       permissions={[]}
       userName={user.fullName}
+      userAvatarUrl={user.avatarUrl}
     >
       <div className="flex flex-col gap-6">
         <div className="grid gap-3 sm:grid-cols-3">

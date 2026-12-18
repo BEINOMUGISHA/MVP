@@ -33,7 +33,7 @@ export default async function LandlordTenantsPage() {
 
   if (!isConvexConfigured()) {
     return (
-      <AppShell title="Tenant verification" userName={user.fullName}>
+      <AppShell title="Tenant verification" userName={user.fullName} userAvatarUrl={user.avatarUrl}>
         <EmptyState
           layout="page"
           icon={Building2}
@@ -54,6 +54,7 @@ export default async function LandlordTenantsPage() {
       title="Tenant verification"
       subtitle="Tenants on properties you own"
       userName={user.fullName}
+      userAvatarUrl={user.avatarUrl}
     >
       {tenants.length === 0 ? (
         <Card>

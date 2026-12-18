@@ -23,6 +23,8 @@ export interface DashboardContext {
   signedIn: boolean;
   /** The signed-in person's name. */
   userName: string;
+  /** The signed-in person's profile photo. */
+  userAvatarUrl?: string;
   /** The account role held by the signed-in person. */
   role: string;
   /** The agency they belong to, if any. */
@@ -48,6 +50,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
       configured: false,
       signedIn: false,
       userName: 'Signed out',
+      userAvatarUrl: undefined,
       role: 'customer',
       agency: null,
       permissions: [],
@@ -61,6 +64,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
       configured: true,
       signedIn: false,
       userName: 'Signed out',
+      userAvatarUrl: undefined,
       role: 'customer',
       agency: null,
       permissions: [],
@@ -68,7 +72,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
   }
 
   const [account, agency] = await Promise.all([
-    convexQuery<{ account: { fullName: string; role: string } } | null>(
+    convexQuery<{ account: { fullName: string; role: string; avatarUrl?: string } } | null>(
       'auth:myAccount',
       {},
       token,
@@ -80,6 +84,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
     configured: true,
     signedIn: Boolean(account),
     userName: account?.account.fullName ?? 'Signed in',
+    userAvatarUrl: account?.account.avatarUrl,
     role: account?.account.role ?? 'customer',
     agency,
     permissions: agency ? permissionsFor(agency) : [],

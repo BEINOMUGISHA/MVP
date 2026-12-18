@@ -76,6 +76,7 @@ async function PropertiesBody({
       title="Properties"
       subtitle={`${agency.name} · ${properties.length} listings`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
       actions={

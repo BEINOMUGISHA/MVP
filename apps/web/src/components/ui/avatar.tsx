@@ -1,13 +1,12 @@
 import * as React from 'react';
+import { profileEmojiFor } from '@webinfo-net/shared';
 
 import { cn } from '@/lib/utils';
 
 /**
  * Avatar — a person's or agency's face.
  *
- * Uses initials on a deterministic emerald tint rather than a placeholder
- * icon, which keeps agency directories looking populated even when no
- * photo has been uploaded yet.
+ * Uses a stable emoji portrait until the person uploads a photo.
  */
 export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   /** Full name — used to derive initials and the accessible label. */
@@ -27,33 +26,6 @@ const AVATAR_SIZE = {
   xl: 'size-16 text-base',
 } as const;
 
-/** Deterministic tint so the same agency always gets the same colour. */
-const TINTS = [
-  'bg-emerald-800 text-white',
-  'bg-emerald-600 text-white',
-  'bg-gold-500 text-emerald-950',
-  'bg-ink-700 text-white',
-  'bg-green-700 text-white',
-  'bg-emerald-950 text-emerald-50',
-];
-
-function tintFor(name: string) {
-  let hash = 0;
-  for (let index = 0; index < name.length; index += 1) {
-    hash = (hash * 31 + name.charCodeAt(index)) >>> 0;
-  }
-  return TINTS[hash % TINTS.length];
-}
-
-function initialsFor(name: string) {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
-}
-
 export function Avatar({
   name,
   src,
@@ -68,14 +40,15 @@ export function Avatar({
         className={cn(
           'inline-flex items-center justify-center overflow-hidden rounded-full font-semibold',
           AVATAR_SIZE[size],
-          !src && tintFor(name),
+          !src && 'bg-emerald-50 text-emerald-950',
+          !src && (size === 'xs' || size === 'sm' ? 'text-lg' : 'text-2xl'),
         )}
       >
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" className="size-full object-cover" loading="lazy" />
         ) : (
-          <span aria-hidden>{initialsFor(name)}</span>
+          <span aria-hidden>{profileEmojiFor(name)}</span>
         )}
       </span>
       <span className="sr-only">{name}</span>

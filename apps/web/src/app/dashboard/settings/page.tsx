@@ -61,6 +61,7 @@ async function SettingsBody({
         title="Profile & branding"
         subtitle={agency.name}
         userName={context.userName}
+        userAvatarUrl={context.userAvatarUrl}
         agencyName={agency.name}
         permissions={context.permissions}
       >
@@ -85,6 +86,7 @@ async function SettingsBody({
       title="Profile & branding"
       subtitle={agency.name}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

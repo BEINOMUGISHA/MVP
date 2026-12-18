@@ -16,6 +16,16 @@ export interface SessionUser {
   avatarUrl?: string;
 }
 
+/** A stable emoji portrait used until someone uploads a profile photo. */
+export function profileEmojiFor(name: string): string {
+  const portraits = ['🧑🏽', '👩🏽', '👨🏽', '🧑🏿‍💼', '👩🏾‍💼', '👨🏾‍💼', '🧑🏻‍💻', '👩🏽‍💻'];
+  let hash = 0;
+  for (const character of name.trim()) {
+    hash = (hash * 31 + character.codePointAt(0)!) >>> 0;
+  }
+  return portraits[hash % portraits.length]!;
+}
+
 /**
  * The first route an account should open after authentication.
  *

@@ -51,7 +51,12 @@ export default async function TenantDashboardPage() {
 
   if (failed) {
     return (
-      <AppShell title="Your tenancy" permissions={[]} userName={user.fullName}>
+      <AppShell
+        title="Your tenancy"
+        permissions={[]}
+        userName={user.fullName}
+        userAvatarUrl={user.avatarUrl}
+      >
         <Card>
           <CardContent className="py-6">
             <ErrorState
@@ -81,6 +86,7 @@ export default async function TenantDashboardPage() {
       subtitle="Rent, home and maintenance"
       permissions={[]}
       userName={user.fullName}
+      userAvatarUrl={user.avatarUrl}
     >
       <div className="flex flex-col gap-6">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

@@ -61,6 +61,7 @@ async function LeadsBody({
       title="Leads"
       subtitle={`${agency.name} · ${leads.length} leads`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

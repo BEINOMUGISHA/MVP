@@ -60,6 +60,7 @@ async function EnquiriesBody({
       title="Enquiries"
       subtitle={`${agency.name} · ${formatCount(enquiries.length)} enquiries`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

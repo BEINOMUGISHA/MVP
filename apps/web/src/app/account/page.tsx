@@ -8,6 +8,7 @@ import type { UserRole } from '@webinfo-net/shared';
 import { SignOutButton } from '@/components/layout/sign-out-button';
 import { ListingCard } from '@/components/property/listing-card';
 import { RoleWelcome } from '@/components/onboarding/role-welcome';
+import { ProfilePhotoEditor } from '@/components/profile/profile-photo-editor';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -103,6 +104,12 @@ export default async function AccountPage() {
           Open the quick guide
         </Link>
       </header>
+
+      <Card className="mb-8">
+        <CardContent className="py-5">
+          <ProfilePhotoEditor name={user.fullName} initialUrl={user.avatarUrl} />
+        </CardContent>
+      </Card>
 
       {firstUse ? (
         <div className="mb-7">

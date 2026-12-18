@@ -404,6 +404,7 @@ export default defineSchema({
     authSubject: v.optional(v.string()),
     role,
     avatarUrl: v.optional(v.string()),
+    avatarStorageId: v.optional(v.id('_storage')),
     isVerified: v.boolean(),
     isSuspended: v.boolean(),
     kycStatus: v.union(

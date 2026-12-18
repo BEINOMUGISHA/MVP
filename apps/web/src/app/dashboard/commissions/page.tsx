@@ -127,6 +127,7 @@ async function CommissionsBody({
       title="Commissions"
       subtitle={`${agency.name} · ${totals?.count ?? ledger.length} on the ledger`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

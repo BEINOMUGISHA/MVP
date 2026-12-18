@@ -81,6 +81,7 @@ async function AgentDetailBody({
         title="Agent"
         subtitle={agency.name}
         userName={context.userName}
+        userAvatarUrl={context.userAvatarUrl}
         agencyName={agency.name}
         permissions={context.permissions}
       >
@@ -104,6 +105,7 @@ async function AgentDetailBody({
       title={agent.fullName}
       subtitle={`${agency.name} · ${presentRole(agent.agencyRole)}`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
       actions={

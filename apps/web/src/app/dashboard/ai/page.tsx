@@ -63,6 +63,7 @@ async function AgencyAssistant({
       title="Assistant"
       subtitle={agency.name}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

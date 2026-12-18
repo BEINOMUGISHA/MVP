@@ -408,7 +408,9 @@ export type ConvexFunctionName =
   | 'users:getPublicProfile'
   | 'users:me'
   | 'users:myAgencies'
+  | 'users:createAvatarUploadUrl'
   | 'users:registerPushToken'
+  | 'users:setAvatar'
   | 'users:updateProfile'
   | 'viewingPackages:createPackage'
   | 'viewingPackages:getPackage'
@@ -2240,12 +2242,18 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'users:getPublicProfile': { kind: 'query', args: ['userId'], required: ['userId'] },
   'users:me': { kind: 'query', args: ['token'], required: [] },
   'users:myAgencies': { kind: 'query', args: ['token'], required: [] },
+  'users:createAvatarUploadUrl': {
+    kind: 'mutation',
+    args: ['token', 'contentType', 'sizeBytes'],
+    required: ['contentType', 'sizeBytes'],
+  },
   'users:registerPushToken': {
     kind: 'mutation',
     args: ['token', 'pushToken', 'platform', 'deviceName'],
     required: ['pushToken', 'platform'],
   },
   'users:updateProfile': { kind: 'mutation', args: ['token', 'input'], required: ['input'] },
+  'users:setAvatar': { kind: 'mutation', args: ['token', 'storageId'], required: ['storageId'] },
   'viewingPackages:createPackage': {
     kind: 'mutation',
     args: ['agencyId', 'input', 'token'],

@@ -81,6 +81,7 @@ async function FinancialsBody({
       title="Financials"
       subtitle={`${agency.name} · this month`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

@@ -59,6 +59,7 @@ async function AgentWorkspaceBody({
         title="My workspace"
         subtitle={context.agency?.name}
         userName={context.userName}
+        userAvatarUrl={context.userAvatarUrl}
         agencyName={context.agency?.name}
         permissions={context.permissions}
       >
@@ -82,6 +83,7 @@ async function AgentWorkspaceBody({
       title="My workspace"
       subtitle={`${profile.agencyName} · ${presentRole(profile.agencyRole)}`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={profile.agencyName}
       permissions={context.permissions}
     >

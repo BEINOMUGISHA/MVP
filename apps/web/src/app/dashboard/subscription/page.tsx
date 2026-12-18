@@ -73,6 +73,7 @@ async function SubscriptionBody({
       title="Subscription"
       subtitle={agency.name}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

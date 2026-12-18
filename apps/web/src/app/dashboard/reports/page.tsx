@@ -67,6 +67,7 @@ async function ReportsBody({
       title="Payment reports"
       subtitle={month ? presentMonthKey(month) : `${agency.name} · all time`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

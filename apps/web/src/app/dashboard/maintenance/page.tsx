@@ -62,6 +62,7 @@ async function MaintenanceBody({
       title="Maintenance"
       subtitle={`${agency.name} · ${requests.length} requests`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

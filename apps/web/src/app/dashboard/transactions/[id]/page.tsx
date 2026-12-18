@@ -102,6 +102,7 @@ async function TransactionDetailBody({
       title={transaction.propertyTitle ?? transaction.title}
       subtitle={`${agency.name} · ${transaction.kind === 'rental' ? 'Rental' : 'Sale'}`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
       actions={

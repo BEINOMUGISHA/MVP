@@ -1,6 +1,8 @@
 import { Link, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { Image } from 'expo-image';
+import { profileEmojiFor } from '@webinfo-net/shared';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -33,10 +35,23 @@ export default function ProfileScreen() {
 
         {restoring ? null : signedIn && user ? (
           <Card>
-            <CardContent className="gap-1">
-              <SectionTitle>{user.fullName}</SectionTitle>
-              <Caption>{user.email ?? user.phone}</Caption>
-              {user.role ? <Caption className="capitalize">{user.role}</Caption> : null}
+            <CardContent className="flex-row items-center gap-3">
+              {user.avatarUrl ? (
+                <Image
+                  source={{ uri: user.avatarUrl }}
+                  contentFit="cover"
+                  className="size-14 rounded-full"
+                />
+              ) : (
+                <View className="size-14 items-center justify-center rounded-full bg-emerald-50">
+                  <Text className="text-3xl">{profileEmojiFor(user.fullName)}</Text>
+                </View>
+              )}
+              <View className="flex-1 gap-1">
+                <SectionTitle>{user.fullName}</SectionTitle>
+                <Caption>{user.email ?? user.phone}</Caption>
+                {user.role ? <Caption className="capitalize">{user.role}</Caption> : null}
+              </View>
             </CardContent>
           </Card>
         ) : (

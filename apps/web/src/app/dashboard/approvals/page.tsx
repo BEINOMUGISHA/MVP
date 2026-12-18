@@ -62,6 +62,7 @@ async function Approvals({
       title="Approvals"
       subtitle={agency.name}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

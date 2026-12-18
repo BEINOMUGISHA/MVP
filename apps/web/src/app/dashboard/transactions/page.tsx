@@ -74,6 +74,7 @@ async function TransactionsBody({
       title="Transactions"
       subtitle={`${agency.name} · ${transactions.length} deals`}
       userName={context.userName}
+      userAvatarUrl={context.userAvatarUrl}
       agencyName={agency.name}
       permissions={context.permissions}
     >

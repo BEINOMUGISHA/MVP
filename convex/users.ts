@@ -168,6 +168,95 @@ export const updateProfile = mutation({
   },
 });
 
+/** Create a short-lived upload URL for the signed-in user's profile photo. */
+export const createAvatarUploadUrl = mutation({
+  args: {
+    token: v.optional(v.string()),
+    contentType: v.string(),
+    sizeBytes: v.number(),
+  },
+  handler: async (ctx, args) => {
+    await requireUser(ctx, args.token);
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(args.contentType)) {
+      throw new ConvexError({
+        code: 'validation-failed',
+        message: 'Use a JPEG, PNG or WebP photo.',
+      });
+    }
+    if (
+      !Number.isSafeInteger(args.sizeBytes) ||
+      args.sizeBytes < 1 ||
+      args.sizeBytes > 5 * 1024 * 1024
+    ) {
+      throw new ConvexError({
+        code: 'validation-failed',
+        message: 'Profile photos must be 5 MB or smaller.',
+      });
+    }
+    return { uploadUrl: await ctx.storage.generateUploadUrl() };
+  },
+});
+
+/** Save or remove a profile photo after verifying the uploaded storage object. */
+export const setAvatar = mutation({
+  args: {
+    token: v.optional(v.string()),
+    storageId: v.union(v.id('_storage'), v.null()),
+  },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    let avatarUrl: string | undefined;
+
+    if (args.storageId) {
+      const metadata = await ctx.storage.getMetadata(args.storageId);
+      if (
+        !metadata ||
+        !['image/jpeg', 'image/png', 'image/webp'].includes(metadata.contentType ?? '') ||
+        metadata.size > 5 * 1024 * 1024
+      ) {
+        throw new ConvexError({
+          code: 'validation-failed',
+          message: 'That profile photo is not valid.',
+        });
+      }
+      avatarUrl = (await ctx.storage.getUrl(args.storageId)) ?? undefined;
+      if (!avatarUrl) {
+        throw new ConvexError({
+          code: 'storage-unavailable',
+          message: 'That profile photo could not be saved.',
+        });
+      }
+    }
+
+    const previousStorageId = user.avatarStorageId;
+    await ctx.db.patch(user._id, {
+      avatarUrl,
+      avatarStorageId: args.storageId ?? undefined,
+      updatedAt: now(),
+    });
+
+    const profile = await ctx.db
+      .query('profiles')
+      .withIndex('by_user', (q) => q.eq('userId', user._id))
+      .first();
+    if (profile) await ctx.db.patch(profile._id, { avatarUrl, updatedAt: now() });
+
+    if (previousStorageId && previousStorageId !== args.storageId) {
+      await ctx.storage.delete(previousStorageId);
+    }
+
+    await writeAudit(ctx, {
+      actorUserId: user._id,
+      action: 'profile.avatar.update',
+      entityType: 'profile',
+      entityId: user._id,
+      metadata: { photoSet: Boolean(args.storageId) },
+    });
+
+    return { avatarUrl: avatarUrl ?? null };
+  },
+});
+
 /**
  * Register or refresh this device's Expo push destination.
  */
