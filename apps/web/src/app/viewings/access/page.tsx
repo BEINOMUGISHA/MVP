@@ -24,11 +24,11 @@ export default async function ViewingAccessPage({
             No account needed
           </p>
           <h1 className="mt-2 font-display text-h2 font-extrabold tracking-[-0.02em] text-ink-900">
-            View your viewing pass
+            Find your viewing
           </h1>
           <p className="mt-2 text-body text-ink-600">
-            Enter the reference code you received after booking to check the time, confirmation and
-            directions.
+            Enter the VW code from your booking confirmation to check your viewing time, payment
+            status and directions.
           </p>
         </header>
         <ViewingAccessLookup initialCode={initialCode} />

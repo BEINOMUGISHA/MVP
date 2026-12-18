@@ -48,7 +48,7 @@ export function ViewingAccessLookup({ initialCode = '' }: { initialCode?: string
   const lookup = React.useCallback(async (value: string) => {
     const normalized = value.trim().toUpperCase();
     if (!normalized) {
-      setError('Enter the viewing reference shown after you booked.');
+      setError('Enter the VW booking code from your confirmation.');
       return;
     }
 
@@ -116,8 +116,8 @@ export function ViewingAccessLookup({ initialCode = '' }: { initialCode?: string
         <CardContent className="flex flex-col gap-4 py-5">
           <TextField
             id="viewing-reference"
-            label="Viewing reference code"
-            hint="Use the code that starts with VW and was shown after booking. No sign-in needed."
+            label="Booking reference"
+            hint="Your code starts with VW. Example: VW-ABCD-2345."
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
             placeholder="VW-ABCD-2345"
@@ -142,7 +142,7 @@ export function ViewingAccessLookup({ initialCode = '' }: { initialCode?: string
             ) : (
               <TicketCheck aria-hidden />
             )}
-            {busy ? 'Finding your viewing…' : 'View my pass'}
+            {busy ? 'Finding your viewing…' : 'Find my viewing'}
           </Button>
           {error ? (
             <p role="alert" className="rounded-lg bg-danger/5 px-3 py-2 text-[13px] text-danger">

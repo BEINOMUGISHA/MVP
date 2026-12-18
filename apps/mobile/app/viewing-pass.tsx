@@ -23,7 +23,7 @@ export default function ViewingPassScreen() {
   async function lookup(value: string) {
     const normalized = value.trim().toUpperCase();
     if (!normalized) {
-      setError('Enter the reference code you received after booking.');
+      setError('Enter the VW booking code from your confirmation.');
       return;
     }
 
@@ -79,12 +79,15 @@ export default function ViewingPassScreen() {
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
         <View className="gap-1">
-          <SectionTitle>View your viewing pass</SectionTitle>
-          <Caption>No sign-in needed. Enter the reference code you got after booking.</Caption>
+          <SectionTitle>Find your viewing</SectionTitle>
+          <Caption>
+            Enter the VW code from your booking confirmation to check your time, payment status and
+            directions. No sign-in needed.
+          </Caption>
         </View>
 
         <Input
-          label="Viewing reference code"
+          label="Booking reference"
           value={code}
           onChangeText={(value) => setCode(value.toUpperCase())}
           placeholder="VW-ABCD-2345"
@@ -95,7 +98,7 @@ export default function ViewingPassScreen() {
         />
         <Button disabled={busy || !code.trim()} onPress={() => void lookup(code)}>
           <Text className="font-medium text-primary-foreground">
-            {busy ? 'Finding your viewing…' : 'View my pass'}
+            {busy ? 'Finding your viewing…' : 'Find my viewing'}
           </Text>
         </Button>
 
