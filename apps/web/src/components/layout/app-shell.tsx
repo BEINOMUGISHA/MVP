@@ -47,9 +47,8 @@ export function Sidebar({
   /**
    * What the signed-in person may do.
    *
-   * When this is not given the whole navigation is shown, because a shell
-   * that hid everything would be worse than one that showed a link that is
-   * then refused.
+   * An omitted permission list fails closed: server pages that have not
+   * resolved an agency context must not reveal another role's navigation.
    */
   permissions?: readonly Permission[];
 }) {
@@ -96,6 +95,7 @@ export function TopBar({
   actions,
   userName = 'Innocent Beinomugisha',
   userAvatarUrl,
+  permissions,
   className,
 }: {
   title: string;
@@ -104,6 +104,7 @@ export function TopBar({
   /** The signed-in person's name, shown on the account button. */
   userName?: string;
   userAvatarUrl?: string;
+  permissions?: readonly Permission[];
   className?: string;
 }) {
   return (
@@ -128,17 +129,19 @@ export function TopBar({
             "3 unread" that opened nothing; it is now the enquiries list, and
             it says what it is.
           */}
-          <Link
-            href="/dashboard/leads"
-            aria-label="Enquiries"
-            className={cn(
-              'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-600',
-              'transition-colors hover:bg-ink-50 hover:text-ink-900',
-              'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30',
-            )}
-          >
-            <Bell className="size-[18px]" aria-hidden />
-          </Link>
+          {permissions?.includes('inquiry:respond') ? (
+            <Link
+              href="/dashboard/enquiries"
+              aria-label="Enquiries"
+              className={cn(
+                'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-600',
+                'transition-colors hover:bg-ink-50 hover:text-ink-900',
+                'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30',
+              )}
+            >
+              <Bell className="size-[18px]" aria-hidden />
+            </Link>
+          ) : null}
           <AccountMenu userName={userName} avatarUrl={userAvatarUrl} />
         </div>
       </div>
@@ -174,25 +177,30 @@ export function AppShell({
   permissions?: readonly Permission[];
   children: React.ReactNode;
 }) {
+  const hasAgencyNavigation = Boolean(permissions?.length);
+
   return (
     <div className="min-h-screen bg-surface-canvas">
-      <Sidebar
-        userName={userName}
-        userAvatarUrl={userAvatarUrl}
-        agencyName={agencyName}
-        permissions={permissions}
-      />
-      <div className="lg:pl-[17rem]">
+      {hasAgencyNavigation ? (
+        <Sidebar
+          userName={userName}
+          userAvatarUrl={userAvatarUrl}
+          agencyName={agencyName}
+          permissions={permissions}
+        />
+      ) : null}
+      <div className={cn(hasAgencyNavigation && 'lg:pl-[17rem]')}>
         <TopBar
           title={title}
           subtitle={subtitle}
           actions={actions}
           userName={userName}
           userAvatarUrl={userAvatarUrl}
+          permissions={permissions}
         />
         <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</div>
       </div>
-      <MobileDashboardNav permissions={permissions} />
+      {hasAgencyNavigation ? <MobileDashboardNav permissions={permissions} /> : null}
     </div>
   );
 }

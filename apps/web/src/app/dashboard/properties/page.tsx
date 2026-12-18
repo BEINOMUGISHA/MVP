@@ -33,7 +33,7 @@ export default async function PropertiesPage() {
       context={context}
       title="Properties"
       subtitle={context.agency?.name}
-      requirePermission="property:update"
+      requirePermission="report:read"
     >
       <PropertiesBody context={context} />
     </AgencyGate>

@@ -160,6 +160,8 @@ export const getAgencyForUser = query({
       scope: membership.scope,
       canManageListings: membership.canManageListings,
       canManageTeam: membership.canManageTeam,
+      extraPermissions: membership.extraPermissions ?? [],
+      deniedPermissions: membership.deniedPermissions ?? [],
     };
   },
 });

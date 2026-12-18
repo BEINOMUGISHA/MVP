@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { Permission } from '@webinfo-net/business-logic';
 
-import { DASHBOARD_NAV, visibleDashboardNav } from '@/components/layout/nav-config';
+import { visibleDashboardNav } from '@/components/layout/nav-config';
 import { cn } from '@/lib/utils';
 
 /** Mobile access to the same permission-filtered destinations as the desktop sidebar. */
@@ -16,7 +16,7 @@ export function MobileDashboardNav({ permissions }: { permissions?: readonly Per
   const pathname = usePathname();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const groups = permissions ? visibleDashboardNav(permissions) : DASHBOARD_NAV;
+  const groups = visibleDashboardNav(permissions);
   const matchingHrefs = groups
     .flatMap((group) => group.items.map((item) => item.href))
     .filter(

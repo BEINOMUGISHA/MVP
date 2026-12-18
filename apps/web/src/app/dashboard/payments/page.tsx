@@ -1,5 +1,6 @@
 import { Receipt } from 'lucide-react';
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 
 import { AppShell } from '@/components/layout/app-shell';
 import { ReconciliationDashboard } from '@/components/payments/reconciliation-dashboard';
@@ -66,6 +67,10 @@ export default async function PaymentsPage() {
         </Card>
       </AppShell>
     );
+  }
+
+  if (PLATFORM_ROLES.includes(user.role)) {
+    redirect('/admin/payments');
   }
 
   if (!PLATFORM_ROLES.includes(user.role)) {

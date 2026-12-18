@@ -59,6 +59,8 @@ export interface NavItem {
    * The item is hidden from somebody who does not hold it.
    */
   requires?: Permission;
+  /** At least one permission needed, for a role-specific destination. */
+  requiresAny?: readonly Permission[];
 }
 
 /**
@@ -112,7 +114,12 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
   {
     section: 'Overview',
     items: [
-      { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
+      {
+        label: 'Overview',
+        href: '/dashboard',
+        icon: LayoutDashboard,
+        requiresAny: ['report:read', 'property:update'],
+      },
       { label: 'Agency workspace', href: '/dashboard/workspace', icon: UserRound },
     ],
   },
@@ -123,7 +130,7 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         label: 'Properties',
         href: '/dashboard/properties',
         icon: Building2,
-        requires: 'property:update',
+        requires: 'report:read',
       },
       {
         label: 'Post a property',
@@ -137,7 +144,7 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         icon: Contact,
         requires: 'customer:manage',
       },
-      { label: 'Leads', href: '/dashboard/leads', icon: BarChart3, requires: 'inquiry:respond' },
+      { label: 'Leads', href: '/dashboard/leads', icon: BarChart3, requires: 'report:read' },
       {
         label: 'Enquiries',
         href: '/dashboard/enquiries',
@@ -239,7 +246,6 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
         icon: Wallet,
         requires: 'subscription:manage',
       },
-      { label: 'Payments', href: '/dashboard/payments', icon: Receipt },
     ],
   },
   {
@@ -286,13 +292,19 @@ export const DASHBOARD_NAV: { section: string; items: NavItem[] }[] = [
  * with no links under it.
  */
 export function visibleDashboardNav(
-  permissions: readonly Permission[],
+  permissions?: readonly Permission[],
 ): { section: string; items: NavItem[] }[] {
+  if (!permissions) return [];
+
   const held = new Set(permissions);
 
   return DASHBOARD_NAV.map((group) => ({
     section: group.section,
-    items: group.items.filter((item) => !item.requires || held.has(item.requires)),
+    items: group.items.filter(
+      (item) =>
+        (!item.requires || held.has(item.requires)) &&
+        (!item.requiresAny || item.requiresAny.some((permission) => held.has(permission))),
+    ),
   })).filter((group) => group.items.length > 0);
 }
 

@@ -4,7 +4,9 @@ import { notFound } from 'next/navigation';
 
 import { PropertyForm, type PropertyFormValues } from '@/components/property/property-form';
 import { PropertyVerificationForm } from '@/components/property/property-verification-form';
-import { getCurrentAgency, getListing } from '@/lib/data/repository';
+import { AgencyGate } from '@/components/dashboard/agency-gate';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
+import { getListing } from '@/lib/data/repository';
 
 export const metadata: Metadata = {
   title: 'Edit property',
@@ -22,28 +24,28 @@ export const metadata: Metadata = {
 export default async function EditPropertyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
-  const [agency, listing] = await Promise.all([getCurrentAgency(), getListing(id)]);
+  const context = await getDashboardContext();
+  const agency = context.agency;
 
-  if (!agency) {
+  if (
+    !context.configured ||
+    !context.signedIn ||
+    !agency ||
+    !context.permissions.includes('property:update')
+  ) {
     return (
-      <div className="container-page py-16">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
-          <h1 className="font-display text-h2 font-extrabold tracking-[-0.02em] text-ink-900">
-            Sign in to edit a property
-          </h1>
-          <p className="text-body text-ink-500">
-            A listing can only be edited by the agency that manages it.
-          </p>
-          <Link
-            href="/login"
-            className="rounded-lg bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-900"
-          >
-            Sign in
-          </Link>
-        </div>
-      </div>
+      <AgencyGate
+        context={context}
+        title="Edit property"
+        subtitle={agency?.name}
+        requirePermission="property:update"
+      >
+        {null}
+      </AgencyGate>
     );
   }
+
+  const listing = await getListing(id);
 
   if (!listing) {
     notFound();

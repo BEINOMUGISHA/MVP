@@ -1213,6 +1213,14 @@ export interface AgencyConversionSummary {
   overall: MetricConversion;
 }
 
+/** Agency activity and collected revenue for one calendar month. */
+export interface AgencyMonthlyTrend {
+  monthKey: string;
+  enquiries: number;
+  viewings: number;
+  revenue: number;
+}
+
 /** Everything the agency dashboard shows. */
 export interface AgencyOverview {
   agency: {
@@ -1232,6 +1240,7 @@ export interface AgencyOverview {
   revenue: AgencyRevenueSummary;
   commissions: AgencyCommissionSummary;
   conversion: AgencyConversionSummary;
+  monthlyTrends: AgencyMonthlyTrend[];
   period: {
     monthKey: string;
     conversionDays: number;

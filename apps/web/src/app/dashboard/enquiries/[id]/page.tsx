@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { EnquiryActions } from '@/components/dashboard/enquiry-actions';
+import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { AppShell } from '@/components/layout/app-shell';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getEnquiry } from '@/lib/data/enquiry-repository';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
 
 export const metadata: Metadata = {
   title: 'Enquiry — WEB INFO-NET',
@@ -23,6 +25,25 @@ export const metadata: Metadata = {
  */
 export default async function EnquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const context = await getDashboardContext();
+
+  if (
+    !context.configured ||
+    !context.signedIn ||
+    !context.agency ||
+    !context.permissions.includes('inquiry:respond')
+  ) {
+    return (
+      <AgencyGate
+        context={context}
+        title="Enquiry"
+        subtitle={context.agency?.name}
+        requirePermission="inquiry:respond"
+      >
+        {null}
+      </AgencyGate>
+    );
+  }
 
   const enquiry = await getEnquiry(id);
 
@@ -34,6 +55,7 @@ export default async function EnquiryDetailPage({ params }: { params: Promise<{ 
     <AppShell
       title={enquiry.propertyTitle}
       subtitle={`${enquiry.guestName} · ${formatRelativeTime(enquiry.createdAt)}`}
+      permissions={context.permissions}
     >
       <div className="flex flex-col gap-6">
         <Card>

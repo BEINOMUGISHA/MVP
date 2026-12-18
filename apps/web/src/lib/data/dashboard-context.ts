@@ -1,4 +1,4 @@
-import { rolePermissions, type Permission } from '@webinfo-net/business-logic';
+import { PERMISSIONS, rolePermissions, type Permission } from '@webinfo-net/business-logic';
 import { AGENCY_ROLES, type AgencyRole } from '@webinfo-net/shared';
 
 import { getSessionToken } from '@/lib/auth/session';
@@ -98,7 +98,8 @@ export async function getDashboardContext(): Promise<DashboardContext> {
  * role's own grants, and the two the membership can add.
  */
 export function permissionsFor(agency: CurrentAgency): Permission[] {
-  const permissions = new Set<Permission>(rolePermissions(agencyRoleOf(agency.role)));
+  const role = agencyRoleOf(agency.role);
+  const permissions = new Set<Permission>(role ? rolePermissions(role) : []);
 
   if (agency.canManageListings) {
     permissions.add('property:publish');
@@ -110,19 +111,27 @@ export function permissionsFor(agency: CurrentAgency): Permission[] {
     permissions.add('agency:update');
   }
 
+  for (const permission of agency.extraPermissions ?? []) {
+    if (PERMISSIONS.includes(permission)) permissions.add(permission);
+  }
+
+  for (const permission of agency.deniedPermissions ?? []) {
+    if (PERMISSIONS.includes(permission)) permissions.delete(permission);
+  }
+
   return [...permissions];
 }
 
 /**
- * The agency role a membership record names, or the most limited one.
+ * The agency role a membership record names, or no role if unrecognised.
  *
  * The role arrives as a plain string from the backend. A role the platform
- * does not recognise is treated as the most limited role rather than being
- * cast into one, so a new role added to the backend shows fewer links here
- * instead of more — which is the safe direction to be wrong in.
+ * does not recognise receives no role defaults rather than being cast into
+ * an existing one, so it shows no extra links until the app understands its
+ * permission set.
  */
-function agencyRoleOf(role: string): AgencyRole {
+function agencyRoleOf(role: string): AgencyRole | null {
   if (AGENCY_ROLES.includes(role as AgencyRole)) return role as AgencyRole;
 
-  return 'agent';
+  return null;
 }

@@ -4,13 +4,14 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { AppShell } from '@/components/layout/app-shell';
+import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { AgentViewingActions } from '@/components/viewings/agent-viewing-actions';
 import { DirectionsPanel } from '@/components/viewings/directions-panel';
 import { ViewingStatusBadge } from '@/components/viewings/viewing-status-badge';
-import { getCurrentUser } from '@/lib/auth/session';
 import { getMapLocation, getViewingDetail } from '@/lib/data/repository';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
 
 export const metadata: Metadata = {
   title: 'Viewing — WEB INFO-NET',
@@ -30,19 +31,23 @@ export default async function AgentViewingDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const context = await getDashboardContext();
 
-  const user = await getCurrentUser();
-  if (!user) {
+  if (
+    !context.configured ||
+    !context.signedIn ||
+    !context.agency ||
+    !context.permissions.includes('viewing:manage')
+  ) {
     return (
-      <AppShell title="Viewing" subtitle="The customer and the property">
-        <Card>
-          <CardContent className="py-4">
-            <p className="text-[13px] text-ink-600">
-              Sign in to see the customer details, the address and the route.
-            </p>
-          </CardContent>
-        </Card>
-      </AppShell>
+      <AgencyGate
+        context={context}
+        title="Viewing"
+        subtitle={context.agency?.name}
+        requirePermission="viewing:manage"
+      >
+        {null}
+      </AgencyGate>
     );
   }
 
@@ -58,6 +63,7 @@ export default async function AgentViewingDetailPage({
     <AppShell
       title={viewing.property?.title ?? 'Viewing'}
       subtitle={`${formatDateTime(viewing.scheduledFor)} · ${viewing.slot}`}
+      permissions={context.permissions}
     >
       <div className="flex flex-col gap-6">
         <Card>

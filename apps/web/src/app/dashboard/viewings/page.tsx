@@ -3,13 +3,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { AppShell } from '@/components/layout/app-shell';
+import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState, ErrorState } from '@/components/ui/states';
 import { ViewingCard } from '@/components/viewings/viewing-card';
-import { getCurrentUser } from '@/lib/auth/session';
 import { getAgentSchedule } from '@/lib/data/repository';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
 import type { AgentSchedule } from '@/lib/data/types';
 
 export const metadata: Metadata = {
@@ -53,24 +54,23 @@ export default async function AgentViewingsPage({
 }) {
   const { date } = await searchParams;
   const day = date ?? today();
+  const context = await getDashboardContext();
 
-  const user = await getCurrentUser();
-
-  if (!user) {
+  if (
+    !context.configured ||
+    !context.signedIn ||
+    !context.agency ||
+    !context.permissions.includes('viewing:manage')
+  ) {
     return (
-      <AppShell title="Viewings" subtitle="Your schedule">
-        <Card>
-          <CardContent className="py-4">
-            <EmptyState
-              layout="page"
-              icon={CalendarDays}
-              title="Sign in to see your viewings"
-              description="Viewings are assigned to agency staff, so your day lives behind your account."
-              action={{ label: 'Sign in', href: '/login' }}
-            />
-          </CardContent>
-        </Card>
-      </AppShell>
+      <AgencyGate
+        context={context}
+        title="Viewings"
+        subtitle={context.agency?.name}
+        requirePermission="viewing:manage"
+      >
+        {null}
+      </AgencyGate>
     );
   }
 
@@ -78,7 +78,7 @@ export default async function AgentViewingsPage({
 
   if (!result.ok) {
     return (
-      <AppShell title="Viewings" subtitle={user.fullName}>
+      <AppShell title="Viewings" subtitle={context.userName} permissions={context.permissions}>
         <Card>
           <CardContent className="py-4">
             <ErrorState
@@ -96,7 +96,7 @@ export default async function AgentViewingsPage({
 
   if (!schedule) {
     return (
-      <AppShell title="Viewings" subtitle={user.fullName}>
+      <AppShell title="Viewings" subtitle={context.userName} permissions={context.permissions}>
         <Card>
           <CardContent className="py-4">
             <EmptyState
@@ -118,7 +118,8 @@ export default async function AgentViewingsPage({
   return (
     <AppShell
       title="Viewings"
-      subtitle={`${user.fullName} · ${schedule.viewings.length} on ${day}`}
+      subtitle={`${context.userName} · ${schedule.viewings.length} on ${day}`}
+      permissions={context.permissions}
       actions={
         <Button size="sm" variant="outline" asChild className="hidden sm:inline-flex">
           <Link href="/dashboard">Back to the dashboard</Link>

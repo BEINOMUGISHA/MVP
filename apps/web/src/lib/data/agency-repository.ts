@@ -12,6 +12,7 @@
  * agency's records by editing a URL.
  */
 import { getSessionToken } from '@/lib/auth/session';
+import type { Permission } from '@webinfo-net/business-logic';
 
 import { convexQuery, isConvexConfigured } from './convex-client';
 import type {
@@ -44,6 +45,8 @@ export interface CurrentAgency {
   scope: string;
   canManageListings: boolean;
   canManageTeam: boolean;
+  extraPermissions?: Permission[];
+  deniedPermissions?: Permission[];
   listingCount: number;
   agentCount: number;
   isVerified: boolean;
@@ -59,16 +62,18 @@ export async function getCurrentAgency(): Promise<CurrentAgency | null> {
   if (!token) return null;
 
   const result = await convexQuery<{
-      _id: string;
-      name: string;
-      slug: string;
-      role: string;
-      scope: string;
-      canManageListings: boolean;
-      canManageTeam: boolean;
-      listingCount: number;
-      agentCount: number;
-      isVerified: boolean;
+    _id: string;
+    name: string;
+    slug: string;
+    role: string;
+    scope: string;
+    canManageListings: boolean;
+    canManageTeam: boolean;
+    extraPermissions?: Permission[];
+    deniedPermissions?: Permission[];
+    listingCount: number;
+    agentCount: number;
+    isVerified: boolean;
   } | null>('agencies:getAgencyForUser', {}, token);
 
   if (!result) return null;
@@ -81,6 +86,8 @@ export async function getCurrentAgency(): Promise<CurrentAgency | null> {
     scope: result.scope,
     canManageListings: result.canManageListings,
     canManageTeam: result.canManageTeam,
+    extraPermissions: result.extraPermissions,
+    deniedPermissions: result.deniedPermissions,
     listingCount: result.listingCount,
     agentCount: result.agentCount,
     isVerified: result.isVerified,
@@ -119,7 +126,11 @@ export async function getAgentPerformanceRows(agencyId: string): Promise<AgentPe
   const token = await getSessionToken();
   if (!token) return [];
 
-  return convexQuery<AgentPerformanceRow[]>('agencyDashboard:agentPerformance', { agencyId }, token);
+  return convexQuery<AgentPerformanceRow[]>(
+    'agencyDashboard:agentPerformance',
+    { agencyId },
+    token,
+  );
 }
 
 /**
@@ -146,7 +157,11 @@ export async function getAgentPerformance(
   const token = await getSessionToken();
   if (!token) return null;
 
-  return convexQuery<AgentDetail>('agentWorkspace:getAgentPerformance', { agencyId, userId }, token);
+  return convexQuery<AgentDetail>(
+    'agentWorkspace:getAgentPerformance',
+    { agencyId, userId },
+    token,
+  );
 }
 
 /**

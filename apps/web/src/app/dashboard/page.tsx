@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { formatCurrency, formatDate } from '@webinfo-net/shared';
 
 import { AgencyGate } from '@/components/dashboard/agency-gate';
-import { AgencyWidgetGrid } from '@/components/dashboard/agency-widgets';
+import { AgencyWidgetGrid, MonthlyTrendChart } from '@/components/dashboard/agency-widgets';
 import { DashboardCard } from '@/components/dashboard/stat-card';
 import { RoleWelcome } from '@/components/onboarding/role-welcome';
 import { AppShell } from '@/components/layout/app-shell';
@@ -110,7 +110,7 @@ async function AgentDashboard({
     performance.openEnquiries === 0 &&
     performance.viewingsThisMonth === 0;
   const cards = [
-    { label: 'Assigned properties', value: performance.properties, href: '/dashboard/properties' },
+    { label: 'Assigned properties', value: performance.properties, href: '/dashboard/workspace' },
     { label: 'Open enquiries', value: performance.openEnquiries, href: '/dashboard/enquiries' },
     {
       label: 'Viewings this month',
@@ -120,7 +120,7 @@ async function AgentDashboard({
     {
       label: 'Pending commission',
       value: formatCurrency(performance.commissionPending),
-      href: '/dashboard/commissions',
+      href: '/dashboard/workspace',
     },
   ];
 
@@ -139,7 +139,7 @@ async function AgentDashboard({
             role="agent"
             name={context.userName}
             description="Your agency workspace is ready. Assigned properties, customer enquiries and appointments will show here as your manager adds them."
-            action={{ label: 'Open assigned properties', href: '/dashboard/properties' }}
+            action={{ label: 'Open assigned properties', href: '/dashboard/workspace' }}
           />
         ) : null}
         {!firstUse ? (
@@ -270,13 +270,15 @@ async function AgencyDashboard({
     );
   }
 
-  const performance = await getAgentPerformanceRows(agencyId);
   const firstUse =
     overview.properties.total === 0 &&
     overview.agents.total <= 1 &&
     overview.leads.openEnquiries === 0 &&
     overview.viewings.today === 0 &&
     overview.viewings.thisWeek === 0;
+  const canCompareAgents = access?.capabilities.includes('advanced-analytics') ?? false;
+  const performance =
+    canCompareAgents && !firstUse ? await getAgentPerformanceRows(agencyId).catch(() => []) : [];
 
   return (
     <AppShell
@@ -325,11 +327,16 @@ async function AgencyDashboard({
           />
         ) : null}
 
-        {!firstUse ? <AgencyWidgetGrid overview={overview} /> : null}
+        {!firstUse ? (
+          <div className="flex flex-col gap-4">
+            <AgencyWidgetGrid overview={overview} />
+            <MonthlyTrendChart overview={overview} />
+          </div>
+        ) : null}
 
         {/* Two tables: the team and the diary. */}
         <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
-          {!firstUse ? (
+          {!firstUse && canCompareAgents ? (
             <DashboardCard
               title="Your team"
               eyebrow="People"
@@ -398,6 +405,30 @@ async function AgencyDashboard({
                   </TableBody>
                 </Table>
               )}
+            </DashboardCard>
+          ) : null}
+
+          {!firstUse && !canCompareAgents ? (
+            <DashboardCard
+              title="Advanced team analytics"
+              eyebrow="Plan feature"
+              description="Agent-by-agent comparisons are available on plans with advanced analytics. Your portfolio, enquiry and revenue trends remain available above."
+              action={
+                context.permissions.includes('subscription:manage') ? (
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href="/dashboard/subscription">Review plan</Link>
+                  </Button>
+                ) : undefined
+              }
+            >
+              <div className="rounded-xl border border-dashed border-ink-200 bg-ink-50/60 p-4">
+                <p className="text-[13px] font-semibold text-ink-800">
+                  Compare listings, viewings and conversion by team member.
+                </p>
+                <p className="mt-1 text-[12px] leading-relaxed text-ink-500">
+                  Ask an agency owner to enable the advanced analytics feature for your plan.
+                </p>
+              </div>
             </DashboardCard>
           ) : null}
 

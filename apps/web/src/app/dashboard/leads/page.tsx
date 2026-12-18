@@ -31,7 +31,7 @@ export default async function LeadsPage() {
       context={context}
       title="Leads"
       subtitle={context.agency?.name}
-      requirePermission="inquiry:respond"
+      requirePermission="report:read"
     >
       <LeadsBody context={context} />
     </AgencyGate>

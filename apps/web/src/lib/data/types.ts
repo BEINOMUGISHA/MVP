@@ -16,6 +16,7 @@ export type {
   AgencyConversionSummary,
   AgencyLeadSummary,
   AgencyOverview,
+  AgencyMonthlyTrend,
   AgencyPassSalesSummary,
   AgencyProfile,
   AgencyPropertySummary,

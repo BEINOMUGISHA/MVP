@@ -50,10 +50,9 @@ export function AgencyGate({
   const shellProps = {
     userName,
     agencyName: agency?.name ?? 'No agency linked',
-    // An account without an agency receives no agency navigation. Empty
-    // permissions intentionally keeps only destinations with no permission
-    // requirement; it does not grant access to their backend operations.
-    permissions,
+    // An account without an agency receives no agency navigation. The
+    // sidebar fails closed when no agency permission context is available.
+    permissions: agency ? permissions : undefined,
   };
 
   if (!configured) {

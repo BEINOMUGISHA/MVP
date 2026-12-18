@@ -25,6 +25,7 @@ import {
   occupancyOf,
   percentageChange,
   sumBy,
+  UGANDA_UTC_OFFSET_MINUTES,
   ugandaDayWindow,
   ugandaMonthWindow,
   ugandaTrailingDaysWindow,
@@ -182,6 +183,14 @@ export interface ConversionSummary {
   overall: Conversion;
 }
 
+/** One month of agency activity and collections. */
+export interface MonthlyTrend {
+  monthKey: string;
+  enquiries: number;
+  viewings: number;
+  revenue: number;
+}
+
 /** Everything the agency dashboard shows. */
 export interface AgencyOverview {
   /** The agency the figures belong to. */
@@ -210,6 +219,7 @@ export interface AgencyOverview {
   commissions: CommissionSummary;
   /** The funnel. */
   conversion: ConversionSummary;
+  monthlyTrends: MonthlyTrend[];
   /** The period the figures describe. */
   period: {
     /** The month the revenue figures belong to, as `YYYY-MM`. */
@@ -221,6 +231,21 @@ export interface AgencyOverview {
     /** The end of the conversion window. */
     conversionEnd: number;
   };
+}
+
+/** Six Kampala calendar months, ending with the month containing `timestamp`. */
+function trailingMonthWindows(timestamp: number, count: number) {
+  const shifted = new Date(timestamp + UGANDA_UTC_OFFSET_MINUTES * 60_000);
+  const year = shifted.getUTCFullYear();
+  const month = shifted.getUTCMonth();
+  const offsetMs = UGANDA_UTC_OFFSET_MINUTES * 60_000;
+
+  return Array.from({ length: count }, (_, index) => {
+    const monthOffset = index - count + 1;
+    const start = Date.UTC(year, month + monthOffset, 1) - offsetMs;
+    const end = Date.UTC(year, month + monthOffset + 1, 1) - offsetMs;
+    return { start, end, monthKey: monthKey(start) };
+  });
 }
 
 /** One row of the agent performance table. */
@@ -296,6 +321,7 @@ export const agencyOverview = query({
     const week = ugandaTrailingDaysWindow(7, timestamp);
     const thirtyDays = ugandaTrailingDaysWindow(30, timestamp);
     const conversion = ugandaTrailingDaysWindow(conversionDays, timestamp);
+    const monthlyWindows = trailingMonthWindows(timestamp, 6);
 
     const agency = await ctx.db.get(args.agencyId);
 
@@ -402,7 +428,10 @@ export const agencyOverview = query({
     const bookings = await ctx.db
       .query('viewingBookings')
       .withIndex('by_agency_scheduled', (q) =>
-        q.eq('agencyId', args.agencyId).gte('scheduledFor', month.start),
+        q
+          .eq('agencyId', args.agencyId)
+          .gte('scheduledFor', monthlyWindows[0]!.start)
+          .lt('scheduledFor', month.end),
       )
       .collect();
 
@@ -588,6 +617,28 @@ export const agencyOverview = query({
       ),
     };
 
+    const monthlyTrends: MonthlyTrend[] = monthlyWindows.map((window) => {
+      const monthPassPayments = verifiedPayments.filter((payment) =>
+        isWithin(payment.createdAt, window),
+      );
+      const monthRentPayments = completedPayments.filter((payment) =>
+        isWithin(payment.createdAt, window),
+      );
+      const monthAgencyCommissions = agencyCommissions.filter((commission) =>
+        isWithin(commission.createdAt, window),
+      );
+
+      return {
+        monthKey: window.monthKey,
+        enquiries: enquiries.filter((enquiry) => isWithin(enquiry.createdAt, window)).length,
+        viewings: bookings.filter((booking) => isWithin(booking.scheduledFor, window)).length,
+        revenue:
+          sumBy(monthPassPayments, (payment) => payment.amount) +
+          sumBy(monthRentPayments, (payment) => payment.amount) +
+          sumBy(monthAgencyCommissions, (commission) => commission.amount),
+      };
+    });
+
     return {
       agency: {
         id: args.agencyId as string,
@@ -606,6 +657,7 @@ export const agencyOverview = query({
       revenue,
       commissions: commissionSummary,
       conversion: conversionSummary,
+      monthlyTrends,
       period: {
         monthKey: monthKey(timestamp),
         conversionDays,

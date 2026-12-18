@@ -2,16 +2,16 @@ import { TicketCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 
 import { AppShell } from '@/components/layout/app-shell';
+import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { EmptyState, ErrorState } from '@/components/ui/states';
+import { ErrorState } from '@/components/ui/states';
 import { PackageManager } from '@/components/viewing-passes/package-manager';
 import { PaymentPanel } from '@/components/viewing-passes/payment-panel';
-import { getCurrentUser } from '@/lib/auth/session';
+import { getDashboardContext } from '@/lib/data/dashboard-context';
 import {
   getAgencyPassPackages,
   getAgencyPassPayments,
-  getCurrentAgency,
   getPassAgencyOptions,
   getPassPropertyOptions,
 } from '@/lib/data/repository';
@@ -61,42 +61,24 @@ async function loadAgencyPasses(
 }
 
 export default async function ViewingPassesPage() {
-  const user = await getCurrentUser();
+  const context = await getDashboardContext();
+  const agency = context.agency;
 
-  if (!user) {
+  if (
+    !context.configured ||
+    !context.signedIn ||
+    !agency ||
+    !context.permissions.includes('viewing:manage')
+  ) {
     return (
-      <AppShell title="Viewing passes" subtitle="Package configuration">
-        <Card>
-          <CardContent className="py-4">
-            <EmptyState
-              layout="page"
-              icon={TicketCheck}
-              title="Sign in to manage your passes"
-              description="Packages are configured by agency staff, so they live behind your account."
-              action={{ label: 'Sign in', href: '/login' }}
-            />
-          </CardContent>
-        </Card>
-      </AppShell>
-    );
-  }
-
-  const agency = await getCurrentAgency();
-
-  if (!agency) {
-    return (
-      <AppShell title="Viewing passes" subtitle={user.fullName}>
-        <Card>
-          <CardContent className="py-4">
-            <EmptyState
-              layout="page"
-              icon={TicketCheck}
-              title="No agency to manage"
-              description="Viewing pass packages are configured by an agency. Your account is not attached to one yet."
-            />
-          </CardContent>
-        </Card>
-      </AppShell>
+      <AgencyGate
+        context={context}
+        title="Viewing passes"
+        subtitle={agency?.name}
+        requirePermission="viewing:manage"
+      >
+        {null}
+      </AgencyGate>
     );
   }
 
@@ -104,7 +86,7 @@ export default async function ViewingPassesPage() {
 
   if (!result.ok) {
     return (
-      <AppShell title="Viewing passes" subtitle={agency.name}>
+      <AppShell title="Viewing passes" subtitle={agency.name} permissions={context.permissions}>
         <Card>
           <CardContent className="py-4">
             <ErrorState
@@ -124,6 +106,7 @@ export default async function ViewingPassesPage() {
     <AppShell
       title="Viewing passes"
       subtitle={`${agency.name} · ${packages.length} package${packages.length === 1 ? '' : 's'}`}
+      permissions={context.permissions}
       actions={
         <Button size="sm" variant="primary" asChild className="hidden sm:inline-flex">
           <a href="/passes">

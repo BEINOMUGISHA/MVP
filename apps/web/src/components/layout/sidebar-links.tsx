@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { DASHBOARD_NAV, visibleDashboardNav } from '@/components/layout/nav-config';
+import { visibleDashboardNav } from '@/components/layout/nav-config';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { Permission } from '@webinfo-net/business-logic';
@@ -11,7 +11,7 @@ import type { Permission } from '@webinfo-net/business-logic';
 /** Permission-filtered dashboard links with a clear current-page indicator. */
 export function SidebarLinks({ permissions }: { permissions?: readonly Permission[] }) {
   const pathname = usePathname();
-  const groups = permissions ? visibleDashboardNav(permissions) : DASHBOARD_NAV;
+  const groups = visibleDashboardNav(permissions);
   const matchingHrefs = groups
     .flatMap((group) => group.items.map((item) => item.href))
     .filter(
