@@ -41,6 +41,17 @@ export const listAgents = query({
       Promise.all(userIds.map((id) => ctx.db.get(id))),
     ]);
 
+    const publishedProperties = await ctx.db
+      .query('properties')
+      .withIndex('by_status', (q) => q.eq('status', 'published'))
+      .collect();
+    const listingCounts = new Map<string, number>();
+    for (const property of publishedProperties) {
+      if (property.isArchived) continue;
+      const agentId = property.agentId as string;
+      listingCounts.set(agentId, (listingCounts.get(agentId) ?? 0) + 1);
+    }
+
     const agencyById = new Map(agencyIds.map((id, index) => [id, agencies[index]] as const));
     const userById = new Map(userIds.map((id, index) => [id, users[index]] as const));
 
@@ -63,7 +74,10 @@ export const listAgents = query({
         if (!haystack.includes(needle)) continue;
       }
 
-      agents.push(toAgentSummary(user, profile, agency));
+      agents.push({
+        ...toAgentSummary(user, profile, agency),
+        listingCount: listingCounts.get(user._id as string) ?? 0,
+      });
     }
 
     return agents
@@ -73,7 +87,7 @@ export const listAgents = query({
 });
 
 /**
- * A single agent, addressed by the id in their URL or by their public slug.
+ * A single agent, addressed by the user id in their URL or by their public slug.
  */
 export const getAgent = query({
   args: { id: v.string() },
@@ -84,8 +98,11 @@ export const getAgent = query({
       .first();
 
     if (!profile) {
-      // Fall back to a direct lookup — the URL may carry a document id.
-      profile = (await ctx.db.get(args.id as never)) as typeof profile;
+      // Public directory links use the user id when a profile has no slug.
+      profile = await ctx.db
+        .query('agentProfiles')
+        .withIndex('by_user', (q) => q.eq('userId', args.id as never))
+        .first();
     }
 
     if (!profile || !profile.isActive) return null;
@@ -103,7 +120,9 @@ export const getAgent = query({
 
     return {
       ...toAgentSummary(user, profile, agency),
-      listingCount: properties.filter((property) => property.status === 'published').length,
+      listingCount: properties.filter(
+        (property) => property.status === 'published' && !property.isArchived,
+      ).length,
     };
   },
 });

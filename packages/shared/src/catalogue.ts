@@ -2115,46 +2115,50 @@ export type ConvexListing = ConvexDoc & {
 /* Mapping                                                                    */
 /* -------------------------------------------------------------------------- */
 
-export function toAgencySummary(agency: ConvexAgency): AgencySummary {
+export function toAgencySummary(agency: ConvexAgency | AgencySummary): AgencySummary {
+  const record = agency as Partial<ConvexAgency> & Partial<AgencySummary>;
+
   return {
-    id: agency._id,
-    name: agency.name,
-    slug: agency.slug,
-    description: agency.description,
-    logoUrl: agency.logoUrl,
-    coverUrl: agency.coverUrl,
-    contactEmail: agency.contactEmail,
-    contactPhone: agency.contactPhone,
-    address: agency.address,
-    district: agency.district,
-    isVerified: agency.isVerified,
-    commissionRate: agency.commissionRate,
-    listingCount: agency.listingCount ?? 0,
-    agentCount: agency.agentCount ?? 0,
-    createdAt: agency.createdAt,
-    updatedAt: agency.updatedAt,
+    id: record.id ?? record._id ?? '',
+    name: record.name ?? '',
+    slug: record.slug ?? '',
+    description: record.description,
+    logoUrl: record.logoUrl,
+    coverUrl: record.coverUrl,
+    contactEmail: record.contactEmail ?? '',
+    contactPhone: record.contactPhone ?? '',
+    address: record.address,
+    district: record.district,
+    isVerified: record.isVerified ?? false,
+    commissionRate: record.commissionRate ?? 0,
+    listingCount: record.listingCount ?? 0,
+    agentCount: record.agentCount ?? 0,
+    createdAt: record.createdAt ?? 0,
+    updatedAt: record.updatedAt ?? 0,
   };
 }
 
-export function toAgentSummary(agent: ConvexAgent): AgentSummary {
+export function toAgentSummary(agent: ConvexAgent | AgentSummary): AgentSummary {
+  const record = agent as Partial<ConvexAgent> & Partial<AgentSummary>;
+
   return {
-    id: agent._id,
-    name: agent.name,
-    slug: agent.slug,
-    title: agent.title,
-    bio: agent.bio,
-    specialisations: agent.specialisations,
-    avatarUrl: agent.avatarUrl,
-    email: agent.email,
-    phone: agent.phone,
-    isVerified: agent.isVerified,
-    agencyId: agent.agencyId,
-    agencyName: agent.agencyName,
-    agencySlug: agent.agencySlug,
-    agencyVerified: agent.agencyVerified,
-    district: agent.district,
-    listingCount: agent.listingCount ?? 0,
-    createdAt: agent.createdAt,
+    id: record.id ?? record._id ?? '',
+    name: record.name ?? '',
+    slug: record.slug,
+    title: record.title,
+    bio: record.bio,
+    specialisations: record.specialisations,
+    avatarUrl: record.avatarUrl,
+    email: record.email ?? '',
+    phone: record.phone ?? '',
+    isVerified: record.isVerified ?? false,
+    agencyId: record.agencyId ?? '',
+    agencyName: record.agencyName ?? '',
+    agencySlug: record.agencySlug ?? '',
+    agencyVerified: record.agencyVerified ?? false,
+    district: record.district,
+    listingCount: record.listingCount ?? 0,
+    createdAt: record.createdAt ?? 0,
   };
 }
 
