@@ -1,5 +1,5 @@
 import { Link, useRouter } from 'expo-router';
-import { Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import {
@@ -94,7 +94,7 @@ export default function ProfileScreen() {
       case 'landlord':
         return { href: '/landlord-dashboard', label: 'Open my portfolio' };
       case 'platform':
-        return { href: '', label: 'Open platform console' };
+        return { href: '/admin', label: 'Open platform dashboard' };
       default:
         return { href: '/listings', label: 'Explore homes' };
     }
@@ -163,24 +163,11 @@ export default function ProfileScreen() {
                 <SectionTitle>{roleHome.label}</SectionTitle>
                 <Caption>{guidance.summary}</Caption>
               </View>
-              {dashboard?.kind === 'platform' ? (
-                <Button
-                  onPress={() => {
-                    const appUrl = (
-                      process.env.EXPO_PUBLIC_APP_URL ?? 'https://webinfo-net.ug'
-                    ).replace(/\/$/, '');
-                    void Linking.openURL(`${appUrl}/admin`);
-                  }}
-                >
+              <Link href={roleHome.href} asChild>
+                <Button>
                   <Text className="font-medium text-primary-foreground">{roleHome.label}</Text>
                 </Button>
-              ) : (
-                <Link href={roleHome.href} asChild>
-                  <Button>
-                    <Text className="font-medium text-primary-foreground">{roleHome.label}</Text>
-                  </Button>
-                </Link>
-              )}
+              </Link>
             </CardContent>
           </Card>
         ) : null}

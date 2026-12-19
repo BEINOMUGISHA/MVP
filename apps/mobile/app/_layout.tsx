@@ -101,6 +101,10 @@ export default function RootLayout() {
                 name="workspace"
                 options={{ headerShown: false, animation: 'slide_from_right' }}
               />
+              <Stack.Screen
+                name="admin"
+                options={{ headerShown: false, animation: 'slide_from_right' }}
+              />
             </Stack>
           </SessionProvider>
         </UpdateProvider>

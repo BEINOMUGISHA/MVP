@@ -248,7 +248,11 @@ export default function PropertyDetailScreen() {
             className="flex-1"
             onPress={async () => {
               const shareText = `${listing.title} in ${listingLocation(listing)} — View photos free on WEB INFO-NET`;
-              const shareUrl = `https://webinfo-net.ug/listings/${listing.slug ?? listing.id}`;
+              const appUrl = (process.env.EXPO_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(
+                /\/$/,
+                '',
+              );
+              const shareUrl = `${appUrl}/listings/${listing.slug ?? listing.id}`;
               try {
                 await Share.share({
                   title: listing.title,

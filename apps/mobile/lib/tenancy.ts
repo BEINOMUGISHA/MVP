@@ -8,11 +8,8 @@ import { convexMutation, convexQuery } from './session';
  * schedule, the maintenance jobs — is shown here in the tenant's own words,
  * and only ever the tenant's own records.
  *
- * ## The sample data
- *
- * The app has no sign-in screen yet, so these functions fall back to the
- * development fixtures when there is no account, rather than showing an
- * empty screen that looks like a bug.
+ * Every read uses the signed-in tenant's session. A failed request must stay
+ * distinguishable from a successful lookup with no tenancy records.
  */
 
 /** Where a lease stands in its term. */
@@ -70,6 +67,8 @@ export interface MobileLease {
   agencyId?: string;
   /** The rent position. */
   summary?: MobileRentSummary;
+  /** The lease loaded, but its current rent position could not be confirmed. */
+  summaryUnavailable?: boolean;
 }
 
 /** An invoice, as the tenant needs it. */
@@ -127,35 +126,41 @@ export interface MobileRenewal {
 
 /** The tenant's leases. */
 export async function getMobileLeases(): Promise<MobileLease[]> {
-  const tenancies = await convexQuery<
-    Array<{
-      lease: {
-        _id: string;
-        status: MobileLeaseStatus;
-        rentAmount: number;
-        paymentPeriod: string;
-        securityDeposit: number;
-        startDate: number;
-        endDate: number;
-      } | null;
-      property: { _id: string; title: string; address?: string; district?: string } | null;
-      tenant: { _id: string; agencyId: string } | null;
-      schedule: { dueDayOfMonth: number } | null;
-    }>
-  >('tenants:myTenancy');
+  const [tenanciesResult, summariesResult] = await Promise.allSettled([
+    convexQuery<
+      Array<{
+        lease: {
+          _id: string;
+          status: MobileLeaseStatus;
+          rentAmount: number;
+          paymentPeriod: string;
+          securityDeposit: number;
+          startDate: number;
+          endDate: number;
+        } | null;
+        property: { _id: string; title: string; address?: string; district?: string } | null;
+        tenant: { _id: string; agencyId: string } | null;
+        schedule: { dueDayOfMonth: number } | null;
+      }>
+    >('tenants:myTenancy'),
+    convexQuery<
+      Array<{
+        leaseId: string;
+        summary: {
+          totalOutstanding: number;
+          totalArrears: number;
+          periodsInArrears: number;
+          oldestUnpaidPeriod: string | null;
+          lines: MobileRentLine[];
+        };
+      }>
+    >('rent:myRentSummary'),
+  ]);
 
-  const summaries = await convexQuery<
-    Array<{
-      leaseId: string;
-      summary: {
-        totalOutstanding: number;
-        totalArrears: number;
-        periodsInArrears: number;
-        oldestUnpaidPeriod: string | null;
-        lines: MobileRentLine[];
-      };
-    }>
-  >('rent:myRentSummary');
+  if (tenanciesResult.status === 'rejected') throw tenanciesResult.reason;
+
+  const tenancies = tenanciesResult.value;
+  const summaries = summariesResult.status === 'fulfilled' ? summariesResult.value : [];
 
   const byLease = new Map(summaries.map((summary) => [summary.leaseId, summary.summary]));
 
@@ -177,6 +182,8 @@ export async function getMobileLeases(): Promise<MobileLease[]> {
       tenantId: tenancy.tenant?._id,
       agencyId: tenancy.tenant?.agencyId,
       summary: byLease.get(tenancy.lease!._id),
+      summaryUnavailable:
+        summariesResult.status === 'rejected' || !byLease.has(tenancy.lease!._id),
     }));
 
   return leases;

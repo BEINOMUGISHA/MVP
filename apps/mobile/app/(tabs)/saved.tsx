@@ -112,7 +112,7 @@ export default function SavedScreen() {
           : role.startsWith('agency-') || role === 'property-manager'
             ? { label: 'Open workspace', href: '/workspace' }
             : role.startsWith('platform-')
-              ? { label: 'Open my profile', href: '/(tabs)/profile' }
+              ? { label: 'Open admin dashboard', href: '/admin' }
               : { label: 'Explore properties', href: '/listings' };
 
   return (

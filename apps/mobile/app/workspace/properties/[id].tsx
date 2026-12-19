@@ -14,6 +14,10 @@ import { colors } from '@/lib/colors';
 import { formatCurrency } from '@/lib/format';
 import { convexQuery } from '@/lib/session';
 import { setListingStatus } from '@/lib/workspace';
+import {
+  useWorkspaceAction,
+  WorkspaceActionNotice,
+} from '@/features/workspace/use-workspace-action';
 
 /**
  * One of the agency's listings, with the controls to act on it.
@@ -25,6 +29,7 @@ import { setListingStatus } from '@/lib/workspace';
 export default function WorkspacePropertyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const action = useWorkspaceAction();
 
   const property = useAsync(
     () =>
@@ -72,8 +77,13 @@ export default function WorkspacePropertyScreen() {
   const listing = property.data;
 
   const act = async (status: string) => {
-    await setListingStatus(listing._id, status).catch(() => undefined);
-    property.reload();
+    const saved = await action.run(
+      status,
+      () => setListingStatus(listing._id, status),
+      status === 'published' ? 'Listing published.' : 'Listing taken off the market.',
+      'Could not update this listing. Try again.',
+    );
+    if (saved) property.reload();
   };
 
   return (
@@ -123,9 +133,13 @@ export default function WorkspacePropertyScreen() {
           </View>
         ) : null}
 
+        <WorkspaceActionNotice error={action.error} success={action.success} />
+
         {listing.status !== 'published' ? (
-          <Button onPress={() => act('published')}>
-            <Text className="font-medium text-primary-foreground">Publish this listing</Text>
+          <Button onPress={() => act('published')} disabled={action.pendingKey !== null}>
+            <Text className="font-medium text-primary-foreground">
+              {action.pendingKey ? 'Saving…' : 'Publish this listing'}
+            </Text>
           </Button>
         ) : (
           <>
@@ -147,8 +161,14 @@ export default function WorkspacePropertyScreen() {
               <Feather name="share" size={15} color={colors.foreground} />
               <Text className="font-medium text-foreground">Share it</Text>
             </Button>
-            <Button variant="outline" onPress={() => act('archived')}>
-              <Text className="font-medium text-foreground">Take it off the market</Text>
+            <Button
+              variant="outline"
+              onPress={() => act('archived')}
+              disabled={action.pendingKey !== null}
+            >
+              <Text className="font-medium text-foreground">
+                {action.pendingKey ? 'Saving…' : 'Take it off the market'}
+              </Text>
             </Button>
           </>
         )}

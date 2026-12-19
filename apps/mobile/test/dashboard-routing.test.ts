@@ -31,7 +31,7 @@ describe('the screen the phone opens for a role', () => {
     assert.equal(mobileRouteFor(destination), '/saved');
   });
 
-  it('opens the profile for a landlord and for the platform staff', () => {
+  it('opens the profile for a landlord and the admin area for platform staff', () => {
     assert.equal(
       mobileRouteFor(dashboardDestinationFor({ role: 'landlord', hasAgencyMembership: false })),
       '/profile',
@@ -40,7 +40,7 @@ describe('the screen the phone opens for a role', () => {
       mobileRouteFor(
         dashboardDestinationFor({ role: 'platform-super-admin', hasAgencyMembership: false }),
       ),
-      '/profile',
+      '/admin',
     );
   });
 

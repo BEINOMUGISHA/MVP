@@ -12,7 +12,7 @@ import type { DashboardDestination } from '@webinfo-net/shared';
  * is a pure mapping, and the test suite can hold it to account without
  * standing the whole application up.
  */
-export type MobileRoute = '/workspace' | '/tenancy' | '/saved' | '/profile' | '/(tabs)';
+export type MobileRoute = '/workspace' | '/tenancy' | '/saved' | '/profile' | '/admin' | '/(tabs)';
 
 /** The screen a dashboard names, as the router understands it. */
 export function mobileRouteFor(destination: DashboardDestination | null | undefined): MobileRoute {
@@ -25,6 +25,8 @@ export function mobileRouteFor(destination: DashboardDestination | null | undefi
       return '/saved';
     case '/profile':
       return '/profile';
+    case '/admin':
+      return '/admin';
     default:
       return '/(tabs)';
   }

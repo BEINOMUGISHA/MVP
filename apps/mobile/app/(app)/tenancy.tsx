@@ -43,6 +43,9 @@ export default function TenancyScreen() {
   const [notifications, setNotifications] = useState<MobileNotification[]>([]);
   const [renewals, setRenewals] = useState<MobileRenewal[]>([]);
   const [loading, setLoading] = useState(true);
+  const [leasesLoaded, setLeasesLoaded] = useState(false);
+  const [loadIssues, setLoadIssues] = useState<string[]>([]);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [faultSheet, setFaultSheet] = useState(false);
   const [payingInvoice, setPayingInvoice] = useState<MobileInvoice | null>(null);
 
@@ -55,42 +58,65 @@ export default function TenancyScreen() {
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
+      setLoading(true);
+      setLoadIssues([]);
 
-      Promise.all([
-        getMobileLeases(),
-        getMobileInvoices(),
-        getMobilePayments(),
-        getMobileMaintenanceRequests(),
-        getMobileNotifications(),
-        getMobileRenewals(),
-      ])
-        .then(
-          ([
-            nextLeases,
-            nextInvoices,
-            nextPayments,
-            nextRequests,
-            nextNotifications,
-            nextRenewals,
-          ]) => {
-            if (cancelled) return;
+      const load = async () => {
+        try {
+          const results = await Promise.allSettled([
+            getMobileLeases(),
+            getMobileInvoices(),
+            getMobilePayments(),
+            getMobileMaintenanceRequests(),
+            getMobileNotifications(),
+            getMobileRenewals(),
+          ]);
+          if (cancelled) return;
 
-            setLeases(nextLeases);
-            setInvoices(nextInvoices);
-            setPayments(nextPayments);
-            setRequests(nextRequests);
-            setNotifications(nextNotifications);
-            setRenewals(nextRenewals);
-          },
-        )
-        .finally(() => {
+          const issues: string[] = [];
+          const [
+            leaseResult,
+            invoiceResult,
+            paymentResult,
+            requestResult,
+            notificationResult,
+            renewalResult,
+          ] = results;
+
+          if (leaseResult.status === 'fulfilled') {
+            setLeases(leaseResult.value);
+            setLeasesLoaded(true);
+            if (leaseResult.value.some((lease) => lease.summaryUnavailable)) {
+              issues.push('rent balance');
+            }
+          } else {
+            issues.push('lease and rent details');
+          }
+          if (invoiceResult.status === 'fulfilled') setInvoices(invoiceResult.value);
+          else issues.push('invoices');
+          if (paymentResult.status === 'fulfilled') setPayments(paymentResult.value);
+          else issues.push('payment history');
+          if (requestResult.status === 'fulfilled') setRequests(requestResult.value);
+          else issues.push('maintenance requests');
+          if (notificationResult.status === 'fulfilled') setNotifications(notificationResult.value);
+          else issues.push('agency messages');
+          if (renewalResult.status === 'fulfilled') setRenewals(renewalResult.value);
+          else issues.push('renewal offers');
+
+          setLoadIssues(issues);
+        } catch {
+          if (!cancelled) setLoadIssues(['tenancy details']);
+        } finally {
           if (!cancelled) setLoading(false);
-        });
+        }
+      };
+
+      void load();
 
       return () => {
         cancelled = true;
       };
-    }, []),
+    }, [refreshKey]),
   );
 
   const lease = leases[0];
@@ -112,7 +138,31 @@ export default function TenancyScreen() {
 
         {loading ? <MutedText className="text-sm">Loading your tenancy…</MutedText> : null}
 
-        {!loading && !lease ? (
+        {loadIssues.length > 0 ? (
+          <Card className="border-warning/40 bg-warning/10">
+            <CardContent className="gap-3">
+              <Text className="text-sm font-semibold text-foreground">
+                {leasesLoaded
+                  ? 'Some tenancy details could not be refreshed'
+                  : 'We could not confirm your tenancy'}
+              </Text>
+              <MutedText className="text-sm">
+                {leasesLoaded
+                  ? `These details are temporarily unavailable: ${loadIssues.join(', ')}.`
+                  : 'Your lease lookup failed, so we will not show a no-tenancy message. Check your connection and try again.'}
+              </MutedText>
+              <Button
+                variant="outline"
+                disabled={loading}
+                onPress={() => setRefreshKey((key) => key + 1)}
+              >
+                <Text className="font-medium text-foreground">Try again</Text>
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {!loading && leasesLoaded && !lease ? (
           <Card className="border-primary/20 bg-accent">
             <CardContent className="gap-3">
               <Text className="text-base font-semibold text-foreground">Welcome, tenant</Text>
@@ -147,14 +197,22 @@ export default function TenancyScreen() {
               ) : null}
 
               <View className="mt-2 gap-1">
-                <Text className="text-3xl font-bold text-foreground">
-                  UGX {(lease.summary?.totalOutstanding ?? 0).toLocaleString('en-UG')}
-                </Text>
-                <MutedText className="text-sm">
-                  {lease.summary && lease.summary.periodsInArrears > 0
-                    ? `${lease.summary.periodsInArrears} period${lease.summary.periodsInArrears === 1 ? '' : 's'} behind`
-                    : 'You are up to date'}
-                </MutedText>
+                {lease.summary ? (
+                  <>
+                    <Text className="text-3xl font-bold text-foreground">
+                      UGX {lease.summary.totalOutstanding.toLocaleString('en-UG')}
+                    </Text>
+                    <MutedText className="text-sm">
+                      {lease.summary.periodsInArrears > 0
+                        ? `${lease.summary.periodsInArrears} period${lease.summary.periodsInArrears === 1 ? '' : 's'} behind`
+                        : 'You are up to date'}
+                    </MutedText>
+                  </>
+                ) : (
+                  <MutedText className="text-sm">
+                    Rent balance unavailable. Try refreshing before making a payment.
+                  </MutedText>
+                )}
               </View>
 
               <View className="mt-3 gap-1">
@@ -340,14 +398,7 @@ export default function TenancyScreen() {
               <PaymentSheet
                 invoice={{ id: payingInvoice.id, amount: payingInvoice.balance }}
                 onDismiss={() => setPayingInvoice(null)}
-                onPaid={() => {
-                  void Promise.all([getMobileInvoices(), getMobilePayments()])
-                    .then(([nextInvoices, nextPayments]) => {
-                      setInvoices(nextInvoices);
-                      setPayments(nextPayments);
-                    })
-                    .catch(() => undefined);
-                }}
+                onPaid={() => setRefreshKey((key) => key + 1)}
               />
             </View>
           </View>

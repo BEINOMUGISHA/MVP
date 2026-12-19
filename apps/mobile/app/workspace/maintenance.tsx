@@ -10,6 +10,10 @@ import { listMaintenanceRequests, updateMaintenanceRequest } from '@/lib/workspa
 
 import { WorkspaceScreen } from '@/features/workspace/workspace-screen';
 import { useAgencyData } from '@/features/workspace/use-agency-data';
+import {
+  useWorkspaceAction,
+  WorkspaceActionNotice,
+} from '@/features/workspace/use-workspace-action';
 
 const FILTERS: Array<{ value: string; label: string }> = [
   { value: '', label: 'All' },
@@ -30,10 +34,16 @@ export default function WorkspaceMaintenanceScreen() {
   const requests = useAgencyData((agencyId) =>
     listMaintenanceRequests(agencyId, status || undefined),
   );
+  const action = useWorkspaceAction();
 
   const move = async (requestId: string, next: string) => {
-    await updateMaintenanceRequest(requestId, { status: next }).catch(() => undefined);
-    requests.reload();
+    const saved = await action.run(
+      requestId,
+      () => updateMaintenanceRequest(requestId, { status: next }),
+      `Request marked ${next === 'completed' ? 'done' : 'in progress'}.`,
+      'Could not update this maintenance request. Try again.',
+    );
+    if (saved) requests.reload();
   };
 
   return (
@@ -66,6 +76,7 @@ export default function WorkspaceMaintenanceScreen() {
 
       {requests.loading ? <LoadingState label="Loading the requests…" /> : null}
       {requests.error ? <ErrorState message={requests.error} onRetry={requests.reload} /> : null}
+      <WorkspaceActionNotice error={action.error} success={action.success} />
 
       {requests.data && requests.data.length > 0 ? (
         <View className="gap-2">
@@ -105,16 +116,22 @@ export default function WorkspaceMaintenanceScreen() {
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => move(request.id, 'in-progress')}
-                      className="rounded-full border border-input px-3 py-1"
+                      disabled={action.pendingKey !== null}
+                      className="rounded-full border border-input px-3 py-1 disabled:opacity-50"
                     >
-                      <Text className="text-xs font-medium text-foreground">Start</Text>
+                      <Text className="text-xs font-medium text-foreground">
+                        {action.pendingKey === request.id ? 'Saving…' : 'Start'}
+                      </Text>
                     </Pressable>
                     <Pressable
                       accessibilityRole="button"
                       onPress={() => move(request.id, 'completed')}
-                      className="rounded-full border border-input px-3 py-1"
+                      disabled={action.pendingKey !== null}
+                      className="rounded-full border border-input px-3 py-1 disabled:opacity-50"
                     >
-                      <Text className="text-xs font-medium text-foreground">Mark done</Text>
+                      <Text className="text-xs font-medium text-foreground">
+                        {action.pendingKey === request.id ? 'Saving…' : 'Mark done'}
+                      </Text>
                     </Pressable>
                   </View>
                 ) : null}

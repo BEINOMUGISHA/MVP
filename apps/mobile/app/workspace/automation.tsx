@@ -9,6 +9,10 @@ import { getAgencyId, listWorkflows, setWorkflowActive } from '@/lib/workspace';
 
 import { WorkspaceScreen } from '@/features/workspace/workspace-screen';
 import { useAgencyData } from '@/features/workspace/use-agency-data';
+import {
+  useWorkspaceAction,
+  WorkspaceActionNotice,
+} from '@/features/workspace/use-workspace-action';
 
 /**
  * The agency's automated workflows.
@@ -18,18 +22,26 @@ import { useAgencyData } from '@/features/workspace/use-agency-data';
  */
 export default function WorkspaceAutomationScreen() {
   const workflows = useAgencyData((agencyId) => listWorkflows(agencyId));
+  const action = useWorkspaceAction();
 
   const toggle = async (workflowId: string, kind: string, isEnabled: boolean) => {
-    const agencyId = await getAgencyId();
-
-    await setWorkflowActive(agencyId, workflowId, kind, isEnabled).catch(() => undefined);
-    workflows.reload();
+    const saved = await action.run(
+      workflowId,
+      async () => {
+        const agencyId = await getAgencyId();
+        await setWorkflowActive(agencyId, workflowId, kind, isEnabled);
+      },
+      `Automation turned ${isEnabled ? 'on' : 'off'}.`,
+      'Could not update this automation. Try again.',
+    );
+    if (saved) workflows.reload();
   };
 
   return (
     <WorkspaceScreen title="Automation" subtitle="The work your agency does on its own.">
       {workflows.loading ? <LoadingState label="Loading the workflows…" /> : null}
       {workflows.error ? <ErrorState message={workflows.error} onRetry={workflows.reload} /> : null}
+      <WorkspaceActionNotice error={action.error} success={action.success} />
 
       {workflows.data && workflows.data.length > 0 ? (
         <View className="gap-2">
@@ -59,10 +71,15 @@ export default function WorkspaceAutomationScreen() {
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => toggle(workflow._id, workflow.kind, !workflow.isEnabled)}
-                  className="self-start rounded-full border border-input px-3 py-1"
+                  disabled={action.pendingKey !== null}
+                  className="self-start rounded-full border border-input px-3 py-1 disabled:opacity-50"
                 >
                   <Text className="text-xs font-medium text-foreground">
-                    {workflow.isEnabled ? 'Turn off' : 'Turn on'}
+                    {action.pendingKey === workflow._id
+                      ? 'Saving…'
+                      : workflow.isEnabled
+                        ? 'Turn off'
+                        : 'Turn on'}
                   </Text>
                 </Pressable>
               </CardContent>

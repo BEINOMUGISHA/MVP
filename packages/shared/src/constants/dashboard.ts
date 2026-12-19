@@ -17,12 +17,10 @@
  *
  * ## Why the phone and the web differ
  *
- * The phone carries a smaller part of the platform. It has the agency
- * workspace, the customer's own account and the public site, but it has no
- * platform console and no landlord area. A person whose dashboard exists only
- * on the web lands on their own account screen on the phone rather than being
- * sent somewhere they do not belong — the phone says what it can do, and the
- * web is where the platform is administered.
+ * The phone carries the public site, customer areas, landlord and tenant
+ * dashboards, the agency workspace and a native platform overview with
+ * receipt verification. The wider platform administration tools stay on the
+ * web, where the phone can open them in the responsive console.
  *
  * ## Why a destination is never a decision the client makes
  *
@@ -70,19 +68,19 @@ export const DASHBOARD_DESTINATIONS: Record<UserRole, DashboardDestination> = {
   'platform-super-admin': {
     kind: 'platform',
     web: '/admin',
-    mobile: '/profile',
+    mobile: '/admin',
     label: 'Platform administration',
   },
   'platform-support-admin': {
     kind: 'platform',
     web: '/admin',
-    mobile: '/profile',
+    mobile: '/admin',
     label: 'Support console',
   },
   'platform-admin': {
     kind: 'platform',
     web: '/admin',
-    mobile: '/profile',
+    mobile: '/admin',
     label: 'Platform administration',
   },
 

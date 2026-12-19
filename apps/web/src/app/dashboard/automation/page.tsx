@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { AutomationPanel, type AutomationWorkflow } from '@/components/ai/automation-panel';
 import { AgencyGate } from '@/components/dashboard/agency-gate';
+import { RetryableLoadError } from '@/components/dashboard/retryable-load-error';
 import { AppShell } from '@/components/layout/app-shell';
 import { getDashboardContext } from '@/lib/data/dashboard-context';
 import { convexQuery, isConvexConfigured } from '@/lib/data/convex-client';
@@ -46,14 +47,22 @@ async function Automation({
 
   const token = await getSessionToken();
 
-  const workflows =
-    isConvexConfigured() && token
-      ? await convexQuery<AutomationWorkflow[]>(
-          'automation:listWorkflows',
-          { agencyId: agency.id },
-          token,
-        ).catch(() => [] as AutomationWorkflow[])
-      : [];
+  let workflows: AutomationWorkflow[] = [];
+  let loadError: string | null = null;
+
+  if (!isConvexConfigured() || !token) {
+    loadError = 'We could not connect to the automation records. Check your connection and retry.';
+  } else {
+    try {
+      workflows = await convexQuery<AutomationWorkflow[]>(
+        'automation:listWorkflows',
+        { agencyId: agency.id },
+        token,
+      );
+    } catch {
+      loadError = 'We could not load your automation settings. Your workflows have not been changed.';
+    }
+  }
 
   return (
     <AppShell
@@ -75,7 +84,14 @@ async function Automation({
           </p>
         </div>
 
-        <AutomationPanel agencyId={agency.id} workflows={workflows} />
+        {loadError ? (
+          <RetryableLoadError
+            title="Automation settings could not be loaded"
+            description={loadError}
+          />
+        ) : (
+          <AutomationPanel agencyId={agency.id} workflows={workflows} />
+        )}
       </div>
     </AppShell>
   );

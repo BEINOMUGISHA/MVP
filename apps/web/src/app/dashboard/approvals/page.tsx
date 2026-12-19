@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 
 import { ApprovalQueue, type ApprovalRequest } from '@/components/ai/approval-queue';
 import { AgencyGate } from '@/components/dashboard/agency-gate';
+import { RetryableLoadError } from '@/components/dashboard/retryable-load-error';
 import { AppShell } from '@/components/layout/app-shell';
-import { Card, CardContent } from '@/components/ui/card';
-import { ErrorState } from '@/components/ui/states';
 import { getDashboardContext } from '@/lib/data/dashboard-context';
 import { convexQuery, isConvexConfigured } from '@/lib/data/convex-client';
 import { getSessionToken } from '@/lib/auth/session';
@@ -48,14 +47,22 @@ async function Approvals({
 
   const token = await getSessionToken();
 
-  const approvals =
-    isConvexConfigured() && token
-      ? await convexQuery<ApprovalRequest[]>(
-          'ai/approvals:listApprovals',
-          { agencyId: agency.id, status: 'pending' },
-          token,
-        ).catch(() => [] as ApprovalRequest[])
-      : [];
+  let approvals: ApprovalRequest[] = [];
+  let loadError: string | null = null;
+
+  if (!isConvexConfigured() || !token) {
+    loadError = 'We could not connect to the approval queue. Check your connection and retry.';
+  } else {
+    try {
+      approvals = await convexQuery<ApprovalRequest[]>(
+        'ai/approvals:listApprovals',
+        { agencyId: agency.id, status: 'pending' },
+        token,
+      );
+    } catch {
+      loadError = 'We could not load the approval queue. No decisions have been changed.';
+    }
+  }
 
   return (
     <AppShell
@@ -77,16 +84,8 @@ async function Approvals({
           </p>
         </div>
 
-        {approvals.length === 0 && !isConvexConfigured() ? (
-          <Card>
-            <CardContent className="py-4">
-              <ErrorState
-                layout="page"
-                title="The queue could not be loaded"
-                description="The platform database is not connected on this deployment, so there is nothing to show."
-              />
-            </CardContent>
-          </Card>
+        {loadError ? (
+          <RetryableLoadError title="The approval queue could not be loaded" description={loadError} />
         ) : (
           <ApprovalQueue approvals={approvals} />
         )}
