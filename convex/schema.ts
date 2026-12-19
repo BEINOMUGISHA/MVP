@@ -133,6 +133,8 @@ const district = v.union(
   v.literal('Lamwo'),
   v.literal('Lira'),
   v.literal('Luuka'),
+  // Legacy spelling already stored in production; keep it readable until records are normalized.
+  v.literal('Luweero'),
   v.literal('Luwero'),
   v.literal('Lwengo'),
   v.literal('Lyantonde'),

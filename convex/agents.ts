@@ -57,7 +57,7 @@ export const listAgents = query({
 
     const needle = args.search?.trim().toLowerCase();
 
-    const agents: AgentSummary[] = [];
+    const agents: Array<AgentSummary & { listingCount: number }> = [];
 
     for (const profile of active) {
       const agency = agencyById.get(profile.agencyId);

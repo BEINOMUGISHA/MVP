@@ -170,7 +170,8 @@ export const DISTRICTS = [
   'Zombo',
 ] as const;
 
-export type District = (typeof DISTRICTS)[number];
+/** Accept a legacy spelling still present in production records; forms use the canonical DISTRICTS list above. */
+export type District = (typeof DISTRICTS)[number] | 'Luweero';
 
 /** Convenience lookup used by form components. */
 export const DISTRICT_NAMES: readonly string[] = DISTRICTS;
