@@ -18,10 +18,10 @@ import { defineConfig, devices } from '@playwright/test';
  *   E2E_BASE_URL=https://webinfo-net.ug pnpm --filter @webinfo-net/web test:e2e
  */
 
-const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
+const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? '3000'}`;
 
 /** The ports and the budget are in one place so the two runners agree. */
-const PORT = 3000;
+const PORT = Number(process.env.E2E_PORT ?? '3000');
 
 /**
  * The performance spec, which is measured on its own.

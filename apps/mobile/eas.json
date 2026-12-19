@@ -1,10 +1,7 @@
 {
   "cli": {
     "version": ">= 5.0.0",
-    "appVersionSource": "local",
-    "build": {
-      "usePreviewInAppUpdates": true
-    }
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
@@ -19,6 +16,7 @@
       }
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal",
       "channel": "preview",
       "android": {
@@ -29,6 +27,7 @@
       }
     },
     "production": {
+      "environment": "production",
       "autoIncrement": true,
       "channel": "production",
       "env": {
@@ -43,7 +42,13 @@
         "simulator": false
       }
     },
+    "production-apk": {
+      "extends": "production",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
     "release-apk": {
+      "environment": "production",
       "distribution": "internal",
       "channel": "production",
       "autoIncrement": true,

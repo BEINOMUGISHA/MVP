@@ -10,6 +10,7 @@
       "policy": "appVersion"
     },
     "updates": {
+      "url": "https://u.expo.dev/c22eec31-6de0-47cf-b4fa-d93efe71644d",
       "fallbackToCacheTimeout": 0,
       "checkAutomatically": "ON_LOAD"
     },
@@ -31,7 +32,7 @@
     },
     "android": {
       "package": "com.webinfonet.mobile",
-      "versionCode": 1,
+      "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#123B31"
@@ -113,8 +114,15 @@
     },
     "extra": {
       "router": {
-        "origin": false
+        "origin": false,
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c22eec31-6de0-47cf-b4fa-d93efe71644d"
       }
-    }
+    },
+    "owner": "innocent256"
   }
 }

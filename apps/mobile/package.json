@@ -8,7 +8,12 @@
     "dev": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "eas-build-post-install": "pnpm -w run test:build",
     "build": "expo export --platform android --output-dir dist --clear",
+    "build:release-apk": "eas build --profile release-apk --platform android",
+    "ota:preview": "eas update --channel preview --environment preview",
+    "ota:production": "eas update --channel production --environment production",
+    "ota:list": "eas update:list --branch production --limit 10",
     "export:web": "expo export --platform web --output-dir dist-web --clear",
     "start": "expo start",
     "test": "pnpm --filter @webinfo-net/shared build && node --experimental-strip-types --import ../../tools/register-ts-resolver.mjs --test test/*.test.ts",
@@ -56,6 +61,8 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@babel/plugin-transform-react-jsx": "7.29.7",
+    "babel-preset-expo": "58.0.28",
     "@types/google.maps": "3.58.1",
     "@types/node": "22.20.7",
     "@types/react": "19.3.1",

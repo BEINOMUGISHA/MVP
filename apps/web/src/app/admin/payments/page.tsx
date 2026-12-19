@@ -2,6 +2,7 @@ import { formatCurrency } from '@webinfo-net/shared';
 import type { Metadata } from 'next';
 
 import { AdminFrame } from '@/components/admin/admin-shell';
+import { ReceiptVerifier } from '@/components/admin/receipt-verifier';
 import {
   AdminFilterBar,
   AdminNotice,
@@ -47,10 +48,11 @@ export default async function AdminPaymentsPage({
     page?: string;
     notice?: string;
     message?: string;
+    verifyReceipt?: string;
   }>;
 }) {
   const context = await getPlatformContext();
-  const { status, purpose, search, page, notice, message } = await searchParams;
+  const { status, purpose, search, page, notice, message, verifyReceipt } = await searchParams;
 
   const [finance, unreconciled, payments] = await Promise.all([
     getPlatformFinance(),
@@ -208,6 +210,8 @@ export default async function AdminPaymentsPage({
     >
       <div className="flex flex-col gap-8">
         <AdminNotice notice={notice} message={message} />
+
+        <ReceiptVerifier initialReceiptNumber={verifyReceipt} />
 
         {finance ? (
           <MetricGrid>

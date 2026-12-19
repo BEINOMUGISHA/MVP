@@ -58,10 +58,13 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.line,
+          borderTopWidth: 1,
+          elevation: 0,
           minHeight: 60,
           paddingTop: 5,
           paddingBottom: 5,
         },
+        tabBarLabelStyle: { fontFamily: 'Inter', fontSize: 11, fontWeight: '600' },
         headerShown: false,
       }}
     >

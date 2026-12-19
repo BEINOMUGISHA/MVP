@@ -33,7 +33,7 @@ export function Input({ label, error, hint, className, ...props }: InputProps) {
         accessibilityLabel={label}
         placeholderTextColor={palette.ink[500]}
         className={twMerge(
-          'h-11 rounded-md border bg-background px-3 text-sm text-foreground',
+          'h-11 rounded-lg border bg-background px-3.5 text-sm text-foreground',
           error ? 'border-destructive' : 'border-input',
         )}
         {...props}

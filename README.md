@@ -211,6 +211,7 @@ More detail: [ARCHITECTURE.md](./ARCHITECTURE.md).
 | [SECURITY.md](./SECURITY.md)                                               | Auth model, tenancy, threat model, secure development rules |
 | [DEVELOPMENT_PLAN.md](./DEVELOPMENT_PLAN.md)                               | Roadmap, milestones, working agreements                     |
 | [docs/design-system.md](./docs/design-system.md)                           | Brand, design tokens, component specifications              |
+| [docs/PROJECT_GUIDE.md](./docs/PROJECT_GUIDE.md)                           | Full project guide: architecture, features, setup, operations, release status |
 | [docs/security/audit-report.md](./docs/security/audit-report.md)           | The security audit: control areas, fixes, what is open      |
 | [docs/operations/backup-recovery.md](./docs/operations/backup-recovery.md) | Taking a backup, proving it, restoring it                   |
 | [`docs/`](./docs)                                                          | Extended notes per area                                     |

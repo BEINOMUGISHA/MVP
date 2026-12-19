@@ -33,7 +33,9 @@ export function WorkspaceScreen({
   const body = (
     <View className="gap-4 p-4 pb-10">
       <View className="gap-1">
-        <Text className="text-2xl font-bold text-foreground">{title}</Text>
+        <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+          {title}
+        </Text>
         {subtitle ? <Caption>{subtitle}</Caption> : null}
       </View>
       {children}

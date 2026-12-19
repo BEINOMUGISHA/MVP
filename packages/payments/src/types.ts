@@ -265,6 +265,8 @@ export interface ProviderStatusOutcome {
   providerReference?: string;
   /** The amount that settled. */
   amount?: number;
+  /** Currency actually reported by the provider, never inferred from the request. */
+  currency?: Currency;
   /** Why it failed, when it failed. */
   reason?: string;
   /** Anything worth keeping for the audit trail. */

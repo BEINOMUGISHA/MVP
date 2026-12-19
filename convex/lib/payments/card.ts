@@ -161,12 +161,18 @@ export function createCardAdapter(provider: ResolvedProvider): PaymentProviderAd
           method: 'GET',
           headers: secret ? { Authorization: `Bearer ${secret}` } : {},
         },
-      )) as { status?: string; amount?: number; reason?: string };
+      )) as {
+        status?: string;
+        amount?: number;
+        currency?: ProviderStatusOutcome['currency'];
+        reason?: string;
+      };
 
       return {
         status: mapCardStatus(response.status),
         providerReference: request.providerReference,
         amount: response.amount,
+        currency: response.currency,
         reason: response.reason,
         raw: response,
       };

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { ConvexError } from 'convex/values';
 
 import type { DashboardDestination } from '@webinfo-net/shared';
 import { registerRequestSchema } from '@webinfo-net/validation';
@@ -42,14 +43,25 @@ export async function POST(request: Request) {
 
     return response;
   } catch (error) {
+    if (error instanceof ConvexError) {
+      const details = error.data;
+      if (
+        details &&
+        typeof details === 'object' &&
+        !Array.isArray(details) &&
+        typeof details.message === 'string'
+      ) {
+        const status =
+          details.code === 'conflict' ? 409 : details.code === 'rate-limited' ? 429 : 400;
+        return NextResponse.json({ error: details.message }, { status });
+      }
+    }
+
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : 'We could not create your account. Please check your details and try again.',
+        error: 'We could not create your account. Please try again in a moment.',
       },
-      { status: 400 },
+      { status: 500 },
     );
   }
 }

@@ -2,7 +2,7 @@ import { ConvexError, v } from 'convex/values';
 import { makeFunctionReference } from 'convex/server';
 
 import { availableCredits } from '@webinfo-net/business-logic';
-import type { Currency } from '@webinfo-net/shared';
+import { isUgandanMobile, normalizeUgandanPhone, type Currency } from '@webinfo-net/shared';
 import {
   buildReceipt,
   canTransition,
@@ -27,6 +27,7 @@ import { now, requireAgencyAccess, requirePlatformPermission, requireUser } from
 import { createViewingAccessCode } from './lib/crypto';
 import { issueViewingPassEntitlement } from './lib/passSettlement';
 import { findAdapter, listProviderDescriptors } from './lib/payments/registry';
+import { buildSandboxCallback } from './lib/payments/sandbox';
 import { settleSubscriptionPayment } from './subscriptions';
 import {
   action,
@@ -367,6 +368,18 @@ export const preparePaymentInitiation = internalMutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
     const input = initiatePaymentSchema.parse(args.input);
+    const payerPhone = input.payerPhone ?? user.phone;
+    const normalizedPhone = payerPhone ? normalizeUgandanPhone(payerPhone) : null;
+
+    if (
+      input.method === 'mobile-money' &&
+      (!normalizedPhone || !isUgandanMobile(normalizedPhone))
+    ) {
+      throw new ConvexError({
+        code: 'invalid-argument',
+        message: 'Add a valid Ugandan mobile number to continue with mobile money.',
+      });
+    }
 
     const begun = await beginPaymentTransaction(ctx, {
       purpose: input.purpose,
@@ -375,7 +388,7 @@ export const preparePaymentInitiation = internalMutation({
       payer: {
         userId: user._id,
         name: input.payerName ?? user.fullName,
-        phone: input.payerPhone ?? user.phone,
+        phone: normalizedPhone ?? payerPhone,
         email: user.email,
         key: user._id,
       },
@@ -858,6 +871,57 @@ export const getPaymentStatus = query({
 });
 
 /**
+ * Complete a viewing-pass purchase in a provider's sandbox mode. The caller
+ * must own the transaction; the server builds and verifies a signed sandbox
+ * callback through the same settlement path used by provider notifications.
+ */
+export const simulateSandboxPassPayment = mutation({
+  args: { reference: v.string(), token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    const transaction = await findByReference(ctx, args.reference);
+    const provider = transaction ? findAdapter(transaction.provider) : undefined;
+
+    if (
+      !transaction ||
+      transaction.userId !== user._id ||
+      transaction.purpose !== 'viewing-pass' ||
+      transaction.mode !== 'sandbox' ||
+      provider?.mode !== 'sandbox'
+    ) {
+      throw new ConvexError({
+        code: 'unavailable',
+        message: 'Test completion is available only for your sandbox viewing-pass payment.',
+      });
+    }
+
+    if (transaction.status === 'succeeded') {
+      return { accepted: true, status: 'succeeded' };
+    }
+    if (!['pending', 'processing'].includes(transaction.status)) {
+      throw new ConvexError({
+        code: 'conflict',
+        message: 'This payment can no longer be completed.',
+      });
+    }
+
+    const callback = await buildSandboxCallback({
+      provider: provider.key,
+      reference: transaction.reference,
+      status: 'succeeded',
+      amount: transaction.amount,
+      currency: transaction.currency,
+    });
+
+    return applyProviderCallback._handler(ctx as never, {
+      provider: provider.key,
+      rawBody: callback.rawBody,
+      headers: callback.headers,
+    });
+  },
+});
+
+/**
  * The payments a person or an agency has made or is waiting on.
  */
 export const listPaymentHistory = query({
@@ -945,6 +1009,36 @@ export const getPaymentReceipt = query({
   },
 });
 
+/** Verify a receipt from its public receipt number. Only platform auditors may use this lookup. */
+export const verifyPaymentReceipt = query({
+  args: { receiptNumber: v.string(), token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    await requirePlatformPermission(user, 'audit:read');
+
+    const receipt = await ctx.db
+      .query('paymentReceipts')
+      .withIndex('by_number', (q) => q.eq('receiptNumber', args.receiptNumber.trim()))
+      .first();
+    if (!receipt) return { valid: false as const };
+
+    const transaction = await ctx.db.get(receipt.transactionId);
+    const valid =
+      transaction?.status === 'succeeded' && transaction.reference === receipt.reference;
+    return {
+      valid,
+      receiptNumber: receipt.receiptNumber,
+      reference: receipt.reference,
+      purpose: receipt.purpose,
+      provider: receipt.provider,
+      amount: receipt.amount,
+      currency: receipt.currency,
+      paidAt: receipt.paidAt,
+      status: transaction?.status ?? 'missing',
+    };
+  },
+});
+
 /* -------------------------------------------------------------------------- */
 /* Callbacks                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -985,13 +1079,57 @@ export interface CallbackOutcome {
  * signature. The amount is checked against what was asked for, and the state
  * the payment may move to is checked against the state machine.
  */
-export const handleProviderCallback = mutation({
+// Verify provider state outside the database transaction; settle atomically.
+export const handleProviderCallback = action({
+  args: {
+    provider: v.string(),
+    rawBody: v.string(),
+    headers: v.optional(v.record(v.string(), v.string())),
+  },
+  handler: async (ctx, args): Promise<CallbackOutcome> => {
+    const adapter = findAdapter(args.provider);
+    if (!adapter)
+      throw new ConvexError({
+        code: 'not-found',
+        message: 'That payment provider is not known to this platform.',
+      });
+    const verification = await adapter.verifyCallback({
+      rawBody: args.rawBody,
+      headers: normaliseHeaders(args.headers),
+    });
+    let verifiedStatus;
+    if (
+      verification.ok &&
+      adapter.key === 'flutterwave' &&
+      adapter.mode === 'live' &&
+      verification.event.status === 'succeeded'
+    ) {
+      verifiedStatus = await adapter.query({
+        reference: verification.event.reference,
+        providerReference: verification.event.providerReference,
+      });
+      if (verifiedStatus.status !== 'succeeded') {
+        throw new ConvexError({
+          code: 'unavailable',
+          message: 'Flutterwave has not verified this payment as successful.',
+        });
+      }
+    }
+    return ctx.runMutation(makeFunctionReference<'mutation'>('payments:applyProviderCallback'), {
+      ...args,
+      ...(verifiedStatus ? { verifiedStatus } : {}),
+    });
+  },
+});
+
+export const applyProviderCallback = internalMutation({
   args: {
     provider: v.string(),
     /** The body exactly as it arrived. */
     rawBody: v.string(),
     /** The headers that came with it, keyed by lower-case name. */
     headers: v.optional(v.record(v.string(), v.string())),
+    verifiedStatus: v.optional(v.any()),
   },
   handler: async (ctx, args): Promise<CallbackOutcome> => {
     const adapter = findAdapter(args.provider);
@@ -1030,6 +1168,17 @@ export const handleProviderCallback = mutation({
     }
 
     const event = verification.event;
+    if (adapter.key === 'flutterwave' && adapter.mode === 'live' && event.status === 'succeeded') {
+      if (args.verifiedStatus?.status !== 'succeeded') {
+        throw new ConvexError({
+          code: 'unauthorized',
+          message: 'Server-side payment verification is required.',
+        });
+      }
+      event.amount = args.verifiedStatus.amount;
+      event.currency = args.verifiedStatus.currency;
+      event.providerReference = args.verifiedStatus.providerReference;
+    }
     // A redelivered callback is the same bytes, so the digest of the body is
     // the same. A notification that says something new differs in at least one
     // byte. The provider's own event id is kept for the record, but the body
@@ -1085,6 +1234,25 @@ export const handleProviderCallback = mutation({
         reference: event.reference,
         status: event.status,
         reason: 'unknown-payment',
+      };
+    }
+
+    if (transaction.provider !== adapter.key) {
+      await recordEvent(ctx, {
+        transactionId: transaction._id,
+        reference: transaction.reference,
+        provider: adapter.key,
+        type: 'callback',
+        outcome: 'rejected',
+        reason: 'The callback provider does not match the payment provider.',
+        receivedAt: timestamp,
+      });
+      return {
+        accepted: false,
+        duplicate: false,
+        reference: transaction.reference,
+        status: transaction.status,
+        reason: 'provider-mismatch',
       };
     }
 
@@ -1159,6 +1327,7 @@ export const applyPaymentStatusSync = internalMutation({
     reference: v.string(),
     status: v.string(),
     amount: v.optional(v.number()),
+    currency: v.optional(v.string()),
     providerReference: v.optional(v.string()),
     reason: v.optional(v.string()),
     token: v.optional(v.string()),
@@ -1179,6 +1348,7 @@ export const applyPaymentStatusSync = internalMutation({
       reference: transaction.reference,
       status: args.status as ProviderEvent['status'],
       amount: args.amount,
+      currency: args.currency as Currency | undefined,
       providerReference: args.providerReference,
       reason: args.reason,
     };
@@ -1229,6 +1399,7 @@ export const syncPaymentStatus = action({
       reference: prep.reference,
       status: outcome.status,
       amount: outcome.amount,
+      currency: outcome.currency,
       providerReference: outcome.providerReference,
       reason: outcome.reason,
       token: args.token,
@@ -1535,6 +1706,25 @@ async function applyProviderEvent(
     receivedAt: timestamp,
   };
 
+  // A successful status is not proof of an amount or currency. Fail closed
+  // without changing the original payment or granting any benefits.
+  if (
+    event.status === 'succeeded' &&
+    (!Number.isSafeInteger(event.amount) ||
+      event.amount! <= 0 ||
+      event.currency !== transaction.currency)
+  ) {
+    const reason = 'The provider must confirm a valid amount and the payment currency.';
+    await recordEvent(ctx, { ...record, outcome: 'rejected', reason, status: event.status });
+    return {
+      accepted: false,
+      duplicate: false,
+      reference: transaction.reference,
+      status: transaction.status,
+      reason,
+    };
+  }
+
   // The money has to be the money that was asked for.
   if (
     event.status === 'succeeded' &&
@@ -1791,7 +1981,11 @@ async function confirmPaidViewing(
 
   const alreadyConfirmed = booking.status === 'confirmed' || booking.status === 'in-progress';
 
-  if (!alreadyConfirmed && booking.viewingFee !== undefined && booking.viewingFee !== settledAmount) {
+  if (
+    !alreadyConfirmed &&
+    booking.viewingFee !== undefined &&
+    booking.viewingFee !== settledAmount
+  ) {
     throw new ConvexError({
       code: 'conflict',
       message: 'The price of that viewing has changed since the payment was started.',

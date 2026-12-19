@@ -79,13 +79,13 @@ export type ConvexFunctionName =
   | 'auth:listSessions'
   | 'auth:myAccount'
   | 'auth:requestOtp'
-  | 'auth:sendPrivilegedMfaCode'
   | 'auth:requestPasswordReset'
   | 'auth:requestPasswordResetLink'
   | 'auth:resetPassword'
   | 'auth:resetPasswordWithToken'
   | 'auth:revokeAllSessions'
   | 'auth:revokeSession'
+  | 'auth:sendPrivilegedMfaCode'
   | 'auth:signIn'
   | 'auth:signInWithIdentifier'
   | 'auth:signOut'
@@ -234,12 +234,14 @@ export type ConvexFunctionName =
   | 'paymentReconciliation:recordSettlement'
   | 'paymentReconciliation:simulateProviderCallback'
   | 'payments:getPaymentReceipt'
+  | 'payments:verifyPaymentReceipt'
   | 'payments:getPaymentStatus'
   | 'payments:handleProviderCallback'
   | 'payments:initiatePayment'
   | 'payments:listPaymentHistory'
   | 'payments:listPaymentProviders'
   | 'payments:requestRefund'
+  | 'payments:simulateSandboxPassPayment'
   | 'payments:syncPaymentStatus'
   | 'plans:archivePlan'
   | 'plans:createPlan'
@@ -405,10 +407,10 @@ export type ConvexFunctionName =
   | 'trust:submitListingReport'
   | 'trust:submitPropertyReview'
   | 'trust:submitPropertyVerification'
+  | 'users:createAvatarUploadUrl'
   | 'users:getPublicProfile'
   | 'users:me'
   | 'users:myAgencies'
-  | 'users:createAvatarUploadUrl'
   | 'users:registerPushToken'
   | 'users:setAvatar'
   | 'users:updateProfile'
@@ -425,6 +427,7 @@ export type ConvexFunctionName =
   | 'viewingPasses:requestViewingPass'
   | 'viewingPayments:expireUnpaidViewings'
   | 'viewingPayments:getViewingAccess'
+  | 'viewingPayments:simulateSandboxViewingPayment'
   | 'viewingPayments:startViewing'
   | 'viewings:acknowledgeViewing'
   | 'viewings:addViewingFollowUp'
@@ -733,11 +736,6 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   'auth:listSessions': { kind: 'query', args: ['token'], required: [] },
   'auth:myAccount': { kind: 'query', args: ['token'], required: [] },
   'auth:requestOtp': { kind: 'action', args: ['input'], required: ['input'] },
-  'auth:sendPrivilegedMfaCode': {
-    kind: 'action',
-    args: ['challengeToken'],
-    required: ['challengeToken'],
-  },
   'auth:requestPasswordReset': { kind: 'action', args: ['input'], required: ['input'] },
   'auth:requestPasswordResetLink': { kind: 'action', args: ['input'], required: ['input'] },
   'auth:resetPassword': { kind: 'mutation', args: ['input'], required: ['input'] },
@@ -748,6 +746,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'auth:revokeAllSessions': { kind: 'mutation', args: ['token', 'keepCurrent'], required: [] },
   'auth:revokeSession': { kind: 'mutation', args: ['token', 'sessionId'], required: ['sessionId'] },
+  'auth:sendPrivilegedMfaCode': {
+    kind: 'action',
+    args: ['challengeToken'],
+    required: ['challengeToken'],
+  },
   'auth:signIn': { kind: 'mutation', args: ['input'], required: ['input'] },
   'auth:signInWithIdentifier': { kind: 'mutation', args: ['input'], required: ['input'] },
   'auth:signOut': { kind: 'mutation', args: ['token'], required: ['token'] },
@@ -1485,13 +1488,18 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['reference', 'token'],
     required: ['reference'],
   },
+  'payments:verifyPaymentReceipt': {
+    kind: 'query',
+    args: ['receiptNumber', 'token'],
+    required: ['receiptNumber'],
+  },
   'payments:getPaymentStatus': {
     kind: 'query',
     args: ['reference', 'token'],
     required: ['reference'],
   },
   'payments:handleProviderCallback': {
-    kind: 'mutation',
+    kind: 'action',
     args: ['provider', 'rawBody', 'headers'],
     required: ['provider', 'rawBody'],
   },
@@ -1503,6 +1511,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
   },
   'payments:listPaymentProviders': { kind: 'query', args: [], required: [] },
   'payments:requestRefund': { kind: 'action', args: ['input', 'token'], required: ['input'] },
+  'payments:simulateSandboxPassPayment': {
+    kind: 'mutation',
+    args: ['reference', 'token'],
+    required: ['reference'],
+  },
   'payments:syncPaymentStatus': {
     kind: 'action',
     args: ['reference', 'token'],
@@ -2239,21 +2252,21 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['propertyId', 'token', 'evidenceReferences', 'inspectionRequired'],
     required: ['propertyId'],
   },
-  'users:getPublicProfile': { kind: 'query', args: ['userId'], required: ['userId'] },
-  'users:me': { kind: 'query', args: ['token'], required: [] },
-  'users:myAgencies': { kind: 'query', args: ['token'], required: [] },
   'users:createAvatarUploadUrl': {
     kind: 'mutation',
     args: ['token', 'contentType', 'sizeBytes'],
     required: ['contentType', 'sizeBytes'],
   },
+  'users:getPublicProfile': { kind: 'query', args: ['userId'], required: ['userId'] },
+  'users:me': { kind: 'query', args: ['token'], required: [] },
+  'users:myAgencies': { kind: 'query', args: ['token'], required: [] },
   'users:registerPushToken': {
     kind: 'mutation',
     args: ['token', 'pushToken', 'platform', 'deviceName'],
     required: ['pushToken', 'platform'],
   },
-  'users:updateProfile': { kind: 'mutation', args: ['token', 'input'], required: ['input'] },
   'users:setAvatar': { kind: 'mutation', args: ['token', 'storageId'], required: ['storageId'] },
+  'users:updateProfile': { kind: 'mutation', args: ['token', 'input'], required: ['input'] },
   'viewingPackages:createPackage': {
     kind: 'mutation',
     args: ['agencyId', 'input', 'token'],
@@ -2306,6 +2319,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     kind: 'query',
     args: ['input', 'token'],
     required: ['input'],
+  },
+  'viewingPayments:simulateSandboxViewingPayment': {
+    kind: 'mutation',
+    args: ['reference'],
+    required: ['reference'],
   },
   'viewingPayments:startViewing': { kind: 'action', args: ['input', 'token'], required: ['input'] },
   'viewings:acknowledgeViewing': {

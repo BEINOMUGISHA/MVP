@@ -292,7 +292,9 @@ export default function BookViewingScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <ScrollView className="flex-1" contentContainerClassName="gap-6 p-4 pb-10">
         <View className="gap-1">
-          <Text className="text-2xl font-bold text-foreground">Book a viewing</Text>
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            Book a viewing
+          </Text>
           {listing ? (
             <ScreenSubtitle>{listing.title}</ScreenSubtitle>
           ) : (
@@ -451,7 +453,9 @@ export default function BookViewingScreen() {
                 onPress={arrange}
               >
                 <Text className="font-medium text-primary-foreground">
-                  {busy ? 'Starting payment…' : `Pay ${formatCurrency(VIEWING_FEE_UGX)} by mobile money`}
+                  {busy
+                    ? 'Starting payment…'
+                    : `Pay ${formatCurrency(VIEWING_FEE_UGX)} by mobile money`}
                 </Text>
               </FullWidthButton>
             </View>
@@ -541,8 +545,8 @@ export default function BookViewingScreen() {
             </FullWidthButton>
 
             <Caption className="text-center">
-              Payment reference: {journey.payment.reference}. Your viewing code and directions unlock
-              after payment confirmation.
+              Payment reference: {journey.payment.reference}. Your viewing code and directions
+              unlock after payment confirmation.
             </Caption>
           </View>
         ) : null}

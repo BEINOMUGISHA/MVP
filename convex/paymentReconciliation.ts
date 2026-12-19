@@ -13,7 +13,7 @@ import { writeAudit } from './lib/audit';
 import { now, requirePlatformPermission, requireUser } from './lib/auth';
 import { listProviderDescriptors } from './lib/payments/registry';
 import { buildSandboxCallback } from './lib/payments/sandbox';
-import { handleProviderCallback } from './payments';
+import { applyProviderCallback } from './payments';
 import { mutation, query, type Ctx, type Doc } from './lib/types';
 
 /**
@@ -409,7 +409,7 @@ export const simulateProviderCallback = mutation({
 
     // The callback is delivered through exactly the same handler a real
     // provider's callback goes through — signature check included.
-    return handleProviderCallback._handler(ctx as never, {
+    return applyProviderCallback._handler(ctx as never, {
       provider: transaction.provider,
       rawBody: callback.rawBody,
       headers: callback.headers,

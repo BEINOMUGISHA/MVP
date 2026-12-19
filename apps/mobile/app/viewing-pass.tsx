@@ -12,12 +12,16 @@ import { getMobileNavigation, getMobileViewingAccess, type MobileJourney } from 
 
 /** Look up a guest viewing with the reference code they were given. */
 export default function ViewingPassScreen() {
-  const router = useRouter();
   const { code: codeParam } = useLocalSearchParams<{ code?: string }>();
+  return <ViewingPassContent key={codeParam ?? ''} codeParam={codeParam} />;
+}
+
+function ViewingPassContent({ codeParam }: { codeParam?: string }) {
+  const router = useRouter();
   const [code, setCode] = useState(codeParam ?? '');
   const [journey, setJourney] = useState<MobileJourney | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(codeParam));
   const [directionsBusy, setDirectionsBusy] = useState(false);
 
   async function lookup(value: string) {
@@ -43,9 +47,27 @@ export default function ViewingPassScreen() {
   }
 
   useEffect(() => {
-    if (codeParam) void lookup(codeParam);
-    // A deep link is looked up once when this screen opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!codeParam) return;
+    let active = true;
+    void getMobileViewingAccess(codeParam.trim().toUpperCase())
+      .then((result) => {
+        if (!active) return;
+        if (result.ok) {
+          setJourney(result.journey);
+          setCode(result.journey.accessCode);
+        } else {
+          setError(result.error);
+        }
+      })
+      .catch(() => {
+        if (active) setError('Your viewing could not be loaded. Please try again.');
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [codeParam]);
 
   async function openDirections() {

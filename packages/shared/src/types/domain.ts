@@ -64,7 +64,8 @@ export type CustomerRole = (typeof CUSTOMER_ROLES)[number];
  *
  * `customer` and `platform-admin` are the original roles and are kept so that
  * existing accounts keep working. `platform-admin` is treated as an alias of
- * `platform-super-admin`.
+ * the read-only platform staff policy; only `platform-super-admin` can make
+ * privileged platform decisions.
  */
 export const USER_ROLES = [
   'platform-super-admin',

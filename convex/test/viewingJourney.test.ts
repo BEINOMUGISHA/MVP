@@ -5,12 +5,12 @@
  * has to keep:
  *
  *  1. a customer with no account can arrange a viewing;
- *  2. the price comes from the listing, never from the request;
+ *  2. the fixed UGX 5,000 fee is enforced by the server;
  *  3. one request key means one booking and one payment;
  *  4. the slot is held while the payment is in flight;
  *  5. the money settling confirms the booking;
  *  6. and the money failing gives the slot back;
- *  7. a free viewing is not confirmed by money, but by the agency;
+ *  7. a listing without a fee still requires payment;
  *  8. the reference code is what unlocks the address;
  *  9. and a wrong reference code unlocks nothing.
  */
@@ -33,7 +33,7 @@ import { invoke, SWEEP_SECRET } from './harness.js';
 let world: ViewingWorld;
 
 /** What the agency charges for one viewing in these tests. */
-const VIEWING_FEE = 30_000;
+const VIEWING_FEE = 5_000;
 
 /**
  * The secret the sandbox signs its callbacks with in these tests.
@@ -117,7 +117,7 @@ async function arrange(overrides: Record<string, unknown> = {}) {
  */
 async function deliver(reference: string, status: 'succeeded' | 'failed', amount?: number) {
   const callback = await buildSandboxCallback({
-    provider: 'mtn-momo',
+    provider: 'flutterwave',
     reference,
     status,
     amount: amount ?? VIEWING_FEE,
@@ -125,7 +125,7 @@ async function deliver(reference: string, status: 'succeeded' | 'failed', amount
   });
 
   return invoke(handleProviderCallback, world.ctx, {
-    provider: 'mtn-momo',
+    provider: 'flutterwave',
     rawBody: callback.rawBody,
     headers: callback.headers,
   });
@@ -141,7 +141,8 @@ describe('arranging a viewing', () => {
 
     const journey = await arrange();
 
-    assert.equal(journey.accessCode.length > 0, true, 'they are given a reference');
+    assert.equal(journey.accessCode, '', 'no access code is issued before payment');
+    assert.ok(journey.payment?.reference, 'a payment reference is provided');
     assert.equal(journey.property.id, world.propertyId);
     assert.equal(journey.agent.name, 'Grace Nakato', 'and they know who they are meeting');
   });
@@ -151,27 +152,28 @@ describe('arranging a viewing', () => {
 
     const journey = await arrange();
 
+    await payAndRefresh(journey);
     assert.match(journey.accessCode, /^VW-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
   });
 
-  test('the price comes from the listing, never from the request', async () => {
-    chargeViewingFee(VIEWING_FEE);
+  test('the fixed price overrides both listing and request amounts', async () => {
+    chargeViewingFee(30_000);
 
     const journey = await arrange({ fee: 1, amount: 1 });
 
-    assert.equal(journey.fee, VIEWING_FEE, 'the listing price is the price');
+    assert.equal(journey.fee, VIEWING_FEE, 'the platform fee is UGX 5,000');
     assert.equal(journey.payment!.amount, VIEWING_FEE, 'and the payment is for it');
   });
 
-  test('a free viewing costs nothing and is not paid for', async () => {
+  test('a missing listing fee still requires the platform viewing payment', async () => {
     chargeViewingFee(undefined);
 
     const journey = await arrange();
 
-    assert.equal(journey.isFree, true);
-    assert.equal(journey.fee, 0);
-    assert.equal(journey.payment, null, 'nothing was charged');
-    assert.equal(journey.confirmed, false, 'and the agency still has to confirm it');
+    assert.equal(journey.isFree, false);
+    assert.equal(journey.fee, VIEWING_FEE);
+    assert.equal(journey.payment?.amount, VIEWING_FEE);
+    assert.equal(journey.confirmed, false, 'payment must settle first');
   });
 
   test('one request key means one booking and one payment', async () => {
@@ -219,7 +221,7 @@ describe('paying for a viewing', () => {
 
     const journey = await arrange();
 
-    await deliver(journey.payment!.reference, 'succeeded');
+    await payAndRefresh(journey);
 
     const booking = bookings().find((row) => row._id === journey.bookingId)!;
 
@@ -325,7 +327,7 @@ describe('the slot going back', () => {
     chargeViewingFee(VIEWING_FEE);
 
     const journey = await arrange();
-    await deliver(journey.payment!.reference, 'succeeded');
+    await payAndRefresh(journey);
 
     const sweep = await invoke(expireUnpaidViewings, world.ctx, {
       at: Date.now() + 31 * 60_000,
@@ -349,7 +351,7 @@ describe('finding the viewing again', () => {
     chargeViewingFee(VIEWING_FEE);
 
     const journey = await arrange();
-    await deliver(journey.payment!.reference, 'succeeded');
+    await payAndRefresh(journey);
 
     world.store.signOut();
 
@@ -366,6 +368,7 @@ describe('finding the viewing again', () => {
     chargeViewingFee(VIEWING_FEE);
 
     const journey = await arrange();
+    await payAndRefresh(journey);
 
     world.store.signOut();
 
@@ -399,7 +402,7 @@ describe('the address', () => {
     chargeViewingFee(VIEWING_FEE);
 
     const journey = await arrange();
-    await deliver(journey.payment!.reference, 'succeeded');
+    await payAndRefresh(journey);
 
     world.store.signOut();
 
@@ -449,7 +452,8 @@ describe('the address', () => {
     const journey = await arrange();
 
     // The booking claims to be confirmed, but the money has not arrived.
-    world.store.patch(journey.bookingId, { status: 'confirmed' });
+    journey.accessCode = 'VW-ABCD-EFGH';
+    world.store.patch(journey.bookingId, { status: 'confirmed', accessCode: journey.accessCode });
 
     world.store.signOut();
 
@@ -498,7 +502,7 @@ describe('the money and the agency', () => {
     assert.equal(journey.paymentState, 'unpaid');
     assert.equal(journey.directionsUnlocked, false, 'so there is nowhere to navigate to yet');
 
-    await deliver(journey.payment!.reference, 'succeeded');
+    await payAndRefresh(journey);
 
     const access = await invoke(getViewingAccess, world.ctx, {
       input: { code: journey.accessCode },
@@ -508,22 +512,36 @@ describe('the money and the agency', () => {
     assert.equal(access.directionsUnlocked, true, 'and the route opens once it does');
   });
 
-  test('a free viewing is confirmed by the agency, not by the money', async () => {
+  test('the agency cannot bypass payment when the listing has no fee', async () => {
     chargeViewingFee(undefined);
 
     const journey = await arrange();
 
-    assert.equal(journey.paymentState, 'free');
-    assert.equal(journey.payment, null);
+    assert.equal(journey.paymentState, 'unpaid');
+    assert.equal(journey.payment?.amount, VIEWING_FEE);
 
     world.store.signIn(VIEWING_SUBJECTS.agent);
 
-    await invoke(confirmViewing, world.ctx, {
-      bookingId: journey.bookingId as Id<'viewingBookings'>,
-    });
+    await assert.rejects(
+      () =>
+        invoke(confirmViewing, world.ctx, {
+          bookingId: journey.bookingId as Id<'viewingBookings'>,
+        }),
+      /not been paid/i,
+    );
 
     const booking = bookings().find((row) => row._id === journey.bookingId)!;
 
-    assert.equal(booking.status, 'confirmed', 'so the agency can confirm it');
+    assert.equal(booking.status, 'requested', 'payment cannot be bypassed');
   });
 });
+
+/** Obtain the code through the public payment-reference lookup after settlement. */
+async function payAndRefresh(journey: Awaited<ReturnType<typeof arrange>>) {
+  const outcome = await deliver(journey.payment!.reference, 'succeeded');
+  assert.equal(outcome.accepted, true);
+  const refreshed = await invoke(getViewingAccess, world.ctx, {
+    input: { paymentReference: journey.payment!.reference, propertyId: world.propertyId },
+  });
+  Object.assign(journey, refreshed);
+}

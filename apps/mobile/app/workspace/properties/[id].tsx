@@ -81,7 +81,9 @@ export default function WorkspacePropertyScreen() {
       <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
         <View className="gap-2">
           <View className="flex-row items-center gap-2">
-            <Text className="flex-1 text-2xl font-bold text-foreground">{listing.title}</Text>
+            <Text className="flex-1 font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+              {listing.title}
+            </Text>
             <Badge tone={listing.status === 'published' ? 'success' : 'neutral'}>
               {listing.status}
             </Badge>

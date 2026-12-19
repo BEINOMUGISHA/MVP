@@ -31,6 +31,7 @@ import { dirname, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
+const port = process.env.E2E_PORT ?? '3000';
 
 /** The environment the build and the server run with. */
 const ENVIRONMENT = {
@@ -40,7 +41,7 @@ const ENVIRONMENT = {
    * site is concerned.
    */
   NEXT_PUBLIC_CONVEX_URL: '',
-  NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
+  NEXT_PUBLIC_APP_URL: `http://localhost:${port}`,
 };
 
 /**
@@ -104,7 +105,7 @@ async function main() {
   // deliberately made without.
   await run(
     'pnpm',
-    ['--filter', '@webinfo-net/web', 'exec', 'next', 'start', '--port', '3000'],
+    ['--filter', '@webinfo-net/web', 'exec', 'next', 'start', '--port', port],
     ENVIRONMENT,
     true,
   );

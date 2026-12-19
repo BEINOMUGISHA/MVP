@@ -31,7 +31,9 @@ export default function ProfileScreen() {
   return (
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
-        <Text className="text-2xl font-bold text-foreground">Profile</Text>
+        <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+          Profile
+        </Text>
 
         {restoring ? null : signedIn && user ? (
           <Card>
