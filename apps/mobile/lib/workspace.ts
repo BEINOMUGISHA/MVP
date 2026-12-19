@@ -540,6 +540,7 @@ export async function listWorkflows(agencyId: string): Promise<
 
 /** The agency's subscription. */
 export async function getSubscription(agencyId: string): Promise<{
+  id: string;
   planName: string;
   status: string;
   renewsAt?: number;
@@ -547,8 +548,32 @@ export async function getSubscription(agencyId: string): Promise<{
   usedListings?: number;
   price?: number;
   currency?: string;
-}> {
-  return convexQuery('subscriptions:getSubscription', { agencyId });
+} | null> {
+  const result = await convexQuery<{
+    subscription: {
+      id: string;
+      planName: string;
+      status: string;
+      currentPeriodEnd?: number;
+      amount?: number;
+      currency?: string;
+      limits?: { maxActiveListings?: number | null };
+    } | null;
+    usage?: { listings?: number } | null;
+  }>('subscriptions:getSubscription', { agencyId });
+
+  if (!result.subscription) return null;
+
+  return {
+    id: result.subscription.id,
+    planName: result.subscription.planName,
+    status: result.subscription.status,
+    renewsAt: result.subscription.currentPeriodEnd,
+    listingAllowance: result.subscription.limits?.maxActiveListings ?? undefined,
+    usedListings: result.usage?.listings,
+    price: result.subscription.amount,
+    currency: result.subscription.currency,
+  };
 }
 
 /** The agency's usage against its plan. */

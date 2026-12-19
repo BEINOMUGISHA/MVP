@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { MobileInAppPayment } from '@/components/payments/in-app-payment';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
@@ -30,7 +31,7 @@ export default function WorkspaceSubscriptionScreen() {
         <ErrorState message={subscription.error} onRetry={subscription.reload} />
       ) : null}
 
-      {subscription.data ? (
+      {subscription.data?.plan ? (
         <>
           <Card>
             <CardContent className="gap-1">
@@ -83,7 +84,32 @@ export default function WorkspaceSubscriptionScreen() {
               </CardRow>
             </CardContent>
           </Card>
+
+          <Card>
+            <CardContent className="gap-3">
+              <SectionTitle>Pay or renew your plan</SectionTitle>
+              <Caption>
+                We confirm the amount and payment status with the provider. A receipt is available as
+                soon as the payment clears.
+              </Caption>
+              <MobileInAppPayment
+                purpose="agency-subscription"
+                relatedId={subscription.data.plan.id}
+                amount={subscription.data.plan.price}
+                currency={subscription.data.plan.currency ?? 'UGX'}
+                label="Continue to secure payment"
+                onSettled={() => subscription.reload()}
+              />
+            </CardContent>
+          </Card>
         </>
+      ) : subscription.data ? (
+        <Card>
+          <CardContent>
+            <SectionTitle>No subscription yet</SectionTitle>
+            <Caption>Choose an agency plan on the website to start billing.</Caption>
+          </CardContent>
+        </Card>
       ) : null}
     </WorkspaceScreen>
   );

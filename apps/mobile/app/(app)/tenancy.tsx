@@ -340,10 +340,13 @@ export default function TenancyScreen() {
               <PaymentSheet
                 invoice={{ id: payingInvoice.id, amount: payingInvoice.balance }}
                 onDismiss={() => setPayingInvoice(null)}
-                onPaid={async () => {
-                  setPayingInvoice(null);
-                  setInvoices(await getMobileInvoices());
-                  setPayments(await getMobilePayments());
+                onPaid={() => {
+                  void Promise.all([getMobileInvoices(), getMobilePayments()])
+                    .then(([nextInvoices, nextPayments]) => {
+                      setInvoices(nextInvoices);
+                      setPayments(nextPayments);
+                    })
+                    .catch(() => undefined);
                 }}
               />
             </View>

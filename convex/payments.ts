@@ -2,7 +2,7 @@ import { ConvexError, v } from 'convex/values';
 import { makeFunctionReference } from 'convex/server';
 
 import { availableCredits } from '@webinfo-net/business-logic';
-import type { Currency } from '@webinfo-net/shared';
+import { isUgandanMobile, normalizeUgandanPhone, type Currency } from '@webinfo-net/shared';
 import {
   buildReceipt,
   canTransition,
@@ -368,6 +368,15 @@ export const preparePaymentInitiation = internalMutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
     const input = initiatePaymentSchema.parse(args.input);
+    const payerPhone = input.payerPhone ?? user.phone;
+    const normalizedPhone = payerPhone ? normalizeUgandanPhone(payerPhone) : null;
+
+    if (input.method === 'mobile-money' && (!normalizedPhone || !isUgandanMobile(normalizedPhone))) {
+      throw new ConvexError({
+        code: 'invalid-argument',
+        message: 'Add a valid Ugandan mobile number to continue with mobile money.',
+      });
+    }
 
     const begun = await beginPaymentTransaction(ctx, {
       purpose: input.purpose,
@@ -376,7 +385,7 @@ export const preparePaymentInitiation = internalMutation({
       payer: {
         userId: user._id,
         name: input.payerName ?? user.fullName,
-        phone: input.payerPhone ?? user.phone,
+        phone: normalizedPhone ?? payerPhone,
         email: user.email,
         key: user._id,
       },
@@ -859,7 +868,7 @@ export const getPaymentStatus = query({
 });
 
 /**
- * Complete a viewing-pass purchase in Flutterwave sandbox mode. The caller
+ * Complete a viewing-pass purchase in a provider's sandbox mode. The caller
  * must own the transaction; the server builds and verifies a signed sandbox
  * callback through the same settlement path used by provider notifications.
  */
@@ -868,20 +877,18 @@ export const simulateSandboxPassPayment = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
     const transaction = await findByReference(ctx, args.reference);
-    const provider = findAdapter('flutterwave');
+    const provider = transaction ? findAdapter(transaction.provider) : undefined;
 
     if (
       !transaction ||
       transaction.userId !== user._id ||
       transaction.purpose !== 'viewing-pass' ||
-      transaction.provider !== 'flutterwave' ||
       transaction.mode !== 'sandbox' ||
       provider?.mode !== 'sandbox'
     ) {
       throw new ConvexError({
         code: 'unavailable',
-        message:
-          'Test payment completion is available only for your Flutterwave viewing-pass purchase in sandbox mode.',
+        message: 'Test completion is available only for your sandbox viewing-pass payment.',
       });
     }
 
@@ -896,7 +903,7 @@ export const simulateSandboxPassPayment = mutation({
     }
 
     const callback = await buildSandboxCallback({
-      provider: 'flutterwave',
+      provider: provider.key,
       reference: transaction.reference,
       status: 'succeeded',
       amount: transaction.amount,
@@ -904,7 +911,7 @@ export const simulateSandboxPassPayment = mutation({
     });
 
     return applyProviderCallback._handler(ctx as never, {
-      provider: 'flutterwave',
+      provider: provider.key,
       rawBody: callback.rawBody,
       headers: callback.headers,
     });

@@ -61,6 +61,19 @@ export interface MobilePaymentReceipt {
 /** The ways a payer can pay, ready for a picker. */
 export const MOBILE_PAYMENT_METHODS = IN_APP_PAYMENT_METHOD_OPTIONS;
 
+/** Providers the connected deployment can currently accept. */
+export interface MobilePaymentProvider {
+  key: string;
+  label: string;
+  available: boolean;
+}
+
+export async function getMobilePaymentProviders(): Promise<{
+  providers: MobilePaymentProvider[];
+}> {
+  return convexQuery<{ providers: MobilePaymentProvider[] }>('payments:listPaymentProviders', {});
+}
+
 /**
  * Start a payment.
  *

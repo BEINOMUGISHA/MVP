@@ -50,3 +50,34 @@ export function isUgandanMobile(normalized: string): boolean {
     : normalized;
   return (PHONE.mobilePrefixes as readonly string[]).includes(national.slice(0, 2));
 }
+
+export type UgandanMobileMoneyProvider = 'mtn-momo' | 'airtel-money';
+
+/**
+ * Suggest the Ugandan mobile-money network from the number's allocated prefix.
+ *
+ * This is a convenience, not a carrier lookup: the payer can still choose a
+ * different provider if their number was moved or the prefix allocation has
+ * changed. Unknown ranges are left to the aggregator or explicit selection.
+ */
+export function detectUgandanMobileMoneyProvider(
+  input: string,
+): UgandanMobileMoneyProvider | null {
+  const normalized = normalizeUgandanPhone(input);
+  if (!normalized || !isUgandanMobile(normalized)) return null;
+
+  const national = normalized.slice(PHONE.countryCode.length);
+
+  if (
+    ['031', '039', '076', '077', '078'].some((prefix) => national.startsWith(prefix)) ||
+    national.startsWith('0790')
+  ) {
+    return 'mtn-momo';
+  }
+
+  if (['070', '074', '075'].some((prefix) => national.startsWith(prefix))) {
+    return 'airtel-money';
+  }
+
+  return null;
+}

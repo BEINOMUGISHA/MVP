@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { type InAppPaymentMethod } from '@webinfo-net/shared';
+import {
+  detectUgandanMobileMoneyProvider,
+  isUgandanMobile,
+  normalizeUgandanPhone,
+  type InAppPaymentMethod,
+} from '@webinfo-net/shared';
 
 import { Button, FullWidthButton } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +13,11 @@ import { Input } from '@/components/ui/input';
 import { Caption, SectionTitle } from '@/components/ui/text';
 import { formatCurrency } from '@/lib/format';
 import { printPaymentReceipt } from '@/lib/print-receipt';
-import { getMobilePaymentReceipt, type MobilePaymentReceipt } from '@/lib/payments';
+import {
+  getMobilePaymentProviders,
+  getMobilePaymentReceipt,
+  type MobilePaymentReceipt,
+} from '@/lib/payments';
 import {
   getMobilePaymentStatus,
   MOBILE_PAYMENT_METHODS,
@@ -60,6 +69,9 @@ export function MobileInAppPayment({
 }: MobileInAppPaymentProps) {
   const [method, setMethod] = useState<InAppPaymentMethod>(allowedMethods[0] ?? 'mobile-money');
   const [provider, setProvider] = useState<string>('flutterwave');
+  const [providerSelected, setProviderSelected] = useState(false);
+  const [operationalProviderKeys, setOperationalProviderKeys] = useState<Set<string> | null>(null);
+  const [providersLoading, setProvidersLoading] = useState(true);
   const [payerName, setPayerName] = useState(initialName);
   const [payerPhone, setPayerPhone] = useState(initialPhone);
   const [started, setStarted] = useState<MobileStartedPayment | null>(null);
@@ -68,21 +80,76 @@ export function MobileInAppPayment({
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<MobilePaymentReceipt | null>(null);
 
-  const availableProviders = PROVIDERS_BY_METHOD[method] ?? PROVIDERS_BY_METHOD['mobile-money'];
+  useEffect(() => {
+    let active = true;
+    void getMobilePaymentProviders()
+      .then(({ providers }) => {
+        if (active) {
+          setOperationalProviderKeys(
+            new Set(providers.filter((item) => item.available).map((item) => item.key)),
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setOperationalProviderKeys(new Set());
+      })
+      .finally(() => {
+        if (active) setProvidersLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const availableProviders = (PROVIDERS_BY_METHOD[method] ?? PROVIDERS_BY_METHOD['mobile-money']).filter(
+    (item) => operationalProviderKeys === null || operationalProviderKeys.has(item.key),
+  );
+  const detectedProvider =
+    method === 'mobile-money' ? detectUgandanMobileMoneyProvider(payerPhone) : null;
+  const suggestedProvider =
+    !providerSelected && detectedProvider && availableProviders.some((item) => item.key === detectedProvider)
+      ? detectedProvider
+      : null;
+  const activeProvider = suggestedProvider ??
+    (availableProviders.some((item) => item.key === provider)
+      ? provider
+      : (availableProviders[0]?.key ?? ''));
+  const phoneHint = detectedProvider
+    ? `This prefix suggests ${detectedProvider === 'mtn-momo' ? 'MTN MoMo' : 'Airtel Money'}. ${
+        availableProviders.some((item) => item.key === detectedProvider)
+          ? 'Confirm your SIM network; you can change it above.'
+          : 'Confirm the network on the secure checkout.'
+      }`
+    : 'Used for this payment request and receipt. Enter 0772 000 000 or +256 772 000 000.';
 
   function selectMethod(next: InAppPaymentMethod) {
     setMethod(next);
+    setProviderSelected(false);
     const first = PROVIDERS_BY_METHOD[next]?.[0]?.key ?? 'flutterwave';
     setProvider(first);
   }
 
   async function initiate() {
+    if (!activeProvider) {
+      setError('No payment provider is available for this method right now. Choose another method or try again later.');
+      return;
+    }
+
+    if (method === 'mobile-money') {
+      const normalizedPhone = normalizeUgandanPhone(payerPhone);
+      if (!normalizedPhone || !isUgandanMobile(normalizedPhone)) {
+        setError('Enter a valid Ugandan mobile number for the mobile-money prompt.');
+        return;
+      }
+    }
+
     setBusy(true);
     setError(null);
     try {
       const payment = await startMobilePayment({
         purpose,
-        provider,
+        provider: activeProvider,
         method,
         relatedId,
         agencyId,
@@ -197,12 +264,17 @@ export function MobileInAppPayment({
               : `Approve ${formatCurrency(started.amount)}`}
           </SectionTitle>
           <Caption>
-            Reference: {started.reference} · {started.providerLabel}
+            Reference: {started.reference} · Provider: {started.providerLabel}
           </Caption>
-          {started.mode === 'sandbox' && started.purpose === 'viewing-pass' ? (
+          <Caption>
+            Method:{' '}
+            {MOBILE_PAYMENT_METHODS.find((item) => item.value === started.method)?.label ??
+              started.method}{' '}
+            · Status: {started.status.replaceAll('-', ' ')}
+          </Caption>
+          {started.mode === 'sandbox' ? (
             <Caption className="text-amber-800">
-              Test mode — no real money will be charged. Completing this confirms the test credits
-              and receipt flow.
+              Test mode — no real money will be charged. This confirms only the test payment flow.
             </Caption>
           ) : null}
           {started.status === 'succeeded' &&
@@ -261,10 +333,13 @@ export function MobileInAppPayment({
             </FullWidthButton>
           ) : null}
 
-          {started.status !== 'succeeded' ? (
+          {started.status === 'failed' || started.status === 'cancelled' ? (
+            <FullWidthButton onPress={() => setStarted(null)}>
+              <Text className="font-medium text-primary-foreground">Try another payment</Text>
+            </FullWidthButton>
+          ) : started.status !== 'succeeded' ? (
             started.mode === 'sandbox' &&
-            started.purpose === 'viewing-pass' &&
-            started.provider === 'flutterwave' ? (
+            started.purpose === 'viewing-pass' ? (
               <FullWidthButton disabled={checking} onPress={() => void completeSandboxPayment()}>
                 <Text className="font-medium text-primary-foreground">
                   {checking ? 'Completing test payment…' : 'Complete test payment'}
@@ -321,11 +396,14 @@ export function MobileInAppPayment({
 
         <View className="flex-row flex-wrap gap-2">
           {availableProviders.map((item) => {
-            const active = provider === item.key;
+            const active = activeProvider === item.key;
             return (
               <Pressable
                 key={item.key}
-                onPress={() => setProvider(item.key)}
+                onPress={() => {
+                  setProvider(item.key);
+                  setProviderSelected(true);
+                }}
                 className={`rounded-lg border px-3 py-1.5 ${
                   active ? 'border-primary bg-emerald-50' : 'border-border bg-background'
                 }`}
@@ -336,14 +414,44 @@ export function MobileInAppPayment({
           })}
         </View>
 
+        {availableProviders.length === 0 ? (
+          <Caption className="text-amber-800">
+            {providersLoading
+              ? 'Checking available payment providers…'
+              : 'No provider is currently configured for this payment method.'}
+          </Caption>
+        ) : null}
+
+        {availableProviders.length === 1 ? (
+          <Caption>
+            Provider: {availableProviders[0]?.label}
+          </Caption>
+        ) : null}
+
         {method === 'mobile-money' ? (
           <Input
             label="Mobile money phone number"
             value={payerPhone}
-            onChangeText={setPayerPhone}
+            onChangeText={(value) => {
+              setPayerPhone(value);
+              setError(null);
+              if (!providerSelected) {
+                const detected = detectUgandanMobileMoneyProvider(value);
+                setProvider(detected ?? 'flutterwave');
+              }
+            }}
             placeholder="0772 000 000"
             keyboardType="phone-pad"
+            hint={phoneHint}
+            error={error?.startsWith('Enter a valid Ugandan mobile number') ? error : undefined}
           />
+        ) : null}
+
+        {method === 'card' ? (
+          <Caption>
+            Enter card details on the secure provider checkout. It identifies Visa or Mastercard;
+            this app never receives or stores your card number.
+          </Caption>
         ) : null}
 
         <Input
@@ -353,10 +461,17 @@ export function MobileInAppPayment({
           placeholder="Your name on the receipt"
         />
 
-        {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
+        {error && !error.startsWith('Enter a valid Ugandan mobile number') ? (
+          <Text className="text-xs text-destructive">{error}</Text>
+        ) : null}
 
-        <FullWidthButton disabled={busy} onPress={() => void initiate()}>
-          <Text className="font-medium text-primary-foreground">{busy ? 'Starting…' : label}</Text>
+        <FullWidthButton
+          disabled={busy || providersLoading || !activeProvider}
+          onPress={() => void initiate()}
+        >
+          <Text className="font-medium text-primary-foreground">
+            {busy ? 'Starting…' : providersLoading ? 'Checking providers…' : label}
+          </Text>
         </FullWidthButton>
       </CardContent>
     </Card>
