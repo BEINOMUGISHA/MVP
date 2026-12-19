@@ -1,6 +1,7 @@
 'use client';
 
 import { Printer, ShieldCheck } from 'lucide-react';
+import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
 
@@ -27,6 +28,7 @@ export function SystemReceipt({
   itemLabel?: string;
   sandbox?: boolean;
 }) {
+  const [qrFailed, setQrFailed] = React.useState(false);
   const verifyUrl =
     typeof window === 'undefined'
       ? ''
@@ -93,7 +95,7 @@ export function SystemReceipt({
         </div>
 
         <aside className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-3 text-center">
-          {qrUrl ? (
+          {qrUrl && !qrFailed ? (
             // QR provider receives only the opaque receipt number and verification URL.
             // The verification endpoint still requires an authenticated platform admin.
             // eslint-disable-next-line @next/next/no-img-element
@@ -103,9 +105,19 @@ export function SystemReceipt({
               height={144}
               alt="QR code for administrator receipt verification"
               className="size-36 rounded-md"
+              referrerPolicy="no-referrer"
+              onError={() => setQrFailed(true)}
             />
           ) : (
-            <div className="size-36 animate-pulse rounded-md bg-slate-100" aria-hidden />
+            <div className="flex size-36 flex-col items-center justify-center rounded-md bg-slate-50 px-3 text-center">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                Enter this code
+              </p>
+              <p className="mt-2 break-all font-mono text-xs font-bold text-blue-900">
+                {receipt.receiptNumber}
+              </p>
+              <p className="mt-2 text-[9px] leading-3 text-slate-500">Admin receipt lookup</p>
+            </div>
           )}
           <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-800">
             Admin verification

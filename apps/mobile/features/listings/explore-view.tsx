@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { describeResultSummary, parseListingFilters } from '@webinfo-net/shared';
+import { describeResultSummary, formatCurrency, parseListingFilters, SORT_OPTIONS } from '@webinfo-net/shared';
 import type { ListingFilters, ListingSummary } from '@webinfo-net/shared/catalogue';
 
 import { ListingList } from '@/components/listing/listing-list';
@@ -32,6 +32,7 @@ import { FilterSheet } from './filter-sheet';
  */
 export function ExploreView() {
   const params = useLocalSearchParams();
+  const router = useRouter();
   const { signedIn } = useSession();
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
@@ -74,6 +75,52 @@ export function ExploreView() {
   const summary = results.data ? describeResultSummary(applied, results.data.total) : '';
 
   const shown = [...(results.data?.items ?? []), ...page];
+  const sort = applied.sort ?? 'newest';
+  const activeFilterLabels = useMemo(() => {
+    const labels: string[] = [];
+    if (applied.search) labels.push(`Search: ${applied.search}`);
+    if (applied.district) labels.push(applied.district);
+    if (applied.city) labels.push(applied.city);
+    if (applied.area) labels.push(applied.area);
+    if (applied.transactionType) {
+      labels.push(applied.transactionType === 'sale' ? 'For sale' : 'For rent');
+    }
+    if (applied.propertyType) labels.push(applied.propertyType.replaceAll('-', ' '));
+    applied.propertyTypes?.forEach((type) => labels.push(type.replaceAll('-', ' ')));
+    const minimum =
+      applied.transactionType === 'sale'
+        ? applied.minPrice
+        : applied.transactionType === 'rent'
+          ? applied.minRent
+          : (applied.minPrice ?? applied.minRent);
+    const maximum =
+      applied.transactionType === 'sale'
+        ? applied.maxPrice
+        : applied.transactionType === 'rent'
+          ? applied.maxRent
+          : (applied.maxPrice ?? applied.maxRent);
+    if (minimum !== undefined || maximum !== undefined) {
+      labels.push(
+        minimum !== undefined && maximum !== undefined
+          ? `${formatCurrency(minimum)}–${formatCurrency(maximum)}`
+          : minimum !== undefined
+            ? `From ${formatCurrency(minimum)}`
+            : `Up to ${formatCurrency(maximum)}`,
+      );
+    }
+    if (applied.bedrooms !== undefined) labels.push(`${applied.bedrooms}+ bedrooms`);
+    if (applied.bathrooms !== undefined) labels.push(`${applied.bathrooms}+ bathrooms`);
+    if (applied.furnishing) labels.push(`${applied.furnishing.replaceAll('-', ' ')} furnishing`);
+    applied.amenities?.forEach((amenity) => labels.push(amenity.replaceAll('-', ' ')));
+    if (applied.verifiedOnly) labels.push('Verified only');
+    if (applied.availableNow) labels.push('Available now');
+    if (applied.sort && applied.sort !== 'newest') {
+      labels.push(
+        SORT_OPTIONS.find((option) => option.value === applied.sort)?.label ?? applied.sort,
+      );
+    }
+    return [...new Set(labels)];
+  }, [applied]);
 
   return (
     <Screen>
@@ -89,25 +136,79 @@ export function ExploreView() {
             value={searchText}
             onChangeText={setSearchText}
             returnKeyType="search"
-            onSubmitEditing={() => setApplied({ ...applied, search: searchText || undefined })}
+            onSubmitEditing={() => {
+              setPage([]);
+              setApplied({ ...applied, search: searchText || undefined });
+            }}
           />
           <Button variant="outline" onPress={() => setSheetOpen(true)} accessibilityLabel="Filters">
             <Feather name="sliders" size={16} color={colors.foreground} />
+            <Text className="font-medium text-foreground">
+              Filters{activeFilterLabels.length ? ` · ${activeFilterLabels.length}` : ''}
+            </Text>
+          </Button>
+          <Button
+            variant="outline"
+            onPress={() =>
+              router.push({ pathname: '/map', params: filtersToRouteParams(applied) })
+            }
+            accessibilityLabel="Map view"
+          >
+            <Feather name="map" size={16} color={colors.foreground} />
           </Button>
         </View>
 
-        {applied.district || applied.propertyType || applied.transactionType || applied.bedrooms ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="max-h-10 flex-grow-0"
+          contentContainerClassName="items-center gap-2 pr-2"
+        >
+          <Caption className="mr-1">Sort</Caption>
+          {SORT_OPTIONS.map((option) => {
+            const selected = sort === option.value;
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                onPress={() => {
+                  setPage([]);
+                  setApplied((current) => ({
+                    ...current,
+                    sort: option.value as ListingFilters['sort'],
+                  }));
+                }}
+                className={
+                  selected
+                    ? 'rounded-full bg-primary px-3 py-1.5'
+                    : 'rounded-full border border-border bg-background px-3 py-1.5'
+                }
+              >
+                <Text
+                  className={
+                    selected
+                      ? 'text-xs font-semibold text-primary-foreground'
+                      : 'text-xs font-medium text-foreground'
+                  }
+                >
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {activeFilterLabels.length > 0 ? (
           <View className="flex-row flex-wrap gap-2">
-            {applied.district ? <FilterChip label={applied.district} /> : null}
-            {applied.propertyType ? <FilterChip label={applied.propertyType} /> : null}
-            {applied.transactionType ? <FilterChip label={applied.transactionType} /> : null}
-            {applied.bedrooms !== undefined ? (
-              <FilterChip label={`${applied.bedrooms}+ beds`} />
-            ) : null}
+            {activeFilterLabels.map((label) => (
+              <FilterChip key={label} label={label} />
+            ))}
             <FilterChip
-              label="Clear"
+              label="Clear all"
               onPress={() => {
                 setSearchText('');
+                setPage([]);
                 setApplied({});
               }}
             />
@@ -188,17 +289,52 @@ export function ExploreView() {
  * A chip describing one of the filters in force.
  */
 function FilterChip({ label, onPress }: { label: string; onPress?: () => void }) {
-  return (
-    <View className="rounded-full bg-accent px-3 py-1">
-      <Text
-        className="text-xs font-medium text-accent-foreground"
-        onPress={onPress}
-        suppressHighlighting
-      >
-        {onPress ? `${label} ✕` : label}
-      </Text>
-    </View>
+  const content = (
+    <Text className="text-xs font-medium text-accent-foreground" suppressHighlighting>
+      {onPress ? `${label} ✕` : label}
+    </Text>
   );
+
+  if (!onPress) {
+    return <View className="rounded-full bg-accent px-3 py-1">{content}</View>;
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className="rounded-full bg-accent px-3 py-1"
+    >
+      <Text className="text-xs font-medium text-accent-foreground" suppressHighlighting>
+        {label} ✕
+      </Text>
+    </Pressable>
+  );
+}
+
+function filtersToRouteParams(filters: ListingFilters): Record<string, string | string[]> {
+  const params: Record<string, string | string[]> = {};
+  if (filters.district) params.district = filters.district;
+  if (filters.city) params.city = filters.city;
+  if (filters.area) params.area = filters.area;
+  if (filters.propertyType) params.propertyType = filters.propertyType;
+  if (filters.propertyTypes?.length) params.type = filters.propertyTypes;
+  if (filters.transactionType) params.transactionType = filters.transactionType;
+  if (filters.minPrice !== undefined) params.minPrice = String(filters.minPrice);
+  if (filters.maxPrice !== undefined) params.maxPrice = String(filters.maxPrice);
+  if (filters.minRent !== undefined) params.minRent = String(filters.minRent);
+  if (filters.maxRent !== undefined) params.maxRent = String(filters.maxRent);
+  if (filters.bedrooms !== undefined) params.bedrooms = String(filters.bedrooms);
+  if (filters.bathrooms !== undefined) params.bathrooms = String(filters.bathrooms);
+  if (filters.amenities?.length) params.amenity = filters.amenities;
+  if (filters.furnishing) params.furnishing = filters.furnishing;
+  if (filters.verifiedOnly) params.verified = 'true';
+  if (filters.availableNow) params.available = 'now';
+  if (filters.availableFrom !== undefined) params.availableFrom = String(filters.availableFrom);
+  if (filters.search) params.search = filters.search;
+  if (filters.sort) params.sort = filters.sort;
+  if (filters.agencyId) params.agency = filters.agencyId;
+  return params;
 }
 
 /**

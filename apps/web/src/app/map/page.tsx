@@ -6,6 +6,7 @@ import { MapView } from '@/components/property/map-view';
 import { SampleDataNotice } from '@/components/marketing/sample-data-notice';
 import { mayUseSampleData } from '@/lib/data/convex-client';
 import { getMapListings } from '@/lib/data/repository';
+import { parseListingFilters } from '@/lib/search-params';
 
 export const metadata: Metadata = {
   title: 'Properties on the map',
@@ -25,13 +26,47 @@ export const metadata: Metadata = {
  * exact position of a listing is released to a customer who holds a confirmed
  * viewing.
  */
-export default async function MapPage() {
-  const listings = await getMapListings({
-    north: 4.3,
-    south: -1.6,
-    east: 35.1,
-    west: 29.5,
-  });
+export default async function MapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const raw = await searchParams;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(raw)) {
+    if (Array.isArray(value)) value.forEach((entry) => params.append(key, entry));
+    else if (value !== undefined) params.set(key, value);
+  }
+  const filters = parseListingFilters(params);
+  const query = params.toString();
+  const listings = await getMapListings(
+    {
+      north: 4.3,
+      south: -1.6,
+      east: 35.1,
+      west: 29.5,
+    },
+    filters,
+  );
+  const hasSearchFilters = Boolean(
+    filters.district ||
+      filters.city ||
+      filters.area ||
+      filters.propertyType ||
+      filters.propertyTypes?.length ||
+      filters.transactionType ||
+      filters.minPrice !== undefined ||
+      filters.maxPrice !== undefined ||
+      filters.minRent !== undefined ||
+      filters.maxRent !== undefined ||
+      filters.bedrooms !== undefined ||
+      filters.bathrooms !== undefined ||
+      filters.amenities?.length ||
+      filters.furnishing ||
+      filters.verifiedOnly ||
+      filters.availableNow ||
+      filters.search,
+  );
 
   // The pins below are either real listings or invented ones, and a visitor
   // is entitled to know which.
@@ -40,15 +75,29 @@ export default async function MapPage() {
   return (
     <div className="container-page py-10 lg:py-14">
       <header className="mb-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">Discovery</p>
-        <h1 className="mt-2 font-display text-h1 font-extrabold tracking-[-0.024em] text-ink-900">
-          Properties on the map
-        </h1>
-        <p className="mt-2 max-w-2xl text-body text-ink-500">
-          {listings.length > 0
-            ? `${listings.length} ${listings.length === 1 ? 'property is' : 'properties are'} plotted at an approximate position, with the area they may really be in shown around each pin.`
-            : 'No listing on this deployment carries coordinates yet, so there is nothing to plot. An agency adds them when it registers a property.'}
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-400">
+              Discovery
+            </p>
+            <h1 className="mt-2 font-display text-h1 font-extrabold tracking-[-0.024em] text-ink-900">
+              Properties on the map
+            </h1>
+            <p className="mt-2 max-w-2xl text-body text-ink-500">
+              {listings.length > 0
+                ? `${listings.length} ${listings.length === 1 ? 'property is' : 'properties are'} plotted at an approximate position, with the area they may really be in shown around each pin.`
+                : hasSearchFilters
+                  ? 'No properties with map coordinates match these filters. Adjust your search or browse the filtered list.'
+                  : 'No listing on this deployment carries coordinates yet, so there is nothing to plot. An agency adds them when it registers a property.'}
+            </p>
+          </div>
+          <Link
+            href={query ? `/listings?${query}` : '/listings'}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-ink-200 bg-white px-4 text-[13px] font-semibold text-ink-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+          >
+            Browse as a list
+          </Link>
+        </div>
       </header>
 
       {source === 'sample' ? <SampleDataNotice source={source} className="mb-8" /> : null}
@@ -60,16 +109,19 @@ export default async function MapPage() {
           <span className="flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
             <MapIcon className="size-6" aria-hidden />
           </span>
-          <h2 className="font-display text-h3 font-bold text-ink-900">Nothing to plot yet</h2>
+          <h2 className="font-display text-h3 font-bold text-ink-900">
+            {hasSearchFilters ? 'No mapped properties match' : 'Nothing to plot yet'}
+          </h2>
           <p className="max-w-md text-body text-ink-500">
-            Every listing on this deployment is published without coordinates. Ask the agency for
-            the exact location, or browse the listings by district instead.
+            {hasSearchFilters
+              ? 'Try broader filters or see every property matching your search in the list view.'
+              : 'Every listing on this deployment is published without coordinates. Ask the agency for the exact location, or browse the listings by district instead.'}
           </p>
           <Link
-            href="/listings"
+            href={query ? `/listings?${query}` : '/listings'}
             className="rounded-lg bg-emerald-800 px-5 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-emerald-900"
           >
-            Browse all listings
+            {hasSearchFilters ? 'View matching listings' : 'Browse all listings'}
           </Link>
         </div>
       )}

@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Feather } from '@expo/vector-icons';
 import {
+  AMENITY_OPTIONS,
   ALL_DISTRICT_OPTIONS,
   BATHROOM_FILTER_OPTIONS,
   BEDROOM_FILTER_OPTIONS,
@@ -22,6 +23,7 @@ import {
 import type { ListingFilters } from '@webinfo-net/shared/catalogue';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Text, Caption } from '@/components/ui/text';
 import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { colors } from '@/lib/colors';
@@ -140,6 +142,9 @@ export function FilterSheet({
   }
 
   const bands = draft.transactionType === 'sale' ? SALE_BANDS : RENT_BANDS;
+  const selectedTypes = Array.from(
+    new Set([...(draft.propertyTypes ?? []), ...(draft.propertyType ? [draft.propertyType] : [])]),
+  );
 
   const band = useMemo(() => {
     const value = bands.find((item) => item.min === draft.minPrice && item.max === draft.maxPrice);
@@ -178,13 +183,18 @@ export function FilterSheet({
           <View className="max-h-[85%] rounded-t-2xl bg-background">
             <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
               <Text className="text-base font-semibold text-foreground">Filters</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close the filters"
-                onPress={onClose}
-              >
-                <Feather name="x" size={20} color={colors.mutedForeground} />
-              </Pressable>
+              <View className="flex-row items-center gap-4">
+                <Pressable accessibilityRole="button" onPress={() => setDraft({})}>
+                  <Caption className="font-semibold text-primary">Clear all</Caption>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Close the filters"
+                  onPress={onClose}
+                >
+                  <Feather name="x" size={20} color={colors.mutedForeground} />
+                </Pressable>
+              </View>
             </View>
 
             <ScrollView className="gap-5 p-4" contentContainerClassName="pb-8">
@@ -212,13 +222,25 @@ export function FilterSheet({
                 }
               />
 
-              <ChoiceGroup
-                title="Property type"
-                options={PROPERTY_TYPE_OPTIONS}
-                value={draft.propertyType ?? ''}
-                onChange={(value) =>
-                  update({ propertyType: value === '' ? undefined : (value as never) })
-                }
+              <MultiChoiceGroup
+                title="Property types"
+                options={PROPERTY_TYPE_OPTIONS.slice(1)}
+                values={selectedTypes as string[]}
+                onChange={(values) => update({ propertyType: undefined, propertyTypes: values as never })}
+              />
+
+              <Input
+                label="City or town"
+                placeholder="e.g. Kampala"
+                value={draft.city ?? ''}
+                onChangeText={(city) => update({ city: city || undefined })}
+              />
+
+              <Input
+                label="Area or neighbourhood"
+                placeholder="e.g. Ntinda"
+                value={draft.area ?? ''}
+                onChangeText={(area) => update({ area: area || undefined })}
               />
 
               <ChoiceGroup
@@ -260,26 +282,37 @@ export function FilterSheet({
                 onChange={(value) => update({ sort: value === '' ? undefined : (value as never) })}
               />
 
-              <View className="flex-row items-center gap-3">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onPress={() => update({ verifiedOnly: undefined, availableNow: undefined })}
-                >
-                  <Caption className="font-medium text-foreground">Clear the extras</Caption>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onPress={() => {
-                    update({ verifiedOnly: !draft.verifiedOnly });
-                  }}
-                >
-                  <Caption className="font-medium text-foreground">
-                    {draft.verifiedOnly ? 'Verified only ✓' : 'Verified only'}
-                  </Caption>
-                </Button>
+              <View className="gap-2">
+                <Caption className="font-semibold text-foreground">Listing status</Caption>
+                <View className="flex-row flex-wrap gap-2">
+                  <ToggleChip
+                    label="Verified only"
+                    selected={Boolean(draft.verifiedOnly)}
+                    onPress={() => update({ verifiedOnly: !draft.verifiedOnly })}
+                  />
+                  <ToggleChip
+                    label="Available now"
+                    selected={Boolean(draft.availableNow)}
+                    onPress={() => update({ availableNow: !draft.availableNow })}
+                  />
+                  {draft.verifiedOnly || draft.availableNow ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => update({ verifiedOnly: undefined, availableNow: undefined })}
+                      className="justify-center px-2"
+                    >
+                      <Caption className="font-medium text-muted-foreground">Clear status</Caption>
+                    </Pressable>
+                  ) : null}
+                </View>
               </View>
+
+              <MultiChoiceGroup
+                title="Amenities"
+                options={AMENITY_OPTIONS}
+                values={(draft.amenities ?? []) as string[]}
+                onChange={(values) => update({ amenities: values as never })}
+              />
             </ScrollView>
 
             <View className="flex-row gap-3 border-t border-border p-4">
@@ -300,6 +333,70 @@ export function FilterSheet({
         </Animated.View>
       </View>
     </Modal>
+  );
+}
+
+function ToggleChip({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className={
+        selected
+          ? 'rounded-full bg-primary px-3 py-2'
+          : 'rounded-full border border-input bg-background px-3 py-2'
+      }
+    >
+      <Caption className={selected ? 'font-medium text-primary-foreground' : 'font-medium text-foreground'}>
+        {label}
+      </Caption>
+    </Pressable>
+  );
+}
+
+function MultiChoiceGroup({
+  title,
+  options,
+  values,
+  onChange,
+}: {
+  title: string;
+  options: ReadonlyArray<{ value: string; label: string }>;
+  values: string[];
+  onChange: (values: string[]) => void;
+}) {
+  return (
+    <View className="gap-2">
+      <Text className="text-sm font-semibold text-foreground">{title}</Text>
+      <View className="flex-row flex-wrap gap-2">
+        {options.map((option) => {
+          const selected = values.includes(option.value);
+          return (
+            <ToggleChip
+              key={option.value}
+              label={option.label}
+              selected={selected}
+              onPress={() =>
+                onChange(
+                  selected
+                    ? values.filter((value) => value !== option.value)
+                    : [...values, option.value],
+                )
+              }
+            />
+          );
+        })}
+      </View>
+    </View>
   );
 }
 

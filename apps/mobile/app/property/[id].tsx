@@ -12,7 +12,8 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { AMENITY_LABELS, VIEWING_FEE_UGX } from '@webinfo-net/shared';
+import { AMENITY_LABELS, formatRelativeTime, VIEWING_FEE_UGX } from '@webinfo-net/shared';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-list';
 import { AnimatedHeart } from '@/components/motion';
@@ -27,6 +28,7 @@ import { useAsync } from '@/hooks/use-async';
 import { convexMutation } from '@/lib/session';
 import {
   getListing,
+  getListingFreshness,
   getSavedListings,
   getSimilarListings,
   recordPropertyView,
@@ -53,6 +55,7 @@ import { useSession } from '@/providers/session-provider';
 export default function PropertyDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { signedIn } = useSession();
 
   const [saving, setSaving] = useState(false);
@@ -76,7 +79,10 @@ export default function PropertyDetailScreen() {
 
     await recordPropertyView(listing.id).catch(() => undefined);
 
-    const similar = await getSimilarListings(listing.slug, 6).catch(() => []);
+    const [similar, freshness] = await Promise.all([
+      getSimilarListings(listing.slug, 6).catch(() => []),
+      getListingFreshness(listing.id).catch(() => null),
+    ]);
 
     // Whether the listing is already saved is only known to a signed-in
     // visitor, so their saved list is read to find out. Anybody else is
@@ -87,7 +93,7 @@ export default function PropertyDetailScreen() {
           .catch(() => false)
       : false;
 
-    return { listing, similar, alreadySaved };
+    return { listing, similar, alreadySaved, freshness };
   }, [id, signedIn]);
 
   const saved = savedOverride ?? detail.data?.alreadySaved ?? false;
@@ -120,7 +126,7 @@ export default function PropertyDetailScreen() {
     );
   }
 
-  const { listing, similar } = detail.data;
+  const { listing, similar, freshness } = detail.data;
 
   async function submitListingReport() {
     const description = reportDescription.trim();
@@ -148,7 +154,7 @@ export default function PropertyDetailScreen() {
 
   return (
     <Screen>
-      <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-10">
+      <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-28">
         <PropertyGallery urls={listing.imageUrls} title={listing.title} />
 
         <View className="gap-2">
@@ -168,6 +174,36 @@ export default function PropertyDetailScreen() {
             <Text className="text-sm text-muted-foreground">{listingFacts(listing)}</Text>
           ) : null}
         </View>
+
+        <Card>
+          <CardContent className="gap-2">
+            <SectionTitle>Trust and availability</SectionTitle>
+            <CardRow>
+              <Caption>Property evidence</Caption>
+              <Text className="text-sm font-medium text-foreground">
+                {listing.isVerified ? 'Evidence reviewed' : 'Checks not complete'}
+              </Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Agency identity</Caption>
+              <Text className="text-sm font-medium text-foreground">
+                {listing.agency?.isVerified ? 'Agency verified' : 'Not verified'}
+              </Text>
+            </CardRow>
+            <CardRow>
+              <Caption>Availability</Caption>
+              <Text className="text-sm font-medium text-foreground">
+                {freshness?.fresh
+                  ? freshness.confirmedAt
+                    ? `Confirmed ${formatRelativeTime(freshness.confirmedAt)}`
+                    : 'Recently confirmed'
+                  : freshness
+                    ? 'Confirmation due'
+                    : 'No recent confirmation recorded'}
+              </Text>
+            </CardRow>
+          </CardContent>
+        </Card>
 
         <View className="flex-row gap-3">
           <Button
@@ -425,6 +461,17 @@ export default function PropertyDetailScreen() {
           </Card>
         ) : null}
 
+        {similar.length > 0 ? (
+          <View className="gap-3">
+            <ListingSectionHeader title="You might also like" />
+            <ListingRail listings={similar} />
+          </View>
+        ) : null}
+      </ScrollView>
+      <View
+        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+        className="border-t border-border bg-background px-4 pt-3"
+      >
         <Button
           onPress={() =>
             router.push(`/viewings/book?propertyId=${listing.id}&slug=${listing.slug}`)
@@ -435,19 +482,7 @@ export default function PropertyDetailScreen() {
             {`Book a viewing · ${formatCurrency(VIEWING_FEE_UGX)}`}
           </Text>
         </Button>
-
-        <Caption className="text-center">
-          Pay {formatCurrency(VIEWING_FEE_UGX)} by mobile money. Your pass expires at the end of
-          your booked slot.
-        </Caption>
-
-        {similar.length > 0 ? (
-          <View className="gap-3">
-            <ListingSectionHeader title="You might also like" />
-            <ListingRail listings={similar} />
-          </View>
-        ) : null}
-      </ScrollView>
+      </View>
       <Modal
         animationType="fade"
         transparent

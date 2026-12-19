@@ -1,6 +1,6 @@
 'use client';
 
-import { LifeBuoy, Menu, Phone, X } from 'lucide-react';
+import { Download, LifeBuoy, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as React from 'react';
@@ -9,7 +9,7 @@ import { Logo } from '@/components/brand/logo';
 import { PRIMARY_NAV, SECONDARY_NAV } from '@/components/layout/nav-config';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
+import { READY_APP_LOCALES } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 import { useLocale } from '@/providers/locale-provider';
 import { cn } from '@/lib/utils';
@@ -145,9 +145,9 @@ export function SiteHeader() {
               aria-label={t('language')}
               className="h-9 max-w-48 rounded-lg border border-ink-200 bg-white px-2 text-xs font-semibold text-ink-700"
             >
-              {APP_LOCALE_REGISTRY.map((entry) => (
+              {READY_APP_LOCALES.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.label} {localeStatusLabel(entry.status)}
+                  {entry.label}
                 </option>
               ))}
             </select>
@@ -161,6 +161,16 @@ export function SiteHeader() {
 
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
               <Link href="/login">{t('signIn')}</Link>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden xl:inline-flex"
+              onClick={() => window.dispatchEvent(new Event('webinfo:request-install'))}
+            >
+              <Download aria-hidden />
+              Install app
             </Button>
 
             <Button variant="primary" size="sm" className="hidden sm:inline-flex" asChild>
@@ -269,6 +279,18 @@ export function SiteHeader() {
           </nav>
 
           <div className="space-y-3 border-t border-ink-100 p-4">
+            <Button
+              variant="ghost"
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                setMenuOpen(false);
+                window.dispatchEvent(new Event('webinfo:request-install'));
+              }}
+            >
+              <Download aria-hidden />
+              Install app
+            </Button>
             <Button variant="primary" size="lg" className="w-full" asChild>
               <Link href="/register">{t('createAccount')}</Link>
             </Button>

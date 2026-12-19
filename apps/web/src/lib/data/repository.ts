@@ -499,6 +499,7 @@ export async function getMapListings(
     east: bounds.east,
     west: bounds.west,
     limit: 500,
+    filters,
   });
 
   return result;

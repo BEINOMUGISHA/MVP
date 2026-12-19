@@ -15,7 +15,7 @@ import { convexMutation, convexQuery } from '@/lib/session';
 import { formatRelativeTime } from '@/lib/format';
 import { useSession } from '@/providers/session-provider';
 import { useLocale } from '@/providers/locale-provider';
-import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
+import { READY_APP_LOCALES } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 import { profileEmojiFor } from '@webinfo-net/shared';
 
@@ -204,7 +204,7 @@ export default function SettingsScreen() {
           <CardContent className="gap-3">
             <SectionTitle>{t('language')}</SectionTitle>
             <View className="flex-row flex-wrap gap-2">
-              {APP_LOCALE_REGISTRY.map(({ id, label, status }) => (
+              {READY_APP_LOCALES.map(({ id, label }) => (
                 <Button
                   key={id}
                   variant={locale === id ? 'default' : 'outline'}
@@ -212,7 +212,7 @@ export default function SettingsScreen() {
                   onPress={() => setLocale(id as AppLocale)}
                 >
                   <Text className={locale === id ? 'text-primary-foreground' : 'text-foreground'}>
-                    {label} {localeStatusLabel(status)}
+                  {label}
                   </Text>
                 </Button>
               ))}

@@ -10,7 +10,7 @@ import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { mobileRouteFor, signIn, verifyPrivilegedMfa } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 import { useLocale } from '@/providers/locale-provider';
-import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
+import { READY_APP_LOCALES } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 
 /**
@@ -75,7 +75,7 @@ export default function SignInScreen() {
           <View className="gap-2">
             <SectionTitle>{t('language')}</SectionTitle>
             <View className="flex-row flex-wrap gap-2">
-              {APP_LOCALE_REGISTRY.map((entry) => (
+              {READY_APP_LOCALES.map((entry) => (
                 <Button
                   key={entry.id}
                   variant={locale === entry.id ? 'default' : 'outline'}
@@ -84,7 +84,7 @@ export default function SignInScreen() {
                   <Text
                     className={locale === entry.id ? 'text-primary-foreground' : 'text-foreground'}
                   >
-                    {entry.label} {localeStatusLabel(entry.status)}
+                    {entry.label}
                   </Text>
                 </Button>
               ))}

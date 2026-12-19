@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { getMessage, isAppLocale, localeTag } from '@webinfo-net/shared';
+import { getMessage, isReadyAppLocale, localeTag } from '@webinfo-net/shared';
 import type { AppLocale, MessageKey } from '@webinfo-net/shared';
 
 interface LocaleContextValue {
@@ -19,7 +19,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<AppLocale>(() => {
     if (typeof window === 'undefined') return 'en';
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return isAppLocale(stored) ? stored : 'en';
+    return isReadyAppLocale(stored) ? stored : 'en';
   });
 
   useEffect(() => {
@@ -27,6 +27,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   }, [locale]);
 
   const setLocale = useCallback((next: AppLocale) => {
+    if (!isReadyAppLocale(next)) return;
     setLocaleState(next);
     window.localStorage.setItem(STORAGE_KEY, next);
     document.documentElement.lang = localeTag(next);

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useLocalSearchParams } from 'expo-router';
+import { parseListingFilters } from '@webinfo-net/shared';
 import type { ListingFilters, MapListing } from '@webinfo-net/shared/catalogue';
 
 import { useAsync } from '@/hooks/use-async';
@@ -32,19 +33,28 @@ export interface MapListings {
  * one link works in both places.
  */
 export function useMapListings(): MapListings {
-  const params = useLocalSearchParams<{ propertyType?: string; transactionType?: string }>();
+  const params = useLocalSearchParams();
+  const paramsKey = JSON.stringify(params);
 
   const filters = useMemo<ListingFilters>(
-    () => ({
-      propertyType: params.propertyType as ListingFilters['propertyType'],
-      transactionType: params.transactionType as ListingFilters['transactionType'],
+    () => parseListingFilters({
+      get(name) {
+        const value = params[name];
+        return Array.isArray(value) ? value[0] ?? null : value ?? null;
+      },
+      getAll(name) {
+        const value = params[name];
+        return Array.isArray(value) ? value : value ? [value] : [];
+      },
     }),
-    [params.propertyType, params.transactionType],
+    // The router returns a plain object. Serializing it keeps the full filter set in sync.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [paramsKey],
   );
 
   const listings = useAsync(
     () => getMapListings(UGANDA_BOUNDS, filters),
-    [params.propertyType, params.transactionType],
+    [paramsKey],
   );
 
   return {

@@ -1,5 +1,7 @@
 ﻿import { formatCurrency } from '@webinfo-net/shared';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 import { AdminFrame } from '@/components/admin/admin-shell';
 import { RoleWelcome } from '@/components/onboarding/role-welcome';
@@ -102,6 +104,28 @@ export default async function AdminOverviewPage({
             </CardContent>
           </Card>
         ) : null}
+
+        <section className="flex flex-col gap-4 rounded-2xl border border-sky-200 bg-gradient-to-br from-white to-sky-50/70 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blue-800 text-white">
+              <ShieldCheck className="size-5" aria-hidden />
+            </span>
+            <div>
+              <h2 className="font-display text-lg font-bold text-ink-900">
+                Payment receipt verification
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm text-ink-600">
+                Open the payment audit screen to verify a receipt QR or check its unique receipt number against the confirmed payment record.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/admin/payments"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-blue-700/30"
+          >
+            Open verifier <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </section>
 
         {overview && !firstUse ? (
           <section>

@@ -81,9 +81,9 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/85 via-transparent to-emerald-950/40" />
         </div>
 
-        <div className="container-page pb-14 pt-16 sm:pt-20 lg:pb-24 lg:pt-28">
+        <div className="container-page pb-10 pt-10 sm:pb-14 sm:pt-20 lg:pb-24 lg:pt-28">
           <div className="max-w-2xl">
-            <Badge variant="gold" size="md" className="hero-eyebrow mb-6">
+            <Badge variant="gold" size="md" className="hero-eyebrow mb-4 sm:mb-6">
               <Sparkles aria-hidden />
               Uganda&rsquo;s property marketplace
             </Badge>
@@ -92,12 +92,12 @@ export default async function HomePage() {
               Find a place that feels like yours.
             </h1>
 
-            <p className="hero-copy mt-5 max-w-xl text-body-lg text-emerald-50/85">
+            <p className="hero-copy mt-3 max-w-xl text-body-lg text-emerald-50/85 sm:mt-5">
               Discover exceptional properties, explore every detail and book physical viewings
               effortlessly.
             </p>
 
-            <ul className="hero-points mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5">
+            <ul className="hero-points mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 sm:mt-7 sm:gap-y-2.5">
               {[
                 'Free to browse',
                 'Real photographs',
@@ -116,7 +116,7 @@ export default async function HomePage() {
           </div>
 
           {/* The search panel straddles the bottom of the hero. */}
-          <div className="hero-search mt-10 lg:mt-14">
+          <div className="hero-search mt-6 sm:mt-10 lg:mt-14">
             <PropertySearchForm variant="hero" />
           </div>
         </div>

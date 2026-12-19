@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import { ListingFilters } from '@/components/property/listing-filters';
 import { ListingResults } from '@/components/property/listing-results';
+import { ResultsToolbar } from '@/components/property/results-toolbar';
 import { CompareTray } from '@/components/property/compare-tray';
 import { SaveSearchButton } from '@/components/property/save-search-button';
 import { RecentlyViewedRail } from '@/components/property/recently-viewed-rail';
@@ -92,6 +93,9 @@ export default async function ListingsPage({
         </aside>
 
         <section aria-label="Search results">
+          <Suspense fallback={<div className="mb-4 h-16 rounded-xl bg-ink-100" />}>
+            <ResultsToolbar total={page.total} />
+          </Suspense>
           <Suspense fallback={<div className="h-96 rounded-2xl bg-ink-100" />}>
             {/* The key is the query string: a filter change remounts the
                 results with a fresh first page from the server. */}

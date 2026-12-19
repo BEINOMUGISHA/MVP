@@ -21,8 +21,7 @@ import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  APP_LOCALE_REGISTRY,
-  localeStatusLabel,
+  READY_APP_LOCALES,
   ROLE_GUIDANCE,
   dashboardDestinationForRole,
 } from '@webinfo-net/shared';
@@ -326,13 +325,13 @@ export function RegisterForm({
                 id="register-language"
                 value={locale}
                 onChange={(event) =>
-                  setLocale(event.target.value as (typeof APP_LOCALE_REGISTRY)[number]['id'])
+                  setLocale(event.target.value as (typeof READY_APP_LOCALES)[number]['id'])
                 }
                 className="h-11 rounded-lg border border-ink-200 bg-white px-3 font-medium"
               >
-                {APP_LOCALE_REGISTRY.map((entry) => (
+                {READY_APP_LOCALES.map((entry) => (
                   <option key={entry.id} value={entry.id}>
-                    {entry.label} {localeStatusLabel(entry.status)}
+                    {entry.label}
                   </option>
                 ))}
               </select>

@@ -15,7 +15,6 @@ import {
   PROPERTY_TYPE_OPTIONS,
   RENT_BANDS,
   SALE_BANDS,
-  SORT_OPTIONS,
   TRANSACTION_OPTIONS,
   parseBudgetBand,
 } from '@/lib/search-options';
@@ -56,7 +55,6 @@ export function ListingFilters({ total, className }: ListingFiltersProps) {
   const bathrooms = readParam(searchParams, 'bathrooms');
   const furnishing = readParam(searchParams, 'furnishing');
   const city = readParam(searchParams, 'city');
-  const sort = readParam(searchParams, 'sort') || 'newest';
   const area = readParam(searchParams, 'area');
   const search = readParam(searchParams, 'search');
 
@@ -495,19 +493,6 @@ export function ListingFilters({ total, className }: ListingFiltersProps) {
             value={bedrooms}
             onChange={(event) => update({ bedrooms: event.target.value || undefined })}
             options={BEDROOM_OPTIONS}
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="filter-sort" className="text-[12px] font-semibold text-ink-700">
-            Sort by
-          </label>
-          <Select
-            id="filter-sort"
-            className={control}
-            value={sort}
-            onChange={(event) => update({ sort: event.target.value })}
-            options={SORT_OPTIONS}
           />
         </div>
 

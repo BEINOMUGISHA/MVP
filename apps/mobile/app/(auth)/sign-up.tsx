@@ -11,7 +11,7 @@ import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { signUp } from '@/lib/auth';
 import { useSession } from '@/providers/session-provider';
 import { emailSchema, fullNameSchema, ugandanPhoneSchema } from '@webinfo-net/validation';
-import { APP_LOCALE_REGISTRY, localeStatusLabel } from '@webinfo-net/shared';
+import { READY_APP_LOCALES } from '@webinfo-net/shared';
 import { useLocale } from '@/providers/locale-provider';
 import type { AppLocale } from '@webinfo-net/shared';
 
@@ -197,7 +197,7 @@ export default function SignUpScreen() {
               })}
               <SectionTitle>{t('language')}</SectionTitle>
               <View className="flex-row flex-wrap gap-2">
-                {APP_LOCALE_REGISTRY.map((entry) => (
+              {READY_APP_LOCALES.map((entry) => (
                   <Button
                     key={entry.id}
                     variant={locale === entry.id ? 'default' : 'outline'}
@@ -208,7 +208,7 @@ export default function SignUpScreen() {
                         locale === entry.id ? 'text-primary-foreground' : 'text-foreground'
                       }
                     >
-                      {entry.label} {localeStatusLabel(entry.status)}
+                      {entry.label}
                     </Text>
                   </Button>
                 ))}

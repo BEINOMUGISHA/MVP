@@ -527,8 +527,12 @@ export const listPropertiesOnMap = query({
     east: v.number(),
     west: v.number(),
     limit: v.optional(v.number()),
+    filters: v.optional(v.any()),
   },
   handler: async (ctx, args) => {
+    const parsedFilters = searchPropertiesSchema.safeParse(args.filters ?? {});
+    if (!parsedFilters.success) throw new Error('Invalid map search filters.');
+
     const properties = await ctx.db
       .query('properties')
       .withIndex('by_status', (q) => q.eq('status', 'published'))
@@ -546,7 +550,9 @@ export const listPropertiesOnMap = query({
       );
     });
 
-    return inBounds.slice(0, args.limit ?? 500).map((property) => {
+    const filtered = filterProperties(inBounds, parsedFilters.data);
+
+    return filtered.slice(0, args.limit ?? 500).map((property) => {
       const approximate = approximateCoordinate(
         property.latitude!,
         property.longitude!,

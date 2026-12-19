@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { getMessage, isAppLocale } from '@webinfo-net/shared';
+import { getMessage, isReadyAppLocale } from '@webinfo-net/shared';
 import type { AppLocale, MessageKey } from '@webinfo-net/shared';
 import { convexMutation } from '@/lib/session';
 
@@ -23,11 +23,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void SecureStore.getItemAsync(STORAGE_KEY).then((stored) => {
-      if (isAppLocale(stored)) setLocaleState(stored);
+      if (isReadyAppLocale(stored)) setLocaleState(stored);
     });
   }, []);
 
   const setLocale = useCallback((next: AppLocale) => {
+    if (!isReadyAppLocale(next)) return;
     setLocaleState(next);
     void SecureStore.setItemAsync(STORAGE_KEY, next);
     void convexMutation('users:updateProfile', { input: { preferredLanguage: next } }).catch(() => {

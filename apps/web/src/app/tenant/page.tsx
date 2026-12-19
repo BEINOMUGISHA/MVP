@@ -131,7 +131,9 @@ export default async function TenantDashboardPage() {
               <EmptyState
                 icon={Home}
                 title="No tenancy linked yet"
-                description="When your agency links an active tenancy to your account, rent and lease details will appear here."
+                description="Ask your landlord or managing agency to link your active tenancy to the email on this account. Your lease, rent and maintenance updates will appear here once it is connected."
+                action={{ label: 'Browse rental properties', href: '/listings?transactionType=rent' }}
+                secondaryAction={{ label: 'Contact support', href: '/support' }}
               />
             </CardContent>
           </Card>

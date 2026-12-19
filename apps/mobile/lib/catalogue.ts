@@ -103,6 +103,21 @@ export async function getListing(idOrSlug: string): Promise<ListingDetail | null
   return byId ? toListingDetail(byId) : null;
 }
 
+/** The agency's latest recorded availability confirmation for a listing. */
+export async function getListingFreshness(propertyId: string): Promise<{
+  status: string;
+  confirmedAt?: number;
+  nextConfirmationDueAt?: number;
+  fresh: boolean;
+} | null> {
+  return convexQuery<{
+    status: string;
+    confirmedAt?: number;
+    nextConfirmationDueAt?: number;
+    fresh: boolean;
+  } | null>('trust:getListingFreshness', { propertyId });
+}
+
 /** The listings belonging to one agency. */
 export async function getAgencyListings(agencyId: string, limit = 12): Promise<ListingSummary[]> {
   const result = await convexQuery<ConvexListing[]>('properties:listPropertiesByAgency', {
@@ -237,9 +252,8 @@ export async function getSimilarListings(idOrSlug: string, limit = 6): Promise<L
 /**
  * The listings that sit inside a map viewport.
  *
- * The map query takes the viewport and nothing else, so the filters — when
- * there are any — are applied to the listings that come back. The website
- * does the same thing.
+ * The map query applies the same full filter set as property search before
+ * reducing listings to the public map shape.
  */
 export async function getMapListings(
   bounds: MapBounds,
@@ -251,38 +265,10 @@ export async function getMapListings(
     east: bounds.east,
     west: bounds.west,
     limit: 500,
+    filters,
   });
 
-  return result.filter((listing) => matchesMapFilters(listing, filters));
-}
-
-/**
- * Whether a listing on the map passes the filters.
- *
- * Only the filters the map listing carries can be checked here — a pin has no
- * amenities and no photographs to compare — so the others are left to the
- * search results, which the map screen shows alongside it.
- */
-function matchesMapFilters(listing: MapListing, filters: ListingFilters): boolean {
-  if (filters.propertyType && listing.propertyType !== filters.propertyType) return false;
-
-  if (filters.transactionType && listing.transactionType !== filters.transactionType) return false;
-
-  if (filters.bedrooms !== undefined && listing.bedrooms < filters.bedrooms) return false;
-
-  if (filters.bathrooms !== undefined && listing.bathrooms < filters.bathrooms) return false;
-
-  if (filters.minPrice !== undefined && (listing.price ?? 0) < filters.minPrice) return false;
-
-  if (filters.maxPrice !== undefined && (listing.price ?? 0) > filters.maxPrice) return false;
-
-  if (filters.minRent !== undefined && (listing.rentAmount ?? 0) < filters.minRent) return false;
-
-  if (filters.maxRent !== undefined && (listing.rentAmount ?? 0) > filters.maxRent) return false;
-
-  if (filters.verifiedOnly && !listing.isVerified) return false;
-
-  return true;
+  return result;
 }
 
 /** The counts behind the filter panel. */

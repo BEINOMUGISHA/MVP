@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/text';
 import { getAccountState, signOut as endSession } from '@/lib/auth';
 import { convexQuery, isSignedIn, restoreSession } from '@/lib/session';
 import { useLocale } from '@/providers/locale-provider';
-import { isAppLocale } from '@webinfo-net/shared';
+import { isReadyAppLocale } from '@webinfo-net/shared';
 
 /**
  * Who is using the phone.
@@ -78,7 +78,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     void convexQuery<{ profile?: { preferredLanguage?: unknown } | null }>('users:me')
       .then((result) => {
         const preferredLanguage = result?.profile?.preferredLanguage;
-        if (isAppLocale(preferredLanguage)) setLocale(preferredLanguage);
+        if (isReadyAppLocale(preferredLanguage)) setLocale(preferredLanguage);
       })
       .catch(() => {
         // A temporarily unavailable profile does not block account access.

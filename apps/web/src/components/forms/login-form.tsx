@@ -15,7 +15,7 @@ import { TextField } from '@/components/forms/form-field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLocale } from '@/providers/locale-provider';
-import { isAppLocale } from '@webinfo-net/shared';
+import { isReadyAppLocale } from '@webinfo-net/shared';
 
 /**
  * The sign-in form.
@@ -71,7 +71,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         return;
       }
 
-      if (isAppLocale(payload.preferredLanguage)) setLocale(payload.preferredLanguage);
+      if (isReadyAppLocale(payload.preferredLanguage)) setLocale(payload.preferredLanguage);
 
       // The backend says where this account belongs. A requested path is
       // honoured only when it lies inside that account's own dashboard, so a

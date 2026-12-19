@@ -25,6 +25,11 @@ export const APP_LOCALE_REGISTRY: readonly AppLocaleDefinition[] = [
   { id: 'lgg', tag: 'lgg-UG', label: 'Lugbara', status: 'fallback-pending' },
 ] as const;
 
+/** Languages currently available without placeholder or fallback translation. */
+export const READY_APP_LOCALES = APP_LOCALE_REGISTRY.filter(
+  (entry) => entry.status === 'ready',
+);
+
 export const LOCALE_LABELS = Object.fromEntries(
   APP_LOCALE_REGISTRY.map(({ id, label }) => [id, label]),
 ) as Record<AppLocale, string>;
@@ -405,4 +410,8 @@ export function localeStatusLabel(status: AppLocaleDefinition['status']): string
 
 export function isAppLocale(value: unknown): value is AppLocale {
   return typeof value === 'string' && (APP_LOCALES as readonly string[]).includes(value);
+}
+
+export function isReadyAppLocale(value: unknown): value is AppLocale {
+  return READY_APP_LOCALES.some((entry) => entry.id === value);
 }

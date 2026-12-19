@@ -174,8 +174,8 @@ export function PropertySearchForm({
         className,
       )}
     >
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end lg:gap-2">
-        <SearchField icon={MapPin} label="Location">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end lg:gap-2">
+        <SearchField icon={MapPin} label="Location" className="col-span-2 lg:col-span-1">
           <SearchSelect
             label="Location"
             name="district"
@@ -215,13 +215,13 @@ export function PropertySearchForm({
           />
         </SearchField>
 
-        <Button type="submit" variant="action" size="lg" className="w-full lg:w-auto lg:px-8">
+        <Button type="submit" variant="action" size="lg" className="col-span-1 w-full self-end lg:col-span-1 lg:w-auto lg:px-8">
           <Search aria-hidden />
           Search
         </Button>
       </div>
 
-      <p className="mt-3 flex items-center gap-1.5 text-[12px] text-ink-500">
+      <p className="mt-2.5 flex items-center gap-1.5 text-[11px] text-ink-500 sm:mt-3 sm:text-[12px]">
         <span className="size-1.5 rounded-full bg-green-500" aria-hidden />
         Free to search. No account needed to browse listings and photos.
       </p>

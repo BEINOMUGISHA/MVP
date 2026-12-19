@@ -1,7 +1,6 @@
 'use client';
 
 import { Download, WifiOff } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import * as React from 'react';
 
 /**
@@ -9,12 +8,7 @@ import * as React from 'react';
  *
  * App installation and connection status across browsers that provide native
  * install events, plus manual installation steps on browsers that do not.
- *
- * ## Why the prompt is not on every page
- *
- * A banner that follows a customer around is a banner they dismiss without
- * reading. It appears on the two pages where somebody has just found
- * something they want — the home page and the listings — and nowhere else.
+ * Installation guidance is opt-in so it never covers search results.
  *
  * ## Why the worker is registered in production only
  *
@@ -31,19 +25,10 @@ interface BeforeInstallPromptEvent extends Event {
 
 type InstallPlatform = 'ios' | 'safari-desktop' | 'other' | null;
 
-/** Where the dismissal is remembered. */
-const DISMISSED_KEY = 'webinfo-install-dismissed';
-
-/** The pages the prompt is offered on. */
-const PROMPT_PATHS = ['/', '/listings'];
-
 export function PwaManager() {
-  const pathname = usePathname();
-
   const [installEvent, setInstallEvent] = React.useState<BeforeInstallPromptEvent | null>(null);
   const [installPlatform, setInstallPlatform] = React.useState<InstallPlatform>(null);
   const [showInstallHelp, setShowInstallHelp] = React.useState(false);
-  const [installDismissed, setInstallDismissed] = React.useState(false);
   const [isInstalled, setIsInstalled] = React.useState(false);
   const [online, setOnline] = React.useState(true);
 
@@ -72,8 +57,7 @@ export function PwaManager() {
   /**
    * The install prompt.
    *
-   * The browser fires this only when the site can genuinely be installed. The
-   * install card also provides manual steps for browsers without this event.
+   * The browser fires this only when the site can genuinely be installed.
    */
   React.useEffect(() => {
     const userAgent = navigator.userAgent;
@@ -88,12 +72,6 @@ export function PwaManager() {
 
     setInstallPlatform(isIOS ? 'ios' : isSafari ? 'safari-desktop' : 'other');
     setIsInstalled(standalone);
-
-    try {
-      setInstallDismissed(window.localStorage.getItem(DISMISSED_KEY) === 'yes');
-    } catch {
-      // The install guidance remains available when storage is blocked.
-    }
 
     const onDisplayModeChange = (event: MediaQueryListEvent) => setIsInstalled(event.matches);
     const displayMode = window.matchMedia('(display-mode: standalone)');
@@ -114,15 +92,6 @@ export function PwaManager() {
   React.useEffect(() => {
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
-
-      try {
-        if (window.localStorage.getItem(DISMISSED_KEY) === 'yes') return;
-      } catch {
-        // A browser with local storage blocked gets the prompt every time.
-        // That is a small price for the visitor being able to install it.
-      }
-
-      setInstallDismissed(false);
       setInstallEvent(event as BeforeInstallPromptEvent);
     };
 
@@ -130,6 +99,28 @@ export function PwaManager() {
 
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, []);
+
+  React.useEffect(() => {
+    const requestInstall = async () => {
+      if (isInstalled) return;
+      if (!installEvent) {
+        setShowInstallHelp(true);
+        return;
+      }
+
+      try {
+        await installEvent.prompt();
+        const choice = await installEvent.userChoice;
+        if (choice.outcome === 'accepted') setIsInstalled(true);
+        setInstallEvent(null);
+      } catch {
+        setShowInstallHelp(true);
+      }
+    };
+
+    window.addEventListener('webinfo:request-install', requestInstall);
+    return () => window.removeEventListener('webinfo:request-install', requestInstall);
+  }, [installEvent, isInstalled]);
 
   // Whether the connection is there.
   React.useEffect(() => {
@@ -145,39 +136,26 @@ export function PwaManager() {
     };
   }, []);
 
-  /** Install the app on the home screen. */
-  async function install() {
-    if (!installEvent) {
-      setShowInstallHelp((visible) => !visible);
-      return;
-    }
-
-    await installEvent.prompt();
-    const choice = await installEvent.userChoice;
-
-    if (choice.outcome === 'accepted') setIsInstalled(true);
-    setInstallEvent(null);
-  }
-
-  /** Do not ask again. */
-  function dismiss() {
-    setInstallEvent(null);
-
-    try {
-      window.localStorage.setItem(DISMISSED_KEY, 'yes');
-    } catch {
-      // Nothing to do: the prompt simply comes back.
-    }
-    setInstallDismissed(true);
+  function dismissInstallHelp() {
     setShowInstallHelp(false);
   }
 
-  const onAPromptPage = PROMPT_PATHS.includes(pathname);
-  const showPrompt =
-    !isInstalled &&
-    !installDismissed &&
-    onAPromptPage &&
-    (Boolean(installEvent) || installPlatform !== null);
+  async function install() {
+    const pendingInstall = installEvent;
+    if (!pendingInstall) return;
+
+    try {
+      await pendingInstall.prompt();
+      const choice = await pendingInstall.userChoice;
+      if (choice.outcome === 'accepted') {
+        setIsInstalled(true);
+        setShowInstallHelp(false);
+      }
+      setInstallEvent(null);
+    } catch {
+      setShowInstallHelp(true);
+    }
+  }
 
   return (
     <>
@@ -191,7 +169,7 @@ export function PwaManager() {
         </div>
       ) : null}
 
-      {showPrompt ? (
+      {showInstallHelp && !isInstalled ? (
         <div className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-lg px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 sm:pb-0">
           <div className="rounded-2xl border border-ink-200/80 bg-white p-4 shadow-lg">
             <div className="flex items-start gap-3">
@@ -201,7 +179,7 @@ export function PwaManager() {
 
               <div className="min-w-0 flex-1">
                 <p className="font-display text-[15px] font-bold text-ink-900">
-                  {installEvent ? 'Add WEB INFO-NET to your device' : 'Use WEB INFO-NET like an app'}
+                  Use WEB INFO-NET like an app
                 </p>
                 <p className="mt-0.5 text-[12px] leading-snug text-ink-500">
                   Install it for quick access from your home screen or apps menu.
@@ -209,20 +187,21 @@ export function PwaManager() {
               </div>
 
               <div className="flex shrink-0 flex-col gap-2">
+                {installEvent ? (
+                  <button
+                    type="button"
+                    onClick={() => void install()}
+                    className="rounded-lg bg-green-600 px-3 py-2 text-[13px] font-semibold text-white hover:bg-green-700"
+                  >
+                    Install
+                  </button>
+                ) : null}
                 <button
                   type="button"
-                  onClick={install}
-                  aria-expanded={!installEvent && showInstallHelp}
-                  className="rounded-lg bg-green-600 px-3 py-2 text-[13px] font-semibold text-white hover:bg-green-700"
-                >
-                  {installEvent ? 'Install' : showInstallHelp ? 'Hide steps' : 'Show install steps'}
-                </button>
-                <button
-                  type="button"
-                  onClick={dismiss}
+                  onClick={dismissInstallHelp}
                   className="rounded-lg px-3 py-2 text-[13px] font-medium text-ink-500 hover:text-ink-900"
                 >
-                  Not now
+                  Close
                 </button>
               </div>
             </div>

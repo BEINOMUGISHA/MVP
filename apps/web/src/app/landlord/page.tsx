@@ -110,7 +110,9 @@ export default async function LandlordDashboardPage() {
               <EmptyState
                 icon={Building2}
                 title="No properties linked yet"
-                description="When an agency verifies your ownership and links a property to your account, it will appear here."
+                description="Ask your managing agency to verify your ownership and link the property to the email on this account. Once it is linked, your occupancy and rent updates will appear here."
+                action={{ label: 'Contact support', href: '/support' }}
+                secondaryAction={{ label: 'Browse agencies', href: '/agencies' }}
               />
             )}
           </CardContent>

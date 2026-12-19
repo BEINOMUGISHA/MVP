@@ -156,7 +156,7 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
   };
 
   return (
-    <div className="pb-16">
+    <div className="pb-28 lg:pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
@@ -268,6 +268,47 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
                 ) : null}
               </div>
             </header>
+
+            <section
+              aria-label="Listing trust and availability"
+              className="rounded-2xl border border-ink-200/80 bg-white p-4 sm:p-5"
+            >
+              <h2 className="font-display text-h5 font-bold text-ink-900">
+                Trust and availability
+              </h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                <TrustCheck
+                  label="Property evidence"
+                  status={listing.isVerified ? 'Evidence reviewed' : 'Checks not complete'}
+                  detail={
+                    listing.isVerified ? 'Reviewed by the platform' : 'Ask for supporting documents'
+                  }
+                  positive={listing.isVerified}
+                />
+                <TrustCheck
+                  label="Agency identity"
+                  status={listing.agency?.isVerified ? 'Agency verified' : 'Not verified'}
+                  detail={
+                    listing.agency?.isVerified
+                      ? 'Business checked by the platform'
+                      : 'Use care and verify details'
+                  }
+                  positive={Boolean(listing.agency?.isVerified)}
+                />
+                <TrustCheck
+                  label="Availability"
+                  status={freshness?.fresh ? 'Recently confirmed' : 'Confirmation due'}
+                  detail={
+                    freshness?.fresh && freshness.confirmedAt
+                      ? `Confirmed ${formatRelativeTime(freshness.confirmedAt)}`
+                      : freshness?.fresh
+                        ? 'Confirmed by the agency'
+                        : 'Check with the agency before visiting'
+                  }
+                  positive={Boolean(freshness?.fresh)}
+                />
+              </div>
+            </section>
 
             {/* Key facts */}
             <ul className="grid grid-cols-2 gap-4 rounded-2xl border border-ink-200/80 bg-white p-5 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6">
@@ -514,27 +555,10 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
           </aside>
         </div>
 
-        <section className="mt-12 rounded-2xl border border-ink-200/80 bg-white p-5">
-          <h2 className="font-display text-h5 font-bold text-ink-900">
-            Verification and freshness
-          </h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <p className="text-[13px] leading-relaxed text-ink-600">
-              <strong className="text-ink-900">Verified listing:</strong>{' '}
-              {listing.isVerified
-                ? 'The platform recorded and reviewed the listing evidence.'
-                : 'Identity, ownership documents and property checks have not all been verified.'}
-            </p>
-            <p className="text-[13px] leading-relaxed text-ink-600">
-              <strong className="text-ink-900">Freshness:</strong>{' '}
-              {freshness?.fresh
-                ? 'Availability was recently confirmed by the agency.'
-                : 'Availability has not been freshly confirmed.'}
-            </p>
-          </div>
-
-          {history.length > 0 ? (
-            <details className="mt-4 border-t border-ink-100 pt-4">
+        {history.length > 0 ? (
+          <section className="mt-12 rounded-2xl border border-ink-200/80 bg-white p-5">
+            <h2 className="font-display text-h5 font-bold text-ink-900">Listing history</h2>
+            <details className="mt-3">
               <summary className="cursor-pointer text-[13px] font-semibold text-emerald-800">
                 View public listing history
               </summary>
@@ -550,8 +574,8 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
                 ))}
               </ul>
             </details>
-          ) : null}
-        </section>
+          </section>
+        ) : null}
 
         {/* ---------------------------------------------------------------- */}
         {/* Similar listings                                                 */}
@@ -576,6 +600,52 @@ export default async function PropertyDetailsPage({ params }: PageProps) {
           </section>
         ) : null}
       </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(16,24,40,0.08)] backdrop-blur lg:hidden">
+        <div className="container-page flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-[15px] font-bold leading-tight text-ink-900">
+              {price.amount}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-500">
+              Viewing pass UGX {viewingFee.toLocaleString('en-UG')}
+            </p>
+          </div>
+          <Button variant="action" size="lg" asChild className="shrink-0">
+            <Link href={`/listings/${listing.slug}/book`} aria-label="Book a property viewing">
+              <CalendarDays aria-hidden />
+              Book viewing
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TrustCheck({
+  label,
+  status,
+  detail,
+  positive,
+}: {
+  label: string;
+  status: string;
+  detail: string;
+  positive: boolean;
+}) {
+  return (
+    <div className="rounded-xl border border-ink-100 bg-surface-canvas p-3.5">
+      <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-ink-400">{label}</p>
+      <p
+        className={
+          positive
+            ? 'mt-1 text-[13px] font-bold text-emerald-800'
+            : 'mt-1 text-[13px] font-bold text-amber-800'
+        }
+      >
+        {status}
+      </p>
+      <p className="mt-1 text-[11px] leading-relaxed text-ink-500">{detail}</p>
     </div>
   );
 }

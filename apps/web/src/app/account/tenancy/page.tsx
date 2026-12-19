@@ -83,6 +83,7 @@ export default async function TenancyPage() {
               title="No tenancy is on your account"
               description="When the agency links your account to your tenancy, your lease, your rent and your renewals appear here. Ask them to link it if you have been renting already."
               action={{ label: 'Browse properties', href: '/listings?transactionType=rent' }}
+              secondaryAction={{ label: 'Contact support', href: '/support' }}
             />
           </CardContent>
         </Card>
