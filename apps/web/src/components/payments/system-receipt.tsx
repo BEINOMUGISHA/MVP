@@ -30,7 +30,7 @@ export function SystemReceipt({
   const verifyUrl =
     typeof window === 'undefined'
       ? ''
-      : `${window.location.origin}/api/admin/payments/verify-receipt?receiptNumber=${encodeURIComponent(receipt.receiptNumber)}`;
+      : `${window.location.origin}/admin/payments?verifyReceipt=${encodeURIComponent(receipt.receiptNumber)}`;
   const qrUrl = verifyUrl
     ? `https://api.qrserver.com/v1/create-qr-code/?size=176x176&margin=4&data=${encodeURIComponent(verifyUrl)}`
     : '';
