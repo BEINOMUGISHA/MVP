@@ -1,8 +1,13 @@
 import { Link, useRouter } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { profileEmojiFor } from '@webinfo-net/shared';
+import {
+  AGENCY_ROLES,
+  profileEmojiFor,
+  ROLE_GUIDANCE,
+  type UserRole,
+} from '@webinfo-net/shared';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -10,18 +15,90 @@ import { Screen } from '@/components/ui/screen';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
 import { useSession } from '@/providers/session-provider';
+import { WorkspaceMenu } from '@/features/workspace/workspace-screen';
 
 /**
  * The account menu.
  *
- * It holds the same places the website holds: the customer's account on one
- * side and the agency's workspace on the other. Which of the two somebody
- * sees depends on what they are — a customer, an agent, or a visitor who has
- * not signed in at all.
+ * It gives each signed-in role a direct route to the work they came to do,
+ * while keeping the public discovery links available to everybody.
  */
 export default function ProfileScreen() {
   const { user, dashboard, signedIn, restoring, signOut } = useSession();
   const router = useRouter();
+  const guidance = ROLE_GUIDANCE[user?.role as UserRole] ?? ROLE_GUIDANCE.customer;
+  const awaitingAgency =
+    Boolean(user?.role && (AGENCY_ROLES as readonly string[]).includes(user.role)) &&
+    dashboard?.kind !== 'agency';
+  const accountLinks: Array<{
+    href: string;
+    label: string;
+    icon: keyof typeof Feather.glyphMap;
+  }> = (() => {
+    if (awaitingAgency) {
+      return [
+        { href: '/agencies', label: 'Find your agency', icon: 'briefcase' },
+        { href: '/guide', label: 'Agency workspace guide', icon: 'book-open' },
+        { href: '/support', label: 'Contact support', icon: 'help-circle' },
+        { href: '/settings', label: 'Account settings', icon: 'settings' },
+      ];
+    }
+
+    switch (dashboard?.kind) {
+      case 'tenant':
+        return [
+          { href: '/viewings', label: 'Your viewings', icon: 'calendar' },
+          { href: '/passes', label: 'Viewing passes', icon: 'award' },
+          { href: '/notifications', label: 'Messages', icon: 'bell' },
+          { href: '/settings', label: 'Account settings', icon: 'settings' },
+        ];
+      case 'landlord':
+        return [
+          { href: '/notifications', label: 'Notifications', icon: 'bell' },
+          { href: '/settings', label: 'Account settings', icon: 'settings' },
+        ];
+      case 'agency':
+        return [
+          { href: '/guide', label: 'Workspace guide', icon: 'book-open' },
+          { href: '/notifications', label: 'Notifications', icon: 'bell' },
+          { href: '/settings', label: 'Account settings', icon: 'settings' },
+        ];
+      case 'platform':
+        return [
+          { href: '/guide', label: 'Platform guide', icon: 'book-open' },
+          { href: '/settings', label: 'Account settings', icon: 'settings' },
+        ];
+      default:
+        return [
+          { href: '/guide', label: 'Quick start guide', icon: 'book-open' },
+          { href: '/viewings', label: 'Your viewings', icon: 'calendar' },
+          { href: '/deals', label: 'Your deals & final payments', icon: 'file-text' },
+          { href: '/passes', label: 'Viewing passes', icon: 'award' },
+          { href: '/assistant', label: 'AI property assistant', icon: 'message-circle' },
+          { href: '/wallet', label: 'Your wallet', icon: 'credit-card' },
+          { href: '/notifications', label: 'Notifications', icon: 'bell' },
+          { href: '/saved', label: 'Saved properties', icon: 'heart' },
+          { href: '/compare', label: 'Compare properties', icon: 'bar-chart-2' },
+          { href: '/settings', label: 'Account settings', icon: 'settings' },
+        ];
+    }
+  })();
+  const roleHome = (() => {
+    if (awaitingAgency) return { href: '/agencies', label: 'Find my agency' };
+
+    switch (dashboard?.kind) {
+      case 'agency':
+        return { href: '/workspace', label: 'Open agency workspace' };
+      case 'tenant':
+        return { href: '/tenancy', label: 'Open my tenancy' };
+      case 'landlord':
+        return { href: '/landlord-dashboard', label: 'Open my portfolio' };
+      case 'platform':
+        return { href: '', label: 'Open platform console' };
+      default:
+        return { href: '/listings', label: 'Explore homes' };
+    }
+  })();
 
   // The dashboard the backend chose says whether this person works for an
   // agency. Reading the role off the account instead got the role names
@@ -78,20 +155,42 @@ export default function ProfileScreen() {
           </Card>
         )}
 
+        {!restoring && signedIn && user ? (
+          <Card className="border-primary/20 bg-accent">
+            <CardContent className="gap-3">
+              <View className="gap-1">
+                <Caption className="uppercase tracking-wide">{guidance.title}</Caption>
+                <SectionTitle>{roleHome.label}</SectionTitle>
+                <Caption>{guidance.summary}</Caption>
+              </View>
+              {dashboard?.kind === 'platform' ? (
+                <Button
+                  onPress={() => {
+                    const appUrl = (
+                      process.env.EXPO_PUBLIC_APP_URL ?? 'https://webinfo-net.ug'
+                    ).replace(/\/$/, '');
+                    void Linking.openURL(`${appUrl}/admin`);
+                  }}
+                >
+                  <Text className="font-medium text-primary-foreground">{roleHome.label}</Text>
+                </Button>
+              ) : (
+                <Link href={roleHome.href} asChild>
+                  <Button>
+                    <Text className="font-medium text-primary-foreground">{roleHome.label}</Text>
+                  </Button>
+                </Link>
+              )}
+            </CardContent>
+          </Card>
+        ) : null}
+
         {signedIn ? (
           <View className="gap-2">
             <SectionTitle>Your account</SectionTitle>
-            <MenuLink href="/guide" label="Quick start guide" icon="book-open" />
-            <MenuLink href="/viewings" label="Your viewings" icon="calendar" />
-            <MenuLink href="/deals" label="Your deals & final payments" icon="file-text" />
-            <MenuLink href="/passes" label="Viewing passes" icon="award" />
-            <MenuLink href="/assistant" label="AI property assistant" icon="message-circle" />
-            <MenuLink href="/tenancy" label="Your tenancy" icon="home" />
-            <MenuLink href="/wallet" label="Your wallet" icon="credit-card" />
-            <MenuLink href="/notifications" label="Notifications" icon="bell" />
-            <MenuLink href="/saved" label="Saved properties" icon="heart" />
-            <MenuLink href="/compare" label="Compare properties" icon="bar-chart-2" />
-            <MenuLink href="/settings" label="Account settings" icon="settings" />
+            {accountLinks.map((item) => (
+              <MenuLink key={item.href} {...item} />
+            ))}
           </View>
         ) : (
           <View className="gap-2">
@@ -119,21 +218,7 @@ export default function ProfileScreen() {
         {signedIn && isAgencyStaff ? (
           <View className="gap-2">
             <SectionTitle>Your agency</SectionTitle>
-            <MenuLink href="/workspace" label="Dashboard" icon="home" />
-            <MenuLink href="/workspace/properties" label="Properties" icon="layers" />
-            <MenuLink href="/workspace/diary" label="Diary" icon="calendar" />
-            <MenuLink href="/workspace/leads" label="Leads" icon="user-plus" />
-            <MenuLink href="/workspace/tenants" label="Tenants" icon="users" />
-            <MenuLink href="/workspace/leases" label="Leases" icon="file-text" />
-            <MenuLink href="/workspace/maintenance" label="Maintenance" icon="tool" />
-            <MenuLink href="/workspace/payments" label="Payments" icon="credit-card" />
-            <MenuLink href="/workspace/transactions" label="Transactions" icon="repeat" />
-            <MenuLink href="/workspace/commissions" label="Commissions" icon="percent" />
-            <MenuLink href="/workspace/financials" label="Financials" icon="trending-up" />
-            <MenuLink href="/workspace/reports" label="Reports" icon="bar-chart-2" />
-            <MenuLink href="/workspace/team" label="Team" icon="users" />
-            <MenuLink href="/workspace/subscription" label="Subscription" icon="award" />
-            <MenuLink href="/workspace/settings" label="Settings" icon="settings" />
+            <WorkspaceMenu />
           </View>
         ) : null}
 

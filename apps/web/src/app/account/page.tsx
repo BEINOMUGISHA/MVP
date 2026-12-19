@@ -113,7 +113,31 @@ export default async function AccountPage() {
 
       {firstUse ? (
         <div className="mb-7">
-          <RoleWelcome role={user.role as UserRole} name={user.fullName} />
+          <RoleWelcome
+            role={user.role as UserRole}
+            name={user.fullName}
+            description={
+              holdsAgencyRole
+                ? 'Your agency role is ready. Join the agency you work with, or set up an agency if you own one.'
+                : undefined
+            }
+            action={
+              holdsAgencyRole
+                ? user.role === 'agency-owner'
+                  ? { label: 'Set up an agency', href: '/register?intent=agency' }
+                  : { label: 'Find your agency', href: '/agencies' }
+                : undefined
+            }
+            shortcuts={
+              holdsAgencyRole
+                ? [
+                    { label: 'Browse agencies', href: '/agencies' },
+                    { label: 'Contact support', href: '/support' },
+                    { label: 'Quick guide', href: '/getting-started' },
+                  ]
+                : undefined
+            }
+          />
         </div>
       ) : null}
 
@@ -287,7 +311,9 @@ export default async function AccountPage() {
               </p>
             </div>
             <Button size="sm" variant="outline" asChild>
-              <Link href="/register?intent=agency">Create an agent account</Link>
+              <Link href={user.role === 'agency-owner' ? '/register?intent=agency' : '/agencies'}>
+                {user.role === 'agency-owner' ? 'Set up an agency' : 'Browse agencies'}
+              </Link>
             </Button>
           </CardContent>
         </Card>

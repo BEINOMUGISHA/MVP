@@ -1,4 +1,4 @@
-import { ArrowRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Compass, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 
 import type { UserRole } from '@webinfo-net/shared';
@@ -10,14 +10,19 @@ export function RoleWelcome({
   name,
   description,
   action,
+  shortcuts: shortcutOverrides,
 }: {
   role: UserRole;
   name?: string;
   description?: string;
   action?: { label: string; href: string };
+  shortcuts?: { label: string; href: string }[];
 }) {
   const guidance = ROLE_GUIDANCE[role] ?? ROLE_GUIDANCE.customer;
   const primary = action ?? guidance.firstAction;
+  const shortcuts = (shortcutOverrides ?? guidance.shortcuts).filter(
+    (shortcut) => shortcut.href !== primary.href,
+  );
 
   return (
     <section className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 sm:p-7">
@@ -48,6 +53,28 @@ export function RoleWelcome({
           </Link>
         </div>
       </div>
+      {shortcuts.length > 0 ? (
+        <div className="mt-6 border-t border-emerald-100 pt-4">
+          <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.1em] text-ink-500">
+            Useful places to start
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {shortcuts.map((shortcut) => (
+              <Link
+                key={shortcut.href}
+                href={shortcut.href}
+                className="group flex min-h-12 items-center justify-between gap-3 rounded-xl border border-ink-100 bg-white/90 px-3.5 py-3 text-sm font-semibold text-ink-800 transition hover:border-emerald-300 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+              >
+                {shortcut.label}
+                <ArrowUpRight
+                  className="size-4 shrink-0 text-emerald-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </Link>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

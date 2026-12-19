@@ -2,7 +2,7 @@ import { Building2, CalendarCheck, Handshake, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { formatCurrency, formatDate } from '@webinfo-net/shared';
+import { formatCurrency, formatDate, ROLE_GUIDANCE } from '@webinfo-net/shared';
 
 import { AgencyGate } from '@/components/dashboard/agency-gate';
 import { AgencyWidgetGrid, MonthlyTrendChart } from '@/components/dashboard/agency-widgets';
@@ -54,11 +54,13 @@ export const metadata: Metadata = {
  */
 export default async function DashboardPage() {
   const context = await getDashboardContext();
+  const roleGuidance = ROLE_GUIDANCE[context.role as UserRole] ?? ROLE_GUIDANCE.customer;
+  const dashboardTitle = `${roleGuidance.title} workspace`;
 
   return (
     <AgencyGate
       context={context}
-      title={context.agency?.role === 'agent' ? 'Agent workspace' : 'Dashboard'}
+      title={dashboardTitle}
       subtitle={context.agency?.name}
       requirePermission={context.agency?.role === 'agent' ? undefined : 'report:read'}
     >
@@ -282,7 +284,7 @@ async function AgencyDashboard({
 
   return (
     <AppShell
-      title="Dashboard"
+      title={`${(ROLE_GUIDANCE[context.role as UserRole] ?? ROLE_GUIDANCE.customer).title} workspace`}
       subtitle={`${agency.name} · ${overview.period.monthKey}`}
       userName={context.userName}
       userAvatarUrl={context.userAvatarUrl}
@@ -322,7 +324,7 @@ async function AgencyDashboard({
           <RoleWelcome
             role={context.role as UserRole}
             name={context.userName}
-            description="Your agency workspace is ready. Add a property, invite your team, and manage daily work from the navigation."
+            description={`${(ROLE_GUIDANCE[context.role as UserRole] ?? ROLE_GUIDANCE.customer).summary} Your agency activity will appear here as your team adds records.`}
             action={{ label: 'Open properties', href: '/dashboard/properties' }}
           />
         ) : null}

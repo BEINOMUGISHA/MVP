@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { useAsync } from '@/hooks/use-async';
 import { formatCurrency, formatRelativeTime } from '@/lib/format';
 import { getWorkspace } from '@/lib/workspace';
-import { rolePermissions } from '@webinfo-net/business-logic';
-import { AGENCY_ROLES, type AgencyRole } from '@webinfo-net/shared';
+import { rolePermissions, type Permission } from '@webinfo-net/business-logic';
+import { AGENCY_ROLES, ROLE_GUIDANCE, type AgencyRole, type UserRole } from '@webinfo-net/shared';
 
 import { WorkspaceMenu, WorkspaceScreen } from '@/features/workspace/workspace-screen';
 
@@ -52,23 +52,57 @@ export default function WorkspaceDashboardScreen() {
     openEnquiries.length === 0 &&
     nextViewings.length === 0 &&
     dueFollowUps.length === 0;
-  const canCreateProperty =
-    AGENCY_ROLES.includes(profile.agencyRole as AgencyRole) &&
-    rolePermissions(profile.agencyRole as AgencyRole).includes('property:create');
+  const agencyRole = AGENCY_ROLES.includes(profile.agencyRole as AgencyRole)
+    ? (profile.agencyRole as AgencyRole)
+    : null;
+  const canCreateProperty = Boolean(
+    agencyRole && rolePermissions(agencyRole).includes('property:create'),
+  );
+  const guidance = ROLE_GUIDANCE[(agencyRole ?? 'agent') as UserRole];
+  const permissions = new Set<Permission>(agencyRole ? rolePermissions(agencyRole) : []);
+  if (profile.canManageTeam) permissions.add('team:manage');
+  const roleShortcuts = {
+    agent: [
+      { label: 'Open enquiries', href: '/workspace/leads', permission: 'inquiry:respond' },
+      { label: 'View diary', href: '/workspace/diary', permission: 'viewing:manage' },
+      { label: 'Assigned properties', href: '/workspace/properties', permission: 'property:update' },
+    ],
+    'property-manager': [
+      { label: 'Manage properties', href: '/workspace/properties', permission: 'property:update' },
+      { label: 'Tenants', href: '/workspace/tenants', permission: 'tenant:manage' },
+      { label: 'Maintenance', href: '/workspace/maintenance', permission: 'maintenance:manage' },
+    ],
+    'agency-manager': [
+      { label: 'Properties', href: '/workspace/properties', permission: 'property:update' },
+      { label: 'Leads', href: '/workspace/leads', permission: 'inquiry:respond' },
+      { label: 'Diary', href: '/workspace/diary', permission: 'viewing:manage' },
+    ],
+    'agency-admin': [
+      { label: 'Properties', href: '/workspace/properties', permission: 'property:update' },
+      { label: 'Team', href: '/workspace/team', permission: 'team:manage' },
+      { label: 'Reports', href: '/workspace/reports', permission: 'report:read' },
+    ],
+    'agency-owner': [
+      { label: 'Properties', href: '/workspace/properties', permission: 'property:update' },
+      { label: 'Team', href: '/workspace/team', permission: 'team:manage' },
+      { label: 'Reports', href: '/workspace/reports', permission: 'report:read' },
+    ],
+  } satisfies Record<AgencyRole, { label: string; href: string; permission: string }[]>;
+  const shortcuts = (agencyRole ? roleShortcuts[agencyRole] : []).filter((shortcut) =>
+    permissions.has(shortcut.permission as Permission),
+  );
+  const firstShortcut = shortcuts[0] ?? { label: 'Open your workspace', href: '/workspace' };
 
   return (
     <WorkspaceScreen title={profile.agencyName} subtitle={`Welcome back, ${profile.fullName}`}>
       {firstUse ? (
         <Card className="border-primary/20 bg-accent">
           <CardContent className="gap-3">
-            <SectionTitle>Welcome to your workspace</SectionTitle>
-            <Caption>
-              Assigned listings, leads and appointments will appear as your agency adds work for
-              you.
-            </Caption>
-            <Link href="/workspace/properties" asChild>
+            <SectionTitle>{guidance.title} workspace</SectionTitle>
+            <Caption>{guidance.summary}</Caption>
+            <Link href={firstShortcut.href} asChild>
               <Button>
-                <Text className="font-medium text-primary-foreground">See assigned properties</Text>
+                <Text className="font-medium text-primary-foreground">{firstShortcut.label}</Text>
               </Button>
             </Link>
             <Link href="/(tabs)/profile" asChild>
@@ -78,6 +112,20 @@ export default function WorkspaceDashboardScreen() {
             </Link>
           </CardContent>
         </Card>
+      ) : null}
+      {firstUse && shortcuts.length > 1 ? (
+        <View className="gap-2">
+          <SectionTitle>Quick access for your role</SectionTitle>
+          <View className="flex-row flex-wrap gap-2">
+            {shortcuts.slice(1).map((shortcut) => (
+              <Link key={shortcut.href} href={shortcut.href} asChild>
+                <Button variant="outline" className="flex-1">
+                  <Text className="font-medium text-foreground">{shortcut.label}</Text>
+                </Button>
+              </Link>
+            ))}
+          </View>
+        </View>
       ) : null}
       {!firstUse ? (
         <StatRow>
