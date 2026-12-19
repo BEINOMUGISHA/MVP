@@ -234,6 +234,7 @@ export type ConvexFunctionName =
   | 'paymentReconciliation:recordSettlement'
   | 'paymentReconciliation:simulateProviderCallback'
   | 'payments:getPaymentReceipt'
+  | 'payments:verifyPaymentReceipt'
   | 'payments:getPaymentStatus'
   | 'payments:handleProviderCallback'
   | 'payments:initiatePayment'
@@ -1486,6 +1487,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     kind: 'query',
     args: ['reference', 'token'],
     required: ['reference'],
+  },
+  'payments:verifyPaymentReceipt': {
+    kind: 'query',
+    args: ['receiptNumber', 'token'],
+    required: ['receiptNumber'],
   },
   'payments:getPaymentStatus': {
     kind: 'query',

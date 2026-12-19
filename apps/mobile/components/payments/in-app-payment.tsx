@@ -102,16 +102,19 @@ export function MobileInAppPayment({
     };
   }, []);
 
-  const availableProviders = (PROVIDERS_BY_METHOD[method] ?? PROVIDERS_BY_METHOD['mobile-money']).filter(
-    (item) => operationalProviderKeys === null || operationalProviderKeys.has(item.key),
-  );
+  const availableProviders = (
+    PROVIDERS_BY_METHOD[method] ?? PROVIDERS_BY_METHOD['mobile-money']
+  ).filter((item) => operationalProviderKeys === null || operationalProviderKeys.has(item.key));
   const detectedProvider =
     method === 'mobile-money' ? detectUgandanMobileMoneyProvider(payerPhone) : null;
   const suggestedProvider =
-    !providerSelected && detectedProvider && availableProviders.some((item) => item.key === detectedProvider)
+    !providerSelected &&
+    detectedProvider &&
+    availableProviders.some((item) => item.key === detectedProvider)
       ? detectedProvider
       : null;
-  const activeProvider = suggestedProvider ??
+  const activeProvider =
+    suggestedProvider ??
     (availableProviders.some((item) => item.key === provider)
       ? provider
       : (availableProviders[0]?.key ?? ''));
@@ -132,7 +135,9 @@ export function MobileInAppPayment({
 
   async function initiate() {
     if (!activeProvider) {
-      setError('No payment provider is available for this method right now. Choose another method or try again later.');
+      setError(
+        'No payment provider is available for this method right now. Choose another method or try again later.',
+      );
       return;
     }
 
@@ -288,21 +293,38 @@ export function MobileInAppPayment({
           ) : null}
 
           {receipt ? (
-            <View className="gap-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-              <Text className="font-bold text-foreground">
-                {started.mode === 'sandbox' ? 'Test receipt' : 'Official receipt'}{' '}
+            <View className="gap-3 overflow-hidden rounded-2xl border border-sky-200 bg-white p-4">
+              <View className="-mx-4 -mt-4 gap-1 bg-blue-800 px-4 py-4">
+                <Text className="text-[10px] font-bold uppercase tracking-widest text-sky-100">
+                  {started.mode === 'sandbox' ? 'Sandbox test receipt' : 'Payment confirmed'}
+                </Text>
+                <Text className="text-lg font-extrabold text-white">WEB INFO-NET</Text>
+                <Text className="text-xs text-sky-100">Official payment receipt</Text>
+              </View>
+              <Text className="font-mono text-sm font-bold text-blue-900">
                 {receipt.receiptNumber}
               </Text>
-              <Caption>
-                {formatCurrency(receipt.amount)} · {receipt.provider} ·{' '}
-                {new Date(receipt.paidAt).toLocaleString()}
-              </Caption>
+              <View className="rounded-xl border border-sky-100 bg-sky-50 p-3">
+                <Caption>{started.mode === 'sandbox' ? 'Test amount' : 'Total paid'}</Caption>
+                <Text className="text-2xl font-extrabold text-foreground">
+                  {formatCurrency(receipt.amount)}
+                </Text>
+              </View>
+              <Caption>Paid by: {receipt.payerName || 'Customer'}</Caption>
+              {receipt.payerPhone ? (
+                <Caption>Mobile money number: {receipt.payerPhone}</Caption>
+              ) : null}
+              <Caption>For: {narration || receipt.purpose}</Caption>
+              <Caption>Payment method: {receipt.provider}</Caption>
+              <Caption>Date paid: {new Date(receipt.paidAt).toLocaleString('en-UG')}</Caption>
               <Caption>Payment reference: {receipt.reference}</Caption>
+              <Caption>Admin verification QR code is included when you print this receipt.</Caption>
               <Button
                 variant="outline"
                 onPress={() =>
-                  void printPaymentReceipt(receipt, narration).catch(() =>
-                    setError('The receipt could not be opened for printing. Please try again.'),
+                  void printPaymentReceipt(receipt, narration, started.mode === 'sandbox').catch(
+                    () =>
+                      setError('The receipt could not be opened for printing. Please try again.'),
                   )
                 }
               >
@@ -338,8 +360,7 @@ export function MobileInAppPayment({
               <Text className="font-medium text-primary-foreground">Try another payment</Text>
             </FullWidthButton>
           ) : started.status !== 'succeeded' ? (
-            started.mode === 'sandbox' &&
-            started.purpose === 'viewing-pass' ? (
+            started.mode === 'sandbox' && started.purpose === 'viewing-pass' ? (
               <FullWidthButton disabled={checking} onPress={() => void completeSandboxPayment()}>
                 <Text className="font-medium text-primary-foreground">
                   {checking ? 'Completing test payment…' : 'Complete test payment'}
@@ -423,9 +444,7 @@ export function MobileInAppPayment({
         ) : null}
 
         {availableProviders.length === 1 ? (
-          <Caption>
-            Provider: {availableProviders[0]?.label}
-          </Caption>
+          <Caption>Provider: {availableProviders[0]?.label}</Caption>
         ) : null}
 
         {method === 'mobile-money' ? (

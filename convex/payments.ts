@@ -371,7 +371,10 @@ export const preparePaymentInitiation = internalMutation({
     const payerPhone = input.payerPhone ?? user.phone;
     const normalizedPhone = payerPhone ? normalizeUgandanPhone(payerPhone) : null;
 
-    if (input.method === 'mobile-money' && (!normalizedPhone || !isUgandanMobile(normalizedPhone))) {
+    if (
+      input.method === 'mobile-money' &&
+      (!normalizedPhone || !isUgandanMobile(normalizedPhone))
+    ) {
       throw new ConvexError({
         code: 'invalid-argument',
         message: 'Add a valid Ugandan mobile number to continue with mobile money.',
@@ -1002,6 +1005,36 @@ export const getPaymentReceipt = query({
     return {
       ...receipt,
       receiptNumber: stored?.receiptNumber ?? receipt.receiptNumber,
+    };
+  },
+});
+
+/** Verify a receipt from its public receipt number. Only platform auditors may use this lookup. */
+export const verifyPaymentReceipt = query({
+  args: { receiptNumber: v.string(), token: v.optional(v.string()) },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx, args.token);
+    await requirePlatformPermission(user, 'audit:read');
+
+    const receipt = await ctx.db
+      .query('paymentReceipts')
+      .withIndex('by_number', (q) => q.eq('receiptNumber', args.receiptNumber.trim()))
+      .first();
+    if (!receipt) return { valid: false as const };
+
+    const transaction = await ctx.db.get(receipt.transactionId);
+    const valid =
+      transaction?.status === 'succeeded' && transaction.reference === receipt.reference;
+    return {
+      valid,
+      receiptNumber: receipt.receiptNumber,
+      reference: receipt.reference,
+      purpose: receipt.purpose,
+      provider: receipt.provider,
+      amount: receipt.amount,
+      currency: receipt.currency,
+      paidAt: receipt.paidAt,
+      status: transaction?.status ?? 'missing',
     };
   },
 });
