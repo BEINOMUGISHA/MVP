@@ -4,7 +4,18 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'rea
 import { useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import {
+  AMENITIES,
+  AMENITY_LABELS,
+  AVAILABILITY_LABELS,
+  AVAILABILITY_STATUSES,
+  CURRENCIES,
+  CURRENCY_LABELS,
   DISTRICTS,
+  FURNISHING_LABELS,
+  FURNISHING_LEVELS,
+  NEGOTIABILITY_LABELS,
+  NEGOTIABILITY_OPTIONS,
+  PAYMENT_PERIODS,
   PROPERTY_TYPES,
   PROPERTY_TYPE_LABELS,
   TRANSACTION_TYPES,
@@ -45,16 +56,34 @@ export default function NewListingScreen() {
   const workspace = useAsync(() => getWorkspace(), []);
 
   const [title, setTitle] = useState('');
+  const [reference, setReference] = useState('');
   const [description, setDescription] = useState('');
   const [propertyType, setPropertyType] = useState('house');
-  const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('rent');
+  const [transactionType, setTransactionType] = useState('rent');
   const [price, setPrice] = useState('');
   const [rentAmount, setRentAmount] = useState('');
+  const [viewingFee, setViewingFee] = useState('');
+  const [currency, setCurrency] = useState('UGX');
+  const [paymentPeriod, setPaymentPeriod] = useState('monthly');
+  const [negotiability, setNegotiability] = useState('negotiable');
   const [bedrooms, setBedrooms] = useState('2');
   const [bathrooms, setBathrooms] = useState('1');
+  const [sizeSqm, setSizeSqm] = useState('');
+  const [plotSizeSqm, setPlotSizeSqm] = useState('');
+  const [parkingSpaces, setParkingSpaces] = useState('0');
+  const [furnishing, setFurnishing] = useState('unfurnished');
   const [district, setDistrict] = useState('Kampala');
+  const [city, setCity] = useState('Kampala');
   const [area, setArea] = useState('');
   const [address, setAddress] = useState('');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [availabilityStatus, setAvailabilityStatus] = useState('available-now');
+  const [availableFrom, setAvailableFrom] = useState('');
+  const [landlordName, setLandlordName] = useState('');
+  const [landlordPhone, setLandlordPhone] = useState('');
+  const [landlordEmail, setLandlordEmail] = useState('');
+  const [amenities, setAmenities] = useState<string[]>([]);
   const [images, setImages] = useState<SelectedPhoto[]>([]);
   const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState<string | null>(null);
@@ -128,30 +157,58 @@ export default function NewListingScreen() {
     try {
       if (!targetPropertyId) {
         const candidate = {
-      agencyId: 'pending',
-      title,
-      description,
-      propertyType,
-      transactionType,
-      currency: 'UGX',
-      negotiability: 'negotiable',
-      bedrooms: Number(bedrooms) || 0,
-      bathrooms: Number(bathrooms) || 0,
-      parkingSpaces: 0,
-      furnishing: 'unfurnished',
-      district,
-      city: 'Kampala',
-      area: area || undefined,
-      address: address || undefined,
-      availabilityStatus: 'available-now',
-      amenities: [],
-      // The selected files are local device paths. Register their real Convex
-      // storage URLs only after the listing has been created.
-      imageUrls: [],
-      videoUrls: [],
-      price: transactionType === 'sale' ? Number(price) : undefined,
-      rentAmount: transactionType === 'rent' ? Number(rentAmount) : undefined,
-      paymentPeriod: transactionType === 'rent' ? ('monthly' as const) : undefined,
+          agencyId: 'pending',
+          title,
+          reference: reference.trim() || undefined,
+          description,
+          propertyType,
+          transactionType,
+          currency,
+          negotiability,
+          bedrooms: Number(bedrooms) || 0,
+          bathrooms: Number(bathrooms) || 0,
+          sizeSqm: sizeSqm.trim() ? Number(sizeSqm) : undefined,
+          plotSizeSqm: plotSizeSqm.trim() ? Number(plotSizeSqm) : undefined,
+          parkingSpaces: Number(parkingSpaces) || 0,
+          furnishing,
+          district,
+          city: city.trim() || undefined,
+          area: area.trim() || undefined,
+          address: address.trim() || undefined,
+          latitude: latitude.trim() ? Number(latitude) : undefined,
+          longitude: longitude.trim() ? Number(longitude) : undefined,
+          availabilityStatus,
+          availableFrom:
+            availabilityStatus === 'available-from' && availableFrom.trim()
+              ? Date.parse(`${availableFrom.trim()}T00:00:00.000Z`)
+              : undefined,
+          landlord: landlordName.trim()
+            ? {
+                name: landlordName.trim(),
+                phone: landlordPhone.trim(),
+                email: landlordEmail.trim() || undefined,
+              }
+            : undefined,
+          amenities,
+          viewingFee: viewingFee.trim() ? Number(viewingFee) : undefined,
+          // The selected files are local device paths. Register their real
+          // Convex storage URLs only after the listing has been created.
+          imageUrls: [],
+          videoUrls: [],
+          price:
+            transactionType === 'rent' || transactionType === 'lease'
+              ? undefined
+              : price.trim()
+                ? Number(price)
+                : undefined,
+          rentAmount:
+            transactionType === 'rent' || transactionType === 'lease'
+              ? rentAmount.trim()
+                ? Number(rentAmount)
+                : undefined
+              : undefined,
+          paymentPeriod:
+            transactionType === 'rent' || transactionType === 'lease' ? paymentPeriod : undefined,
         };
 
         const agencyId = await getAgencyId();
@@ -198,102 +255,311 @@ export default function NewListingScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView className="flex-1" contentContainerClassName="gap-4 p-4 pb-10">
-          <SectionTitle>Publish a listing</SectionTitle>
-
-          <Input
-            label="Title"
-            value={title}
-            onChangeText={setTitle}
-            placeholder="Three-bedroom house for rent in Ntinda"
-          />
-
-          <Input
-            label="Description"
-            value={description}
-            onChangeText={setDescription}
-            multiline
-            numberOfLines={5}
-            style={{ height: 120, paddingTop: 10 }}
-            placeholder="What is the property like? At least twenty characters."
-          />
-
-          <ChoiceRow
-            label="Property type"
-            options={PROPERTY_TYPES.map((type) => ({
-              value: type,
-              label: PROPERTY_TYPE_LABELS[type],
-            }))}
-            value={propertyType}
-            onChange={setPropertyType}
-          />
-
-          <ChoiceRow
-            label="Buy or rent"
-            options={TRANSACTION_TYPES.map((type) => ({
-              value: type,
-              label: TRANSACTION_TYPE_LABELS[type],
-            }))}
-            value={transactionType}
-            onChange={(value) => setTransactionType(value as 'sale' | 'rent')}
-          />
-
-          {transactionType === 'sale' ? (
-            <Input
-              label="Price (UGX)"
-              value={price}
-              onChangeText={setPrice}
-              keyboardType="number-pad"
-              placeholder="150000000"
-            />
-          ) : (
-            <Input
-              label="Monthly rent (UGX)"
-              value={rentAmount}
-              onChangeText={setRentAmount}
-              keyboardType="number-pad"
-              placeholder="1200000"
-            />
-          )}
-
-          <View className="flex-row gap-3">
-            <Input
-              className="flex-1"
-              label="Bedrooms"
-              value={bedrooms}
-              onChangeText={setBedrooms}
-              keyboardType="number-pad"
-            />
-            <Input
-              className="flex-1"
-              label="Bathrooms"
-              value={bathrooms}
-              onChangeText={setBathrooms}
-              keyboardType="number-pad"
-            />
+          <View className="gap-1 pb-1">
+            <SectionTitle>New property listing</SectionTitle>
+            <Caption>Complete the details customers need to assess the property.</Caption>
           </View>
 
-          <ChoiceRow
-            label="District"
-            options={DISTRICTS.map((value) => ({ value, label: value }))}
-            value={district}
-            onChange={setDistrict}
-          />
-
-          <Input label="Area" value={area} onChangeText={setArea} placeholder="Ntinda" />
-
-          <Input
-            label="Address"
-            value={address}
-            onChangeText={setAddress}
-            placeholder="Crown Towers, Kintu Road"
-          />
+          <Card>
+            <CardContent className="gap-4">
+              <SectionTitle>Property details</SectionTitle>
+              <Input
+                label="Listing title"
+                value={title}
+                onChangeText={setTitle}
+                placeholder="Three-bedroom house for rent in Ntinda"
+                returnKeyType="next"
+              />
+              <Input
+                label="Agency reference"
+                value={reference}
+                onChangeText={setReference}
+                placeholder="WIN-KLA-00421"
+                hint="Leave blank to have a reference issued automatically."
+                autoCapitalize="characters"
+              />
+              <Input
+                label="Description"
+                value={description}
+                onChangeText={setDescription}
+                multiline
+                numberOfLines={5}
+                style={{ minHeight: 132, paddingTop: 10, textAlignVertical: 'top' }}
+                placeholder="Describe the property, its compound and the neighbourhood. At least 20 characters."
+              />
+              <ChoiceRow
+                label="Property category"
+                options={PROPERTY_TYPES.map((type) => ({
+                  value: type,
+                  label: PROPERTY_TYPE_LABELS[type],
+                }))}
+                value={propertyType}
+                onChange={setPropertyType}
+              />
+              <ChoiceRow
+                label="Transaction"
+                options={TRANSACTION_TYPES.map((type) => ({
+                  value: type,
+                  label: TRANSACTION_TYPE_LABELS[type],
+                }))}
+                value={transactionType}
+                onChange={setTransactionType}
+              />
+            </CardContent>
+          </Card>
 
           <Card>
-            <CardContent className="gap-2">
-              <SectionTitle>Photographs</SectionTitle>
+            <CardContent className="gap-4">
+              <SectionTitle>Price and terms</SectionTitle>
+              {transactionType === 'rent' || transactionType === 'lease' ? (
+                <Input
+                  label="Rent amount"
+                  value={rentAmount}
+                  onChangeText={setRentAmount}
+                  keyboardType="number-pad"
+                  placeholder="1200000"
+                />
+              ) : (
+                <Input
+                  label="Sale price"
+                  value={price}
+                  onChangeText={setPrice}
+                  keyboardType="number-pad"
+                  placeholder="150000000"
+                />
+              )}
+              <ChoiceRow
+                label="Currency"
+                options={CURRENCIES.map((value) => ({
+                  value,
+                  label: `${value} · ${CURRENCY_LABELS[value]}`,
+                }))}
+                value={currency}
+                onChange={setCurrency}
+              />
+              {transactionType === 'rent' || transactionType === 'lease' ? (
+                <ChoiceRow
+                  label="Payment period"
+                  options={PAYMENT_PERIODS.map((value) => ({
+                    value,
+                    label: value.replace('-', ' '),
+                  }))}
+                  value={paymentPeriod}
+                  onChange={setPaymentPeriod}
+                />
+              ) : null}
+              <Input
+                label="Viewing fee (UGX)"
+                value={viewingFee}
+                onChangeText={setViewingFee}
+                keyboardType="number-pad"
+                placeholder="0 for a free viewing"
+              />
+              <ChoiceRow
+                label="Negotiability"
+                options={NEGOTIABILITY_OPTIONS.map((value) => ({
+                  value,
+                  label: NEGOTIABILITY_LABELS[value],
+                }))}
+                value={negotiability}
+                onChange={setNegotiability}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="gap-4">
+              <SectionTitle>Location</SectionTitle>
+              <ChoiceRow
+                label="District"
+                options={DISTRICTS.map((value) => ({ value, label: value }))}
+                value={district}
+                onChange={setDistrict}
+              />
+              <Input
+                label="City or town"
+                value={city}
+                onChangeText={setCity}
+                placeholder="Kampala"
+              />
+              <Input
+                label="Neighbourhood"
+                value={area}
+                onChangeText={setArea}
+                placeholder="Ntinda"
+              />
+              <Input
+                label="Street address"
+                value={address}
+                onChangeText={setAddress}
+                placeholder="Plot 42, off Ntinda Road"
+              />
+              <View className="flex-row gap-3">
+                <Input
+                  className="flex-1"
+                  label="GPS latitude"
+                  value={latitude}
+                  onChangeText={setLatitude}
+                  keyboardType="decimal-pad"
+                  placeholder="0.3476"
+                />
+                <Input
+                  className="flex-1"
+                  label="GPS longitude"
+                  value={longitude}
+                  onChangeText={setLongitude}
+                  keyboardType="decimal-pad"
+                  placeholder="32.6031"
+                />
+              </View>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="gap-4">
+              <SectionTitle>Size and condition</SectionTitle>
+              <View className="flex-row gap-3">
+                <Input
+                  className="flex-1"
+                  label="Bedrooms"
+                  value={bedrooms}
+                  onChangeText={setBedrooms}
+                  keyboardType="number-pad"
+                />
+                <Input
+                  className="flex-1"
+                  label="Bathrooms"
+                  value={bathrooms}
+                  onChangeText={setBathrooms}
+                  keyboardType="number-pad"
+                />
+              </View>
+              <View className="flex-row gap-3">
+                <Input
+                  className="flex-1"
+                  label="Parking spaces"
+                  value={parkingSpaces}
+                  onChangeText={setParkingSpaces}
+                  keyboardType="number-pad"
+                />
+                <Input
+                  className="flex-1"
+                  label="Floor size (m²)"
+                  value={sizeSqm}
+                  onChangeText={setSizeSqm}
+                  keyboardType="decimal-pad"
+                  placeholder="180"
+                />
+              </View>
+              <Input
+                label="Plot size (m²)"
+                value={plotSizeSqm}
+                onChangeText={setPlotSizeSqm}
+                keyboardType="decimal-pad"
+                placeholder="Optional"
+              />
+              <ChoiceRow
+                label="Furnishing"
+                options={FURNISHING_LEVELS.map((value) => ({
+                  value,
+                  label: FURNISHING_LABELS[value],
+                }))}
+                value={furnishing}
+                onChange={setFurnishing}
+              />
+              <ChoiceRow
+                label="Availability"
+                options={AVAILABILITY_STATUSES.map((value) => ({
+                  value,
+                  label: AVAILABILITY_LABELS[value],
+                }))}
+                value={availabilityStatus}
+                onChange={setAvailabilityStatus}
+              />
+              {availabilityStatus === 'available-from' ? (
+                <Input
+                  label="Available from"
+                  value={availableFrom}
+                  onChangeText={setAvailableFrom}
+                  placeholder="YYYY-MM-DD"
+                  autoCapitalize="none"
+                  hint="Enter the date as year-month-day, for example 2026-06-30."
+                />
+              ) : null}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="gap-3">
+              <SectionTitle>Amenities</SectionTitle>
+              <Caption>Select all amenities available at this property.</Caption>
+              <View className="flex-row flex-wrap gap-2">
+                {AMENITIES.map((amenity) => {
+                  const selected = amenities.includes(amenity);
+
+                  return (
+                    <Pressable
+                      key={amenity}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: selected }}
+                      onPress={() =>
+                        setAmenities((current) =>
+                          selected
+                            ? current.filter((item) => item !== amenity)
+                            : [...current, amenity],
+                        )
+                      }
+                      className={
+                        selected
+                          ? 'rounded-full bg-primary px-3 py-2'
+                          : 'rounded-full border border-input bg-background px-3 py-2'
+                      }
+                    >
+                      <Text
+                        className={
+                          selected
+                            ? 'text-xs font-medium text-primary-foreground'
+                            : 'text-xs font-medium text-foreground'
+                        }
+                      >
+                        {AMENITY_LABELS[amenity]}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="gap-4">
+              <SectionTitle>Landlord details</SectionTitle>
+              <Caption>Leave this blank if your agency manages the property directly.</Caption>
+              <Input label="Landlord name" value={landlordName} onChangeText={setLandlordName} />
+              <Input
+                label="Landlord phone"
+                value={landlordPhone}
+                onChangeText={setLandlordPhone}
+                keyboardType="phone-pad"
+                placeholder="0772 123 456"
+              />
+              <Input
+                label="Landlord email"
+                value={landlordEmail}
+                onChangeText={setLandlordEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="gap-3">
+              <SectionTitle>Property photographs</SectionTitle>
               <Caption>
-                Photos are resized and stripped of location metadata before upload. Up to 20 can be
-                attached; the first is the cover.
+                Photos are resized and location metadata is removed before upload. Add up to 20; the
+                first photo is the cover image.
               </Caption>
 
               {images.length > 0 ? (
@@ -314,7 +580,7 @@ export default function NewListingScreen() {
                         >
                           <OptimizedImage
                             source={photo.uri}
-                            style={{ width: 96, height: 96, borderRadius: 12 }}
+                            style={{ width: 112, height: 112, borderRadius: 12 }}
                             contentFit="cover"
                             privateMedia
                           />
@@ -328,8 +594,12 @@ export default function NewListingScreen() {
                           <Pressable
                             accessibilityRole="button"
                             accessibilityLabel="Remove selected photograph"
-                            onPress={() => setImages((current) => current.filter((item) => item.uri !== photo.uri))}
-                            className="absolute right-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-black/70"
+                            onPress={() =>
+                              setImages((current) =>
+                                current.filter((item) => item.uri !== photo.uri),
+                              )
+                            }
+                            className="absolute right-1 top-1 h-7 w-7 items-center justify-center rounded-full bg-black/70"
                           >
                             <Feather name="x" size={14} color="white" />
                           </Pressable>
@@ -342,17 +612,25 @@ export default function NewListingScreen() {
 
               <Button variant="outline" onPress={pickImages} disabled={busy || images.length >= 20}>
                 <Feather name="image" size={15} color={colors.foreground} />
-                <Text className="font-medium text-foreground">Choose photographs ({images.length}/20)</Text>
+                <Text className="font-medium text-foreground">
+                  Choose photographs ({images.length}/20)
+                </Text>
               </Button>
             </CardContent>
           </Card>
+
+          <Caption>Your listing is saved as a draft for agency review.</Caption>
 
           {uploadStatus ? <Caption>{uploadStatus}</Caption> : null}
           {error ? <Caption className="text-destructive">{error}</Caption> : null}
 
           <Button onPress={submit} disabled={busy}>
             <Text className="font-medium text-primary-foreground">
-            {busy ? (uploadStatus ? 'Uploading photos…' : 'Saving draft…') : 'Publish the listing'}
+              {busy
+                ? uploadStatus
+                  ? 'Uploading photos…'
+                  : 'Saving draft…'
+                : 'Create listing draft'}
             </Text>
           </Button>
         </ScrollView>
