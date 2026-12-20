@@ -1,6 +1,6 @@
 'use client';
 
-import { Download, LifeBuoy, Menu, Phone, X } from 'lucide-react';
+import { ArrowLeft, Download, LifeBuoy, Menu, Phone, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import * as React from 'react';
@@ -14,6 +14,29 @@ import type { AppLocale } from '@webinfo-net/shared';
 import { useLocale } from '@/providers/locale-provider';
 import { cn } from '@/lib/utils';
 
+const DEDICATED_APP_SHELL_PREFIXES = ['/dashboard', '/admin', '/deals'];
+const COMPACT_HEADER_PREFIXES = [
+  '/account',
+  '/tenant',
+  '/landlord',
+  '/notifications',
+  '/profile',
+  '/viewings',
+  '/wallet',
+  '/passes',
+  '/viewing-pass',
+  '/messages',
+  '/payment',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+];
+
+function matchesRoute(pathname: string, prefixes: readonly string[]) {
+  return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
 /**
  * Site header — the public, marketing shell.
  *
@@ -24,8 +47,9 @@ import { cn } from '@/lib/utils';
  * On phones the navigation collapses into a slide-over panel that slides
  * from the right, which is the expected gesture for the region.
  *
- * The header steps aside inside the agency workspace, which brings its own
- * sidebar and top bar.
+ * Marketplace links stay on public browsing pages. Account and transaction
+ * screens use a small utility header, while the agency and admin workspaces
+ * bring their own navigation.
  */
 export function SiteHeader() {
   const { locale, setLocale, t } = useLocale();
@@ -90,8 +114,41 @@ export function SiteHeader() {
     menuButtonRef.current?.focus();
   };
 
-  if (pathname.startsWith('/dashboard')) {
+  if (matchesRoute(pathname, DEDICATED_APP_SHELL_PREFIXES)) {
     return null;
+  }
+
+  const isBookingFlow = /^\/listings\/[^/]+\/book(?:\/|$)/.test(pathname);
+  if (matchesRoute(pathname, COMPACT_HEADER_PREFIXES) || isBookingFlow) {
+    return (
+      <header className="sticky top-0 z-40 border-b border-ink-200/70 bg-surface-canvas/95 backdrop-blur-md">
+        <div className="container-page flex h-[4rem] items-center justify-between gap-3">
+          <Link
+            href="/"
+            aria-label="WEB INFO-NET home"
+            className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30"
+          >
+            <Logo size="sm" />
+          </Link>
+          <nav aria-label="Account links" className="flex items-center gap-1 sm:gap-2">
+            <Link
+              href="/listings"
+              className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30 sm:px-3 sm:text-[13px]"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              <span>Browse properties</span>
+            </Link>
+            <Link
+              href="/support"
+              className="inline-flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-ink-600 transition-colors hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30 sm:px-3 sm:text-[13px]"
+            >
+              <LifeBuoy className="size-4" aria-hidden />
+              <span>{t('support')}</span>
+            </Link>
+          </nav>
+        </div>
+      </header>
+    );
   }
 
   /** Is this the page the visitor is on? */

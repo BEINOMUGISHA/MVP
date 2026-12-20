@@ -31,11 +31,13 @@ const VIEWPORTS = [
   { name: 'a wide desktop', width: 1920, height: 1080 },
 ];
 
-/** The pages a visitor lands on. */
+/** Representative marketplace, account and transaction screens. */
 const PAGES = [
   { name: 'the home page', path: '/' },
   { name: 'the results page', path: '/listings' },
   { name: 'a property page', path: '/listings/3-bedroom-house-for-rent-ntinda-kampala' },
+  { name: 'the landlord account page', path: '/account/landlord' },
+  { name: 'the deals page', path: '/deals' },
   { name: 'the pricing page', path: '/pricing' },
 ];
 
@@ -108,6 +110,21 @@ test.describe('the site on a small screen', () => {
       await expect(menu).toHaveAttribute('aria-expanded', 'false');
       await expect(menu).toBeFocused();
     }
+  });
+
+  test('keeps marketplace navigation on browsing screens only', async ({ page }) => {
+    await page.setViewportSize({ width: 1600, height: 900 });
+
+    await page.goto('/listings');
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+
+    await page.goto('/account/landlord');
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Account links' })).toBeVisible();
+
+    await page.goto('/deals');
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'My deals' })).toBeVisible();
   });
 
   test('keyboard users can skip the public navigation', async ({ page }) => {
