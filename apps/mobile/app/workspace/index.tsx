@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import { Image } from 'expo-image';
 import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 
@@ -106,6 +107,29 @@ export default function WorkspaceDashboardScreen() {
       title={`Welcome back, ${profile.fullName.split(' ')[0]}`}
       subtitle={`${profile.agencyName} · ${guidance.title}`}
     >
+      <View className="relative overflow-hidden rounded-[24px] bg-[#102b25]">
+        <Image
+          source={require('../../assets/kampala-portfolio.jpg')}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          accessibilityLabel="Homes and apartments in Uganda"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        />
+        <View className="absolute inset-0 bg-[#102b25]/85" />
+        <View className="relative gap-2.5 px-5 py-5">
+          <View className="self-start rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+            <Text className="text-[11px] font-semibold text-emerald-50">
+              {guidance.title} · {profile.agencyName}
+            </Text>
+          </View>
+          <Text className="max-w-sm font-display text-[23px] font-extrabold leading-7 tracking-tight text-white">
+            Keep every property conversation moving.
+          </Text>
+          <Caption className="max-w-sm leading-5 text-emerald-50/80">
+            Your listings, appointments and follow-ups are ready when you are.
+          </Caption>
+        </View>
+      </View>
       {entitlement.data?.status === 'trialing' && entitlement.data.trialEndsAt ? (
         <Card className="border-primary/20 bg-accent">
           <CardContent className="gap-3">
@@ -118,8 +142,8 @@ export default function WorkspaceDashboardScreen() {
               </SectionTitle>
             </View>
             <Caption>
-              Trial ends {formatDate(entitlement.data.trialEndsAt)}. Your agency team shares
-              this entitlement.
+              Trial ends {formatDate(entitlement.data.trialEndsAt)}. Your agency team shares this
+              entitlement.
             </Caption>
             <Link href="/workspace/subscription" asChild>
               <Button variant="outline">

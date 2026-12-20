@@ -1,4 +1,5 @@
 import { Link, useFocusEffect } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
 import { useCallback, useState } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,7 +8,7 @@ import { presentInAppPaymentMethod } from '@webinfo-net/shared';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Text, Text as MutedText } from '@/components/ui/text';
+import { Caption, Text, Text as MutedText } from '@/components/ui/text';
 import { FaultForm } from '@/features/tenancy/fault-form';
 import { PaymentSheet } from '@/features/tenancy/payment-sheet';
 import {
@@ -186,48 +187,63 @@ export default function TenancyScreen() {
 
         {/* The balance comes first: it is what a tenant opens the app for. */}
         {lease ? (
-          <Card>
-            <CardContent className="gap-2">
-              <Text className="text-base font-semibold text-foreground">
-                {lease.propertyTitle ?? 'Your home'}
-              </Text>
+          <View className="overflow-hidden rounded-[24px] bg-[#102b25] px-5 py-5">
+            <View className="absolute -right-12 -top-20 size-52 rounded-full border border-white/10 bg-white/[0.03]" />
+            <View className="relative gap-4">
+              <View className="flex-row items-start justify-between gap-4">
+                <View className="flex-1 gap-1">
+                  <Caption className="font-semibold uppercase tracking-widest text-emerald-100/70">
+                    Rent and home
+                  </Caption>
+                  <Text className="font-display text-xl font-bold text-white">
+                    {lease.propertyTitle ?? 'Your home'}
+                  </Text>
+                  {lease.propertyAddress ? (
+                    <Caption className="text-emerald-50/75">{lease.propertyAddress}</Caption>
+                  ) : null}
+                </View>
+                <View className="size-10 items-center justify-center rounded-xl bg-white/10">
+                  <Feather name="home" size={19} color="#d8f1ad" />
+                </View>
+              </View>
 
-              {lease.propertyAddress ? (
-                <MutedText className="text-sm">{lease.propertyAddress}</MutedText>
-              ) : null}
-
-              <View className="mt-2 gap-1">
+              <View className="border-t border-white/15 pt-3">
+                <Caption className="text-emerald-100/70">Outstanding balance</Caption>
                 {lease.summary ? (
                   <>
-                    <Text className="text-3xl font-bold text-foreground">
+                    <Text className="mt-1 font-display text-[30px] font-extrabold tracking-tight text-white">
                       UGX {lease.summary.totalOutstanding.toLocaleString('en-UG')}
                     </Text>
-                    <MutedText className="text-sm">
+                    <Text className="mt-1 text-sm font-medium text-[#d8f1ad]">
                       {lease.summary.periodsInArrears > 0
                         ? `${lease.summary.periodsInArrears} period${lease.summary.periodsInArrears === 1 ? '' : 's'} behind`
                         : 'You are up to date'}
-                    </MutedText>
+                    </Text>
                   </>
                 ) : (
-                  <MutedText className="text-sm">
-                    Rent balance unavailable. Try refreshing before making a payment.
+                  <MutedText className="mt-2 text-sm text-emerald-50/80">
+                    Rent balance unavailable. Refresh before making a payment.
                   </MutedText>
                 )}
               </View>
 
-              <View className="mt-3 gap-1">
-                <MutedText className="text-sm">
-                  Rent UGX {lease.rentAmount.toLocaleString('en-UG')} · due on the{' '}
-                  {lease.dueDayOfMonth}
-                  {lease.dueDayOfMonth === 1 ? 'st' : 'th'} of each month
-                </MutedText>
-                <MutedText className="text-xs">
-                  {new Date(lease.startDate).toLocaleDateString('en-GB')} to{' '}
-                  {new Date(lease.endDate).toLocaleDateString('en-GB')}
-                </MutedText>
+              <View className="flex-row flex-wrap justify-between gap-x-4 gap-y-2 border-t border-white/15 pt-3">
+                <View className="gap-0.5">
+                  <Caption className="text-emerald-100/65">Monthly rent</Caption>
+                  <Text className="text-sm font-semibold text-white">
+                    UGX {lease.rentAmount.toLocaleString('en-UG')}
+                  </Text>
+                </View>
+                <View className="gap-0.5">
+                  <Caption className="text-emerald-100/65">Due each month</Caption>
+                  <Text className="text-sm font-semibold text-white">
+                    {lease.dueDayOfMonth}
+                    {lease.dueDayOfMonth === 1 ? 'st' : 'th'}
+                  </Text>
+                </View>
               </View>
-            </CardContent>
-          </Card>
+            </View>
+          </View>
         ) : null}
 
         {/* A renewal offer, if there is one waiting for an answer. */}

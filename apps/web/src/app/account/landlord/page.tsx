@@ -114,6 +114,15 @@ export default async function LandlordPage() {
         </div>
 
         <section className="relative isolate mb-5 overflow-hidden rounded-[28px] bg-[#102b25] text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.55)]">
+          <Image
+            src="/images/hero/kampala-portfolio.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1100px"
+            className="object-cover object-center opacity-80"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#102b25]/95 via-[#102b25]/82 to-[#102b25]/35" />
           <div className="pointer-events-none absolute -right-12 -top-28 size-[26rem] rounded-full border border-white/[0.08] bg-white/[0.025]" />
           <div className="pointer-events-none absolute -right-2 bottom-[-11rem] size-[24rem] rounded-full border border-white/[0.07]" />
           <div className="relative grid gap-8 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[1fr_0.72fr] lg:items-center lg:px-10">
@@ -323,7 +332,16 @@ export default async function LandlordPage() {
         </div>
       </div>
 
-      <section className="relative mb-5 overflow-hidden rounded-[28px] bg-[#102b25] px-5 py-7 text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.55)] sm:px-8 sm:py-8 lg:px-10">
+      <section className="relative isolate mb-5 overflow-hidden rounded-[28px] bg-[#102b25] px-5 py-7 text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.55)] sm:px-8 sm:py-8 lg:px-10">
+        <Image
+          src="/images/hero/kampala-portfolio.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1280px) 100vw, 1100px"
+          className="object-cover object-center opacity-80"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#102b25]/95 via-[#102b25]/82 to-[#102b25]/35" />
         <div className="pointer-events-none absolute -right-16 -top-36 size-[29rem] rounded-full border border-white/[0.08] bg-white/[0.025]" />
         <div className="pointer-events-none absolute -bottom-40 right-[20%] size-[25rem] rounded-full border border-white/[0.06]" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">

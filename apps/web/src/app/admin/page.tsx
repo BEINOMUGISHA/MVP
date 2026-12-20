@@ -1,4 +1,5 @@
 ﻿import { formatCurrency } from '@webinfo-net/shared';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
@@ -43,6 +44,28 @@ export default async function AdminOverviewPage({
   const [overview, metrics] = await Promise.all([getPlatformOverview(), getPlatformMetrics()]);
 
   const queues = overview?.queues;
+  const waitingCount = queues
+    ? [
+        queues.pendingApprovals,
+        queues.pendingListings,
+        queues.pendingRefunds,
+        queues.openDisputes,
+        queues.openFraudSignals,
+        queues.unreconciledPayments,
+      ].reduce((total, count) => total + count, 0)
+    : 0;
+  const priorityQueue = [
+    {
+      count: queues?.pendingApprovals ?? 0,
+      href: '/admin/approvals',
+      label: 'Review agency queue',
+    },
+    { count: queues?.pendingListings ?? 0, href: '/admin/listings', label: 'Review listings' },
+    { count: queues?.pendingRefunds ?? 0, href: '/admin/refunds', label: 'Review refunds' },
+    { count: queues?.openDisputes ?? 0, href: '/admin/disputes', label: 'Review disputes' },
+    { count: queues?.openFraudSignals ?? 0, href: '/admin/fraud', label: 'Review fraud signals' },
+    { count: queues?.unreconciledPayments ?? 0, href: '/admin/payments', label: 'Check payments' },
+  ].find((item) => item.count > 0);
   const firstUse = Boolean(
     overview &&
     overview.counts.agencies === 0 &&
@@ -75,6 +98,49 @@ export default async function AdminOverviewPage({
       subtitle="How WEB INFO-NET is doing, and what is waiting for a person."
     >
       <div className="flex flex-col gap-8">
+        <section className="relative isolate overflow-hidden rounded-[26px] bg-[#102b25] text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.5)]">
+          <Image
+            src="/images/hero/kampala-portfolio.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            className="object-cover object-center opacity-75"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#102b25]/95 via-[#102b25]/88 to-[#102b25]/45" />
+          <div className="relative flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-8">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/75">
+                Platform operations · Uganda
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl">
+                The marketplace, in your hands.
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/80">
+                Keep agency approvals, listing quality and payment checks moving with a clear view
+                of the work waiting for review.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col gap-2.5 rounded-2xl border border-white/15 bg-[#102b25]/70 p-4 backdrop-blur-sm sm:min-w-52">
+              <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-emerald-100/70">
+                Needs attention
+              </p>
+              <p className="font-display text-3xl font-extrabold tabular-nums">
+                {waitingCount.toLocaleString('en-UG')}
+              </p>
+              {priorityQueue ? (
+                <Link
+                  href={priorityQueue.href}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#d8f1ad] hover:text-white"
+                >
+                  {priorityQueue.label} <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              ) : (
+                <span className="text-xs font-semibold text-[#d8f1ad]">Queues are clear</span>
+              )}
+            </div>
+          </div>
+        </section>
         {firstUse ? (
           <RoleWelcome
             role={context.role as UserRole}
@@ -115,7 +181,8 @@ export default async function AdminOverviewPage({
                 Payment receipt verification
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-ink-600">
-                Open the payment audit screen to verify a receipt QR or check its unique receipt number against the confirmed payment record.
+                Open the payment audit screen to verify a receipt QR or check its unique receipt
+                number against the confirmed payment record.
               </p>
             </div>
           </div>

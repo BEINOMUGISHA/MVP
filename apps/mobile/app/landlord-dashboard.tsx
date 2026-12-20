@@ -65,6 +65,14 @@ export default function LandlordDashboardScreen() {
       </View>
 
       <View className="overflow-hidden rounded-[26px] bg-[#102b25] p-5">
+        <Image
+          source={require('../assets/kampala-portfolio.jpg')}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          accessibilityLabel="Homes and apartments in Uganda"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+        />
+        <View className="absolute inset-0 bg-[#102b25]/85" />
         <View className="absolute -right-12 -top-16 size-48 rounded-full border border-white/10 bg-white/[0.03]" />
         <View className="absolute -bottom-24 right-20 size-48 rounded-full border border-white/[0.08]" />
         <View className="relative gap-4">

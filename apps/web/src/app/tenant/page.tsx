@@ -89,12 +89,29 @@ export default async function TenantDashboardPage() {
       userAvatarUrl={user.avatarUrl}
     >
       <div className="flex flex-col gap-6">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric title="Tenancies" value={tenancies.length.toLocaleString('en-UG')} />
-          <Metric title="Outstanding" value={formatCurrency(totalOutstanding)} />
-          <Metric title="In arrears" value={formatCurrency(totalArrears)} />
-          <Metric title="Late periods" value={arrearsPeriods.toLocaleString('en-UG')} />
-        </div>
+        <section className="relative isolate overflow-hidden rounded-[26px] bg-[#102b25] px-5 py-6 text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.5)] sm:px-8 sm:py-8">
+          <div className="pointer-events-none absolute -right-16 -top-36 size-[26rem] rounded-full border border-white/[0.08] bg-white/[0.025]" />
+          <div className="pointer-events-none absolute -bottom-40 right-[20%] size-[22rem] rounded-full border border-white/[0.06]" />
+          <div className="relative grid gap-5 lg:grid-cols-[1fr_1.1fr] lg:items-end">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/70">
+                Tenant home · Rent and lease
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl">
+                Good to see you, {user.fullName.trim().split(/\s+/)[0]}.
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/80">
+                Your home, rent balance and lease details in one clear place.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 xl:grid-cols-4">
+              <TenantSummary label="Tenancies" value={tenancies.length.toLocaleString('en-UG')} />
+              <TenantSummary label="Outstanding" value={formatCurrency(totalOutstanding)} />
+              <TenantSummary label="Late periods" value={arrearsPeriods.toLocaleString('en-UG')} />
+              <TenantSummary label="In arrears" value={formatCurrency(totalArrears)} />
+            </div>
+          </div>
+        </section>
         {tenancies.length ? (
           <div className="grid gap-4 md:grid-cols-2">
             {tenancies.map(({ lease, property, schedule }) => {
@@ -132,7 +149,10 @@ export default async function TenantDashboardPage() {
                 icon={Home}
                 title="No tenancy linked yet"
                 description="Ask your landlord or managing agency to link your active tenancy to the email on this account. Your lease, rent and maintenance updates will appear here once it is connected."
-                action={{ label: 'Browse rental properties', href: '/listings?transactionType=rent' }}
+                action={{
+                  label: 'Browse rental properties',
+                  href: '/listings?transactionType=rent',
+                }}
                 secondaryAction={{ label: 'Contact support', href: '/support' }}
               />
             </CardContent>
@@ -143,13 +163,15 @@ export default async function TenantDashboardPage() {
   );
 }
 
-function Metric({ title, value }: { title: string; value: string }) {
+function TenantSummary({ label, value }: { label: string; value: string }) {
   return (
-    <Card>
-      <CardContent className="p-4">
-        <p className="text-sm text-ink-500">{title}</p>
-        <p className="mt-2 break-words font-display text-xl font-bold text-ink-900">{value}</p>
-      </CardContent>
-    </Card>
+    <div className="rounded-xl border border-white/10 bg-[#173b32]/85 px-3 py-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-emerald-100/65">
+        {label}
+      </p>
+      <p className="mt-1 break-words font-display text-lg font-bold tabular-nums text-white">
+        {value}
+      </p>
+    </div>
   );
 }

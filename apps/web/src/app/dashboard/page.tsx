@@ -1,4 +1,5 @@
 import { Building2, CalendarCheck, Handshake, Users } from 'lucide-react';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -140,6 +141,34 @@ async function AgentDashboard({
         {context.subscriptionAccess?.status === 'trialing' ? (
           <TrialStatusBanner access={context.subscriptionAccess} />
         ) : null}
+        <section className="relative isolate overflow-hidden rounded-[26px] bg-[#102b25] text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.5)]">
+          <Image
+            src="/images/hero/kampala-portfolio.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#102b25]/95 via-[#102b25]/88 to-[#102b25]/45" />
+          <div className="relative flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-8">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/75">
+                {workspace.profile.agencyName} · Agent workspace
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl">
+                Every customer conversation has a next step.
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/80">
+                See your assigned properties and keep enquiries, appointments and follow-ups close
+                at hand.
+              </p>
+            </div>
+            <Button size="sm" variant="gold" asChild>
+              <Link href="/dashboard/workspace">Open my listings</Link>
+            </Button>
+          </div>
+        </section>
         {firstUse ? (
           <RoleWelcome
             role="agent"
@@ -305,6 +334,47 @@ async function AgencyDashboard({
             canManage={context.permissions.includes('subscription:manage')}
           />
         ) : null}
+
+        <section className="relative isolate overflow-hidden rounded-[26px] bg-[#102b25] text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.5)]">
+          <Image
+            src="/images/hero/kampala-portfolio.jpg"
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            className="-z-10 object-cover object-center"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102b25]/95 via-[#102b25]/88 to-[#102b25]/45" />
+          <div className="relative flex flex-col gap-5 px-5 py-6 sm:flex-row sm:items-end sm:justify-between sm:px-8 sm:py-8">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-100/75">
+                {agency.name} · Agency workspace
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold tracking-[-0.025em] sm:text-3xl">
+                Your property business, at a glance.
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-50/80">
+                Keep listings, customer conversations, appointments and team activity moving from
+                one place.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Button size="sm" variant="gold" asChild>
+                <Link href="/dashboard/properties">Manage properties</Link>
+              </Button>
+              {context.permissions.includes('property:create') ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  asChild
+                  className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+                >
+                  <Link href="/dashboard/properties/new">Add a listing</Link>
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </section>
 
         {/* A banner when the agency is not verified — it changes what the
             public can see, so it is worth saying out loud. */}

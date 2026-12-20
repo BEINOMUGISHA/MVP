@@ -1,4 +1,5 @@
 import { Link } from 'expo-router';
+import { Image } from 'expo-image';
 import { Linking, ScrollView, View } from 'react-native';
 import { useState } from 'react';
 
@@ -85,7 +86,11 @@ export default function AdminOverviewScreen() {
       path: '/admin/approvals',
       superAdminOnly: true,
     },
-    { label: 'Listings to review', value: overview.queues.pendingListings, path: '/admin/listings' },
+    {
+      label: 'Listings to review',
+      value: overview.queues.pendingListings,
+      path: '/admin/listings',
+    },
     {
       label: 'Payments to reconcile',
       value: overview.queues.unreconciledPayments,
@@ -110,20 +115,59 @@ export default function AdminOverviewScreen() {
       superAdminOnly: true,
     },
   ].filter((queue) => !queue.superAdminOnly || isSuperAdmin);
+  const waitingCount = queues.reduce((total, queue) => total + queue.value, 0);
+  const priorityQueue = queues.find((queue) => queue.value > 0);
 
   return (
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-10">
-        <View className="gap-1">
-          <Caption className="font-semibold uppercase tracking-widest text-primary">
-            Platform administration
-          </Caption>
-          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
-            Overview
-          </Text>
-          <Caption>
-            Welcome, {user?.fullName ?? 'Administrator'}. Here is what needs attention.
-          </Caption>
+        <View className="relative overflow-hidden rounded-[24px] bg-[#102b25]">
+          <Image
+            source={require('../../assets/kampala-portfolio.jpg')}
+            contentFit="cover"
+            cachePolicy="memory-disk"
+            accessibilityLabel="Homes and apartments in Uganda"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+          />
+          <View className="absolute inset-0 bg-[#102b25]/85" />
+          <View className="relative gap-4 p-5">
+            <View className="gap-1">
+              <Caption className="font-semibold uppercase tracking-widest text-emerald-100/75">
+                Platform operations · Uganda
+              </Caption>
+              <Text className="font-display text-[27px] leading-8 font-extrabold tracking-tight text-white">
+                Good to see you, {user?.fullName.trim().split(/\s+/)[0] || 'Administrator'}.
+              </Text>
+              <Caption className="leading-5 text-emerald-50/80">
+                Here is the review work waiting across the marketplace.
+              </Caption>
+            </View>
+            <View className="flex-row items-end justify-between gap-3 border-t border-white/15 pt-4">
+              <View className="gap-1">
+                <Caption className="font-semibold uppercase tracking-wider text-emerald-100/70">
+                  Items needing attention
+                </Caption>
+                <Text className="font-display text-3xl font-extrabold tabular-nums text-white">
+                  {waitingCount.toLocaleString('en-UG')}
+                </Text>
+              </View>
+              {priorityQueue?.path === '/admin/payments' ? (
+                <Link href="/admin/payments" asChild>
+                  <Button size="sm" variant="gold">
+                    <Text className="font-semibold text-emerald-950">Open receipt checks</Text>
+                  </Button>
+                </Link>
+              ) : priorityQueue ? (
+                <Button
+                  size="sm"
+                  variant="gold"
+                  onPress={() => void openWebAdmin(priorityQueue.path)}
+                >
+                  <Text className="font-semibold text-emerald-950">Open next queue</Text>
+                </Button>
+              ) : null}
+            </View>
+          </View>
         </View>
 
         <StatRow>
@@ -207,8 +251,8 @@ export default function AdminOverviewScreen() {
           <CardContent className="gap-3">
             <SectionTitle>Verify a payment receipt</SectionTitle>
             <Caption>
-              Check a receipt code in the app. The backend confirms it against a settled payment
-              and checks your audit access.
+              Check a receipt code in the app. The backend confirms it against a settled payment and
+              checks your audit access.
             </Caption>
             <Link href="/admin/payments" asChild>
               <Button>
