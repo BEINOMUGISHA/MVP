@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { cache } from 'react';
 
 import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
@@ -45,12 +46,12 @@ export async function getSessionToken(): Promise<string | undefined> {
  * Returns null when no backend is configured, so the pages that show a
  * signed-in state keep working in development.
  */
-export async function getCurrentUser(): Promise<SessionAccount | null> {
+export const getCurrentUser = cache(async (): Promise<SessionAccount | null> => {
   const token = await getSessionToken();
   if (!token) return null;
 
   return convexQuery<SessionAccount | null>('auth:currentUser', { token });
-}
+});
 
 /**
  * The dashboard the signed-in account belongs to.

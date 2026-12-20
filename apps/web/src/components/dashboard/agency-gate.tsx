@@ -52,7 +52,8 @@ export function AgencyGate({
 }: AgencyGateProps) {
   const { agency, permissions, signedIn, configured, userName } = context;
   const shellProps = {
-    userName,
+    userName: signedIn ? userName : undefined,
+    userAvatarUrl: signedIn ? context.userAvatarUrl : undefined,
     agencyName: agency?.name ?? 'No agency linked',
     // An account without an agency receives no agency navigation. The
     // sidebar fails closed when no agency permission context is available.

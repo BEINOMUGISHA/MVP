@@ -666,7 +666,7 @@ export function DesignSystemGallery({
             <div className="grid gap-8 lg:grid-cols-2">
               <div className="flex flex-col gap-5">
                 <Field htmlFor="demo-name" label="Full name" required>
-                  <Input id="demo-name" placeholder="Innocent Beinomugisha" />
+                  <Input id="demo-name" placeholder="Your full name" />
                 </Field>
 
                 <Field
@@ -974,7 +974,7 @@ export function DesignSystemGallery({
                   <span className="flex size-8 items-center justify-center rounded-lg border border-ink-200 text-ink-500">
                     <Search className="size-4" aria-hidden />
                   </span>
-                  <Avatar name="Innocent Beinomugisha" size="sm" verified />
+                  <Avatar name="Example profile" size="sm" verified />
                 </div>
                 <div className="grid grid-cols-4 border-t border-ink-200 bg-white/95">
                   {['Home', 'Search', 'Manage', 'Agencies'].map((label, index) => (

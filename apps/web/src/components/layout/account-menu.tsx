@@ -55,7 +55,7 @@ export function AccountMenu({
       label="Account menu"
       trigger={
         <DropdownMenuTrigger className="rounded-full border-0 bg-transparent p-0 shadow-none hover:bg-transparent">
-          <Avatar name={userName} src={avatarUrl} size="sm" verified />
+          <Avatar name={userName} src={avatarUrl} size="sm" />
         </DropdownMenuTrigger>
       }
     >

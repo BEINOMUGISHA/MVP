@@ -10,6 +10,7 @@ import { SidebarLinks } from '@/components/layout/sidebar-links';
 import { MobileDashboardNav } from '@/components/layout/mobile-dashboard-nav';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { getCurrentUser } from '@/lib/auth/session';
 import { cn } from '@/lib/utils';
 
 /**
@@ -35,9 +36,9 @@ import { cn } from '@/lib/utils';
  */
 export function Sidebar({
   className,
-  userName = 'Innocent Beinomugisha',
+  userName,
   userAvatarUrl,
-  agencyName = 'Beinom Properties Ltd',
+  agencyName,
   permissions,
 }: {
   className?: string;
@@ -72,10 +73,14 @@ export function Sidebar({
 
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <Avatar name={userName} src={userAvatarUrl} size="sm" />
+          <Avatar name={userName || 'Your account'} src={userAvatarUrl} size="sm" />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold text-white">{userName}</p>
-            <p className="truncate text-[11px] text-white/50">{agencyName}</p>
+            <p className="truncate text-[13px] font-semibold text-white">
+              {userName || 'Your account'}
+            </p>
+            <p className="truncate text-[11px] text-white/50">
+              {agencyName || 'Agency workspace'}
+            </p>
           </div>
         </div>
       </div>
@@ -93,7 +98,7 @@ export function TopBar({
   title,
   subtitle,
   actions,
-  userName = 'Innocent Beinomugisha',
+  userName,
   userAvatarUrl,
   permissions,
   className,
@@ -142,7 +147,7 @@ export function TopBar({
               <Bell className="size-[18px]" aria-hidden />
             </Link>
           ) : null}
-          <AccountMenu userName={userName} avatarUrl={userAvatarUrl} />
+          {userName ? <AccountMenu userName={userName} avatarUrl={userAvatarUrl} /> : null}
         </div>
       </div>
     </header>
@@ -155,7 +160,7 @@ export function TopBar({
  * A fixed sidebar on desktop, a sticky top bar, and a bottom tab bar on
  * phones so the four primary destinations stay one tap away.
  */
-export function AppShell({
+export async function AppShell({
   title,
   subtitle,
   actions,
@@ -178,13 +183,16 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const hasAgencyNavigation = Boolean(permissions?.length);
+  const account = userName?.trim() ? null : await getCurrentUser();
+  const displayName = userName?.trim() || account?.fullName.trim() || account?.email;
+  const displayAvatarUrl = userAvatarUrl ?? account?.avatarUrl;
 
   return (
     <div className="min-h-screen bg-surface-canvas">
       {hasAgencyNavigation ? (
         <Sidebar
-          userName={userName}
-          userAvatarUrl={userAvatarUrl}
+          userName={displayName}
+          userAvatarUrl={displayAvatarUrl}
           agencyName={agencyName}
           permissions={permissions}
         />
@@ -194,8 +202,8 @@ export function AppShell({
           title={title}
           subtitle={subtitle}
           actions={actions}
-          userName={userName}
-          userAvatarUrl={userAvatarUrl}
+          userName={displayName}
+          userAvatarUrl={displayAvatarUrl}
           permissions={permissions}
         />
         <div className="px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10">{children}</div>
