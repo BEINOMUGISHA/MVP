@@ -5,6 +5,7 @@ export interface MobileLandlordPortfolio {
   properties: Array<{
     propertyId: string;
     title: string;
+    imageUrl?: string | null;
     district?: string | null;
     isOccupied: boolean;
     rentAmount: number;

@@ -302,6 +302,7 @@ interface PortfolioProperty {
   address: string;
   area: string | null;
   district: string | null;
+  imageUrl: string | null;
   /** The owner's share of the property. */
   sharePercent: number;
   isPrimary: boolean;
@@ -414,6 +415,7 @@ export const getLandlordPortfolio = query({
         address: property.address ?? '',
         area: property.area ?? null,
         district: property.district ?? null,
+        imageUrl: property.imageUrls[0] ?? null,
         sharePercent: ownership.sharePercent,
         isPrimary: ownership.isPrimary,
         isOccupied: lease?.status === 'active',
@@ -504,6 +506,7 @@ export const myPortfolio = query({
           address: property.address ?? '',
           area: property.area ?? null,
           district: property.district ?? null,
+          imageUrl: property.imageUrls[0] ?? null,
           sharePercent: ownership.sharePercent,
           isPrimary: ownership.isPrimary,
           isOccupied: lease?.status === 'active',

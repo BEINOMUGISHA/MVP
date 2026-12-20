@@ -123,6 +123,30 @@ export interface LandlordRecordEntry {
   }[];
 }
 
+/** Portfolio figures and properties visible to the signed-in landlord. */
+export interface LandlordPortfolioEntry {
+  landlord: { _id: string; fullName: string; companyName?: string; isVerified: boolean };
+  properties: Array<{
+    propertyId: string;
+    title: string;
+    address?: string;
+    area?: string | null;
+    district?: string | null;
+    imageUrl?: string | null;
+    sharePercent: number;
+    isOccupied: boolean;
+    rentAmount: number;
+    income: number;
+    leaseEndDate?: number | null;
+    agentName?: string | null;
+    managerName?: string | null;
+  }>;
+  totalProperties: number;
+  occupiedProperties: number;
+  occupancyRate: number;
+  totalIncome: number;
+}
+
 /** The token, when there is a session to spend. */
 async function token(): Promise<string | undefined> {
   if (!isConvexConfigured()) return undefined;
@@ -168,4 +192,12 @@ export async function getMyLandlordRecords(): Promise<LandlordRecordEntry[]> {
   if (!session) return [];
 
   return convexQuery<LandlordRecordEntry[]>('crm:myLandlordRecords', {}, session);
+}
+
+/** The signed-in landlord's portfolio summary, occupancy and collected rent. */
+export async function getMyLandlordPortfolio(): Promise<LandlordPortfolioEntry[]> {
+  const session = await token();
+  if (!session) return [];
+
+  return convexQuery<LandlordPortfolioEntry[]>('portfolio:myPortfolio', {}, session);
 }
