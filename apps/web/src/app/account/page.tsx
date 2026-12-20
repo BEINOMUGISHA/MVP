@@ -1,6 +1,17 @@
-import { CalendarClock, Heart, Search, TicketCheck } from 'lucide-react';
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  CalendarClock,
+  Heart,
+  KeyRound,
+  Search,
+  TicketCheck,
+  Users,
+} from 'lucide-react';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import { AGENCY_ROLES, formatDate } from '@webinfo-net/shared';
 import type { UserRole } from '@webinfo-net/shared';
@@ -16,6 +27,7 @@ import { EmptyState } from '@/components/ui/states';
 import { getCurrentUser } from '@/lib/auth/session';
 import { currentTime } from '@/lib/server/clock';
 import { getMyViewingHistory } from '@/lib/data/account-repository';
+import { getCurrentAgency, type CurrentAgency } from '@/lib/data/agency-repository';
 import { getPassWallet, getSavedListings, getSavedSearches } from '@/lib/data/repository';
 
 export const metadata: Metadata = {
@@ -55,6 +67,33 @@ export default async function AccountPage() {
     );
   }
 
+  // Agency staff have a separate, permission-aware workspace. Keeping them
+  // on this customer page made the dashboard look like a collection of dead
+  // links and irrelevant viewing-pass cards.
+  if ((AGENCY_ROLES as readonly string[]).includes(user.role)) {
+    let agency: CurrentAgency | null;
+
+    try {
+      agency = await getCurrentAgency();
+    } catch {
+      return (
+        <div className="container-page py-10 lg:py-14">
+          <EmptyState
+            layout="page"
+            icon={BriefcaseBusiness}
+            title="We couldn’t check your agency access"
+            description="Your account details are safe. Please try again shortly, or contact support if this continues."
+            action={{ label: 'Contact support', href: '/support' }}
+          />
+        </div>
+      );
+    }
+
+    if (agency) redirect('/dashboard');
+
+    return <AgencyAccessPage name={user.fullName} email={user.email} role={user.role} />;
+  }
+
   // Each read is settled on its own, so one unreachable record does not take
   // the whole dashboard down with it.
   const [saved, wallet, viewings, searches] = await Promise.allSettled([
@@ -74,7 +113,6 @@ export default async function AccountPage() {
     .filter((viewing) => viewing.scheduledFor >= now && viewing.status !== 'cancelled')
     .slice(0, 4);
 
-  const holdsAgencyRole = (AGENCY_ROLES as readonly string[]).includes(user.role);
   const firstUse =
     saved.status === 'fulfilled' &&
     wallet.status === 'fulfilled' &&
@@ -113,31 +151,7 @@ export default async function AccountPage() {
 
       {firstUse ? (
         <div className="mb-7">
-          <RoleWelcome
-            role={user.role as UserRole}
-            name={user.fullName}
-            description={
-              holdsAgencyRole
-                ? 'Your agency role is ready. Join the agency you work with, or set up an agency if you own one.'
-                : undefined
-            }
-            action={
-              holdsAgencyRole
-                ? user.role === 'agency-owner'
-                  ? { label: 'Set up an agency', href: '/register?intent=agency' }
-                  : { label: 'Find your agency', href: '/agencies' }
-                : undefined
-            }
-            shortcuts={
-              holdsAgencyRole
-                ? [
-                    { label: 'Browse agencies', href: '/agencies' },
-                    { label: 'Contact support', href: '/support' },
-                    { label: 'Quick guide', href: '/getting-started' },
-                  ]
-                : undefined
-            }
-          />
+          <RoleWelcome role={user.role as UserRole} name={user.fullName} />
         </div>
       ) : null}
 
@@ -297,30 +311,174 @@ export default async function AccountPage() {
         )}
       </section>
 
-      {/* Somebody who works for an agency but has not joined one yet. */}
-      {holdsAgencyRole ? (
-        <Card className="mt-8 border-emerald-200 bg-emerald-50/50">
-          <CardContent className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-display text-h6 font-bold text-ink-900">
-                You are not part of an agency yet
-              </h2>
-              <p className="mt-1 text-[13px] text-ink-600">
-                Ask the agency you work for to invite you. Your listings, customers and money appear
-                the moment you are a member.
-              </p>
-            </div>
-            <Button size="sm" variant="outline" asChild>
-              <Link href={user.role === 'agency-owner' ? '/register?intent=agency' : '/agencies'}>
-                {user.role === 'agency-owner' ? 'Set up an agency' : 'Browse agencies'}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : null}
-
       <div className="mt-8 flex justify-end">
         <SignOutButton />
+      </div>
+    </div>
+  );
+}
+
+/** A staff account that still needs to be connected to its agency. */
+function AgencyAccessPage({ name, email, role }: { name: string; email: string; role: string }) {
+  const isOwner = role === 'agency-owner';
+  const firstName = name.trim().split(/\s+/)[0] || 'there';
+
+  return (
+    <div className="container-page py-6 sm:py-9">
+      <div className="mb-4 flex items-center gap-2 text-[12px] font-semibold text-ink-500">
+        <BriefcaseBusiness className="size-4 text-emerald-800" aria-hidden />
+        Agency workspace <span className="text-ink-300">/</span> Access setup
+      </div>
+
+      <section className="relative isolate overflow-hidden rounded-[26px] bg-[#102b25] text-white shadow-[0_20px_60px_-30px_rgba(16,43,37,0.5)]">
+        <Image
+          src="/images/hero/kampala-portfolio.jpg"
+          alt=""
+          fill
+          priority
+          sizes="(max-width: 1280px) 100vw, 1200px"
+          className="-z-10 object-cover object-center"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#102b25]/95 via-[#102b25]/88 to-[#102b25]/45" />
+        <div className="relative grid gap-8 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-emerald-100/75">
+              WEB INFO-NET · Agency workspace
+            </p>
+            <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+              {isOwner ? `Build your agency workspace, ${firstName}.` : `Welcome, ${firstName}.`}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-emerald-50/85 sm:text-base">
+              {isOwner
+                ? 'Set up your agency profile to bring your listings, team and customer work into one place.'
+                : 'Your staff account is ready. Connect it to the agency you work with to open your listings, enquiries and viewing diary.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            {isOwner ? (
+              <Button size="sm" variant="gold" asChild>
+                <Link href="/register?intent=agency">
+                  Set up your agency <ArrowRight className="ml-2 size-4" aria-hidden />
+                </Link>
+              </Button>
+            ) : (
+              <Button size="sm" variant="gold" asChild>
+                <Link href="/agencies">
+                  Browse agencies <ArrowRight className="ml-2 size-4" aria-hidden />
+                </Link>
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              asChild
+              className="border-white/25 bg-white/10 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+            >
+              <Link href="/support">Contact support</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+        <Card className="border-ink-200/80">
+          <CardContent className="p-5 sm:p-6">
+            <div className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-800">
+                <Users className="size-5" aria-hidden />
+              </span>
+              <div>
+                <h2 className="font-display text-h5 font-bold text-ink-900">
+                  {isOwner ? 'Start with your agency profile' : 'Connect your agency access'}
+                </h2>
+                <p className="mt-1 text-[13px] leading-5 text-ink-500">
+                  {isOwner
+                    ? 'Create the agency profile first. Your workspace opens once registration is complete.'
+                    : 'Ask the agency owner or administrator to link this account to their team. Share the sign-in email below so they can identify the right profile.'}
+                </p>
+              </div>
+            </div>
+
+            {!isOwner ? (
+              <div className="mt-5 rounded-xl border border-emerald-100 bg-emerald-50/50 px-4 py-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-900/60">
+                  Your sign-in email
+                </p>
+                <p className="mt-1 break-all font-semibold text-ink-900">{email}</p>
+              </div>
+            ) : null}
+
+            <ol className="mt-5 grid gap-3 sm:grid-cols-3">
+              {[
+                {
+                  number: '01',
+                  title: isOwner ? 'Create your profile' : 'Share this email',
+                  detail: isOwner ? 'Add your agency details.' : 'Use the address above.',
+                },
+                {
+                  number: '02',
+                  title: isOwner ? 'Set up the team' : 'Ask to be linked',
+                  detail: isOwner ? 'Add staff and listings.' : 'Contact your agency admin.',
+                },
+                {
+                  number: '03',
+                  title: 'Open your workspace',
+                  detail: 'Your role-based menu appears after linking.',
+                },
+              ].map((step) => (
+                <li key={step.number} className="rounded-xl border border-ink-100 bg-white p-3.5">
+                  <span className="text-[10px] font-extrabold tracking-[0.12em] text-emerald-800">
+                    {step.number}
+                  </span>
+                  <p className="mt-2 text-[13px] font-bold text-ink-900">{step.title}</p>
+                  <p className="mt-1 text-[12px] leading-5 text-ink-500">{step.detail}</p>
+                </li>
+              ))}
+            </ol>
+          </CardContent>
+        </Card>
+
+        <Card className="border-ink-200/80">
+          <CardContent className="p-5 sm:p-6">
+            <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-ink-400">
+              Inside the workspace
+            </p>
+            <h2 className="mt-1 font-display text-h5 font-bold text-ink-900">
+              Your day, organised around property work.
+            </h2>
+            <div className="mt-4 divide-y divide-ink-100">
+              {[
+                {
+                  icon: BriefcaseBusiness,
+                  title: 'Listings',
+                  detail: 'Properties assigned to your role',
+                },
+                {
+                  icon: Users,
+                  title: 'Customer enquiries',
+                  detail: 'Conversations that need a response',
+                },
+                { icon: KeyRound, title: 'Viewings', detail: 'Appointments and next steps' },
+              ].map((item) => (
+                <div key={item.title} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-emerald-800">
+                    <item.icon className="size-[17px]" aria-hidden />
+                  </span>
+                  <span>
+                    <span className="block text-[13px] font-semibold text-ink-900">
+                      {item.title}
+                    </span>
+                    <span className="block text-[12px] text-ink-500">{item.detail}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 border-t border-ink-100 pt-3 text-[12px] leading-5 text-ink-500">
+              Navigation is built from your agency membership and permissions, so each link opens a
+              real workspace you can use.
+            </p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
