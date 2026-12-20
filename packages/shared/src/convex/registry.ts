@@ -191,10 +191,12 @@ export type ConvexFunctionName =
   | 'maintenance:assignMaintenanceTask'
   | 'maintenance:cancelMaintenance'
   | 'maintenance:completeMaintenance'
+  | 'maintenance:createTenantPhotoUploadUrl'
   | 'maintenance:getMaintenanceRequest'
   | 'maintenance:listMaintenanceRequests'
   | 'maintenance:myMaintenanceRequests'
   | 'maintenance:reportMaintenanceIssue'
+  | 'maintenance:registerTenantPhoto'
   | 'maintenance:updateMaintenanceRequest'
   | 'maps:checkMapAccess'
   | 'maps:getDirections'
@@ -1292,6 +1294,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
     args: ['requestId', 'actualCost', 'resolutionNotes', 'photoUrls', 'token'],
     required: ['requestId', 'resolutionNotes'],
   },
+  'maintenance:createTenantPhotoUploadUrl': {
+    kind: 'mutation',
+    args: ['propertyId', 'tenantId', 'contentType', 'sizeBytes', 'token'],
+    required: ['propertyId', 'tenantId', 'contentType', 'sizeBytes', 'token'],
+  },
   'maintenance:getMaintenanceRequest': {
     kind: 'query',
     args: ['requestId', 'token'],
@@ -1317,6 +1324,11 @@ export const CONVEX_FUNCTIONS: Readonly<Record<ConvexFunctionName, ConvexFunctio
       'token',
     ],
     required: ['agencyId', 'propertyId', 'tenantId', 'title', 'description', 'category'],
+  },
+  'maintenance:registerTenantPhoto': {
+    kind: 'mutation',
+    args: ['propertyId', 'tenantId', 'storageId', 'token'],
+    required: ['propertyId', 'tenantId', 'storageId', 'token'],
   },
   'maintenance:updateMaintenanceRequest': {
     kind: 'mutation',

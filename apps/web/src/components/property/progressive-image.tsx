@@ -8,17 +8,16 @@ import { cn } from '@/lib/utils';
 /**
  * A photograph that arrives progressively.
  *
- * Three things happen, in this order:
+ * A real stored preview (or a small Next.js optimized derivative) is shown
+ * first when one is available:
  *
- *  1. A blurred, low-resolution copy of the photograph is shown straight
- *     away, so the frame is never empty and the layout never jumps.
+ *  1. A tiny preview is shown while the requested image loads.
  *  2. The full photograph loads behind it.
  *  3. When it has loaded, the placeholder fades out and the sharp image is
  *     revealed.
  *
- * The placeholder is a real thumbnail of the same photograph rather than a
- * grey box, which is what makes the transition read as the picture coming
- * into focus instead of a block being replaced.
+ * Frame geometry remains reserved when no preview exists, and a subtle
+ * background prevents an empty white flash.
  */
 export interface ProgressiveImageProps {
   src: string;

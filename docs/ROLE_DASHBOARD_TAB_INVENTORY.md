@@ -1,6 +1,6 @@
 # Role dashboard tab inventory
 
-Source-based route inventory, 15 December 2026. Status vocabulary: **Partial (source exists; not acceptance-tested)**, **Missing (role-specific dashboard/page absent)**, **Shared (public/account page shared by these roles)**. Backend tables below name domain families where the route's transitive query implementation must still be traced; avoid treating an inferred table family as verified query evidence. Page-level permission/action and mobile verification are marked pending unless specifically stated. This is a complete route enumeration from app page files plus shared navigation; it is not a claim of feature completeness.
+Source-based route inventory, originally 15 December 2026; audit status updated 19 December 2026. Status vocabulary: **Partial (source exists; not acceptance-tested)**, **Missing (role-specific dashboard/page absent)**, **Shared (public/account page shared by these roles)**. Backend tables below name domain families where the route's transitive query implementation must still be traced; avoid treating an inferred table family as verified query evidence. Page-level permission/action and mobile verification are marked pending unless specifically stated. This is a route enumeration from app page files plus shared navigation; it is not a claim of feature completeness.
 
 ## How to read this inventory
 
@@ -41,7 +41,7 @@ Same 21 route files above. This role has read-oriented platform permissions but 
 
 ## 3. Legacy Platform Admin
 
-Same 21 routes above. `roleGrants` treats `platform-admin` as equivalent to `platform-super-admin`; `dashboardDestinationForRole` routes it to `/admin`. Thus it has full decision authority by code, despite `PLATFORM_ROLES` omitting this compatibility alias. Same page status/actions/data/mobile/test gaps as super-admin. Add explicit regression tests to prevent accidental downgrade or inconsistent type handling.
+Shares the `/admin` route family, but has read-only platform permissions in the current matrix. It must not perform super-admin decisions. The web shell now gives this role the restricted support investigation navigation. The native admin landing screen also uses the support tool subset, and receipt lookup is a read operation; server-side authorization is still the final control. Focused tests now cover the canonical permission and navigation scopes. All end-to-end page/action, data-scope, mobile layout and role-account workflows remain unverified.
 
 ## 4–8. Agency roles
 

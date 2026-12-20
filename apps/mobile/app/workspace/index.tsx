@@ -1,5 +1,6 @@
 import { Link } from 'expo-router';
 import { View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Stat, StatRow } from '@/components/ui/layout';
@@ -8,6 +9,7 @@ import { ErrorState, LoadingState } from '@/components/ui/state';
 import { Button } from '@/components/ui/button';
 import { useAsync } from '@/hooks/use-async';
 import { formatCurrency, formatRelativeTime } from '@/lib/format';
+import { colors } from '@/lib/colors';
 import { getWorkspace } from '@/lib/workspace';
 import { rolePermissions, type Permission } from '@webinfo-net/business-logic';
 import { AGENCY_ROLES, ROLE_GUIDANCE, type AgencyRole, type UserRole } from '@webinfo-net/shared';
@@ -65,7 +67,11 @@ export default function WorkspaceDashboardScreen() {
     agent: [
       { label: 'Open enquiries', href: '/workspace/leads', permission: 'inquiry:respond' },
       { label: 'View diary', href: '/workspace/diary', permission: 'viewing:manage' },
-      { label: 'Assigned properties', href: '/workspace/properties', permission: 'property:update' },
+      {
+        label: 'Assigned properties',
+        href: '/workspace/properties',
+        permission: 'property:update',
+      },
     ],
     'property-manager': [
       { label: 'Manage properties', href: '/workspace/properties', permission: 'property:update' },
@@ -94,7 +100,10 @@ export default function WorkspaceDashboardScreen() {
   const firstShortcut = shortcuts[0] ?? { label: 'Open your workspace', href: '/workspace' };
 
   return (
-    <WorkspaceScreen title={profile.agencyName} subtitle={`Welcome back, ${profile.fullName}`}>
+    <WorkspaceScreen
+      title={`Welcome back, ${profile.fullName.split(' ')[0]}`}
+      subtitle={`${profile.agencyName} · ${guidance.title}`}
+    >
       {firstUse ? (
         <Card className="border-primary/20 bg-accent">
           <CardContent className="gap-3">
@@ -127,57 +136,58 @@ export default function WorkspaceDashboardScreen() {
           </View>
         </View>
       ) : null}
-      {!firstUse ? (
-        <StatRow>
-          <Stat>
-            <Text className="text-xl font-bold text-foreground">{performance.openEnquiries}</Text>
-            <Caption>Open enquiries</Caption>
-          </Stat>
-          <Stat>
-            <Text className="text-xl font-bold text-foreground">
-              {performance.viewingsThisMonth}
-            </Text>
-            <Caption>Viewings this month</Caption>
-          </Stat>
-        </StatRow>
+      {!firstUse && shortcuts.length > 0 ? (
+        <View className="gap-2">
+          <SectionTitle>Quick actions</SectionTitle>
+          <View className="flex-row flex-wrap gap-2">
+            {shortcuts.slice(0, 3).map((shortcut) => (
+              <Link key={shortcut.href} href={shortcut.href} asChild>
+                <Button variant="outline" className="min-h-10 flex-1">
+                  <Text numberOfLines={1} className="text-xs font-semibold text-foreground">
+                    {shortcut.label}
+                  </Text>
+                </Button>
+              </Link>
+            ))}
+          </View>
+        </View>
       ) : null}
 
       {!firstUse ? (
-        <StatRow>
-          <Stat>
-            <Text className="text-xl font-bold text-foreground">{performance.properties}</Text>
-            <Caption>Your listings</Caption>
-          </Stat>
-          <Stat>
-            <Text className="text-xl font-bold text-foreground">{performance.customers}</Text>
-            <Caption>Customers</Caption>
-          </Stat>
-        </StatRow>
-      ) : null}
-
-      {!firstUse ? (
-        <StatRow>
-          <Stat>
-            <Text className="text-xl font-bold text-primary">
-              {formatCurrency(performance.commissionThisMonth)}
-            </Text>
-            <Caption>Commission this month</Caption>
-          </Stat>
-          <Stat>
-            <Text className="text-xl font-bold text-primary">
-              {formatCurrency(performance.commissionPending)}
-            </Text>
-            <Caption>Commission pending</Caption>
-          </Stat>
-        </StatRow>
+        <View className="gap-3">
+          <StatRow>
+            <WorkspaceMetric
+              icon="message-circle"
+              value={performance.openEnquiries.toLocaleString('en-UG')}
+              label="Open enquiries"
+            />
+            <WorkspaceMetric
+              icon="calendar"
+              value={performance.viewingsThisMonth.toLocaleString('en-UG')}
+              label="Viewings this month"
+            />
+          </StatRow>
+          <StatRow>
+            <WorkspaceMetric
+              icon="home"
+              value={performance.properties.toLocaleString('en-UG')}
+              label="Assigned listings"
+            />
+            <WorkspaceMetric
+              icon="credit-card"
+              value={formatCurrency(performance.commissionPending)}
+              label="Commission pending"
+            />
+          </StatRow>
+        </View>
       ) : null}
 
       {!firstUse ? (
         <Card>
           <CardContent className="gap-1">
-            <SectionTitle>Your month</SectionTitle>
+            <SectionTitle>Performance this month</SectionTitle>
             <CardRow>
-              <Caption>Enquiries</Caption>
+              <Caption>New enquiries</Caption>
               <Text className="text-sm text-foreground">
                 {performance.enquiries} ({performance.enquiryTrend >= 0 ? '+' : ''}
                 {performance.enquiryTrend}% on last month)
@@ -192,8 +202,10 @@ export default function WorkspaceDashboardScreen() {
               <Text className="text-sm text-foreground">{performance.conversionRate}%</Text>
             </CardRow>
             <CardRow>
-              <Caption>Your share of the agency&apos;s viewings</Caption>
-              <Text className="text-sm text-foreground">{performance.agencyShare}%</Text>
+              <Caption>Commission earned</Caption>
+              <Text className="text-sm font-semibold text-foreground">
+                {formatCurrency(performance.commissionThisMonth)}
+              </Text>
             </CardRow>
           </CardContent>
         </Card>
@@ -272,5 +284,32 @@ export default function WorkspaceDashboardScreen() {
         <WorkspaceMenu />
       </View>
     </WorkspaceScreen>
+  );
+}
+
+function WorkspaceMetric({
+  icon,
+  value,
+  label,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  value: string;
+  label: string;
+}) {
+  return (
+    <Stat className="min-h-28 justify-between rounded-2xl border-border/80 bg-card p-3.5">
+      <View className="mb-3 size-8 items-center justify-center rounded-xl bg-accent">
+        <Feather name={icon} size={16} color={colors.success} />
+      </View>
+      <Text
+        numberOfLines={1}
+        className="font-display text-lg font-bold tabular-nums text-foreground"
+      >
+        {value}
+      </Text>
+      <Caption numberOfLines={1} className="mt-1 text-[11px]">
+        {label}
+      </Caption>
+    </Stat>
   );
 }

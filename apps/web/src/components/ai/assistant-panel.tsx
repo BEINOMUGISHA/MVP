@@ -43,6 +43,7 @@ interface AssistantListing {
   sizeSqm?: number;
   amenities?: string[];
   imageUrls?: string[];
+  imageThumbnailUrls?: string[];
   verificationStatus?: string;
   isVerified?: boolean;
 }
@@ -630,6 +631,7 @@ function ListingCard({
         area={listing.sizeSqm}
         amenities={listing.amenities}
         imageUrl={listing.imageUrls?.[0]}
+        imagePlaceholderUrl={listing.imageThumbnailUrls?.[0]}
         imageAlt={listing.title}
         isVerified={listing.isVerified}
       />

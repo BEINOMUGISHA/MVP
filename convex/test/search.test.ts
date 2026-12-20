@@ -132,9 +132,9 @@ describe('property references', () => {
 });
 
 describe('thumbnails', () => {
-  test('asks Convex storage for a resized copy', () => {
+  test('does not pretend Convex storage resizes objects from query parameters', () => {
     const url = 'https://convex.cloud/api/storage/abc123';
-    assert.equal(thumbnailUrl(url, 640), `${url}?width=640&quality=80`);
+    assert.equal(thumbnailUrl(url, 640), url);
   });
 
   test('leaves a URL it does not host alone', () => {

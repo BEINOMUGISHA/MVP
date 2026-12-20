@@ -19,17 +19,17 @@ Audit date: 17 December 2026. This is a source inspection, not a claim that the 
 
 Internal IDs are distinct from display text. Registered BCP 47 tags use the Uganda region for the requested languages. The existing internal Luganda ID `lg` is retained for backward compatibility; its tag is `lg-UG`. Lango is `laj-UG`; Lugbara is `lgg-UG`.
 
-| Language         | Internal ID | BCP 47 tag | Catalog state                           |
-| ---------------- | ----------- | ---------- | --------------------------------------- |
-| English          | `en`        | `en-UG`    | Complete source catalog                 |
+| Language         | Internal ID | BCP 47 tag | Catalog state                                          |
+| ---------------- | ----------- | ---------- | ------------------------------------------------------ |
+| English          | `en`        | `en-UG`    | Complete source catalog                                |
 | Kiswahili        | `sw`        | `sw-UG`    | Enabled catalog; screen copy still needs native review |
 | Luganda          | `lg`        | `lg-UG`    | Enabled catalog; screen copy still needs native review |
-| Runyankole       | `nyn`       | `nyn-UG`   | English fallback; translation pending   |
-| Lusoga           | `xog`       | `xog-UG`   | English fallback; translation pending   |
-| Acholi / Acoli   | `ach`       | `ach-UG`   | English fallback; translation pending   |
-| Lango / Leblango | `laj`       | `laj-UG`   | English fallback; translation pending   |
-| Ateso            | `teo`       | `teo-UG`   | English fallback; translation pending   |
-| Lugbara          | `lgg`       | `lgg-UG`   | English fallback; translation pending   |
+| Runyankole       | `nyn`       | `nyn-UG`   | English fallback; translation pending                  |
+| Lusoga           | `xog`       | `xog-UG`   | English fallback; translation pending                  |
+| Acholi / Acoli   | `ach`       | `ach-UG`   | English fallback; translation pending                  |
+| Lango / Leblango | `laj`       | `laj-UG`   | English fallback; translation pending                  |
+| Ateso            | `teo`       | `teo-UG`   | English fallback; translation pending                  |
+| Lugbara          | `lgg`       | `lgg-UG`   | English fallback; translation pending                  |
 
 The duplicate `lgg` in the supplied language list was resolved: ISO 639-3 `lgg` identifies Lugbara, while Lango (Uganda) is `laj`. Code names were cross-checked against the IANA/W3C language-tag guidance and ISO 639-3 references. Source links: [IANA Language Subtag Registry](https://www.iana.org/assignments/language-subtag-registry), [W3C Choosing a Language Tag](https://www.w3.org/International/questions/qa-choosing-language-tags), [Lango ISO 639-3 entry](https://glottolog.org/resource/languoid/id/lang1324), and [Lugbara ISO 639-3 entry](https://phoible.org/languages/lugb1240).
 
@@ -42,3 +42,13 @@ The duplicate `lgg` in the supplied language list was resolved: ISO 639-3 `lgg` 
 - Notification templates, template review/approval tooling, glossary management, administrative catalog editing, import/export, and audit records for translation edits remain unimplemented.
 - Cross-platform typography, long-label layout, screen-reader output, RTL extensibility and OS/browser-native controls have not been systematically checked.
 - Locale synchronization is implemented for account profile preference reads/writes, registration and the account/login flow, but background notification/email language selection and all authentication transitions need end-to-end verification.
+
+## 19 December 2026 audit addendum
+
+Ran `pnpm run i18n:coverage` (exit 0). It reports 114/114 shared catalog keys
+for `en`, `sw` and `lg`, and 0/114 for each of `nyn`, `xog`, `ach`, `laj`,
+`teo` and `lgg`, which currently use the explicitly documented English
+fallback. This measures catalog keys only; it does not establish translation
+coverage across every rendered page, validation message, notification or
+server-generated email. The multilingual acceptance criterion therefore
+remains PARTIALLY IMPLEMENTED.

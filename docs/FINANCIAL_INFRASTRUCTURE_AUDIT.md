@@ -114,3 +114,25 @@ Migration plan: (1) freeze account mapping and accounting policy; (2) export and
 | P3       | **COMPLETE**           | Add audited sandbox acceptance scenarios, payout-block tests, runbook and production readiness checklist.                                                                  |
 
 Risks/dependencies: provider sandbox behavior and statement access; accounting/tax policy and Uganda compliance advice; Convex scheduled-workflow limits; property moderation/ownership rules; provider live credential and merchant-account separation; final full-suite exit status. No database tables were added or modified.
+
+## 19 December 2026 verification addendum
+
+The prior report's P0 finding that `auto` could silently use a simulation is
+historical and is corrected by the current source. In
+`convex/lib/payments/config.ts`, `auto` is the default; a provider with all
+required credentials may resolve to live, and a provider missing credentials is
+disabled. Sandbox is selected explicitly and is disabled without a callback
+secret. A live provider is also disabled when its declared environment or base
+URL is a sandbox/test endpoint. `convex/test/paymentGatewayMode.test.ts` covers
+mode resolution; it passed in the full root suite. The historical classification
+table above should be read with this correction.
+
+The final `pnpm test` run passed 1,066 tests across 218 suites, including the
+repository's payment, viewing-pass, refund, subscription, settlement and
+commission tests. No financial schema or records were changed, no provider
+sandbox journey was initiated, and no live money was moved. The offline web
+build forced the Convex URL blank. These results verify repository behavior
+under tests; they do not prove provider credentials, statements, merchant
+identity, production callback configuration, reconciliation or payout
+execution. A dedicated provider sandbox journey and current production
+configuration review remain required before launch.

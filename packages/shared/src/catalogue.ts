@@ -67,6 +67,8 @@ export interface AgentSummary {
 /** A listing as it appears on a card or in a results grid. */
 export interface ListingSummary {
   id: string;
+  /** Backend visibility state; public details are published. */
+  status?: string;
   /** The canonical, shareable identifier for the listing. */
   slug: string;
   /** The agency's own reference, e.g. "WIN-KLA-00421". */
@@ -103,6 +105,8 @@ export interface ListingSummary {
   address?: string;
   amenities: Amenity[];
   imageUrls: string[];
+  /** Tiny stored previews aligned with imageUrls when available. */
+  imageThumbnailUrls?: string[];
   /** Video tours attached to the listing. */
   videoUrls: string[];
   viewCount: number;
@@ -2065,6 +2069,7 @@ export type ConvexAgent = ConvexDoc & {
 
 /** The shape a Convex listing arrives in. */
 export type ConvexListing = ConvexDoc & {
+  status?: string;
   title: string;
   slug?: string;
   reference?: string;
@@ -2095,6 +2100,7 @@ export type ConvexListing = ConvexDoc & {
   landlord?: { name: string; phone: string; email?: string };
   amenities: Amenity[];
   imageUrls: string[];
+  imageThumbnailUrls?: string[];
   videoUrls: string[];
   viewCount: number;
   inquiryCount?: number;
@@ -2165,6 +2171,7 @@ export function toAgentSummary(agent: ConvexAgent | AgentSummary): AgentSummary 
 export function toListingSummary(listing: ConvexListing): ListingSummary {
   return {
     id: listing._id,
+    status: listing.status,
     // A listing created before slugs existed still needs a working URL.
     slug: listing.slug ?? listing._id,
     reference: listing.reference,
@@ -2189,6 +2196,7 @@ export function toListingSummary(listing: ConvexListing): ListingSummary {
     address: listing.address,
     amenities: listing.amenities ?? [],
     imageUrls: listing.imageUrls ?? [],
+    imageThumbnailUrls: listing.imageThumbnailUrls,
     videoUrls: listing.videoUrls ?? [],
     viewCount: listing.viewCount ?? 0,
     isFeatured: listing.isFeatured,

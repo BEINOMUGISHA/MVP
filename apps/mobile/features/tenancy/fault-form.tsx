@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -9,6 +8,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
+import { OptimizedImage } from '@/components/ui/optimized-image';
+import { uploadMaintenancePhoto } from '@/lib/maintenance-photo-upload';
 import type { MaintenanceCategory, MobileLease } from '@/lib/tenancy';
 
 /**
@@ -36,11 +37,20 @@ export function FaultForm({
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState<MaintenanceCategory>('plumbing');
   const [priority, setPriority] = useState<'low' | 'medium' | 'high' | 'urgent'>('medium');
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<
+    Array<{ asset: ImagePicker.ImagePickerAsset; uploadedUrl?: string }>
+  >([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(0);
 
   const pickPhotos = async () => {
+    const remaining = 5 - photos.length;
+    if (remaining <= 0) {
+      setError('You can attach up to five photographs.');
+      return;
+    }
+
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
     if (!permission.granted) {
@@ -51,13 +61,16 @@ export function FaultForm({
     const picked = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
-      selectionLimit: 5,
-      quality: 0.8,
+      selectionLimit: remaining,
+      quality: 1,
     });
 
     if (picked.canceled) return;
 
-    setPhotos((current) => [...current, ...picked.assets.map((asset) => asset.uri)]);
+    setPhotos((current) => [
+      ...current,
+      ...picked.assets.slice(0, remaining).map((asset) => ({ asset })),
+    ]);
   };
 
   const submit = async () => {
@@ -65,15 +78,34 @@ export function FaultForm({
     setError(null);
 
     try {
+      const photoUrls: string[] = [];
+      for (const [index, photo] of photos.entries()) {
+        let url = photo.uploadedUrl;
+        if (!url) {
+          if (!lease.propertyId || !lease.tenantId) {
+            throw new Error('Your tenancy could not be confirmed. Refresh the page and try again.');
+          }
+          setUploadingPhoto(index + 1);
+          url = await uploadMaintenancePhoto(lease.propertyId, lease.tenantId, photo.asset);
+          setPhotos((current) =>
+            current.map((item, itemIndex) =>
+              itemIndex === index ? { ...item, uploadedUrl: url } : item,
+            ),
+          );
+        }
+        photoUrls.push(url);
+      }
+      setUploadingPhoto(0);
       await onReport({
         title,
         description,
         category,
         priority,
-        photoUrls: photos,
+        photoUrls,
       });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'The fault could not be reported.');
+      setUploadingPhoto(0);
       setBusy(false);
     }
   };
@@ -145,12 +177,13 @@ export function FaultForm({
           {photos.length > 0 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View className="flex-row gap-2 pr-4">
-                {photos.map((uri) => (
-                  <Image
-                    key={uri}
-                    source={{ uri }}
+                {photos.map(({ asset }) => (
+                  <OptimizedImage
+                    key={asset.assetId ?? asset.uri}
+                    source={{ uri: asset.uri }}
                     style={{ width: 88, height: 88 }}
                     contentFit="cover"
+                    privateMedia
                   />
                 ))}
               </View>
@@ -170,9 +203,18 @@ export function FaultForm({
         <Button variant="outline" className="flex-1" onPress={onDismiss}>
           <Caption className="font-medium text-foreground">Cancel</Caption>
         </Button>
+        {photos.length ? (
+          <Caption>
+            {photos.length} of 5 photos attached. Uploaded only when you send the report.
+          </Caption>
+        ) : null}
         <Button className="flex-1" onPress={submit} disabled={busy || !title || !description}>
           <Text className="font-medium text-primary-foreground">
-            {busy ? 'Sending…' : 'Send the report'}
+            {busy
+              ? uploadingPhoto
+                ? `Uploading photo ${uploadingPhoto}…`
+                : 'Sending…'
+              : 'Send the report'}
           </Text>
         </Button>
       </View>

@@ -152,9 +152,9 @@ export default async function HomePage() {
         </Reveal>
 
         {featured.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((listing, index) => (
-              <Reveal key={listing.id} delay={index * 70}>
+              <Reveal key={listing.id} delay={index * 70} className="min-w-0">
                 <ListingCard listing={listing} />
               </Reveal>
             ))}
@@ -440,9 +440,9 @@ export default async function HomePage() {
         </Reveal>
 
         {verifiedAgencies.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid min-w-0 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {verifiedAgencies.map((agency, index) => (
-              <Reveal key={agency.id} delay={index * 70}>
+              <Reveal key={agency.id} delay={index * 70} className="min-w-0">
                 <AgencyCard
                   name={agency.name}
                   slug={agency.slug}
@@ -453,6 +453,7 @@ export default async function HomePage() {
                   isVerified={agency.isVerified}
                   listingCount={agency.listingCount}
                   agentCount={agency.agentCount}
+                  className="min-w-0"
                 />
               </Reveal>
             ))}

@@ -522,9 +522,9 @@ export const PLATFORM_READS: readonly Permission[] = ['platform:read', 'audit:re
 /**
  * Whether the role may take platform decisions.
  *
- * A super administrator and the legacy `platform-admin` role may; a support
- * administrator may not. The check is made against the permission list
- * rather than against the role name so that the answer cannot drift away
+ * Only a super administrator may; support and legacy read-only
+ * `platform-admin` accounts may not. The check is made against the permission
+ * list rather than against the role name so that the answer cannot drift away
  * from the matrix above.
  */
 export function canDecidePlatform(role: UserRole): boolean {

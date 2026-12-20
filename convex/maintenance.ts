@@ -1,11 +1,12 @@
 import { ConvexError, v } from 'convex/values';
+import { MAX_IMAGE_BYTES } from '@webinfo-net/shared';
 
 import { writeAudit } from './lib/audit';
 import { isAssignedToProperty, now, requireAgencyAccess, requireUser } from './lib/auth';
 import { notify } from './lib/notifications';
 import { definedPatch } from './lib/patch';
 import { tenantsForUser } from './lib/tenancy';
-import { mutation, query, type Id } from './lib/types';
+import { mutation, query, type Id, type MutationCtx } from './lib/types';
 
 /**
  * Maintenance: the faults tenants report and the work the agency does about
@@ -119,6 +120,91 @@ export const getMaintenanceRequest = query({
 /* -------------------------------------------------------------------------- */
 /* Reporting                                                                    */
 /* -------------------------------------------------------------------------- */
+
+/** A tenant may only upload a fault photo for their own active property. */
+async function requireTenantPhotoAccess(
+  ctx: MutationCtx,
+  token: string | undefined,
+  propertyId: Id<'properties'>,
+  tenantId: Id<'tenants'>,
+) {
+  const user = await requireUser(ctx, token);
+  const tenant = await ctx.db.get(tenantId);
+  const property = await ctx.db.get(propertyId);
+
+  if (
+    !tenant ||
+    tenant.userId !== user._id ||
+    tenant.propertyId !== propertyId ||
+    !property ||
+    property.agencyId !== tenant.agencyId
+  ) {
+    throw new ConvexError({
+      code: 'forbidden',
+      message: 'You can only attach photographs to a fault report for your own home.',
+    });
+  }
+
+  return { user, tenant, property };
+}
+
+/** Issue a short lived Convex upload URL after checking the tenant and property. */
+export const createTenantPhotoUploadUrl = mutation({
+  args: {
+    token: v.optional(v.string()),
+    propertyId: v.id('properties'),
+    tenantId: v.id('tenants'),
+    contentType: v.string(),
+    sizeBytes: v.number(),
+  },
+  handler: async (ctx, args) => {
+    await requireTenantPhotoAccess(ctx, args.token, args.propertyId, args.tenantId);
+    if (
+      args.contentType !== 'image/webp' ||
+      !Number.isSafeInteger(args.sizeBytes) ||
+      args.sizeBytes < 1 ||
+      args.sizeBytes > MAX_IMAGE_BYTES
+    ) {
+      throw new ConvexError({
+        code: 'validation-failed',
+        message: 'Fault photographs must be WebP images no larger than 2 MB.',
+      });
+    }
+
+    return { uploadUrl: await ctx.storage.generateUploadUrl() };
+  },
+});
+
+/** Resolve an uploaded tenant photo only after validating its actual storage metadata. */
+export const registerTenantPhoto = mutation({
+  args: {
+    token: v.optional(v.string()),
+    propertyId: v.id('properties'),
+    tenantId: v.id('tenants'),
+    storageId: v.id('_storage'),
+  },
+  handler: async (ctx, args) => {
+    await requireTenantPhotoAccess(ctx, args.token, args.propertyId, args.tenantId);
+    const metadata = await ctx.storage.getMetadata(args.storageId);
+    if (
+      !metadata ||
+      metadata.contentType !== 'image/webp' ||
+      metadata.size < 1 ||
+      metadata.size > MAX_IMAGE_BYTES
+    ) {
+      throw new ConvexError({
+        code: 'validation-failed',
+        message: 'That fault photograph is not a valid WebP image under 2 MB.',
+      });
+    }
+
+    const url = await ctx.storage.getUrl(args.storageId);
+    if (!url) {
+      throw new ConvexError({ code: 'not-found', message: 'That photograph is unavailable.' });
+    }
+    return { url };
+  },
+});
 
 /**
  * Report a fault.

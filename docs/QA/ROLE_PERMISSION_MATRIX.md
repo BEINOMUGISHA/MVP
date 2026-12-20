@@ -1,6 +1,6 @@
 # Role and permission matrix — WEB INFO-NET
 
-**Date:** 2026-12-10  
+**Original test date:** 2026-12-10; **latest addendum:** 2026-12-19
 **Method:** every function below was called by every role, and the answer was
 compared with the permission table the product ships. The expectation is not
 written out by hand — it is read from `can()` in `@webinfo-net/business-logic`, the
@@ -47,6 +47,14 @@ See [`docs/QA/.role-matrix.md`](./.role-matrix.md) for the table the test wrote.
    is what they are for. The product's own suite already records this as
    intended behaviour.
 
+5. **Legacy `platform-admin` is read-only.** The current permission matrix
+   grants platform reads but denies decisions such as refunds, moderation,
+   reconciliation, configuration and user management. The focused regression
+   test `convex/test/qa-role-matrix.test.ts` verifies this mapping; the web
+   navigation regression tests verify it receives only the investigation
+   subset. This addendum corrects the 10 December snapshot, which predates the
+   current mapping.
+
 ---
 
 ## 4. The test
@@ -85,9 +93,9 @@ destination could pick somebody else's.
 
 | Role                     | Dashboard | Website             | Phone        |
 | ------------------------ | --------- | ------------------- | ------------ |
-| `platform-super-admin`   | Platform  | `/admin`            | `/profile`   |
-| `platform-support-admin` | Platform  | `/admin`            | `/profile`   |
-| `platform-admin`         | Platform  | `/admin`            | `/profile`   |
+| `platform-super-admin`   | Platform  | `/admin`            | `/admin`     |
+| `platform-support-admin` | Platform  | `/admin`            | `/admin`     |
+| `platform-admin`         | Platform  | `/admin`            | `/admin`     |
 | `agency-owner`           | Agency    | `/dashboard`        | `/workspace` |
 | `agency-admin`           | Agency    | `/dashboard`        | `/workspace` |
 | `agency-manager`         | Agency    | `/dashboard`        | `/workspace` |
@@ -98,6 +106,11 @@ destination could pick somebody else's.
 | `buyer`                  | Customer  | `/account`          | `/saved`     |
 | `property-seeker`        | Customer  | `/account`          | `/saved`     |
 | `customer`               | Customer  | `/account`          | `/saved`     |
+
+The current phone destinations are read from `packages/shared/src/constants/dashboard.ts`.
+The native platform landing and receipt-verification screens exist, while most
+platform operations still open the responsive web console. The destination
+mapping does not prove that all 13 role experiences are complete or have parity.
 
 Two rules sit behind it:
 

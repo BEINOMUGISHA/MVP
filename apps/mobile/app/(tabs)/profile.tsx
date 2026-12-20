@@ -1,7 +1,6 @@
 import { Link, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import {
   AGENCY_ROLES,
   profileEmojiFor,
@@ -16,6 +15,7 @@ import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
 import { useSession } from '@/providers/session-provider';
 import { WorkspaceMenu } from '@/features/workspace/workspace-screen';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 
 /**
  * The account menu.
@@ -116,10 +116,11 @@ export default function ProfileScreen() {
           <Card>
             <CardContent className="flex-row items-center gap-3">
               {user.avatarUrl ? (
-                <Image
+                <OptimizedImage
                   source={{ uri: user.avatarUrl }}
                   contentFit="cover"
                   className="size-14 rounded-full"
+                  privateMedia
                 />
               ) : (
                 <View className="size-14 items-center justify-center rounded-full bg-emerald-50">

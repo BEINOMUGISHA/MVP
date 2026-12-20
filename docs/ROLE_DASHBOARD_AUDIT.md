@@ -1,6 +1,6 @@
 # Role dashboard audit
 
-Repository-source audit, 15 December 2026. This is a documentation-only milestone: no app code, routes, functions, or schemas were changed. “Implemented” below means source has a real page and data integration; it does not imply end-to-end acceptance. No role-wide mobile acceptance run exists in the repository, so mobile remains unverified except for responsive shell evidence.
+Repository-source audit, originally 15 December 2026; see the dated 19 December 2026 audit addendum below. “Implemented” in the historical inventory means source has a real page and data integration; it does not imply end-to-end acceptance. No role-wide signed-in mobile acceptance run is evidenced by this audit.
 
 ## Scope and counting
 
@@ -10,7 +10,7 @@ Repository-source audit, 15 December 2026. This is a documentation-only mileston
 
 1. **Platform Super Admin** — `/admin` and platform admin routes; role grants all `PERMISSIONS`, including platform decisions.
 2. **Platform Support Admin** — same `/admin` route family. `PLATFORM_ROLE_PERMISSIONS` removes agency write/admin and platform decision permissions enumerated by `SUPPORT_ADMIN_EXCEPTIONS` (agency delete/update, team, subscription, configure, moderate, approve, refund, reconcile, dispute, fraud). It retains platform read/report/audit read. Shared routes do not establish that every page is support-safe; inspect page/layout/action guards individually.
-3. **Legacy Platform Admin** — compatibility role, destination `/admin`; `roleGrants` treats it exactly like super-admin and `canDecidePlatform` consequently permits decisions. This is a true authority alias, not a limited admin role.
+3. **Legacy Platform Admin** — compatibility role, destination `/admin`; the current permission matrix grants platform reads but denies platform decisions. It is not a super-admin alias. Web navigation now follows that restricted scope; server-side permissions remain authoritative.
 4. **Agency Owner** — `/dashboard`; role grants owner agency permissions including subscription, team, financial/operational management and AI configuration. Data bounded by active agency membership.
 5. **Agency Admin** — `/dashboard`; broad agency permissions, including agency/team management and operational controls, but no subscription management or AI configuration by default.
 6. **Agency Manager** — `/dashboard`; broad operational permissions including listing, lease, commissions, reports, approvals and automation; lacks team/agency settings and subscription by default.
@@ -46,7 +46,7 @@ Repository-source audit, 15 December 2026. This is a documentation-only mileston
 - Global mobile “Manage” always links `/dashboard`, including marketplace users who route to `/listings`, and does not adapt for admin/landlord/tenant roles. Potentially misleading/dead route for those roles.
 - Agency sidebar link to `/support` is present; verify route availability and role handling. Navigation links require automated route existence checks.
 - `dashboardDestinationForRole` groups platform aliases, agency roles, landlord and tenant; all remaining values silently fall through to `/listings`. Buyer/seeker/customer are therefore not differentiated.
-- `platform-admin` is included as compatibility role in routing and permission decision logic, but not in `PLATFORM_ROLES`; this type/constant distinction needs regression coverage. It is deliberately super-admin equivalent in `roleGrants`.
+- Historical note corrected 19 December 2026: `platform-admin` is a routing compatibility role and is read-only in the current permission matrix. `canDecidePlatform` denies it. See `convex/test/qa-role-matrix.test.ts` and `apps/web/test/platform-navigation.test.ts`.
 - Support admin shares the super-admin route family, but sidebar/page-level filtering and every server action must respect exclusions. Treat this as a high-priority security review item.
 - Agency nav gates “Properties” and “Leads” on `report:read`, not property permission; this can hide property capability from a user with property permissions but no reports, or expose listing read links to report readers without property write authority. Review intent and read-vs-write semantics.
 - Shell comments describe permissions as optional and show all nav if not supplied. Confirm every protected route supplies effective permissions and backend guard regardless.
@@ -67,3 +67,15 @@ Tenant ownership, agency membership, assigned scope, platform support exclusions
 ## Tests and limits
 
 Existing repo evidence includes `apps/web/test/account-routing.test.ts`, Convex tests for auth, platform rules/admin, tenant isolation, agency management, rental, payments, properties, viewings, subscriptions and other domain workflows. These are useful safeguards but do not constitute a page-by-page 13-role UI, action, or mobile acceptance matrix. No browser/device test was run in this documentation-only milestone.
+
+## 19 December 2026 audit addendum
+
+- Baseline before the dashboard customization sequence: `822f253`; branch HEAD at audit start: `7651c6a`. The working tree also contained UI changes from the preceding request. No schema, dependency manifest or lockfile changes are present in that sequence.
+- Verified the legacy platform-admin permission rule in source and with the focused role matrix test: read-only platform scope; no refund, moderation, configuration, reconciliation or user-management decision grants. Corrected the two historical assertions above.
+- Corrected web admin navigation so `platform-super-admin` receives full navigation, `platform-support-admin` and legacy `platform-admin` receive only the support investigation subset, and unknown/non-platform roles receive no platform navigation. Added a focused regression test for these scopes.
+- The 13 roles have route/destination mappings, but a full signed-in browser/device workflow was not run for every role. Individual tabs, actions, ownership boundaries, empty/error/loading states and cross-device parity remain partly or wholly unverified; see `ROLE_DASHBOARD_TAB_INVENTORY.md` and `MOBILE_DESKTOP_PARITY.md`.
+- This addendum supersedes the legacy-role statements in the 15 December source snapshot. The prior snapshot’s route counts are source inventories, not evidence of usable or complete workflows.
+- The final offline browser suite exercised route responses, API refusals for anonymous callers and public responsive journeys. It did not use a signed-in role account, so it does not upgrade any of the 13 role rows to fully verified.
+- Current responsive evidence covers ten widths from 320px to 1920px across eight public pages. The two 320px agency-card overflow cases from the full run were fixed and passed on the rebuilt application. See [`UI_UX_TEST_REPORT.md`](./UI_UX_TEST_REPORT.md).
+- `pnpm test` passed 1,066 tests across 218 suites; `pnpm typecheck` and `pnpm lint` passed all 13 workspace tasks. The lint run has one non-fatal dependency warning in the mobile tenancy retry hook.
+- Role-specific dashboard screenshots and direct UI workflow tests remain blocked until isolated accounts and native test devices are available. The exhaustive status is in [`MASTER_REQUIREMENTS_TRACEABILITY_MATRIX.md`](./MASTER_REQUIREMENTS_TRACEABILITY_MATRIX.md).

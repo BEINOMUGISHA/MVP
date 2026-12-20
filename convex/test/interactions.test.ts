@@ -259,11 +259,41 @@ describe('listing media', () => {
     assert.equal(media.length, 1);
     assert.equal(media[0]?._id, mediaId);
     assert.equal(media[0]?.isCover, true);
-    assert.ok(media[0]?.thumbnailUrl);
+    assert.equal(media[0]?.thumbnailUrl, undefined);
 
     // The listing's cover array is kept in step with the gallery.
     const property = await readProperty(world, propertyId);
-    assert.equal(property?.imageUrls.length, 1);
+    assert.equal(property?.imageUrls.length, 2);
+    assert.equal(property?.imageThumbnailUrls?.[1], media[0]?.url);
+  });
+
+  test('registers only an actual small preview as the thumbnail', async () => {
+    const propertyId = await publishedListing();
+    world.store.putFile('storage|1', 'https://convex.test/api/storage/storage|1', {
+      contentType: 'image/webp',
+      size: 180_000,
+    });
+    world.store.putFile('storage|2', 'https://convex.test/api/storage/storage|2', {
+      contentType: 'image/webp',
+      size: 3_200,
+    });
+
+    const mediaId = await invoke(registerMedia, world.ctx, {
+      propertyId,
+      storageId: 'storage|1',
+      kind: 'image',
+      contentType: 'image/webp',
+      sizeBytes: 180_000,
+      width: 1920,
+      height: 1280,
+      thumbnailStorageId: 'storage|2' as never,
+    });
+
+    const media = await invoke(listMedia, world.ctx, { propertyId });
+    const property = await readProperty(world, propertyId);
+    assert.equal(media[0]?._id, mediaId);
+    assert.equal(media[0]?.thumbnailUrl, 'https://convex.test/api/storage/storage|2');
+    assert.equal(property?.imageThumbnailUrls?.[1], media[0]?.thumbnailUrl);
   });
 
   test('refuses a file type the platform does not accept', async () => {
@@ -314,7 +344,7 @@ describe('listing media', () => {
     assert.equal(media.length, 0);
 
     const property = await readProperty(world, propertyId);
-    assert.equal(property?.imageUrls.length, 0);
+    assert.deepEqual(property?.imageUrls, ['https://images.test/ntinda-1.jpg']);
   });
 
   test('refuses to attach media to a listing from another agency', async () => {

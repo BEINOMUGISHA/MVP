@@ -250,6 +250,7 @@ export class ConvexTestStore {
 
   /** The files uploaded through the fake storage, keyed by storage id. */
   readonly storage = new Map<string, string>();
+  readonly storageMetadata = new Map<string, { contentType: string; size: number }>();
 
   /** The upload URLs handed out, keyed by the URL itself. */
   readonly uploadUrls = new Map<string, string>();
@@ -420,8 +421,13 @@ export class ConvexTestStore {
   }
 
   /** Put a file into the fake storage, as an upload would. */
-  putFile(storageId: string, url: string): void {
+  putFile(
+    storageId: string,
+    url: string,
+    metadata?: { contentType: string; size: number },
+  ): void {
     this.storage.set(storageId, url);
+    if (metadata) this.storageMetadata.set(storageId, metadata);
   }
 }
 
@@ -818,6 +824,8 @@ export interface TestContext {
   storage: {
     generateUploadUrl: () => Promise<string>;
     getUrl: (storageId: string) => Promise<string | null>;
+    getMetadata: (storageId: string) => Promise<{ contentType: string; size: number } | null>;
+    delete: (storageId: string) => Promise<void>;
   };
   /**
    * Call an internal query, the way an action reaches the database.
@@ -864,6 +872,11 @@ export function createTestContext(store: ConvexTestStore): TestContext {
     storage: {
       generateUploadUrl: () => store.generateUploadUrl(),
       getUrl: (storageId: string) => store.getUrl(storageId),
+      getMetadata: async (storageId: string) => store.storageMetadata.get(storageId) ?? null,
+      delete: async (storageId: string) => {
+        store.storage.delete(storageId);
+        store.storageMetadata.delete(storageId);
+      },
     },
   };
 

@@ -343,3 +343,27 @@ that takes a resource id and read whether it asks the question. The helpers
 are all in `convex/lib/authorization.ts` and `convex/lib/session.ts`, and
 they are all re-exported from `convex/lib/auth.ts` — so one import tells you
 the file uses the boundary.
+
+## 19 December 2026 verification addendum
+
+The role-navigation audit found that legacy `platform-admin` was being shown
+the full web admin menu despite its canonical backend permission set being
+read-only. `apps/web/src/lib/platform-navigation.ts` now grants full menu
+visibility only to `platform-super-admin`; support and legacy platform admins
+receive the restricted investigation menu, and other roles receive none. The
+native admin overview exposes support tools to non-super-admin platform staff;
+receipt verification is read-only. Backend permissions remain the authorization
+source of truth. The focused navigation tests and the full `pnpm test` run pass.
+
+The final Playwright run passed all anonymous route/API checks. Two responsive
+cases failed during the full run because agency cards overflowed at 320px; the
+UI was corrected and both cases passed after the final production rebuild. No
+authenticated role session or production API transaction was run, so these
+checks do not prove every admin action or tenant boundary end to end.
+
+No environment values were printed, and no live or sandbox payment was
+initiated. The repository secret-pattern scan described earlier in this report
+is historical; it was not repeated as part of this addendum. This is not a
+deployment, configuration-secret, incident-response or penetration-test
+assessment. Production role-by-role authorization testing remains a launch
+gate.

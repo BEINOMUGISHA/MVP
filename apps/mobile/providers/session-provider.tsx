@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Image } from 'expo-image';
 import { Pressable, View } from 'react-native';
 import type { DashboardDestination, SessionUser } from '@webinfo-net/shared';
 
@@ -116,6 +117,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await endSession();
     setUser(null);
+    await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]).catch(() => {
+      // A cache that cannot be cleared does not block sign-out.
+    });
   }, []);
 
   const value = useMemo<SessionContextValue>(

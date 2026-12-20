@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
@@ -18,6 +17,9 @@ import { useLocale } from '@/providers/locale-provider';
 import { READY_APP_LOCALES } from '@webinfo-net/shared';
 import type { AppLocale } from '@webinfo-net/shared';
 import { profileEmojiFor } from '@webinfo-net/shared';
+import { OptimizedImage } from '@/components/ui/optimized-image';
+import { useImagePreferences } from '@/providers/image-preferences-provider';
+import { prepareAvatar } from '@/lib/image-processing';
 
 /**
  * The account settings.
@@ -28,6 +30,7 @@ import { profileEmojiFor } from '@webinfo-net/shared';
  */
 export default function SettingsScreen() {
   const { user, signedIn, restoring, refresh, signOut } = useSession();
+  const { dataSaver, setDataSaver } = useImagePreferences();
   const { locale, setLocale, t } = useLocale();
 
   const [fullName, setFullName] = useState(user?.fullName ?? '');
@@ -80,7 +83,7 @@ export default function SettingsScreen() {
       mediaTypes: ['images'],
       allowsEditing: true,
       aspect: [1, 1],
-      quality: 0.85,
+      quality: 1,
     });
     if (picked.canceled || !picked.assets[0]) return;
 
@@ -88,12 +91,15 @@ export default function SettingsScreen() {
     setMessage(null);
     try {
       const asset = picked.assets[0];
-      const contentType = asset.mimeType ?? 'image/jpeg';
-      if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+      const selectedType = asset.mimeType ?? 'image/jpeg';
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(selectedType)) {
         throw new Error('Choose a JPEG, PNG or WebP photo.');
       }
-      const file = await fetch(asset.uri).then((response) => response.blob());
-      if (file.size > 5 * 1024 * 1024) throw new Error('Choose a photo smaller than 5 MB.');
+      setMessage('Preparing your photo…');
+      const prepared = await prepareAvatar(asset);
+      const contentType = 'image/webp';
+      const file = prepared.image;
+      setMessage('Uploading your photo…');
       const { uploadUrl } = await convexMutation<{ uploadUrl: string }>(
         'users:createAvatarUploadUrl',
         { contentType, sizeBytes: file.size },
@@ -246,6 +252,24 @@ export default function SettingsScreen() {
           </CardContent>
         </Card>
 
+        <Card>
+          <CardContent className="flex-row items-center gap-3">
+            <View className="flex-1 gap-1">
+              <SectionTitle>Save mobile data</SectionTitle>
+              <Caption>Use smaller property photos and skip automatic gallery prefetching.</Caption>
+            </View>
+            <Button
+              variant={dataSaver ? 'default' : 'outline'}
+              accessibilityLabel={`Data saving ${dataSaver ? 'on' : 'off'}`}
+              onPress={() => setDataSaver(!dataSaver)}
+            >
+              <Text className={dataSaver ? 'text-primary-foreground' : 'text-foreground'}>
+                {dataSaver ? 'On' : 'Off'}
+              </Text>
+            </Button>
+          </CardContent>
+        </Card>
+
         <SectionTitle>{t('yourAccount')}</SectionTitle>
 
         <Card>
@@ -253,10 +277,11 @@ export default function SettingsScreen() {
             <SectionTitle>Profile picture</SectionTitle>
             <View className="flex-row items-center gap-3">
               {user?.avatarUrl ? (
-                <Image
+                <OptimizedImage
                   source={{ uri: user.avatarUrl }}
                   contentFit="cover"
                   className="size-16 rounded-full"
+                  privateMedia
                 />
               ) : (
                 <View className="size-16 items-center justify-center rounded-full bg-emerald-50">

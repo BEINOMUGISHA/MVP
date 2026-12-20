@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { twMerge } from 'tailwind-merge';
@@ -12,7 +11,9 @@ import { Text } from '@/components/ui/text';
 import { usePrefersReducedMotion } from '@/hooks/use-reduced-motion';
 import { colors } from '@/lib/colors';
 import { listingFacts, listingLocation, listingPrice, propertyTypeName } from '@/lib/format';
-import { mediaUrl } from '@/lib/media';
+import { mediaUrl, optimizedMediaUrl } from '@/lib/media';
+import { useImagePreferences } from '@/providers/image-preferences-provider';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 
 const APP_STARTED_AT = Date.now();
 
@@ -40,6 +41,9 @@ export function PropertyCard({
   ...props
 }: PropertyCardProps) {
   const photo = mediaUrl(listing.imageUrls[0]);
+  const thumbnail = mediaUrl(listing.imageThumbnailUrls?.[0]);
+  const { dataSaver } = useImagePreferences();
+  const cardPhoto = optimizedMediaUrl(photo, dataSaver ? 414 : 640);
   const facts = listingFacts(listing);
   const recentlyAdded =
     APP_STARTED_AT - (listing.publishedAt ?? listing.createdAt) < 7 * 24 * 60 * 60 * 1000;
@@ -58,11 +62,14 @@ export function PropertyCard({
     >
       <View className="relative aspect-[16/10] w-full overflow-hidden bg-surface-subtle">
         {photo ? (
-          <Image
-            source={{ uri: photo }}
+          <OptimizedImage
+            source={cardPhoto ?? photo}
+            fallbackSource={photo}
+            placeholderSource={thumbnail && thumbnail !== photo ? { uri: thumbnail } : undefined}
             style={{ width: '100%', height: '100%' }}
             contentFit="cover"
-            transition={150}
+            priority={entranceDelay === 0 ? 'high' : 'normal'}
+            recyclingKey={`${listing.id}:${photo}`}
             accessibilityLabel={listing.title}
           />
         ) : (

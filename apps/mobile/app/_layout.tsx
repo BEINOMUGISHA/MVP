@@ -15,6 +15,7 @@ import { LoadingState } from '@/components/ui/state';
 import { SessionProvider } from '@/providers/session-provider';
 import { LocaleProvider } from '@/providers/locale-provider';
 import { UpdateProvider } from '@/providers/update-provider';
+import { ImagePreferencesProvider } from '@/providers/image-preferences-provider';
 
 /**
  * The two variable fonts the phone draws with.
@@ -67,47 +68,49 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <LocaleProvider>
-        <UpdateProvider>
-          <SessionProvider>
-            <StatusBar style="dark" />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                headerStyle: { backgroundColor: colors.card },
-                headerTintColor: colors.brand,
-                headerTitleStyle: { fontFamily: 'Manrope', fontWeight: '700' },
-                headerShadowVisible: false,
-                contentStyle: { backgroundColor: colors.background },
-                animation: 'slide_from_right',
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
-              <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-              <Stack.Screen name="(app)" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
-              <Stack.Screen name="listings" options={{ headerShown: true }} />
-              <Stack.Screen name="agencies" options={{ headerShown: true }} />
-              <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
-              <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
-              <Stack.Screen name="map" options={{ headerShown: true }} />
-              <Stack.Screen name="compare" options={{ headerShown: true }} />
-              <Stack.Screen name="pricing" options={{ headerShown: true }} />
-              <Stack.Screen name="passes" options={{ headerShown: true }} />
-              <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
-              <Stack.Screen name="support" options={{ headerShown: true }} />
-              <Stack.Screen name="about" options={{ headerShown: true }} />
-              <Stack.Screen name="contact" options={{ headerShown: true }} />
-              <Stack.Screen
-                name="workspace"
-                options={{ headerShown: false, animation: 'slide_from_right' }}
-              />
-              <Stack.Screen
-                name="admin"
-                options={{ headerShown: false, animation: 'slide_from_right' }}
-              />
-            </Stack>
-          </SessionProvider>
-        </UpdateProvider>
+        <ImagePreferencesProvider>
+          <UpdateProvider>
+            <SessionProvider>
+              <StatusBar style="dark" />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  headerStyle: { backgroundColor: colors.card },
+                  headerTintColor: colors.brand,
+                  headerTitleStyle: { fontFamily: 'Manrope', fontWeight: '700' },
+                  headerShadowVisible: false,
+                  contentStyle: { backgroundColor: colors.background },
+                  animation: 'slide_from_right',
+                }}
+              >
+                <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+                <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+                <Stack.Screen name="(app)" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
+                <Stack.Screen name="listings" options={{ headerShown: true }} />
+                <Stack.Screen name="agencies" options={{ headerShown: true }} />
+                <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
+                <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
+                <Stack.Screen name="map" options={{ headerShown: true }} />
+                <Stack.Screen name="compare" options={{ headerShown: true }} />
+                <Stack.Screen name="pricing" options={{ headerShown: true }} />
+                <Stack.Screen name="passes" options={{ headerShown: true }} />
+                <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
+                <Stack.Screen name="support" options={{ headerShown: true }} />
+                <Stack.Screen name="about" options={{ headerShown: true }} />
+                <Stack.Screen name="contact" options={{ headerShown: true }} />
+                <Stack.Screen
+                  name="workspace"
+                  options={{ headerShown: false, animation: 'slide_from_right' }}
+                />
+                <Stack.Screen
+                  name="admin"
+                  options={{ headerShown: false, animation: 'slide_from_right' }}
+                />
+              </Stack>
+            </SessionProvider>
+          </UpdateProvider>
+        </ImagePreferencesProvider>
       </LocaleProvider>
     </SafeAreaProvider>
   );

@@ -233,3 +233,28 @@ grep -rn '\.index(' convex/schema.ts | wc -l
 | **No bundle splitting.**             | Turbopack splits the chunks; the largest is 374 KB uncompressed, which gzips to a fraction of that.                                                                                       |
 | **The schema was not touched.**      | The unused indexes and the unbounded reads are both worth fixing, and both are schema changes that a deployment has to be checked against.                                                |
 | **The images were not resized.**     | Only converted. See the section above for why.                                                                                                                                            |
+
+## 19 December 2026 production-browser measurement addendum
+
+Measured the final local Next.js production build with the existing Playwright
+performance method: warm each route, measure a fresh browser context, and sum
+resource transfer sizes. The server ran with `NEXT_PUBLIC_CONVEX_URL` blank and
+development sample fixtures. Desktop is a 1440×900 Chromium context; mobile is
+a 390×844 emulated phone context. These are local browser measurements, not
+real-device or network-throttled measurements.
+
+| Profile        | Route                                               |   TTFB | DOM ready |     Load | Transferred |
+| -------------- | --------------------------------------------------- | -----: | --------: | -------: | ----------: |
+| Desktop        | `/`                                                 |  32 ms |    487 ms |   702 ms |   479,768 B |
+| Desktop        | `/listings`                                         | 109 ms |  1,206 ms | 1,271 ms |   566,434 B |
+| Desktop        | `/listings/3-bedroom-house-for-rent-ntinda-kampala` | 156 ms |    781 ms |   801 ms |   379,721 B |
+| Mobile profile | `/`                                                 |  23 ms |    576 ms | 1,157 ms |   407,362 B |
+| Mobile profile | `/listings`                                         |  53 ms |    564 ms |   565 ms |   366,150 B |
+| Mobile profile | `/listings/3-bedroom-house-for-rent-ntinda-kampala` |  94 ms |    527 ms |   664 ms |   370,831 B |
+
+All six measurements were within `apps/web/e2e/performance-budgets.json`. The
+complete `performance` and `performance-mobile` projects passed 8/8 checks
+after the final build, including the third-party script check. No backend query
+latency, native startup, low-end Android device or constrained network was
+measured; the older build/image measurements above retain their original dates
+and scope.

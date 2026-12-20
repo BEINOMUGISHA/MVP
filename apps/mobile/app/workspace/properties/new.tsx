@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -25,6 +24,14 @@ import { colors } from '@/lib/colors';
 import { convexMutation } from '@/lib/session';
 import { getAgencyId, getWorkspace } from '@/lib/workspace';
 import { useAsync } from '@/hooks/use-async';
+import { OptimizedImage } from '@/components/ui/optimized-image';
+import { uploadPropertyPhoto } from '@/lib/property-photo-upload';
+
+interface SelectedPhoto {
+  uri: string;
+  width: number;
+  height: number;
+}
 
 /**
  * Publishing a listing.
@@ -48,7 +55,9 @@ export default function NewListingScreen() {
   const [district, setDistrict] = useState('Kampala');
   const [area, setArea] = useState('');
   const [address, setAddress] = useState('');
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<SelectedPhoto[]>([]);
+  const [createdPropertyId, setCreatedPropertyId] = useState<string | null>(null);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -93,20 +102,32 @@ export default function NewListingScreen() {
     const picked = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsMultipleSelection: true,
-      selectionLimit: 8,
-      quality: 0.8,
+      selectionLimit: Math.min(8, 20 - images.length),
     });
 
     if (picked.canceled) return;
 
-    setImages((current) => [...current, ...picked.assets.map((asset) => asset.uri)]);
+    const selected = picked.assets.map((asset) => ({
+      uri: asset.uri,
+      width: asset.width,
+      height: asset.height,
+    }));
+    setImages((current) => {
+      const additions = selected.filter((asset) => !current.some((item) => item.uri === asset.uri));
+      return [...current, ...additions].slice(0, 20);
+    });
+    setError(null);
   };
 
   const submit = async () => {
     setBusy(true);
     setError(null);
 
-    const candidate = {
+    let targetPropertyId = createdPropertyId;
+
+    try {
+      if (!targetPropertyId) {
+        const candidate = {
       agencyId: 'pending',
       title,
       description,
@@ -124,33 +145,49 @@ export default function NewListingScreen() {
       address: address || undefined,
       availabilityStatus: 'available-now',
       amenities: [],
-      imageUrls: images,
+      // The selected files are local device paths. Register their real Convex
+      // storage URLs only after the listing has been created.
+      imageUrls: [],
       videoUrls: [],
       price: transactionType === 'sale' ? Number(price) : undefined,
       rentAmount: transactionType === 'rent' ? Number(rentAmount) : undefined,
       paymentPeriod: transactionType === 'rent' ? ('monthly' as const) : undefined,
-    };
+        };
 
-    const agencyId = await getAgencyId();
+        const agencyId = await getAgencyId();
+        const parsed = createPropertySchema.safeParse({ ...candidate, agencyId });
 
-    const parsed = createPropertySchema.safeParse({ ...candidate, agencyId });
+        if (!parsed.success) {
+          setError(parsed.error.issues[0]?.message ?? 'The listing could not be published.');
+          return;
+        }
 
-    if (!parsed.success) {
-      setBusy(false);
-      setError(parsed.error.issues[0]?.message ?? 'The listing could not be published.');
-      return;
-    }
+        targetPropertyId = await convexMutation<string>('properties:createProperty', {
+          agencyId,
+          input: parsed.data,
+        });
+        setCreatedPropertyId(targetPropertyId);
+      }
 
-    try {
-      const propertyId = await convexMutation<string>('properties:createProperty', {
-        agencyId,
-        input: parsed.data,
-      });
+      const pendingPhotos = [...images];
+      for (const [index, photo] of pendingPhotos.entries()) {
+        setUploadStatus(`Compressing and uploading photo ${index + 1} of ${pendingPhotos.length}…`);
+        await uploadPropertyPhoto(targetPropertyId, photo);
+        setImages((current) => current.filter((item) => item.uri !== photo.uri));
+      }
 
-      router.replace(`/workspace/properties/${propertyId}`);
+      router.replace(`/workspace/properties/${targetPropertyId}`);
     } catch (cause) {
+      setError(
+        targetPropertyId
+          ? `The draft is saved. ${cause instanceof Error ? cause.message : 'A photo could not be uploaded.'} Choose Publish to retry the remaining photos.`
+          : cause instanceof Error
+            ? cause.message
+            : 'The listing could not be published.',
+      );
+    } finally {
       setBusy(false);
-      setError(cause instanceof Error ? cause.message : 'The listing could not be published.');
+      setUploadStatus(null);
     }
   };
 
@@ -255,37 +292,67 @@ export default function NewListingScreen() {
             <CardContent className="gap-2">
               <SectionTitle>Photographs</SectionTitle>
               <Caption>
-                A listing with photographs is taken far more seriously than one without. Up to eight
-                can be attached here.
+                Photos are resized and stripped of location metadata before upload. Up to 20 can be
+                attached; the first is the cover.
               </Caption>
 
               {images.length > 0 ? (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   <View className="flex-row gap-2 pr-4">
-                    {images.map((uri) => (
-                      <Image
-                        key={uri}
-                        source={{ uri }}
-                        style={{ width: 96, height: 96 }}
-                        contentFit="cover"
-                      />
+                    {images.map((photo, index) => (
+                      <View key={photo.uri} className="relative">
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={index === 0 ? 'Cover photo' : 'Set as cover photo'}
+                          onPress={() => {
+                            if (index === 0 || createdPropertyId) return;
+                            setImages((current) => [
+                              photo,
+                              ...current.filter((item) => item.uri !== photo.uri),
+                            ]);
+                          }}
+                        >
+                          <OptimizedImage
+                            source={photo.uri}
+                            style={{ width: 96, height: 96, borderRadius: 12 }}
+                            contentFit="cover"
+                            privateMedia
+                          />
+                        </Pressable>
+                        <View className="absolute bottom-1 left-1 rounded bg-black/70 px-1.5 py-0.5">
+                          <Text className="text-[9px] font-semibold text-white">
+                            {index === 0 ? 'Cover' : createdPropertyId ? 'Queued' : 'Set cover'}
+                          </Text>
+                        </View>
+                        {!busy ? (
+                          <Pressable
+                            accessibilityRole="button"
+                            accessibilityLabel="Remove selected photograph"
+                            onPress={() => setImages((current) => current.filter((item) => item.uri !== photo.uri))}
+                            className="absolute right-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-black/70"
+                          >
+                            <Feather name="x" size={14} color="white" />
+                          </Pressable>
+                        ) : null}
+                      </View>
                     ))}
                   </View>
                 </ScrollView>
               ) : null}
 
-              <Button variant="outline" onPress={pickImages}>
+              <Button variant="outline" onPress={pickImages} disabled={busy || images.length >= 20}>
                 <Feather name="image" size={15} color={colors.foreground} />
-                <Text className="font-medium text-foreground">Choose photographs</Text>
+                <Text className="font-medium text-foreground">Choose photographs ({images.length}/20)</Text>
               </Button>
             </CardContent>
           </Card>
 
+          {uploadStatus ? <Caption>{uploadStatus}</Caption> : null}
           {error ? <Caption className="text-destructive">{error}</Caption> : null}
 
           <Button onPress={submit} disabled={busy}>
             <Text className="font-medium text-primary-foreground">
-              {busy ? 'Publishing…' : 'Publish the listing'}
+            {busy ? (uploadStatus ? 'Uploading photos…' : 'Saving draft…') : 'Publish the listing'}
             </Text>
           </Button>
         </ScrollView>

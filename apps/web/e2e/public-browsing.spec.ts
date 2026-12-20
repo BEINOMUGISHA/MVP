@@ -45,7 +45,7 @@ test.describe('a visitor who has never signed in', () => {
   });
 
   test('can search without registering', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // The page says, in as many words, that no account is needed.
     await expect(page.getByText(/Free to search\. No account needed/i)).toBeVisible();
@@ -69,13 +69,11 @@ test.describe('a visitor who has never signed in', () => {
 
     // The search really was applied — the page says how many properties it
     // found, and it is not zero.
-    const count = await results
-      .getByText(/\d+ properties/)
-      .first()
-      .innerText();
-    const number = Number(count.replace(/[^\d]/g, ''));
+    const countText = await results.innerText();
+    const countMatch = countText.match(/\b(\d+) properties found\b/i);
 
-    expect(number).toBeGreaterThan(0);
+    expect(countMatch, 'the results region should announce a property count').not.toBeNull();
+    expect(Number(countMatch?.[1])).toBeGreaterThan(0);
   });
 
   test('is never asked to sign in while searching', async ({ page }) => {
@@ -85,7 +83,7 @@ test.describe('a visitor who has never signed in', () => {
       requests.push(request.url());
     });
 
-    await page.goto('/listings?district=Kampala');
+    await page.goto('/listings?district=Kampala', { waitUntil: 'domcontentloaded' });
     await expect(page.getByLabel('Search results')).toBeVisible();
 
     // Nothing on the page redirects to a sign-in, and no sign-in endpoint was
@@ -97,7 +95,7 @@ test.describe('a visitor who has never signed in', () => {
   });
 
   test('can browse the photographs of a property for free', async ({ page }) => {
-    await page.goto('/listings');
+    await page.goto('/listings', { waitUntil: 'domcontentloaded' });
     await expect(page.getByLabel('Search results')).toBeVisible();
 
     // Open the first property.
@@ -129,7 +127,7 @@ test.describe('a visitor who has never signed in', () => {
   test('can open the site on a phone without it breaking', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
 
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     const form = page.getByRole('form', { name: 'Search properties' });
     await expect(form).toBeVisible();

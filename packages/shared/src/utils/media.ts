@@ -1,10 +1,10 @@
 /**
- * Media helpers: thumbnail URLs and gallery geometry.
+ * Media helpers: legacy URL compatibility and gallery geometry.
  *
- * The platform serves listing photos through Convex storage, which can resize
- * an image on the fly. Every consumer therefore needs to ask for the size it
- * is going to render rather than loading a full-resolution photograph into a
- * 320-pixel card.
+ * Convex storage returns the same stored file for every URL. It does not
+ * resize files in response to width/quality query parameters. New small
+ * previews are stored as separate objects; web and mobile use the Next image
+ * optimizer for responsive derivatives when its host is available.
  */
 
 /** The widths the platform generates images at. */
@@ -22,27 +22,24 @@ export const COVER_WIDTH = 1280;
 export const LIGHTBOX_WIDTH = 1920;
 
 /**
- * The URL of a resized copy of a stored image.
+ * Legacy compatibility helper. Convex file URLs are immutable object URLs;
+ * adding `width` or `quality` does not create a resized image.
  *
- * Convex's storage endpoint accepts `width`, `height` and `quality` query
- * parameters. A URL that does not point at Convex storage is returned
- * unchanged, because the platform cannot resize an image it does not host.
+ * New code should use a stored thumbnail URL or the Next image optimizer.
  */
 export function thumbnailUrl(url: string, width: number, quality = 80): string {
-  if (!url || !url.includes('/api/storage/')) return url;
-
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}width=${Math.round(width)}&quality=${quality}`;
+  void width;
+  void quality;
+  return url;
 }
 
 /**
- * The URL of the small placeholder shown while a full image loads.
- *
- * A blurred, low-quality copy arrives far sooner than the full photograph, so
- * the layout never jumps and the gallery never shows an empty frame.
+ * Backwards-compatible fallback for records that do not yet have a stored
+ * thumbnail. It intentionally returns the source rather than adding query
+ * parameters Convex does not understand.
  */
 export function placeholderUrl(url: string): string {
-  return thumbnailUrl(url, 32, 30);
+  return url;
 }
 
 /**

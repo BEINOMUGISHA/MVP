@@ -70,8 +70,10 @@ export function PwaManager() {
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
-    setInstallPlatform(isIOS ? 'ios' : isSafari ? 'safari-desktop' : 'other');
-    setIsInstalled(standalone);
+    const frame = window.requestAnimationFrame(() => {
+      setInstallPlatform(isIOS ? 'ios' : isSafari ? 'safari-desktop' : 'other');
+      setIsInstalled(standalone);
+    });
 
     const onDisplayModeChange = (event: MediaQueryListEvent) => setIsInstalled(event.matches);
     const displayMode = window.matchMedia('(display-mode: standalone)');
@@ -84,6 +86,7 @@ export function PwaManager() {
     window.addEventListener('appinstalled', onAppInstalled);
 
     return () => {
+      window.cancelAnimationFrame(frame);
       displayMode.removeEventListener?.('change', onDisplayModeChange);
       window.removeEventListener('appinstalled', onAppInstalled);
     };
@@ -210,13 +213,13 @@ export function PwaManager() {
               <div className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-3 text-[13px] leading-relaxed text-emerald-950">
                 {installPlatform === 'ios' ? (
                   <p>
-                    In Safari, tap <strong>Share</strong>, choose <strong>Add to Home Screen</strong>,
-                    then tap <strong>Add</strong>.
+                    In Safari, tap <strong>Share</strong>, choose{' '}
+                    <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.
                   </p>
                 ) : installPlatform === 'safari-desktop' ? (
                   <p>
-                    In Safari, open the <strong>File</strong> menu and choose <strong>Add to Dock</strong>{' '}
-                    if it is available on your macOS version.
+                    In Safari, open the <strong>File</strong> menu and choose{' '}
+                    <strong>Add to Dock</strong> if it is available on your macOS version.
                   </p>
                 ) : (
                   <p>

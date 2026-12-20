@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -6,7 +5,9 @@ import type { PopularLocation, PropertyCategory } from '@webinfo-net/shared/cata
 
 import { Text } from '@/components/ui/text';
 import { colors } from '@/lib/colors';
-import { mediaUrl } from '@/lib/media';
+import { mediaUrl, optimizedMediaUrl } from '@/lib/media';
+import { OptimizedImage } from '@/components/ui/optimized-image';
+import { useImagePreferences } from '@/providers/image-preferences-provider';
 
 /**
  * One of the property categories on the home screen.
@@ -15,15 +16,17 @@ import { mediaUrl } from '@/lib/media';
  * thing the website's category tile does.
  */
 export function CategoryTile({ category }: { category: PropertyCategory }) {
+  const { dataSaver } = useImagePreferences();
+  const image = mediaUrl(category.imageUrl);
   return (
     <Link href={`/listings?propertyType=${category.type}`} asChild>
       <View className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
         <View className="aspect-[16/9] w-full overflow-hidden bg-surface-subtle">
-          <Image
-            source={{ uri: mediaUrl(category.imageUrl) }}
+          <OptimizedImage
+            source={optimizedMediaUrl(image, dataSaver ? 414 : 640) ?? image ?? ''}
+            fallbackSource={image}
             style={{ width: '100%', height: '100%' }}
             contentFit="cover"
-            transition={150}
             accessibilityLabel={category.label}
           />
         </View>

@@ -155,8 +155,13 @@ export function MapView({ listings, className }: MapViewProps) {
   }
 
   return (
-    <div className={cn('grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]', className)}>
-      <div className="overflow-hidden rounded-2xl border border-ink-200/80 bg-white">
+    <div
+      className={cn(
+        'grid w-full min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]',
+        className,
+      )}
+    >
+      <div className="w-full min-w-0 overflow-hidden rounded-2xl border border-ink-200/80 bg-white">
         <div className="flex items-center justify-between gap-3 border-b border-ink-100 px-4 py-3">
           <p className="text-[12px] font-semibold text-ink-700">
             {listings.length} {listings.length === 1 ? 'property' : 'properties'} plotted
@@ -166,12 +171,12 @@ export function MapView({ listings, className }: MapViewProps) {
 
         <div
           ref={container}
-          className="h-[520px] w-full bg-surface-canvas"
+          className="h-[520px] w-full min-w-0 bg-surface-canvas"
           aria-label="Map of the properties"
         />
       </div>
 
-      <aside className="rounded-2xl border border-ink-200/80 bg-white p-4">
+      <aside className="w-full min-w-0 rounded-2xl border border-ink-200/80 bg-white p-4">
         {active ? (
           <div className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-2">

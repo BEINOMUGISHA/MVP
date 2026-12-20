@@ -55,7 +55,9 @@ export function ReceiptVerifier({ initialReceiptNumber = '' }: { initialReceiptN
   }, []);
 
   React.useEffect(() => {
-    if (initialReceiptNumber) void verify(initialReceiptNumber);
+    if (!initialReceiptNumber) return;
+    const frame = window.requestAnimationFrame(() => void verify(initialReceiptNumber));
+    return () => window.cancelAnimationFrame(frame);
   }, [initialReceiptNumber, verify]);
 
   return (

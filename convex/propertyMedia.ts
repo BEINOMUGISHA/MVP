@@ -7,7 +7,6 @@ import {
   reorderMediaSchema,
   uploadMediaSchema,
 } from '@webinfo-net/validation';
-import { thumbnailUrl } from '@webinfo-net/shared';
 import { isPlatformStaff } from '@webinfo-net/business-logic';
 
 import {
@@ -17,6 +16,60 @@ import {
   requireUser,
 } from './lib/auth';
 import { mutation, query } from './lib/types';
+
+type PropertyMediaEntry = {
+  kind: 'image' | 'video';
+  url: string;
+  thumbnailUrl?: string;
+  position: number;
+};
+
+function realThumbnailUrl(url?: string) {
+  if (!url) return undefined;
+  if (
+    url.includes('/api/storage/') &&
+    /[?&](?:width|height|quality)=\d+/i.test(url)
+  ) {
+    return undefined;
+  }
+  return url;
+}
+
+/** Keep pre-media legacy URLs while syncing newly managed media in gallery order. */
+function denormalizedMedia(
+  property: {
+    imageUrls: string[];
+    imageThumbnailUrls?: string[];
+    videoUrls: string[];
+  },
+  gallery: PropertyMediaEntry[],
+  removedUrl?: string,
+) {
+  const images = gallery
+    .filter((item) => item.kind === 'image')
+    .sort((a, b) => a.position - b.position);
+  const videos = gallery
+    .filter((item) => item.kind === 'video')
+    .sort((a, b) => a.position - b.position);
+  const managedImageUrls = new Set(images.map((item) => item.url));
+  const managedVideoUrls = new Set(videos.map((item) => item.url));
+  const legacyImages = property.imageUrls
+    .map((url, index) => ({ url, thumbnailUrl: property.imageThumbnailUrls?.[index] ?? url }))
+    .filter((item) => item.url !== removedUrl && !managedImageUrls.has(item.url));
+  const legacyVideos = property.videoUrls.filter(
+    (url) => url !== removedUrl && !managedVideoUrls.has(url),
+  );
+  const allImages = [...legacyImages, ...images.map((item) => ({
+    url: item.url,
+    thumbnailUrl: realThumbnailUrl(item.thumbnailUrl) ?? item.url,
+  }))];
+
+  return {
+    imageUrls: allImages.map((item) => item.url),
+    imageThumbnailUrls: allImages.map((item) => item.thumbnailUrl),
+    videoUrls: [...legacyVideos, ...videos.map((item) => item.url)],
+  };
+}
 
 /**
  * Listing media: photographs and video tours.
@@ -128,19 +181,8 @@ export const attachMedia = mutation({
       .withIndex('by_property_position', (q) => q.eq('propertyId', args.propertyId))
       .collect();
 
-    const images = gallery
-      .filter((item) => item.kind === 'image')
-      .sort((a, b) => a.position - b.position)
-      .map((item) => item.url);
-
-    const videos = gallery
-      .filter((item) => item.kind === 'video')
-      .sort((a, b) => a.position - b.position)
-      .map((item) => item.url);
-
     await ctx.db.patch(args.propertyId, {
-      imageUrls: images,
-      videoUrls: videos,
+      ...denormalizedMedia(property, gallery),
       updatedAt: timestamp,
     });
 
@@ -164,6 +206,7 @@ export const registerMedia = mutation({
     sizeBytes: v.optional(v.number()),
     width: v.optional(v.number()),
     height: v.optional(v.number()),
+    thumbnailStorageId: v.optional(v.id('_storage')),
     caption: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -190,6 +233,31 @@ export const registerMedia = mutation({
       });
     }
 
+    let storedThumbnailUrl: string | undefined;
+    let storedThumbnailSizeBytes: number | undefined;
+    if (args.thumbnailStorageId) {
+      const thumbnailMetadata = await ctx.storage.getMetadata(args.thumbnailStorageId);
+      if (
+        args.kind !== 'image' ||
+        !thumbnailMetadata ||
+        !['image/webp', 'image/jpeg', 'image/png'].includes(thumbnailMetadata.contentType ?? '') ||
+        thumbnailMetadata.size > 64 * 1024
+      ) {
+        throw new ConvexError({
+          code: 'validation-failed',
+          message: 'The image preview must be a valid image smaller than 64 KB.',
+        });
+      }
+      storedThumbnailUrl = await ctx.storage.getUrl(args.thumbnailStorageId) ?? undefined;
+      storedThumbnailSizeBytes = thumbnailMetadata.size;
+      if (!storedThumbnailUrl) {
+        throw new ConvexError({
+          code: 'storage-unavailable',
+          message: 'The image preview could not be saved.',
+        });
+      }
+    }
+
     const timestamp = Date.now();
 
     const gallery = await ctx.db
@@ -205,7 +273,9 @@ export const registerMedia = mutation({
       kind: args.kind,
       storageId: args.storageId,
       url,
-      thumbnailUrl: args.kind === 'image' ? thumbnailUrl(url, 32, 30) : undefined,
+      thumbnailUrl: storedThumbnailUrl,
+      thumbnailStorageId: args.thumbnailStorageId,
+      thumbnailSizeBytes: storedThumbnailSizeBytes,
       width: args.width,
       height: args.height,
       sizeBytes: args.sizeBytes,
@@ -216,19 +286,16 @@ export const registerMedia = mutation({
       createdAt: timestamp,
     });
 
-    const images = gallery
-      .filter((item) => item.kind === 'image')
-      .sort((a, b) => a.position - b.position)
-      .map((item) => item.url);
-
-    const videos = gallery
-      .filter((item) => item.kind === 'video')
-      .sort((a, b) => a.position - b.position)
-      .map((item) => item.url);
-
     await ctx.db.patch(args.propertyId, {
-      imageUrls: [...images, ...(args.kind === 'image' ? [url] : [])],
-      videoUrls: [...videos, ...(args.kind === 'video' ? [url] : [])],
+      ...denormalizedMedia(property, [
+        ...gallery,
+        {
+          kind: args.kind,
+          url,
+          thumbnailUrl: storedThumbnailUrl,
+          position,
+        },
+      ]),
       updatedAt: timestamp,
     });
 
@@ -266,24 +333,17 @@ export const detachMedia = mutation({
 
     await ctx.db.delete(args.mediaId);
 
+    // A generated preview belongs to this media row and can be removed with it.
+    // The original object lifecycle is unchanged for compatibility with legacy uploads.
+    if (media.thumbnailStorageId) await ctx.storage.delete(media.thumbnailStorageId);
+
     const gallery = await ctx.db
       .query('propertyMedia')
       .withIndex('by_property', (q) => q.eq('propertyId', args.propertyId))
       .collect();
 
-    const images = gallery
-      .filter((item) => item.kind === 'image')
-      .sort((a, b) => a.position - b.position)
-      .map((item) => item.url);
-
-    const videos = gallery
-      .filter((item) => item.kind === 'video')
-      .sort((a, b) => a.position - b.position)
-      .map((item) => item.url);
-
     await ctx.db.patch(args.propertyId, {
-      imageUrls: images,
-      videoUrls: videos,
+      ...denormalizedMedia(property, gallery, media.url),
       updatedAt: Date.now(),
     });
 
@@ -314,6 +374,15 @@ export const reorderMedia = mutation({
     for (const [position, mediaId] of args.mediaIds.entries()) {
       await ctx.db.patch(mediaId, { position });
     }
+
+    const gallery = await ctx.db
+      .query('propertyMedia')
+      .withIndex('by_property_position', (q) => q.eq('propertyId', args.propertyId))
+      .collect();
+    await ctx.db.patch(args.propertyId, {
+      ...denormalizedMedia(property, gallery),
+      updatedAt: Date.now(),
+    });
 
     return args.propertyId;
   },
@@ -357,7 +426,7 @@ export const listMedia = query({
         _id: item._id,
         kind: item.kind,
         url: item.url,
-        thumbnailUrl: item.thumbnailUrl,
+        thumbnailUrl: realThumbnailUrl(item.thumbnailUrl),
         width: item.width,
         height: item.height,
         sizeBytes: item.sizeBytes,

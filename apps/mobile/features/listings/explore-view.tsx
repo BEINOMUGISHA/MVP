@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { describeResultSummary, formatCurrency, parseListingFilters, SORT_OPTIONS } from '@webinfo-net/shared';
 import type { ListingFilters, ListingSummary } from '@webinfo-net/shared/catalogue';
 
-import { ListingList } from '@/components/listing/listing-list';
+import { PropertyCard } from '@/components/property/property-card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PullToRefresh } from '@/components/ui/refresh';
@@ -52,6 +52,9 @@ export function ExploreView() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [searchText, setSearchText] = useState(filters.search ?? '');
   const [page, setPage] = useState<ListingSummary[]>([]);
+  const [pageInfo, setPageInfo] = useState<{ cursor: string | null; isDone: boolean } | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
 
   const appliedKey = JSON.stringify(applied);
 
@@ -62,15 +65,28 @@ export function ExploreView() {
   }, [appliedKey]);
 
   const loadMore = useCallback(async () => {
-    if (!results.data || results.data.isDone) return;
+    const cursor = pageInfo?.cursor ?? results.data?.continueCursor ?? null;
+    const isDone = pageInfo?.isDone ?? results.data?.isDone ?? true;
+    if (!cursor || isDone || loadingMore) return;
 
-    const next = await getListings(
-      { ...applied, limit: 12 },
-      results.data.continueCursor ?? undefined,
-    );
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    try {
+      const next = await getListings({ ...applied, limit: 12 }, cursor);
+      setPage((current) => [...current, ...next.items]);
+      setPageInfo({ cursor: next.continueCursor, isDone: next.isDone });
+    } catch (error) {
+      setLoadMoreError(error instanceof Error ? error.message : 'More properties could not be loaded.');
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [applied, loadingMore, pageInfo, results.data]);
 
-    setPage((current) => [...current, ...next.items]);
-  }, [applied, results.data]);
+  const resetPages = useCallback(() => {
+    setPage([]);
+    setPageInfo(null);
+    setLoadMoreError(null);
+  }, []);
 
   const summary = results.data ? describeResultSummary(applied, results.data.total) : '';
 
@@ -137,7 +153,7 @@ export function ExploreView() {
             onChangeText={setSearchText}
             returnKeyType="search"
             onSubmitEditing={() => {
-              setPage([]);
+              resetPages();
               setApplied({ ...applied, search: searchText || undefined });
             }}
           />
@@ -173,7 +189,7 @@ export function ExploreView() {
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 onPress={() => {
-                  setPage([]);
+                  resetPages();
                   setApplied((current) => ({
                     ...current,
                     sort: option.value as ListingFilters['sort'],
@@ -208,7 +224,7 @@ export function ExploreView() {
               label="Clear all"
               onPress={() => {
                 setSearchText('');
-                setPage([]);
+                resetPages();
                 setApplied({});
               }}
             />
@@ -225,50 +241,73 @@ export function ExploreView() {
             description="Try a wider search, or clear the filters to see everything."
           />
         ) : (
-          <ScrollView
+          <FlatList
             className="flex-1"
-            contentContainerClassName="pb-10"
+            contentContainerClassName="gap-3 pb-10"
+            data={shown}
+            keyExtractor={(listing) => listing.id}
+            renderItem={({ item, index }) => (
+              <Link href={`/property/${item.slug}`} asChild>
+                <PropertyCard listing={item} entranceDelay={Math.min(index, 8) * 45} />
+              </Link>
+            )}
+            ListHeaderComponent={
+              <View className="gap-2">
+                <Caption className="pb-1">{summary}</Caption>
+                {signedIn ? (
+                  <View className="mb-2 flex-row items-center justify-between">
+                    <Caption>{saveMessage ?? 'Save these filters for later.'}</Caption>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onPress={async () => {
+                        if (!results.data) return;
+                        try {
+                          await saveSearch(
+                            'Saved property search',
+                            applied as unknown as Record<string, unknown>,
+                            results.data.total,
+                          );
+                          setSaveMessage('Search saved.');
+                        } catch (error) {
+                          setSaveMessage(
+                            error instanceof Error ? error.message : 'Could not save search.',
+                          );
+                        }
+                      }}
+                    >
+                      <Text className="font-medium text-foreground">Save search</Text>
+                    </Button>
+                  </View>
+                ) : null}
+              </View>
+            }
+            ListFooterComponent={
+              <View className="gap-2 pt-2">
+                {loadMoreError ? <Caption className="text-destructive">{loadMoreError}</Caption> : null}
+                {!pageInfo?.isDone && !results.data?.isDone ? (
+                  <Button variant="outline" onPress={() => void loadMore()} disabled={loadingMore}>
+                    <Text className="font-medium text-foreground">
+                      {loadingMore ? 'Loading…' : loadMoreError ? 'Retry loading properties' : 'Load more'}
+                    </Text>
+                  </Button>
+                ) : null}
+              </View>
+            }
+            onEndReached={() => void loadMore()}
+            onEndReachedThreshold={0.6}
+            initialNumToRender={4}
+            maxToRenderPerBatch={4}
+            updateCellsBatchingPeriod={40}
+            windowSize={5}
+            removeClippedSubviews
             refreshControl={
               <PullToRefresh
                 refreshing={results.loading && results.data !== null}
                 onRefresh={results.reload}
               />
             }
-          >
-            <Caption className="pb-1">{summary}</Caption>
-            {signedIn ? (
-              <View className="mb-2 flex-row items-center justify-between">
-                <Caption>{saveMessage ?? 'Save these filters for later.'}</Caption>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onPress={async () => {
-                    if (!results.data) return;
-                    try {
-                      await saveSearch(
-                        'Saved property search',
-                        applied as unknown as Record<string, unknown>,
-                        results.data.total,
-                      );
-                      setSaveMessage('Search saved.');
-                    } catch (error) {
-                      setSaveMessage(
-                        error instanceof Error ? error.message : 'Could not save search.',
-                      );
-                    }
-                  }}
-                >
-                  <Text className="font-medium text-foreground">Save search</Text>
-                </Button>
-              </View>
-            ) : null}
-            <ListingList listings={shown} />
-            {results.data && !results.data.isDone ? (
-              <Button variant="outline" className="mt-3" onPress={loadMore}>
-                <Text className="font-medium text-foreground">Load more</Text>
-              </Button>
-            ) : null}
-          </ScrollView>
+          />
         )}
       </View>
 
@@ -277,7 +316,7 @@ export function ExploreView() {
         filters={applied}
         onClose={() => setSheetOpen(false)}
         onApply={(next) => {
-          setPage([]);
+          resetPages();
           setApplied(next);
         }}
       />

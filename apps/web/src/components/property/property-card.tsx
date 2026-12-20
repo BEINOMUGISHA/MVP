@@ -15,8 +15,8 @@ import * as React from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import { ProgressiveImage } from '@/components/property/progressive-image';
-import { placeholderUrl } from '@webinfo-net/shared';
 import { cn } from '@/lib/utils';
+import { optimizedImageUrl } from '@/lib/media/urls';
 
 /**
  * Property card — the listing summary.
@@ -50,6 +50,8 @@ export interface PropertyCardProps {
   area?: number;
   amenities?: string[];
   imageUrl?: string;
+  /** Actual small image file uploaded with the property, when available. */
+  imagePlaceholderUrl?: string;
   /** Describes the photo for screen readers. */
   imageAlt?: string;
   /** The agency publishing the listing. */
@@ -142,6 +144,7 @@ export function PropertyCard({
   area,
   amenities = [],
   imageUrl,
+  imagePlaceholderUrl,
   imageAlt,
   agency,
   listedAt,
@@ -166,7 +169,7 @@ export function PropertyCard({
           {imageUrl ? (
             <ProgressiveImage
               src={imageUrl}
-              placeholderSrc={placeholderUrl(imageUrl)}
+              placeholderSrc={imagePlaceholderUrl ?? optimizedImageUrl(imageUrl, 64)}
               alt={imageAlt ?? ''}
               fill
               sizes="(max-width: 640px) 100vw, 224px"
@@ -258,7 +261,7 @@ export function PropertyCard({
         {imageUrl ? (
           <ProgressiveImage
             src={imageUrl}
-            placeholderSrc={placeholderUrl(imageUrl)}
+            placeholderSrc={imagePlaceholderUrl ?? optimizedImageUrl(imageUrl, 64)}
             alt={imageAlt ?? ''}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

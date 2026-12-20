@@ -1,6 +1,7 @@
-import { Link, useRouter } from 'expo-router';
+import { Link, usePathname, useRouter, type Href } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
@@ -33,7 +34,7 @@ export function WorkspaceScreen({
   const body = (
     <View className="gap-4 p-4 pb-10">
       <View className="gap-1">
-        <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+        <Text className="font-display text-[27px] leading-8 font-extrabold tracking-tight text-foreground">
           {title}
         </Text>
         {subtitle ? <Caption>{subtitle}</Caption> : null}
@@ -44,14 +45,183 @@ export function WorkspaceScreen({
 
   return (
     <Screen>
-      {scroll ? (
-        <ScrollView className="flex-1" contentContainerClassName="p-0">
-          {body}
-        </ScrollView>
-      ) : (
-        body
-      )}
+      <View className="flex-1">
+        {scroll ? (
+          <ScrollView className="flex-1" contentContainerClassName="p-0 pb-28">
+            {body}
+          </ScrollView>
+        ) : (
+          <View className="flex-1">{body}</View>
+        )}
+        <WorkspaceBottomNav />
+      </View>
     </Screen>
+  );
+}
+
+interface WorkspaceNavItem {
+  href: string;
+  label: string;
+  icon: keyof typeof Feather.glyphMap;
+  permission?: Permission;
+}
+
+const WORKSPACE_PRIMARY: Record<AgencyRole, WorkspaceNavItem[]> = {
+  agent: [
+    { href: '/workspace', label: 'Home', icon: 'home' },
+    {
+      href: '/workspace/properties',
+      label: 'Properties',
+      icon: 'home',
+      permission: 'property:update',
+    },
+    { href: '/workspace/leads', label: 'Leads', icon: 'users', permission: 'inquiry:respond' },
+    { href: '/workspace/diary', label: 'Viewings', icon: 'calendar', permission: 'viewing:manage' },
+  ],
+  'property-manager': [
+    { href: '/workspace', label: 'Home', icon: 'home' },
+    {
+      href: '/workspace/properties',
+      label: 'Properties',
+      icon: 'home',
+      permission: 'property:update',
+    },
+    { href: '/workspace/tenants', label: 'Tenants', icon: 'users', permission: 'tenant:manage' },
+    {
+      href: '/workspace/maintenance',
+      label: 'Repairs',
+      icon: 'tool',
+      permission: 'maintenance:manage',
+    },
+  ],
+  'agency-manager': [
+    { href: '/workspace', label: 'Home', icon: 'home' },
+    {
+      href: '/workspace/properties',
+      label: 'Properties',
+      icon: 'home',
+      permission: 'property:update',
+    },
+    { href: '/workspace/leads', label: 'Leads', icon: 'users', permission: 'inquiry:respond' },
+    { href: '/workspace/diary', label: 'Viewings', icon: 'calendar', permission: 'viewing:manage' },
+  ],
+  'agency-admin': [
+    { href: '/workspace', label: 'Home', icon: 'home' },
+    {
+      href: '/workspace/properties',
+      label: 'Properties',
+      icon: 'home',
+      permission: 'property:update',
+    },
+    { href: '/workspace/team', label: 'Team', icon: 'users', permission: 'team:manage' },
+    {
+      href: '/workspace/leads',
+      label: 'Leads',
+      icon: 'message-circle',
+      permission: 'inquiry:respond',
+    },
+  ],
+  'agency-owner': [
+    { href: '/workspace', label: 'Home', icon: 'home' },
+    {
+      href: '/workspace/properties',
+      label: 'Properties',
+      icon: 'home',
+      permission: 'property:update',
+    },
+    { href: '/workspace/team', label: 'Team', icon: 'users', permission: 'team:manage' },
+    {
+      href: '/workspace/leads',
+      label: 'Leads',
+      icon: 'message-circle',
+      permission: 'inquiry:respond',
+    },
+  ],
+};
+
+/** Five-item native navigation that reflects the signed-in agency role. */
+function WorkspaceBottomNav() {
+  const { user } = useSession();
+  const pathname = usePathname();
+  const insets = useSafeAreaInsets();
+  const role = AGENCY_ROLES.includes(user?.role as AgencyRole)
+    ? (user?.role as AgencyRole)
+    : 'agent';
+  const permissions = new Set(rolePermissions(role));
+  const items = WORKSPACE_PRIMARY[role].filter(
+    (item) => !item.permission || permissions.has(item.permission),
+  );
+  const moreActive = pathname === '/workspace/more';
+
+  return (
+    <View
+      accessibilityRole="tablist"
+      className="flex-row items-stretch justify-around border-t border-border bg-card px-2 pt-2"
+      style={{ paddingBottom: Math.max(insets.bottom, 8) }}
+    >
+      {items.map((item) => {
+        const active =
+          pathname === item.href ||
+          (item.href !== '/workspace' && pathname.startsWith(`${item.href}/`));
+        return (
+          <Link key={item.href} href={item.href as Href} asChild>
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: active }}
+              className={
+                active
+                  ? 'min-h-12 min-w-14 flex-1 items-center justify-center gap-1 rounded-xl bg-accent px-1'
+                  : 'min-h-12 min-w-14 flex-1 items-center justify-center gap-1 rounded-xl px-1'
+              }
+            >
+              <Feather
+                name={item.icon}
+                size={18}
+                color={active ? colors.brand : colors.mutedForeground}
+              />
+              <Text
+                numberOfLines={1}
+                className={
+                  active
+                    ? 'text-[10px] font-semibold text-primary'
+                    : 'text-[10px] font-medium text-muted-foreground'
+                }
+              >
+                {item.label}
+              </Text>
+            </Pressable>
+          </Link>
+        );
+      })}
+      <Link href={'/workspace/more' as Href} asChild>
+        <Pressable
+          accessibilityRole="tab"
+          accessibilityLabel="More workspace pages"
+          accessibilityState={{ selected: moreActive }}
+          className={
+            moreActive
+              ? 'min-h-12 min-w-14 flex-1 items-center justify-center gap-1 rounded-xl bg-accent px-1'
+              : 'min-h-12 min-w-14 flex-1 items-center justify-center gap-1 rounded-xl px-1'
+          }
+        >
+          <Feather
+            name="more-horizontal"
+            size={18}
+            color={moreActive ? colors.brand : colors.mutedForeground}
+          />
+          <Text
+            className={
+              moreActive
+                ? 'text-[10px] font-semibold text-primary'
+                : 'text-[10px] font-medium text-muted-foreground'
+            }
+          >
+            More
+          </Text>
+        </Pressable>
+      </Link>
+    </View>
   );
 }
 

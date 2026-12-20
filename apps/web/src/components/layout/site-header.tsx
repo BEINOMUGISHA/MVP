@@ -115,7 +115,7 @@ export function SiteHeader() {
             <Logo size="sm" />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-1 min-[1440px]:flex">
             {PRIMARY_NAV.map((item) => (
               <Link
                 key={item.href}
@@ -166,7 +166,7 @@ export function SiteHeader() {
             <Button
               variant="ghost"
               size="sm"
-              className="hidden xl:inline-flex"
+              className="hidden 2xl:inline-flex"
               onClick={() => window.dispatchEvent(new Event('webinfo:request-install'))}
             >
               <Download aria-hidden />
@@ -186,7 +186,7 @@ export function SiteHeader() {
               aria-expanded={menuOpen}
               className={cn(
                 'flex size-10 items-center justify-center rounded-lg border border-ink-200 bg-white text-ink-700',
-                'transition-colors hover:bg-ink-50 lg:hidden',
+                'transition-colors hover:bg-ink-50 min-[1440px]:hidden',
                 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-green-600/30',
               )}
             >
@@ -199,7 +199,7 @@ export function SiteHeader() {
       {/* Slide-over navigation for phones and tablets. */}
       <div
         className={cn(
-          'fixed inset-0 z-50 lg:hidden',
+          'fixed inset-0 z-50 min-[1440px]:hidden',
           menuOpen ? 'pointer-events-auto' : 'pointer-events-none',
         )}
         aria-hidden={!menuOpen}

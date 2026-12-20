@@ -1,5 +1,4 @@
 import { Link, useRouter } from 'expo-router';
-import { Image } from 'expo-image';
 import HeroImage from '../../assets/hero-01.webp';
 import { ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +6,7 @@ import { Feather } from '@expo/vector-icons';
 import { useState } from 'react';
 
 import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-list';
+import { OptimizedImage } from '@/components/ui/optimized-image';
 import { CategoryTile, LocationTile } from '@/components/listing/tiles';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -94,10 +94,12 @@ export default function HomeScreen() {
         }
       >
         <View className="relative overflow-hidden bg-emerald-950 px-5 pb-6 pt-8">
-          <Image
+          <OptimizedImage
             source={HeroImage}
             contentFit="cover"
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+            priority="high"
+            cachePolicy="memory"
             accessibilityLabel="Homes in Uganda"
           />
           <View className="absolute inset-0 bg-emerald-950/80" />

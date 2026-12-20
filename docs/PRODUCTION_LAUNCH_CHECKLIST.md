@@ -46,3 +46,40 @@
 - iOS build passes on macOS when available.
 - Payment callbacks use live provider verification.
 - No sandbox fallback is active in production.
+
+## 19 December 2026 audit status
+
+**Launch decision: NOT READY.** The repository checks below pass, but production
+acceptance remains blocked on the unverified role workflows and native release
+requirements.
+
+- [x] Root unit/integration suite: 1,066 passed, 0 failed.
+- [x] Workspace typecheck: 13 tasks passed.
+- [x] Workspace lint: 13 tasks passed, 0 errors; one mobile tenancy hook
+      dependency warning remains.
+- [x] Offline Next.js production build: 151 routes/pages generated.
+- [x] Public browser journeys and responsive checks: all 698 cases passed when
+      combining the 696-case full-run passes with the 2 final 320px retests.
+- [x] Public desktop/mobile-profile performance checks: 8/8 passed.
+
+The browser chronology matters: one full run had 696 passes and two failures
+on the same 320px homepage issue. Both corrected cases passed in a separate
+final-build retest; the full 698-case suite was not rerun as one all-green job.
+
+- [ ] Create isolated accounts for all 13 roles and verify workflows, action
+      permissions, data boundaries, navigation and screenshots.
+- [ ] Run a signed provider sandbox transaction, callback verification,
+      settlement and reconciliation without using live funds.
+- [ ] Produce a standard Hermes-enabled Android release build and install/start
+      it on a device or emulator. The Windows Hermes compiler was denied execution;
+      Android SDK/ADB/Java/Gradle were unavailable. A no-bytecode JS export is not
+      a release build.
+- [ ] Build and exercise the iOS app on macOS/iOS tooling.
+- [ ] Complete full-screen localization, accessibility and native-device
+      review; six locales still use English fallback.
+- [ ] Review staging/production secrets and integration settings without
+      displaying secret values; no live deployment was accessed by this audit.
+
+See [`FINAL_IMPLEMENTATION_AUDIT.md`](./FINAL_IMPLEMENTATION_AUDIT.md) and
+[`BUILD_VERIFICATION_REPORT.md`](./BUILD_VERIFICATION_REPORT.md) for the scope
+and limits behind these checkboxes.

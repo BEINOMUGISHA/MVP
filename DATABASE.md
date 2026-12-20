@@ -350,6 +350,7 @@ The listing table — the centre of the product.
 | `landlord`                                     | object?  | `{ name, phone, email? }` — the owner behind the listing                            |
 | `amenities`                                    | string[] | From the fixed amenity vocabulary                                                   |
 | `imageUrls`                                    | string[] | Up to 20 images, kept in step with `propertyMedia`                                  |
+| `imageThumbnailUrls`                           | string[]? | Small real previews aligned with `imageUrls`; absent on legacy records              |
 | `videoUrls`                                    | string[] | Up to 5 video tours                                                                 |
 | `viewCount` / `inquiryCount` / `favoriteCount` | number   | Denormalised counters                                                               |
 | `isFeatured`                                   | boolean  | Promoted placement                                                                  |
@@ -394,9 +395,9 @@ index is a full scan, so adding a filter means adding an index too.
 
 The photographs and video tours attached to a listing.
 
-Media lives in its own table so the ordering, the captions and the derived
-thumbnail are kept alongside it. The `properties` table still carries a
-denormalised `imageUrls` array so a card renders without a second round trip.
+Media lives in its own table so ordering, captions and the actual thumbnail
+file are kept alongside it. The `properties` table carries denormalised image
+and thumbnail URL arrays so a card renders without a second round trip.
 
 | Field              | Type    | Notes                                            |
 | ------------------ | ------- | ------------------------------------------------ |
@@ -405,7 +406,9 @@ denormalised `imageUrls` array so a card renders without a second round trip.
 | `kind`             | enum    | `image`, `video`                                 |
 | `storageId`        | string? | The file in Convex storage; indexed              |
 | `url`              | string  | Where the file is served from                    |
-| `thumbnailUrl`     | string? | A low-resolution copy shown while the full loads |
+| `thumbnailUrl`     | string? | Actual small preview file; old records may not have one |
+| `thumbnailStorageId` | id?   | Convex storage object for the generated preview   |
+| `thumbnailSizeBytes` | number? | Stored preview size in bytes                    |
 | `width` / `height` | number? | The dimensions of the original                   |
 | `sizeBytes`        | number? | The size of the original file                    |
 | `mimeType`         | string? |                                                  |

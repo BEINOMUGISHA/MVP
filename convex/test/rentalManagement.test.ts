@@ -43,7 +43,9 @@ import {
 import {
   assignMaintenanceTask,
   completeMaintenance,
+  createTenantPhotoUploadUrl,
   listMaintenanceRequests,
+  registerTenantPhoto,
   reportMaintenanceIssue,
   updateMaintenanceRequest,
 } from '../maintenance.js';
@@ -1146,6 +1148,43 @@ describe('renewing a lease', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('maintenance', () => {
+  test('a tenant can upload a compressed fault photo for their own home', async () => {
+    as(SUBJECTS.tenant);
+    const upload = await invoke(createTenantPhotoUploadUrl, world.ctx, {
+      propertyId: world.propertyA,
+      tenantId: world.tenantA,
+      contentType: 'image/webp',
+      sizeBytes: 180_000,
+    });
+    assert.ok(upload.uploadUrl);
+
+    const url = 'https://convex.test/api/storage/maintenance-photo';
+    world.store.putFile('storage|maintenance-photo', url, {
+      contentType: 'image/webp',
+      size: 180_000,
+    });
+    const registered = await invoke(registerTenantPhoto, world.ctx, {
+      propertyId: world.propertyA,
+      tenantId: world.tenantA,
+      storageId: 'storage|maintenance-photo' as never,
+    });
+    assert.equal(registered.url, url);
+  });
+
+  test('a tenant cannot request an upload for another home', async () => {
+    as(SUBJECTS.tenant);
+    await assert.rejects(
+      () =>
+        invoke(createTenantPhotoUploadUrl, world.ctx, {
+          propertyId: world.propertyB,
+          tenantId: world.tenantA,
+          contentType: 'image/webp',
+          sizeBytes: 180_000,
+        }),
+      REFUSED,
+    );
+  });
+
   test('a tenant reports a fault on their own property', async () => {
     as(SUBJECTS.tenant);
 

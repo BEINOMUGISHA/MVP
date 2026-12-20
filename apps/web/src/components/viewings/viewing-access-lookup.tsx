@@ -74,7 +74,9 @@ export function ViewingAccessLookup({ initialCode = '' }: { initialCode?: string
   }, []);
 
   React.useEffect(() => {
-    if (initialCode) void lookup(initialCode);
+    if (!initialCode) return;
+    const frame = window.requestAnimationFrame(() => void lookup(initialCode));
+    return () => window.cancelAnimationFrame(frame);
   }, [initialCode, lookup]);
 
   async function openDirections() {

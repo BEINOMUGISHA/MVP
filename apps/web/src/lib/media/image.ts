@@ -20,6 +20,7 @@ export const JPEG_QUALITY = 0.82;
 /** The quality used for a PNG that has to stay a PNG. */
 export const PNG_QUALITY = 0.92;
 
+
 /** The result of compressing a photograph. */
 export interface CompressedImage {
   /** The file to upload. */

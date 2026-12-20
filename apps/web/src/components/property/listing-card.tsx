@@ -41,6 +41,7 @@ export function ListingCard({ listing, isNew, className }: ListingCardProps) {
       area={area}
       amenities={listing.amenities.slice(0, 3).map((amenity) => AMENITY_LABELS[amenity])}
       imageUrl={listing.imageUrls[0]}
+      imagePlaceholderUrl={listing.imageThumbnailUrls?.[0]}
       imageAlt={listing.title}
       agency={
         listing.agency

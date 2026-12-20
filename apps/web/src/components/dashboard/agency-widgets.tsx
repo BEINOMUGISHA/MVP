@@ -1,15 +1,4 @@
-import {
-  Banknote,
-  Building2,
-  CalendarCheck,
-  Handshake,
-  Home,
-  Percent,
-  TrendingUp,
-  UserRoundCheck,
-  Users,
-  Wallet,
-} from 'lucide-react';
+import { CalendarCheck, Handshake, Home, Wallet } from 'lucide-react';
 import * as React from 'react';
 
 import { formatCompactCurrency } from '@webinfo-net/shared';
@@ -22,15 +11,9 @@ import { buildFunnel, formatCount, formatPercent, presentMonthKey } from '@/lib/
 /**
  * The agency dashboard widgets.
  *
- * Eleven numbers and one funnel, laid out so that the eye reads them in the
- * order a manager actually asks the questions:
- *
- *   the portfolio → the people → the pipeline → the diary → the money
- *
- * The first row is the state of the business, the second row is the work in
- * hand, and the third row is the money. That ordering matters more than the
- * individual numbers: a manager does not read "revenue" before "properties",
- * because revenue is a consequence of the other two.
+ * Four primary signals lead the page. Portfolio, pipeline and finance details
+ * sit below as compact summaries so every number remains available without
+ * making the dashboard feel like a wall of equal-weight cards.
  */
 
 /** The widget grid. */
@@ -47,138 +30,112 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
 
   return (
     <div className={className}>
-      {/* The state of the business. */}
-      <section aria-labelledby="widgets-portfolio" className="flex flex-col gap-4">
-        <h2 id="widgets-portfolio" className="sr-only">
-          Portfolio
-        </h2>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="Total properties"
-            value={properties.total}
-            format={formatCount}
-            icon={Home}
-            tone="emerald"
-            footnote={`${properties.published} published · ${properties.draft} in draft`}
-          />
-
-          <StatCard
-            label="Available properties"
-            value={properties.available}
-            format={formatCount}
-            icon={Building2}
-            tone="green"
-            footnote={`${formatPercent(properties.availabilityRate)} of the portfolio`}
-          />
-
-          <StatCard
-            label="Occupied properties"
-            value={properties.occupied}
-            format={formatCount}
-            icon={UserRoundCheck}
-            tone="gold"
-            footnote={`${formatPercent(properties.occupancyRate)} occupancy`}
-          />
-
-          <StatCard
-            label="Total agents"
-            value={agents.total}
-            format={formatCount}
-            icon={Users}
-            tone="ink"
-            footnote={
-              agents.newThisMonth > 0
-                ? `${agents.newThisMonth} joined this month`
-                : `${agents.inactive} no longer active`
-            }
-          />
-        </div>
+      <section
+        aria-label="Agency performance"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        <StatCard
+          label="Total properties"
+          value={properties.total}
+          format={formatCount}
+          icon={Home}
+          tone="emerald"
+          footnote={`${properties.published} published · ${properties.draft} in draft`}
+        />
+        <StatCard
+          label="Open enquiries"
+          value={leads.openEnquiries}
+          format={formatCount}
+          icon={Handshake}
+          tone="green"
+          footnote={`${leads.newThisWeek} new in the last 7 days`}
+        />
+        <StatCard
+          label="Today's viewings"
+          value={viewings.today}
+          format={formatCount}
+          icon={CalendarCheck}
+          tone="gold"
+          footnote={`${viewings.thisWeek} this week · ${viewings.completedThisMonth} completed this month`}
+        />
+        <StatCard
+          label="Monthly revenue"
+          value={formatCompactCurrency(revenue.total)}
+          icon={Wallet}
+          tone="emerald"
+          delta={revenue.trend.direction === 'flat' ? undefined : revenue.trend.percentage}
+          deltaLabel="vs last month"
+          footnote={`${monthLabel} · ${formatCompactCurrency(revenue.previousTotal)} last month`}
+        />
       </section>
 
-      {/* The work in hand. */}
-      <section aria-labelledby="widgets-pipeline" className="mt-4 flex flex-col gap-4">
-        <h2 id="widgets-pipeline" className="sr-only">
-          Pipeline and diary
-        </h2>
+      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+        <DashboardCard
+          title="Portfolio and pipeline"
+          eyebrow="At a glance"
+          description="Availability, occupancy and customer demand."
+        >
+          <div className="grid grid-cols-2 gap-2.5">
+            <CompactMetric
+              label="Available properties"
+              value={formatCount(properties.available)}
+              detail={`${formatPercent(properties.availabilityRate)} of portfolio`}
+            />
+            <CompactMetric
+              label="Occupied properties"
+              value={formatCount(properties.occupied)}
+              detail={`${formatPercent(properties.occupancyRate)} occupancy`}
+            />
+            <CompactMetric
+              label="Team members"
+              value={formatCount(agents.total)}
+              detail={
+                agents.newThisMonth > 0
+                  ? `${agents.newThisMonth} joined this month`
+                  : `${agents.inactive} inactive`
+              }
+            />
+            <CompactMetric
+              label="Leads on file"
+              value={formatCount(leads.total)}
+              detail={`${leads.newLast30Days} new in the last 30 days`}
+            />
+          </div>
+        </DashboardCard>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            label="New leads"
-            value={leads.newLast30Days}
-            format={formatCount}
-            icon={TrendingUp}
-            tone="green"
-            footnote={`${leads.newThisWeek} in the last 7 days · ${leads.openEnquiries} open enquiries`}
-          />
-
-          <StatCard
-            label="Today's viewings"
-            value={viewings.today}
-            format={formatCount}
-            icon={CalendarCheck}
-            tone="emerald"
-            footnote={`${viewings.thisWeek} this week · ${viewings.completedThisMonth} completed this month`}
-          />
-
-          <StatCard
-            label="Viewing-pass sales"
-            value={passSales.thisMonth}
-            format={formatCount}
-            icon={Handshake}
-            tone="gold"
-            footnote={`${formatCompactCurrency(passSales.revenueThisMonth)} this month`}
-          />
-
-          <StatCard
-            label="Customers on file"
-            value={leads.total}
-            format={formatCount}
-            icon={Users}
-            tone="ink"
-            footnote={`${leads.newThisMonth} added this month`}
-          />
-        </div>
-      </section>
-
-      {/* The money. */}
-      <section aria-labelledby="widgets-money" className="mt-4 flex flex-col gap-4">
-        <h2 id="widgets-money" className="sr-only">
-          Money
-        </h2>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <StatCard
-            label="Monthly revenue"
-            value={formatCompactCurrency(revenue.total)}
-            icon={Wallet}
-            tone="emerald"
-            delta={revenue.trend.direction === 'flat' ? undefined : revenue.trend.percentage}
-            deltaLabel="vs last month"
-            footnote={`${monthLabel} · ${formatCompactCurrency(revenue.previousTotal)} last month`}
-          />
-
-          <StatCard
-            label="Outstanding payments"
-            value={formatCompactCurrency(revenue.outstanding)}
-            icon={Banknote}
-            tone={revenue.overdueInvoices > 0 ? 'gold' : 'ink'}
-            footnote={
-              revenue.overdueInvoices > 0
-                ? `${revenue.overdueInvoices} overdue · ${formatPercent(revenue.arrearsRate)} of everything billed`
-                : `${formatPercent(revenue.arrearsRate)} of everything billed`
-            }
-          />
-
-          <StatCard
-            label="Pending commissions"
-            value={formatCompactCurrency(commissions.pendingAmount)}
-            icon={Percent}
-            tone="gold"
-            footnote={`${commissions.pendingCount} awaiting payment · ${formatCompactCurrency(commissions.paidAmount)} paid out`}
-          />
-        </div>
-      </section>
+        <DashboardCard
+          title="Finance and viewing passes"
+          eyebrow={monthLabel}
+          description="Receivables, commissions and paid viewing access."
+        >
+          <div className="grid grid-cols-2 gap-2.5">
+            <CompactMetric
+              label="Outstanding payments"
+              value={formatCompactCurrency(revenue.outstanding)}
+              detail={
+                revenue.overdueInvoices > 0
+                  ? `${revenue.overdueInvoices} overdue · ${formatPercent(revenue.arrearsRate)} arrears`
+                  : `${formatPercent(revenue.arrearsRate)} arrears`
+              }
+            />
+            <CompactMetric
+              label="Pending commissions"
+              value={formatCompactCurrency(commissions.pendingAmount)}
+              detail={`${commissions.pendingCount} awaiting payment`}
+            />
+            <CompactMetric
+              label="Viewing-pass sales"
+              value={formatCount(passSales.thisMonth)}
+              detail={`${formatCompactCurrency(passSales.revenueThisMonth)} collected this month`}
+            />
+            <CompactMetric
+              label="Commission paid"
+              value={formatCompactCurrency(commissions.paidAmount)}
+              detail="Paid out to the team"
+            />
+          </div>
+        </DashboardCard>
+      </div>
 
       {/* The funnel. */}
       <div className="mt-4">
@@ -190,6 +147,18 @@ export function AgencyWidgetGrid({ overview, className }: AgencyWidgetGridProps)
           <ConversionFunnel overview={overview} />
         </DashboardCard>
       </div>
+    </div>
+  );
+}
+
+function CompactMetric({ label, value, detail }: { label: string; value: string; detail: string }) {
+  return (
+    <div className="min-w-0 rounded-xl bg-ink-50/80 p-3">
+      <p className="truncate text-[11px] font-medium text-ink-500">{label}</p>
+      <p className="mt-1 truncate font-display text-lg font-bold tabular-nums text-ink-900">
+        {value}
+      </p>
+      <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-ink-500">{detail}</p>
     </div>
   );
 }

@@ -154,7 +154,6 @@ export function InAppPayment({
   const [deploymentProviders, setDeploymentProviders] = React.useState<
     readonly PaymentProviderOption[] | null
   >(null);
-  const [providersLoading, setProvidersLoading] = React.useState(!suppliedProviders);
   const [providerSelected, setProviderSelected] = React.useState(false);
   const [phone, setPhone] = React.useState(payerPhone ?? '');
   const [payment, setPayment] = React.useState<StartedPayment | null>(null);
@@ -166,10 +165,7 @@ export function InAppPayment({
   const [copied, setCopied] = React.useState(false);
 
   React.useEffect(() => {
-    if (suppliedProviders) {
-      setProvidersLoading(false);
-      return;
-    }
+    if (suppliedProviders) return;
     let active = true;
 
     void fetch('/api/payments/providers', { cache: 'no-store' })
@@ -184,9 +180,6 @@ export function InAppPayment({
       })
       .catch(() => {
         if (active) setDeploymentProviders([]);
-      })
-      .finally(() => {
-        if (active) setProvidersLoading(false);
       });
 
     return () => {
@@ -195,6 +188,7 @@ export function InAppPayment({
   }, [suppliedProviders]);
 
   const providers = suppliedProviders ?? deploymentProviders ?? [];
+  const providersLoading = !suppliedProviders && deploymentProviders === null;
 
   /**
    * The providers that can take the method that is chosen.
@@ -246,7 +240,9 @@ export function InAppPayment({
       };
 
       if (!response.ok || !payload.receipt) {
-        setReceiptError(payload.error ?? 'Payment confirmed. Your receipt is still being prepared.');
+        setReceiptError(
+          payload.error ?? 'Payment confirmed. Your receipt is still being prepared.',
+        );
         return;
       }
 
@@ -259,7 +255,9 @@ export function InAppPayment({
   /** Start the payment. */
   const start = async () => {
     if (available.length === 0) {
-      setError('No payment provider is available for this method right now. Choose another method or try again later.');
+      setError(
+        'No payment provider is available for this method right now. Choose another method or try again later.',
+      );
       return;
     }
 
@@ -400,7 +398,8 @@ export function InAppPayment({
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
           {payment.mode === 'sandbox' ? (
             <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[12px] font-medium text-amber-900">
-              Test mode — no real money will be charged. This confirms only the simulated payment flow.
+              Test mode — no real money will be charged. This confirms only the simulated payment
+              flow.
             </p>
           ) : null}
           <div className="flex items-baseline justify-between gap-3">
@@ -411,8 +410,8 @@ export function InAppPayment({
           </div>
 
           <p className="mt-2 text-[12px] text-ink-600">
-            {payment.providerLabel} · {IN_APP_PAYMENT_METHOD_LABELS[payment.method]} ·{' '}
-            Status: {payment.status.replaceAll('-', ' ')}
+            {payment.providerLabel} · {IN_APP_PAYMENT_METHOD_LABELS[payment.method]} · Status:{' '}
+            {payment.status.replaceAll('-', ' ')}
           </p>
 
           {payment.instruction ? (
@@ -455,7 +454,10 @@ export function InAppPayment({
               sandbox={payment.mode === 'sandbox'}
             />
           ) : payment.status === 'succeeded' ? (
-            <div role="status" className="rounded-lg border border-emerald-200 bg-white p-3 text-[12px] text-ink-600">
+            <div
+              role="status"
+              className="rounded-lg border border-emerald-200 bg-white p-3 text-[12px] text-ink-600"
+            >
               <p>{receiptError ?? 'Payment confirmed. Preparing your system receipt…'}</p>
               <Button
                 className="mt-2"
@@ -471,14 +473,18 @@ export function InAppPayment({
 
         <div className="flex flex-col gap-3">
           {payment.status === 'succeeded' ? (
-            <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] font-semibold text-emerald-900">
+            <p
+              role="status"
+              className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] font-semibold text-emerald-900"
+            >
               Payment confirmed by {payment.providerLabel}. Your receipt and paid item are updating.
             </p>
           ) : null}
 
           {payment.instruction?.kind === 'redirect' &&
           payment.instruction.url &&
-          payment.mode !== 'sandbox' && payment.status !== 'succeeded' ? (
+          payment.mode !== 'sandbox' &&
+          payment.status !== 'succeeded' ? (
             <Button
               variant="action"
               size="lg"
@@ -596,9 +602,7 @@ export function InAppPayment({
           label="Mobile-money phone number"
           required
           hint={phoneHint}
-          error={
-            error?.startsWith('Enter a valid Ugandan mobile number') ? error : undefined
-          }
+          error={error?.startsWith('Enter a valid Ugandan mobile number') ? error : undefined}
         >
           <Input
             id="payment-phone"

@@ -829,6 +829,7 @@ export const createProperty = mutation({
       landlord: input.landlord,
       amenities: input.amenities,
       imageUrls: input.imageUrls,
+      imageThumbnailUrls: [],
       videoUrls: input.videoUrls,
       viewCount: 0,
       inquiryCount: 0,

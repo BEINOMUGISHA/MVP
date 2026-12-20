@@ -884,6 +884,8 @@ export default defineSchema({
     amenities: v.array(amenity),
     /** Denormalised cover images, kept in sync with `propertyMedia`. */
     imageUrls: v.array(v.string()),
+    /** Tiny real previews aligned with imageUrls; absent on legacy listings. */
+    imageThumbnailUrls: v.optional(v.array(v.string())),
     /** Video tours attached to the listing. */
     videoUrls: v.array(v.string()),
 
@@ -964,6 +966,9 @@ export default defineSchema({
     url: v.string(),
     /** A low-resolution placeholder shown while the full image loads. */
     thumbnailUrl: v.optional(v.string()),
+    /** The Convex object that contains the real low-resolution preview. */
+    thumbnailStorageId: v.optional(v.id('_storage')),
+    thumbnailSizeBytes: v.optional(v.number()),
     width: v.optional(v.number()),
     height: v.optional(v.number()),
     sizeBytes: v.optional(v.number()),

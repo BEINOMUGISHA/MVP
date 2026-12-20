@@ -290,8 +290,10 @@ export interface PropertyMedia {
   /** The original file in Convex storage, or a remote URL for legacy media. */
   storageId?: string;
   url: string;
-  /** A low-resolution placeholder shown while the full image loads. */
+  /** Actual low-resolution preview file; absent on legacy/web uploads. */
   thumbnailUrl?: string;
+  thumbnailStorageId?: string;
+  thumbnailSizeBytes?: number;
   /** The width of the original, in pixels. */
   width?: number;
   /** The height of the original, in pixels. */

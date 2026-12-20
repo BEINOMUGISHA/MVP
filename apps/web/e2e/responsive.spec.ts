@@ -18,11 +18,17 @@ import { NAVIGATION_TIMEOUT } from './support';
  *    control that does not exist.
  */
 
-/** The widths that matter. A small phone, a large phone and a tablet. */
+/** The widths required by the responsive acceptance audit. */
 const VIEWPORTS = [
-  { name: 'a small phone', width: 360, height: 740 },
+  { name: 'a narrow phone', width: 320, height: 740 },
+  { name: 'a compact phone', width: 375, height: 812 },
+  { name: 'a standard phone', width: 390, height: 844 },
   { name: 'a large phone', width: 430, height: 932 },
-  { name: 'a tablet', width: 820, height: 1180 },
+  { name: 'a tablet', width: 768, height: 1024 },
+  { name: 'a small desktop', width: 1024, height: 768 },
+  { name: 'a laptop', width: 1280, height: 800 },
+  { name: 'a desktop', width: 1440, height: 900 },
+  { name: 'a wide desktop', width: 1920, height: 1080 },
 ];
 
 /** The pages a visitor lands on. */

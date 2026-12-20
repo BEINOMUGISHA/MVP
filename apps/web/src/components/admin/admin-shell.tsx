@@ -22,6 +22,7 @@ import type { LucideIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/utils';
+import { platformNavigationScopeForRole } from '@/lib/platform-navigation';
 
 import { getPlatformContext } from '@/lib/data/platform-context';
 
@@ -112,7 +113,7 @@ const ADMIN_NAV: AdminNavGroup[] = [
   },
 ];
 
-/** Support gets investigation destinations; platform-wide controls stay super-admin only. */
+/** Investigation destinations available to support and legacy read-only admins. */
 const SUPPORT_NAV_HREFS = new Set([
   '/admin',
   '/admin/agencies',
@@ -125,8 +126,9 @@ const SUPPORT_NAV_HREFS = new Set([
 ]);
 
 export function platformNavigationForRole(role: string | null) {
-  if (role === 'platform-super-admin' || role === 'platform-admin') return ADMIN_NAV;
-  if (role !== 'platform-support-admin') return [];
+  const scope = platformNavigationScopeForRole(role);
+  if (scope === 'full') return ADMIN_NAV;
+  if (scope !== 'support') return [];
 
   return ADMIN_NAV.map((group) => ({
     ...group,

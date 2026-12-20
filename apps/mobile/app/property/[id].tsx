@@ -155,7 +155,12 @@ export default function PropertyDetailScreen() {
   return (
     <Screen>
       <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-28">
-        <PropertyGallery urls={listing.imageUrls} title={listing.title} />
+        <PropertyGallery
+          urls={listing.imageUrls}
+          thumbnailUrls={listing.imageThumbnailUrls}
+          title={listing.title}
+          privateMedia={listing.status !== 'published' || listing.isArchived}
+        />
 
         <View className="gap-2">
           <View className="flex-row flex-wrap items-center gap-2">
