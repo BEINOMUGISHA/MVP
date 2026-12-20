@@ -1,6 +1,6 @@
 import { ConvexError, v } from 'convex/values';
 
-import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { now, requireAgencyAccess, requireAgencyWriteAccess, requireUser } from './lib/auth';
 import { writeAudit } from './lib/audit';
 import { assertWithinLimit, requireCapability } from './lib/subscriptions';
 import { mutation, query } from './lib/types';
@@ -84,7 +84,7 @@ export const createBranch = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'agency:update');
 
     // Running more than one office is a capability the plan unlocks, and the
     // number of offices is an allowance it sets.
@@ -154,7 +154,7 @@ export const updateBranch = mutation({
       throw new ConvexError({ code: 'not-found', message: 'That branch does not exist.' });
     }
 
-    await requireAgencyAccess(ctx, user, branch.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, branch.agencyId, 'agency:update');
 
     const input = args.input as {
       name?: string;
@@ -207,7 +207,7 @@ export const closeBranch = mutation({
       throw new ConvexError({ code: 'not-found', message: 'That branch does not exist.' });
     }
 
-    await requireAgencyAccess(ctx, user, branch.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, branch.agencyId, 'agency:update');
 
     if (branch.isHeadOffice) {
       throw new ConvexError({
@@ -246,7 +246,7 @@ export const setHeadOffice = mutation({
       throw new ConvexError({ code: 'not-found', message: 'That branch does not exist.' });
     }
 
-    await requireAgencyAccess(ctx, user, branch.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, branch.agencyId, 'agency:update');
 
     const branches = await ctx.db
       .query('agencyBranches')

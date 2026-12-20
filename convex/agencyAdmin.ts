@@ -18,7 +18,7 @@
 import { ConvexError, v } from 'convex/values';
 
 import { writeAudit } from './lib/audit';
-import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { now, requireAgencyAccess, requireAgencyWriteAccess, requireUser } from './lib/auth';
 import { requirePlatformPermission } from './lib/authorization';
 import { requireCapability } from './lib/subscriptions';
 import { query, mutation, type Id, type MutationCtx, type QueryCtx } from './lib/types';
@@ -175,7 +175,7 @@ export const updateCommissionSettings = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'agency:update');
 
     const input = args.input as {
       agencyRate?: number;
@@ -342,7 +342,7 @@ export const updateAgencyProfile = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'agency:update');
 
     const input = args.input as {
       description?: string;
@@ -403,7 +403,7 @@ export const updateAgencyBranding = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'agency:update');
 
     // Branding is a capability the plan buys. An agency without it keeps the
     // branding it already has — it simply cannot change it.
@@ -477,7 +477,7 @@ export const requestVerification = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'agency:update');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'agency:update');
 
     const input = args.input as {
       registrationNumber?: string;

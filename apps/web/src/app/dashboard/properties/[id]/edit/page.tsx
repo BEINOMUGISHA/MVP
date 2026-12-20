@@ -39,6 +39,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
         title="Edit property"
         subtitle={agency?.name}
         requirePermission="property:update"
+        subscriptionRestricted
       >
         {null}
       </AgencyGate>

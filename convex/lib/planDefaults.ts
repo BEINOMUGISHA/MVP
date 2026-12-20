@@ -50,7 +50,7 @@ export const DEFAULT_PLANS: readonly DefaultPlan[] = [
     rank: 10,
     monthlyPrice: 150_000,
     annualPrice: 1_500_000,
-    trialDays: 14,
+    trialDays: 30,
     gracePeriodDays: 7,
     limits: {
       maxProperties: 25,
@@ -78,7 +78,7 @@ export const DEFAULT_PLANS: readonly DefaultPlan[] = [
     rank: 20,
     monthlyPrice: 450_000,
     annualPrice: 4_500_000,
-    trialDays: 14,
+    trialDays: 30,
     gracePeriodDays: 14,
     limits: {
       maxProperties: 100,
@@ -148,7 +148,20 @@ export async function installDefaultPlans(ctx: MutationCtx): Promise<string[]> {
       .withIndex('by_code', (q) => q.eq('code', plan.code))
       .first();
 
-    if (existing) continue;
+    if (existing) {
+      // Move only untouched first-run Starter/Professional defaults from the
+      // former 14-day trial to the new 30-day default. Plans administrators
+      // have edited are preserved, even if they currently choose 14 days.
+      if (
+        plan.trialDays === 30 &&
+        existing.trialDays === 14 &&
+        existing.updatedAt === existing.createdAt
+      ) {
+        await ctx.db.patch(existing._id, { trialDays: 30, updatedAt: timestamp });
+        written.push(`${plan.code}:trial-days`);
+      }
+      continue;
+    }
 
     await ctx.db.insert('plans', {
       code: plan.code,

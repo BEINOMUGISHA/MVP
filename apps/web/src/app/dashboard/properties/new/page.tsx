@@ -22,7 +22,12 @@ export default async function NewPropertyPage() {
   const context = await getDashboardContext();
 
   return (
-    <AgencyGate context={context} title="Post a property" requirePermission="property:create">
+    <AgencyGate
+      context={context}
+      title="Post a property"
+      requirePermission="property:create"
+      subscriptionRestricted
+    >
       {context.agency ? <PropertyRegistrationForm agency={context.agency} /> : null}
     </AgencyGate>
   );

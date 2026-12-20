@@ -14,13 +14,12 @@ import { mutateSubscription, SubscriptionWriteError } from '@/lib/server/subscri
  * monthly nor annual, is refused here rather than half way through a
  * subscription.
  *
- * The two defaults below are the ones the route has always applied: an agency
- * that does not say how it wants to pay pays monthly, and an agency that does
- * not ask for a trial does not get one.
+ * Monthly is the default billing cycle. The backend starts the plan's
+ * configured initial trial even if a legacy client sends startTrial=false.
  */
 const registerBodySchema = registerSubscriptionSchema.extend({
   billingCycle: billingCycleSchema.default('monthly'),
-  startTrial: z.boolean().default(false),
+  startTrial: z.boolean().default(true),
 });
 
 export async function POST(request: Request) {

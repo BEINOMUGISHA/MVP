@@ -3,7 +3,7 @@ import { ConvexError, v } from 'convex/values';
 import { monthlyEquivalent, type CommissionBeneficiary } from '@webinfo-net/business-logic';
 
 import { writeAudit } from './lib/audit';
-import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { now, requireAgencyAccess, requireAgencyWriteAccess, requireUser } from './lib/auth';
 import { recordCalculation, bindAgents } from './lib/commissionLedger';
 import { inAppPaymentMethodValidator, requireSettledInAppPayment } from './lib/inAppPayments';
 import { mutation, query, type Id, type MutationCtx } from './lib/types';
@@ -361,7 +361,7 @@ export const createOffer = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'offer:manage');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'offer:manage');
 
     const timestamp = now();
     const property = await ctx.db.get(args.propertyId);

@@ -14,7 +14,13 @@ import {
 } from '@webinfo-net/business-logic';
 
 import { writeAudit } from './lib/audit';
-import { now, requireAgencyAccess, requirePlatformPermission, requireUser } from './lib/auth';
+import {
+  now,
+  requireAgencyAccess,
+  requireAgencyWriteAccess,
+  requirePlatformPermission,
+  requireUser,
+} from './lib/auth';
 import { inAppPaymentMethodValidator, requireSettledInAppPayment } from './lib/inAppPayments';
 import {
   assertCanSettle,
@@ -279,7 +285,7 @@ export const createRule = mutation({
     if (scope === 'platform') {
       requirePlatformPermission(user, 'commission:manage');
     } else {
-      await requireAgencyAccess(ctx, user, args.agencyId!, 'commission:manage');
+      await requireAgencyWriteAccess(ctx, user, args.agencyId!, 'commission:manage');
     }
 
     const beneficiaries: StoredBeneficiary[] = (args.beneficiaries ?? []).map((beneficiary) =>
@@ -411,7 +417,7 @@ export const updateRule = mutation({
     if (existing.scope === 'platform') {
       requirePlatformPermission(user, 'commission:manage');
     } else {
-      await requireAgencyAccess(ctx, user, existing.agencyId!, 'commission:manage');
+      await requireAgencyWriteAccess(ctx, user, existing.agencyId!, 'commission:manage');
     }
 
     const beneficiaries = args.beneficiaries
@@ -546,7 +552,7 @@ export const listReferralPartners = query({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'commission:manage');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'commission:manage');
 
     const partners = await ctx.db
       .query('referralPartners')
@@ -629,7 +635,7 @@ export const updateReferralPartner = mutation({
       throw new ConvexError({ code: 'not_found', message: 'That partner does not exist.' });
     }
 
-    await requireAgencyAccess(ctx, user, partner.agencyId, 'commission:manage');
+    await requireAgencyWriteAccess(ctx, user, partner.agencyId, 'commission:manage');
 
     await ctx.db.patch(partner._id, {
       name: args.name ?? partner.name,

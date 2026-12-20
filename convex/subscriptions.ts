@@ -25,6 +25,7 @@ import {
 
 import { writeAudit } from './lib/audit';
 import { requireSettledInAppPayment } from './lib/inAppPayments';
+import { notify } from './lib/notifications';
 import {
   now,
   requireAgencyAccess,
@@ -50,6 +51,7 @@ import {
 
 /** The account behind a request. */
 type UserDoc = Doc<'users'>;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The subscription lifecycle.
@@ -413,9 +415,9 @@ export const listOptions = query({
 /**
  * Subscribe an agency to a plan.
  *
- * A new agency may start on a trial when the plan offers one. Otherwise the
- * first period is billed: the subscription is created and an invoice issued
- * for it, and the subscription becomes active when that invoice is paid.
+ * Every newly subscribed eligible agency starts on the configured free trial.
+ * A first paid period is invoiced after trial expiry; no client flag can skip
+ * the trial or grant a second one because an existing subscription is refused.
  */
 export const register = mutation({
   args: {
@@ -448,8 +450,7 @@ export const register = mutation({
     const timestamp = now();
     const amount = priceFor(plan, input.billingCycle);
 
-    const trialEndsAt =
-      input.startTrial && plan.trialDays > 0 ? trialEndFor(plan.trialDays, timestamp) : undefined;
+    const trialEndsAt = plan.trialDays > 0 ? trialEndFor(plan.trialDays, timestamp) : undefined;
 
     const periodEnd = trialEndsAt ?? periodEndFor(input.billingCycle, timestamp);
 
@@ -1251,6 +1252,8 @@ export const sweep = mutation({
 
       const derived = deriveStatusFor(subscription, gracePeriodDays, outstanding, timestamp);
 
+      await sendTrialReminders(ctx, subscription, timestamp);
+
       /* ---------------------------------------------------------------- */
       /* A plan change that was waiting for the end of the period.         */
       /* ---------------------------------------------------------------- */
@@ -1415,6 +1418,65 @@ function deriveStatusFor(
     },
     timestamp,
   );
+}
+
+/**
+ * Write the in-app trial reminders once per subscription and reminder day.
+ *
+ * Positive offsets are days remaining. The -3 reminder is sent three days
+ * after expiry. Owners receive billing actions; other active members receive
+ * the expiry notice only so nobody is asked to buy an individual plan.
+ */
+async function sendTrialReminders(
+  ctx: MutationCtx,
+  subscription: SubscriptionDoc,
+  timestamp: number,
+): Promise<void> {
+  if (!subscription.trialEndsAt) return;
+
+  const remaining = subscription.trialEndsAt - timestamp;
+  const reminderDay = Math.ceil(remaining / DAY_MS);
+  if (![7, 3, 1, 0, -3].includes(reminderDay)) return;
+
+  const sent = subscription.trialReminderDaysSent ?? [];
+  if (sent.includes(reminderDay)) return;
+
+  const memberships = await ctx.db
+    .query('agencyMemberships')
+    .withIndex('by_agency', (q) => q.eq('agencyId', subscription.agencyId))
+    .collect();
+  const active = memberships.filter((membership) => membership.isActive);
+  const owners = active.filter((membership) => membership.agencyRole === 'agency-owner');
+  const recipients = reminderDay <= 0 ? active : owners;
+  const date = new Date(subscription.trialEndsAt).toLocaleDateString('en-UG', { timeZone: 'UTC' });
+
+  for (const membership of recipients) {
+    const owner = membership.agencyRole === 'agency-owner';
+    const title = reminderDay > 0
+      ? `Your free trial ends in ${reminderDay} day${reminderDay === 1 ? '' : 's'}`
+      : reminderDay === 0
+        ? 'Your free trial ends today'
+        : 'Your agency trial has ended';
+    const body = reminderDay > 0
+      ? `Your ${subscription.planName} trial ends ${date}. Review your plan and billing options.`
+      : owner
+        ? 'Choose or renew a plan to restore subscription-controlled agency features. Your records are preserved.'
+        : 'Your agency trial has ended. Contact your agency owner to restore restricted business features.';
+
+    await notify(ctx, {
+      userId: membership.userId,
+      agencyId: subscription.agencyId,
+      type: 'system',
+      title,
+      body,
+      href: owner ? '/dashboard/subscription' : '/dashboard',
+    });
+  }
+
+  await ctx.db.patch(subscription._id, {
+    trialReminderDaysSent: [...sent, reminderDay],
+    updatedAt: timestamp,
+  });
 }
 
 /**

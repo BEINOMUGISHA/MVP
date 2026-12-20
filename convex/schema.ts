@@ -2795,6 +2795,8 @@ export default defineSchema({
     renewalCount: v.number(),
     /** When the last confirmed payment landed. */
     lastPaymentAt: v.optional(v.number()),
+    /** Trial reminder offsets already delivered, stored to prevent duplicates. */
+    trialReminderDaysSent: v.optional(v.array(v.number())),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

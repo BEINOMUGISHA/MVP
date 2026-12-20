@@ -17,12 +17,12 @@ import {
 } from './lib/auth';
 import { mutation, query } from './lib/types';
 
-type PropertyMediaEntry = {
+interface PropertyMediaEntry {
   kind: 'image' | 'video';
   url: string;
   thumbnailUrl?: string;
   position: number;
-};
+}
 
 function realThumbnailUrl(url?: string) {
   if (!url) return undefined;

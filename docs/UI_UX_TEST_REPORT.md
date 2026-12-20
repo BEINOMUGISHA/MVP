@@ -66,3 +66,24 @@ screenshots remain blocked pending test accounts and Android/iOS devices.
 No WCAG audit tool, screen reader, real-device touch test, constrained-network
 session or all-role signed-in visual review was run. The responsive checks do
 not establish full accessibility conformance or feature parity for every role.
+
+## 20 December 2026 current-HEAD run
+
+The current production build was served at `http://localhost:3120` with
+`NEXT_PUBLIC_CONVEX_URL` forced empty. Playwright ran the desktop and mobile
+browser projects: 697/698 passed. One desktop homepage search interaction
+timed out at 45 seconds while the page remained on `/`. The same mobile-profile
+journey passed, and the exact desktop test passed on an isolated one-worker
+retry in 4.8 seconds. No form change was made; the full-run timeout was not
+reproduced.
+
+Current runtime captures are under
+[`audit-evidence/ui-ux/public/web`](audit-evidence/ui-ux/public/web/README.md):
+home, listings and property detail at desktop and mobile-web sizes. These show
+the current offline sample-fixture state, not authenticated role screens and
+not native mobile.
+
+The expanded focused desktop route suite passed 99/99 checks: 86 static routes,
+expected signed-out redirects, linked listing/agency/agent detail pages and
+selected signed-out privacy checks. Eight public pages also passed responsive
+checks at ten widths in both desktop and mobile browser profiles.

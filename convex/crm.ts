@@ -7,7 +7,7 @@ import {
   redactLandlord,
 } from './lib/auth';
 import { writeAudit } from './lib/audit';
-import { now, requireAgencyAccess, requireUser } from './lib/auth';
+import { now, requireAgencyAccess, requireAgencyWriteAccess, requireUser } from './lib/auth';
 import { assertWithinLimit, requireCapability } from './lib/subscriptions';
 import { mutation, query, type Id } from './lib/types';
 
@@ -184,7 +184,7 @@ export const createLandlord = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'landlord:manage');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'landlord:manage');
 
     // Landlord management is a capability the plan buys: a Starter agency
     // keeps the landlords it has, but may not take on another one.
@@ -379,7 +379,7 @@ export const createCustomer = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'customer:manage');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'customer:manage');
 
     const input = args.input as {
       fullName: string;
@@ -514,7 +514,7 @@ export const assignProperty = mutation({
     }
 
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, property.agencyId, 'property:assign');
+    await requireAgencyWriteAccess(ctx, user, property.agencyId, 'property:assign');
 
     // The person being given the property must belong to the same agency.
     const membership = await ctx.db

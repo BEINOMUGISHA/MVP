@@ -42,6 +42,7 @@ export default async function CommissionRulesPage() {
       title="Commission rules"
       subtitle={context.agency?.name}
       requirePermission="commission:manage"
+      subscriptionRestricted
     >
       <CommissionRulesBody context={context} />
     </AgencyGate>

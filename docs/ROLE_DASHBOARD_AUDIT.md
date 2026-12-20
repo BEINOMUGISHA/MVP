@@ -79,3 +79,14 @@ Existing repo evidence includes `apps/web/test/account-routing.test.ts`, Convex 
 - Current responsive evidence covers ten widths from 320px to 1920px across eight public pages. The two 320px agency-card overflow cases from the full run were fixed and passed on the rebuilt application. See [`UI_UX_TEST_REPORT.md`](./UI_UX_TEST_REPORT.md).
 - `pnpm test` passed 1,066 tests across 218 suites; `pnpm typecheck` and `pnpm lint` passed all 13 workspace tasks. The lint run has one non-fatal dependency warning in the mobile tenancy retry hook.
 - Role-specific dashboard screenshots and direct UI workflow tests remain blocked until isolated accounts and native test devices are available. The exhaustive status is in [`MASTER_REQUIREMENTS_TRACEABILITY_MATRIX.md`](./MASTER_REQUIREMENTS_TRACEABILITY_MATRIX.md).
+
+## 20 December 2026 source/runtime addendum
+
+HEAD `4646aca` adds a more role-oriented web dashboard overview and Expo
+workspace screens, plus property-media handling and lower-data image paths.
+The current production web route suite opened its listed admin and dashboard
+route families in desktop and mobile browser profiles. Those requests were
+signed out and disconnected from Convex; they establish route rendering, not
+role-specific dashboard data, tabs/actions or permissions. No isolated account
+or installed native screen was exercised. All 13 role statuses remain partial
+until those journeys are verified.

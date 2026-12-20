@@ -10,6 +10,7 @@ import { DashboardCard } from '@/components/dashboard/stat-card';
 import { RoleWelcome } from '@/components/onboarding/role-welcome';
 import { AppShell } from '@/components/layout/app-shell';
 import { LapsedBanner } from '@/components/subscription/lapsed-banner';
+import { TrialStatusBanner } from '@/components/subscription/access-state';
 import { Avatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -136,6 +137,9 @@ async function AgentDashboard({
       permissions={context.permissions}
     >
       <div className="flex flex-col gap-6">
+        {context.subscriptionAccess?.status === 'trialing' ? (
+          <TrialStatusBanner access={context.subscriptionAccess} />
+        ) : null}
         {firstUse ? (
           <RoleWelcome
             role="agent"
@@ -292,6 +296,7 @@ async function AgencyDashboard({
       permissions={context.permissions}
     >
       <div className="flex flex-col gap-6">
+        {access?.status === 'trialing' ? <TrialStatusBanner access={access} /> : null}
         {/* A lapsed subscription takes agency work away, so it is said first —
             before anything else on the screen. */}
         {access && !access.canWrite ? (

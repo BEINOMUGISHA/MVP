@@ -33,6 +33,7 @@ import {
 import type { AgencyRole, UserRole } from '@webinfo-net/shared';
 
 import { now } from './session.js';
+import { requireWriteAccess } from './subscriptions.js';
 import type { Ctx, Doc, Id } from './types.js';
 
 export type { AgencyRole, UserRole };
@@ -150,6 +151,24 @@ export async function requireAgencyAccess(
     code: 'forbidden',
     message: 'You do not have permission to perform this action.',
   });
+}
+
+/**
+ * Require both the caller's agency permission and an in-date subscription.
+ *
+ * Use this for new subscription-controlled business work. Existing tenancy,
+ * payment, viewing and safety obligations should continue to use the ordinary
+ * permission check so a lapsed plan cannot strand a customer.
+ */
+export async function requireAgencyWriteAccess(
+  ctx: Ctx,
+  user: UserDoc,
+  agencyId: Id<'agencies'>,
+  permission: Permission,
+): Promise<AccessContext> {
+  const access = await requireAgencyAccess(ctx, user, agencyId, permission);
+  await requireWriteAccess(ctx, agencyId);
+  return access;
 }
 
 /**

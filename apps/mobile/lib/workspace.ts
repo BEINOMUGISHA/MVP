@@ -543,7 +543,9 @@ export async function getSubscription(agencyId: string): Promise<{
   id: string;
   planName: string;
   status: string;
+  startedAt?: number;
   renewsAt?: number;
+  trialEndsAt?: number;
   listingAllowance?: number;
   usedListings?: number;
   price?: number;
@@ -554,7 +556,9 @@ export async function getSubscription(agencyId: string): Promise<{
       id: string;
       planName: string;
       status: string;
+      currentPeriodStart?: number;
       currentPeriodEnd?: number;
+      trialEndsAt?: number;
       amount?: number;
       currency?: string;
       limits?: { maxActiveListings?: number | null };
@@ -568,12 +572,57 @@ export async function getSubscription(agencyId: string): Promise<{
     id: result.subscription.id,
     planName: result.subscription.planName,
     status: result.subscription.status,
+    startedAt: result.subscription.currentPeriodStart,
     renewsAt: result.subscription.currentPeriodEnd,
+    trialEndsAt: result.subscription.trialEndsAt,
     listingAllowance: result.subscription.limits?.maxActiveListings ?? undefined,
     usedListings: result.usage?.listings,
     price: result.subscription.amount,
     currency: result.subscription.currency,
   };
+}
+
+/** The server's current write entitlement, shared with the web workspace. */
+export async function getSubscriptionAccess(agencyId: string): Promise<{
+  canWrite: boolean;
+  status: string;
+  reason?: string;
+  currentPeriodEnd: number;
+  trialEndsAt?: number;
+  daysRemaining: number;
+} | null> {
+  return convexQuery('subscriptions:getAccess', { agencyId });
+}
+
+/** A plan available to this agency. */
+export interface WorkspacePlanOption {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  features: string[];
+  monthlyPrice: number;
+  annualPrice: number;
+  currency: string;
+  trialDays: number;
+}
+
+/** Plans the agency's authorised billing administrator may select. */
+export async function getSubscriptionOptions(agencyId: string): Promise<WorkspacePlanOption[]> {
+  const result = await convexQuery<{ options: WorkspacePlanOption[] }>('subscriptions:listOptions', {
+    agencyId,
+  });
+  return result.options;
+}
+
+/** Start the plan's initial server-configured trial. */
+export async function startSubscriptionTrial(
+  agencyId: string,
+  planCode: string,
+): Promise<string> {
+  return convexMutation<string>('subscriptions:register', {
+    input: { agencyId, planCode, billingCycle: 'monthly', startTrial: true },
+  });
 }
 
 /** The agency's usage against its plan. */

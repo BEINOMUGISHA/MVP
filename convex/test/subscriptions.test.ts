@@ -39,6 +39,8 @@ import {
   sweep,
 } from '../subscriptions.js';
 import { createPlan, updatePlan } from '../plans.js';
+import { createAgency } from '../agencies.js';
+import { installDefaultPlans } from '../lib/planDefaults.js';
 
 import { invoke } from './harness.js';
 import {
@@ -88,6 +90,25 @@ function readInvoices(): Record<string, unknown>[] {
 /* -------------------------------------------------------------------------- */
 
 describe('subscribing', () => {
+  test('a new agency is provisioned with its configured 30-day trial', async () => {
+    as(SUBSCRIPTION_SUBJECTS.owner);
+
+    const agencyId = await invoke(createAgency, world.ctx, {
+      input: {
+        name: 'Second Agency Trial',
+        contactEmail: 'hello@secondagency.test',
+        contactPhone: '+256772000111',
+      },
+    });
+    const subscription = world.store.all('subscriptions').find((row) => row.agencyId === agencyId) as
+      | Record<string, unknown>
+      | undefined;
+
+    assert.equal(subscription?.status, 'trialing');
+    assert.equal(subscription?.currentPeriodStart, START);
+    assert.equal(subscription?.trialEndsAt, START + 30 * DAY);
+  });
+
   test('an agency with no plan cannot read one', async () => {
     as(SUBSCRIPTION_SUBJECTS.owner);
 
@@ -98,7 +119,7 @@ describe('subscribing', () => {
     assert.equal(overview.access.reason, 'no-subscription');
   });
 
-  test('registering starts a trial when the plan offers one', async () => {
+  test('registration starts the configured trial regardless of the client flag', async () => {
     as(SUBSCRIPTION_SUBJECTS.owner);
 
     await invoke(register, world.ctx, {
@@ -114,11 +135,11 @@ describe('subscribing', () => {
 
     assert.equal(subscription?.status, 'trialing');
     assert.equal(subscription?.planCode, 'starter');
-    assert.equal(subscription?.trialEndsAt, START + 14 * DAY);
-    assert.equal(subscription?.currentPeriodEnd, START + 14 * DAY);
+    assert.equal(subscription?.trialEndsAt, START + 30 * DAY);
+    assert.equal(subscription?.currentPeriodEnd, START + 30 * DAY);
   });
 
-  test('registering without a trial bills the first period', async () => {
+  test('a client cannot skip the initial free trial', async () => {
     as(SUBSCRIPTION_SUBJECTS.owner);
 
     await invoke(register, world.ctx, {
@@ -130,12 +151,9 @@ describe('subscribing', () => {
       },
     });
 
-    const invoices = readInvoices();
-
-    assert.equal(invoices.length, 1);
-    assert.equal(invoices[0]?.status, 'issued');
-    assert.equal(invoices[0]?.amount, 150_000);
-    assert.match(String(invoices[0]?.invoiceNumber), /^SUB-\d{4}-\d{6}$/);
+    assert.equal(readInvoices().length, 0);
+    assert.equal(readSubscription()?.status, 'trialing');
+    assert.equal(readSubscription()?.trialEndsAt, START + 30 * DAY);
   });
 
   test('the price comes from the plan, not from the request', async () => {
@@ -208,11 +226,80 @@ describe('subscribing', () => {
   });
 });
 
+describe('trial reminders', () => {
+  test('reminds the billing owner on schedule and employees at expiry without duplicates', async () => {
+    as(SUBSCRIPTION_SUBJECTS.platformAdmin);
+    giveSubscription(world, {
+      planId: world.starterPlanId,
+      planCode: 'starter',
+      planName: 'Starter',
+      status: 'trialing',
+      limits: {
+        maxProperties: 2,
+        maxActiveListings: 1,
+        maxTeamMembers: 2,
+        maxBranches: 1,
+        maxLandlords: 1,
+        maxViewingsPerMonth: 5,
+        maxReportExportsPerMonth: 5,
+      },
+      trialEndsAt: START + 30 * DAY,
+      currentPeriodEnd: START + 30 * DAY,
+    });
+
+    setTestClock(START + 23 * DAY);
+    await invoke(sweep, world.ctx, {});
+    await invoke(sweep, world.ctx, {});
+
+    const beforeExpiry = world.store.all('notifications') as unknown as Array<Record<string, unknown>>;
+    assert.equal(beforeExpiry.length, 1);
+    assert.equal(beforeExpiry[0]?.userId, world.ownerId);
+    assert.match(String(beforeExpiry[0]?.title), /7 days/);
+
+    setTestClock(START + 30 * DAY);
+    await invoke(sweep, world.ctx, {});
+    await invoke(sweep, world.ctx, {});
+
+    const afterExpiry = world.store.all('notifications') as unknown as Array<Record<string, unknown>>;
+    assert.equal(afterExpiry.length, 3);
+    assert.ok(afterExpiry.some((notice) => notice.userId === world.colleagueId));
+    assert.equal(afterExpiry.filter((notice) => notice.userId === world.ownerId).length, 2);
+  });
+});
+
 /* -------------------------------------------------------------------------- */
 /* The catalogue is configuration                                                */
 /* -------------------------------------------------------------------------- */
 
 describe('the plan catalogue', () => {
+  test('migrates untouched built-in plans to 30 days and preserves admin-edited trial lengths', async () => {
+    const starter = world.store.get(world.starterPlanId) as {
+      createdAt: number;
+      updatedAt: number;
+    };
+    world.store.patch(world.starterPlanId, {
+      trialDays: 14,
+      updatedAt: starter.createdAt,
+    });
+
+    await installDefaultPlans(world.ctx as never);
+
+    assert.equal(
+      (world.store.get(world.starterPlanId) as { trialDays: number }).trialDays,
+      30,
+    );
+
+    world.store.patch(world.professionalPlanId, {
+      trialDays: 14,
+      updatedAt: START + 1,
+    });
+    await installDefaultPlans(world.ctx as never);
+    assert.equal(
+      (world.store.get(world.professionalPlanId) as { trialDays: number }).trialDays,
+      14,
+    );
+  });
+
   test('an administrator can change what a plan costs and allows', async () => {
     as(SUBSCRIPTION_SUBJECTS.platformAdmin);
 

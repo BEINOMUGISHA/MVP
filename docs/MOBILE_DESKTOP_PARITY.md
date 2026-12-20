@@ -61,3 +61,16 @@ business journeys in desktop web, mobile web and the installed Android release
 build. Record per-screen actions, returned data, permission denials and actual
 screenshots. Complete native platform staff dashboards or document approved
 security/technical exceptions before claiming parity.
+
+## 20 December 2026 current-HEAD evidence
+
+The current web build passed responsive browser checks in desktop and mobile
+profiles. That is mobile-web evidence only. Expo's Android JavaScript bundle
+exported successfully (2,081 modules, 48 assets, 4.5 MB with `--no-bytecode`),
+but no native Android/iOS app was installed or opened.
+
+Current evidence does not close native navigation, safe-area, keyboard/back
+handling, camera/file picker, image cache, push delivery, session restoration,
+or per-role feature parity. The prior report's native platform-admin
+web-console links and shared customer dashboards remain unverified against the
+complete native-role requirement.

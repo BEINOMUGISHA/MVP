@@ -262,7 +262,7 @@ export function PlanEditor({ plans }: { plans: PlanSummary[] }) {
               <Input
                 id="plan-monthly"
                 type="number"
-                min={0}
+                min={1}
                 value={draft.monthlyPrice}
                 required
                 onChange={(event) =>

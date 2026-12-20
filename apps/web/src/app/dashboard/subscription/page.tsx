@@ -7,6 +7,7 @@ import { BillingHistory } from '@/components/subscription/billing-history';
 import { PaymentForm } from '@/components/subscription/payment-form';
 import { RenewalNotice } from '@/components/subscription/renewal-notice';
 import { SubscriptionActions } from '@/components/subscription/subscription-actions';
+import { StartTrialOptions } from '@/components/subscription/start-trial-options';
 import { SubscriptionSummaryCard, UsagePanel } from '@/components/subscription/usage-panel';
 import { EmptyState } from '@/components/ui/states';
 import {
@@ -79,12 +80,15 @@ async function SubscriptionBody({
     >
       <div className="flex flex-col gap-6">
         {!overview?.subscription ? (
-          <EmptyState
-            icon={Wallet}
-            layout="page"
-            title="Your agency is not on a plan yet"
-            description="Choose a plan to let your agency publish listings, invite your team and run its portfolio. Everything already in your account stays exactly where it is."
-          />
+          <>
+            <EmptyState
+              icon={Wallet}
+              layout="page"
+              title="Your agency is not on a plan yet"
+              description="Choose a plan to start your configured free trial. Everything already in your account stays exactly where it is."
+            />
+            <StartTrialOptions agencyId={agencyId} options={options} />
+          </>
         ) : null}
 
         {overview && !overview.access.canWrite ? (
@@ -154,7 +158,9 @@ async function SubscriptionBody({
           />
         ) : null}
 
-        <PaymentForm subscriptionId={overview?.subscription?.id} invoices={invoices} />
+        {overview?.subscription ? (
+          <PaymentForm subscriptionId={overview.subscription.id} invoices={invoices} />
+        ) : null}
 
         <BillingHistory invoices={invoices} payments={payments} events={events} />
       </div>

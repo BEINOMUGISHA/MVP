@@ -39,6 +39,7 @@ export {
   redactLandlord,
   redactTenant,
   requireAgencyAccess,
+  requireAgencyWriteAccess,
   requireAgencyMembership,
   requireAgencyRole,
   requirePlatformPermission,

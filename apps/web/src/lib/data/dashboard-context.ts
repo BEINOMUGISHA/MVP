@@ -5,6 +5,10 @@ import { getSessionToken } from '@/lib/auth/session';
 
 import { getCurrentAgency, type CurrentAgency } from './agency-repository';
 import { convexQuery, isConvexConfigured } from './convex-client';
+import {
+  getSubscriptionAccess,
+  type SubscriptionAccessSummary,
+} from './subscription-repository';
 
 /**
  * Who is looking at the dashboard.
@@ -31,6 +35,10 @@ export interface DashboardContext {
   agency: CurrentAgency | null;
   /** What they may do inside that agency. */
   permissions: Permission[];
+  /** The server-derived agency subscription state. */
+  subscriptionAccess: SubscriptionAccessSummary | null;
+  /** False when the subscription state could not be verified. */
+  subscriptionVerified: boolean;
 }
 
 /**
@@ -54,6 +62,8 @@ export async function getDashboardContext(): Promise<DashboardContext> {
       role: 'customer',
       agency: null,
       permissions: [],
+      subscriptionAccess: null,
+      subscriptionVerified: false,
     };
   }
 
@@ -68,6 +78,8 @@ export async function getDashboardContext(): Promise<DashboardContext> {
       role: 'customer',
       agency: null,
       permissions: [],
+      subscriptionAccess: null,
+      subscriptionVerified: false,
     };
   }
 
@@ -79,6 +91,7 @@ export async function getDashboardContext(): Promise<DashboardContext> {
     ).catch(() => null),
     getCurrentAgency(),
   ]);
+  const subscriptionAccess = agency ? await getSubscriptionAccess(agency.id) : null;
 
   return {
     configured: true,
@@ -88,6 +101,8 @@ export async function getDashboardContext(): Promise<DashboardContext> {
     role: account?.account.role ?? 'customer',
     agency,
     permissions: agency ? permissionsFor(agency) : [],
+    subscriptionAccess,
+    subscriptionVerified: !agency || subscriptionAccess !== null,
   };
 }
 

@@ -258,3 +258,12 @@ after the final build, including the third-party script check. No backend query
 latency, native startup, low-end Android device or constrained network was
 measured; the older build/image measurements above retain their original dates
 and scope.
+
+## 20 December 2026 current-HEAD retest
+
+`E2E_BASE_URL=http://localhost:3120 pnpm --filter @webinfo-net/web test:performance`
+passed 8/8 checks against the current offline production build. The suite
+covered the home, listings and one property detail on desktop and a mobile
+browser profile, plus the homepage script-budget check. This is browser-profile
+performance evidence; it does not measure a physical Android device, a
+constrained/unstable network, or live Convex query latency.

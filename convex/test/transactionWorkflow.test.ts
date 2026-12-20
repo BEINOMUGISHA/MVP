@@ -50,7 +50,7 @@ import {
 
 import { createRule, listCommissions } from '../commissions.js';
 
-import { registerInternalFunctions } from './fixtures.js';
+import { insertTestPlan, registerInternalFunctions } from './fixtures.js';
 import { createTestContext, createTestStore, invoke } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 
@@ -109,6 +109,34 @@ function createDealWorld(): DealWorld {
     isVerified: true,
     isActive: true,
     commissionRate: 5,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+
+  const testPlanId = insertTestPlan(store);
+  store.insert('subscriptions', {
+    agencyId: agencyA,
+    planId: testPlanId,
+    planCode: 'test',
+    planName: 'Test plan',
+    status: 'active',
+    billingCycle: 'monthly',
+    amount: 0,
+    currency: 'UGX',
+    limits: {
+      maxProperties: null,
+      maxActiveListings: null,
+      maxTeamMembers: null,
+      maxBranches: null,
+      maxLandlords: null,
+      maxViewingsPerMonth: null,
+      maxReportExportsPerMonth: null,
+    },
+    capabilities: [],
+    currentPeriodStart: NOW,
+    currentPeriodEnd: NOW + 30 * DAY,
+    cancelAtPeriodEnd: false,
+    renewalCount: 0,
     createdAt: timestamp,
     updatedAt: timestamp,
   });

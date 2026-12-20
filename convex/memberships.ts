@@ -8,7 +8,13 @@ import {
 } from '@webinfo-net/business-logic';
 import { isCustomerRole, type AgencyRole } from '@webinfo-net/shared';
 
-import { listMemberships, now, requireAgencyAccess, requireUser } from './lib/auth';
+import {
+  listMemberships,
+  now,
+  requireAgencyAccess,
+  requireAgencyWriteAccess,
+  requireUser,
+} from './lib/auth';
 import { writeAudit } from './lib/audit';
 import { createOpaqueToken, hashSecret, normalizeEmail } from './lib/crypto';
 import { assertWithinLimit, requireWriteAccess } from './lib/subscriptions';
@@ -188,12 +194,11 @@ export const inviteMember = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    const access = await requireAgencyAccess(ctx, user, args.agencyId, 'team:manage');
+    const access = await requireAgencyWriteAccess(ctx, user, args.agencyId, 'team:manage');
 
     // Hiring is something the plan pays for: the agency may only grow its
     // team as far as its allowance says, and not at all once the
     // subscription has lapsed.
-    await requireWriteAccess(ctx, args.agencyId);
     await assertWithinLimit(ctx, args.agencyId, 'maxTeamMembers', 'team members');
 
     const input = args.input as {
@@ -474,6 +479,12 @@ export const updateMember = mutation({
       deniedPermissions?: Permission[];
       isActive?: boolean;
     };
+
+    // Removing access remains available after expiry; adding or changing a
+    // member's commercial role requires a current organisation entitlement.
+    if (Object.keys(input).some((key) => key !== 'isActive') || input.isActive === true) {
+      await requireWriteAccess(ctx, membership.agencyId);
+    }
 
     if (input.agencyRole && !grantableRoles(callerRole).includes(input.agencyRole)) {
       throw new ConvexError({

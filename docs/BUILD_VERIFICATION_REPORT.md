@@ -45,3 +45,40 @@ Convex schema change was made by this audit.
 The pre-existing untracked `apps/mobile/dist-audit/` directory was preserved.
 Generated web build files and the browser crawl snapshot were restored from
 their tracked contents after verification.
+
+## 20 December 2026 current-HEAD build checks
+
+- Offline Next.js production build: **passed**, 151 route artifacts generated.
+- Workspace TypeScript check: **13/13 passed** before the type-only lint fix;
+  Convex production and test typechecks passed after the fix.
+- Workspace lint: after changing the `PropertyMediaEntry` object alias to an
+  interface, **13/13 tasks passed**, 0 errors and one existing mobile hook
+  warning.
+- Root test command: **1,071 passed / 219 suites**.
+- Browser suite: **697/698 passed**, with the one desktop search timeout
+  passing on isolated retry. Public performance: **8/8 passed**.
+- Android Expo export: **passed in no-bytecode debug mode** (2,081 modules,
+  48 assets, 4.5 MB JavaScript bundle, written to `.tmp`).
+- No APK/AAB, emulator install, native cold start or native role workflow was
+  verified. `adb`, Java and Gradle remain unavailable.
+
+These current-build checks used current HEAD at `4646aca` and an offline web
+backend. The added lint correction changes a TypeScript declaration only; no
+database schema or runtime business rule was changed.
+
+## 20 December 2026 subscription working-tree verification
+
+- Root test suite: **1,075 passed**, 0 failed/skipped across 220 suites.
+- Convex production/test, web and native typechecks passed.
+- Workspace lint: 0 errors and one existing mobile tenancy hook warning.
+- Standalone Next.js production build passed, including TypeScript and all 151
+  static pages.
+- Standard Android Expo export was attempted but failed when Windows denied
+  execution of the installed `hermesc.exe`. The source typecheck passed, but
+  there is no successful Android export or installable native build for this
+  working tree.
+- `git diff --check` passed.
+
+These results cover the current subscription changes in the working tree and
+do not replace authenticated role, payment-provider, Android-device or iOS
+verification. See [`SUBSCRIPTION_PAYWALL_TEST_REPORT.md`](./SUBSCRIPTION_PAYWALL_TEST_REPORT.md).

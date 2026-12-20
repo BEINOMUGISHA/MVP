@@ -1,10 +1,25 @@
-import { Redirect, Stack } from 'expo-router';
+import { AppState, View } from 'react-native';
+import { Link, Redirect, Stack, usePathname } from 'expo-router';
+import { useEffect, useState } from 'react';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
 import { LoadingState } from '@/components/ui/state';
+import { Caption, SectionTitle, Text } from '@/components/ui/text';
+import { useAsync } from '@/hooks/use-async';
 import { mobileRouteFor } from '@/lib/auth';
 import { colors } from '@/lib/colors';
+import { getAgencyId, getSubscriptionAccess } from '@/lib/workspace';
 import { useSession } from '@/providers/session-provider';
+
+const RESTRICTED_WORKSPACE_PATHS = [
+  '/workspace/properties/new',
+  '/workspace/team',
+  '/workspace/automation',
+  '/workspace/reports',
+  '/workspace/settings',
+];
 
 /**
  * The workspace.
@@ -21,7 +36,20 @@ import { useSession } from '@/providers/session-provider';
  * rather than a broken one.
  */
 export default function WorkspaceLayout() {
-  const { signedIn, restoring, dashboard } = useSession();
+  const { signedIn, restoring, dashboard, signOut } = useSession();
+  const pathname = usePathname();
+  const [resumeCount, setResumeCount] = useState(0);
+  const entitlement = useAsync(async () => {
+    if (dashboard?.kind !== 'agency') return null;
+    return getSubscriptionAccess(await getAgencyId());
+  }, [dashboard?.kind, pathname, resumeCount]);
+
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setResumeCount((count) => count + 1);
+    });
+    return () => listener.remove();
+  }, []);
 
   if (restoring) {
     return (
@@ -37,6 +65,55 @@ export default function WorkspaceLayout() {
 
   if (dashboard && dashboard.kind !== 'agency') {
     return <Redirect href={mobileRouteFor(dashboard)} />;
+  }
+
+  const subscriptionRestricted = RESTRICTED_WORKSPACE_PATHS.includes(pathname);
+  if (subscriptionRestricted && entitlement.loading) {
+    return (
+      <Screen>
+        <LoadingState label="Checking your agency subscription…" />
+      </Screen>
+    );
+  }
+
+  if (subscriptionRestricted && (!entitlement.data || !entitlement.data.canWrite)) {
+    const verified = !entitlement.error && entitlement.data !== null;
+    const reason = entitlement.data?.reason;
+    return (
+      <Screen>
+        <View className="flex-1 justify-center p-5">
+          <Card>
+            <CardContent className="gap-4 p-5">
+              <SectionTitle>
+                {!verified
+                  ? 'Subscription status unavailable'
+                  : reason === 'trial-ended'
+                    ? 'Your free trial has ended'
+                    : 'Subscription required to continue'}
+              </SectionTitle>
+              <Caption>
+                {!verified
+                  ? 'We could not verify your agency entitlement. Try again or open billing to check the current status.'
+                  : 'Subscription controlled business features are paused. Your existing records are preserved, and essential tenancy, safety and customer commitments remain available.'}
+              </Caption>
+              {verified && entitlement.data?.trialEndsAt ? (
+                <Text className="text-sm text-muted-foreground">
+                  Trial ended {new Date(entitlement.data.trialEndsAt).toLocaleDateString()}.
+                </Text>
+              ) : null}
+              <Link href="/workspace/subscription" asChild>
+                <Button>
+                  <Text className="font-semibold text-primary-foreground">Open subscription and billing</Text>
+                </Button>
+              </Link>
+              <Button variant="outline" onPress={() => void signOut()}>
+                <Text className="font-semibold text-foreground">Sign out</Text>
+              </Button>
+            </CardContent>
+          </Card>
+        </View>
+      </Screen>
+    );
   }
 
   return (

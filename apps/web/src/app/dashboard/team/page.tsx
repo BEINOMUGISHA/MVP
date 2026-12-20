@@ -32,6 +32,7 @@ export default async function TeamPage() {
       title="Team"
       subtitle={context.agency?.name}
       requirePermission="team:manage"
+      subscriptionRestricted
     >
       <TeamBody context={context} />
     </AgencyGate>

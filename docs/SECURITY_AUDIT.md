@@ -367,3 +367,18 @@ is historical; it was not repeated as part of this addendum. This is not a
 deployment, configuration-secret, incident-response or penetration-test
 assessment. Production role-by-role authorization testing remains a launch
 gate.
+
+## 20 December 2026 current-HEAD evidence
+
+The current local run passed the repository's 1,071 unit/integration tests,
+including in-memory permission, tenant-isolation, payment-integrity and
+authentication cases. The offline browser suite also passed its signed-out
+route/API boundary checks, including selected admin, agency, wallet,
+saved-property and viewing routes that must not expose fixture records to a
+stranger. The web build had no Convex backend attached.
+
+These checks do not verify authorization against a deployed Convex database,
+cross-agency/property IDOR behavior through signed-in UI sessions, private
+media link revocation, production configuration, or provider settlement. No
+security breach was reproduced in this run; role-specific and live integration
+security criteria remain partial or unverified.

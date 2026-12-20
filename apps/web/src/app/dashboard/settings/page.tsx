@@ -35,6 +35,7 @@ export default async function SettingsPage() {
       title="Profile & branding"
       subtitle={context.agency?.name}
       requirePermission="agency:update"
+      subscriptionRestricted
     >
       <SettingsBody context={context} />
     </AgencyGate>

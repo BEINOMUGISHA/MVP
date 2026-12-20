@@ -23,7 +23,11 @@ import { ConvexError } from 'convex/values';
 import { v } from 'convex/values';
 
 import { now, requireUser } from './lib/session.js';
-import { requireAgencyAccess, requirePlatformPermission } from './lib/authorization.js';
+import {
+  requireAgencyAccess,
+  requireAgencyWriteAccess,
+  requirePlatformPermission,
+} from './lib/authorization.js';
 import { mutation, query } from './lib/types.js';
 import type { Id, MutationCtx } from './lib/types.js';
 import { isScheduledRun, platformActorId } from './lib/sweeps.js';
@@ -106,7 +110,7 @@ export const listWorkflows = query({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'automation:manage');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'automation:manage');
 
     return ctx.db
       .query('automationWorkflows')
@@ -130,7 +134,7 @@ export const upsertWorkflow = mutation({
   },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx, args.token);
-    await requireAgencyAccess(ctx, user, args.agencyId, 'automation:manage');
+    await requireAgencyWriteAccess(ctx, user, args.agencyId, 'automation:manage');
 
     const kind = WORKFLOW_KINDS.find((candidate) => candidate === args.kind);
     if (!kind) {

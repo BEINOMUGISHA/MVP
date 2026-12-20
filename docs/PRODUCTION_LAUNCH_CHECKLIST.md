@@ -83,3 +83,73 @@ final-build retest; the full 698-case suite was not rerun as one all-green job.
 See [`FINAL_IMPLEMENTATION_AUDIT.md`](./FINAL_IMPLEMENTATION_AUDIT.md) and
 [`BUILD_VERIFICATION_REPORT.md`](./BUILD_VERIFICATION_REPORT.md) for the scope
 and limits behind these checkboxes.
+
+## 20 December 2026 current-HEAD retest
+
+- [x] Offline Next.js build succeeded: 151 route artifacts.
+- [x] Root unit/integration tests: 1,071 passed across 219 suites.
+- [x] Workspace typecheck: 13/13 passed; Convex production/test typecheck also
+      passed after a type-only lint correction.
+- [x] Workspace lint: 13/13 tasks, 0 errors, 1 existing mobile warning.
+- [x] Public performance suite: 8/8 passed.
+- [ ] Desktop/mobile-browser E2E fully green: current run was 697/698; one
+      homepage search timeout passed on isolated desktop retry, so the full
+      suite still needs a stable all-green run.
+- [x] Expo Android JS export: 2,081 modules, 48 assets, 4.5 MB, no-bytecode.
+- [ ] Isolated authenticated accounts and complete 13-role web/native flows.
+- [ ] Provider sandbox purchase/callback/settlement and viewing-access journey.
+- [ ] Native Android/iOS install and device workflow verification.
+
+**Readiness remains NO-GO** because role, payment and native mandatory gates
+remain unverified. The current test results do not change that decision.
+
+## Subscription and free-trial rollout gates
+
+- [x] Built-in Starter and Professional trials default to 30 days; untouched
+      legacy 14-day plan catalogue rows are migrated by the existing plan
+      installer. Admin-edited plan terms and recorded subscription dates are
+      preserved.
+- [x] New agency creation and first registration use the configured backend
+      trial; a client cannot skip it or register a second subscription.
+- [x] Backend checks now reject selected commercial writes after expiry while
+      preserving billing and essential tenancy/customer obligations.
+- [x] Web and native workspace code read the same backend entitlement query;
+      restricted routes fail closed when it cannot be verified.
+- [x] In-app trial notices are deduplicated and sent to billing owners, with
+      staff expiry notices. Email, push and SMS delivery are not connected.
+- [ ] Run the default plan installer in the approved staging deployment and
+      inspect existing customized plan terms and agency subscription records.
+- [ ] Complete isolated owner, delegated billing admin, employee, multi-agency,
+      tenant and customer expiry/paywall flows on web and installed native apps.
+- [ ] Capture real rendered active-trial, expiry, paywall, checkout, pending,
+      failure and restoration evidence in a safe sandbox. Do not use concept art.
+- [ ] Verify a signed provider sandbox transaction, invoice settlement and
+      access restoration on every enabled provider before any live activation.
+- [ ] Approve independent landlord billing, trial extension/exemption controls,
+      listing visibility grace and revenue reporting before claiming full
+      commercial-account coverage.
+
+The current implementation does not change production records or payment mode.
+Independent landlord subscriptions, audited trial extensions/exemptions,
+outbound notification channels and public listing grace policy remain open.
+
+## Subscription implementation verification (20 December 2026)
+
+- [x] Root unit/integration suite after subscription changes: 1,075 passed,
+      0 failed, 0 skipped across 220 suites.
+- [x] Convex production/test, web and native typechecks passed.
+- [x] Standalone Next.js production build passed and generated 151 static pages.
+- [x] Workspace lint completed with 0 errors and one existing tenancy hook
+      dependency warning.
+- [x] `git diff --check` passed.
+- [ ] Complete a successful Android Expo export. The export was attempted, but
+      Windows denied execution of the bundled Hermes compiler (`hermesc.exe`);
+      this environment did not produce an installable native build.
+- [ ] Complete authenticated web/native role and expiry flows, provider sandbox
+      checkout/callback checks and rollout validation described above.
+
+The subscription feature has backend and UI coverage, but production launch
+remains blocked on these runtime and provider checks. The separate viewing-pass
+Flutterwave 401 cannot be cleared by subscription changes; the deployed backend
+must be configured with a valid Flutterwave secret key before a live request can
+be confirmed.

@@ -871,6 +871,7 @@ export const updateProperty = mutation({
     }
 
     await requirePropertyAccess(ctx, user, property, 'property:update');
+    await requireWriteAccess(ctx, property.agencyId);
 
     const input = updatePropertySchema.parse({ ...args.input, propertyId: args.propertyId });
 
@@ -1039,6 +1040,7 @@ export const restoreProperty = mutation({
     }
 
     await requirePropertyAccess(ctx, user, property, 'property:publish');
+    await requireWriteAccess(ctx, property.agencyId);
 
     await ctx.db.patch(args.propertyId, {
       isArchived: false,

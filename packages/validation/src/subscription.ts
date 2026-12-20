@@ -86,7 +86,7 @@ export const createPlanSchema = z.object({
   trialDays: z
     .number()
     .int()
-    .min(0, 'The trial cannot be negative')
+    .min(1, 'A subscription plan must include at least one trial day')
     .max(365, 'The trial cannot be longer than a year'),
   gracePeriodDays: z
     .number()

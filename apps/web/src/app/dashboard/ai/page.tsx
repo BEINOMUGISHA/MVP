@@ -31,6 +31,7 @@ export default async function AgencyAssistantPage() {
       title="Assistant"
       subtitle={context.agency?.name}
       requirePermission="ai:use"
+      subscriptionRestricted
     >
       <AgencyAssistant context={context} />
     </AgencyGate>

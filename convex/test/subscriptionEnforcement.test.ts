@@ -17,7 +17,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import { setTestClock } from '../lib/session.js';
-import { createProperty } from '../properties.js';
+import { createProperty, updateProperty } from '../properties.js';
 import { inviteMember } from '../memberships.js';
 import { createLandlord } from '../crm.js';
 import { updateAgencyBranding } from '../agencyAdmin.js';
@@ -343,6 +343,30 @@ describe('an agency whose subscription has lapsed', () => {
         }),
       /renew to keep working|read-only/i,
     );
+  });
+
+  test('may not edit a commercial listing by calling the backend directly', async () => {
+    as(SUBSCRIPTION_SUBJECTS.owner);
+
+    giveSubscription(world, {
+      planId: world.starterPlanId,
+      planCode: 'starter',
+      planName: 'Starter',
+      status: 'expired',
+      limits: STARTER_LIMITS,
+      currentPeriodStart: START - 60 * DAY,
+      currentPeriodEnd: START - 30 * DAY,
+    });
+
+    await assert.rejects(
+      () => invoke(updateProperty, world.ctx, {
+        propertyId: world.propertyId,
+        input: { title: 'Changed after expiry' },
+      }),
+      /renew to keep working|read-only/i,
+    );
+
+    assert.equal((world.store.get(world.propertyId) as { title: string }).title, 'Three bedroom bungalow in Ntinda');
   });
 
   test('may not record a landlord', async () => {

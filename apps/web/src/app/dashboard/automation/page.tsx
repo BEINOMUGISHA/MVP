@@ -29,6 +29,7 @@ export default async function AutomationPage() {
       title="Automation"
       subtitle={context.agency?.name}
       requirePermission="automation:manage"
+      subscriptionRestricted
     >
       <Automation context={context} />
     </AgencyGate>

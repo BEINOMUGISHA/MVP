@@ -8,13 +8,14 @@ import { Text, Caption, SectionTitle } from '@/components/ui/text';
 import { ErrorState, LoadingState } from '@/components/ui/state';
 import { Button } from '@/components/ui/button';
 import { useAsync } from '@/hooks/use-async';
-import { formatCurrency, formatRelativeTime } from '@/lib/format';
+import { formatCurrency, formatDate, formatRelativeTime } from '@/lib/format';
 import { colors } from '@/lib/colors';
-import { getWorkspace } from '@/lib/workspace';
+import { getSubscriptionAccess, getWorkspace } from '@/lib/workspace';
 import { rolePermissions, type Permission } from '@webinfo-net/business-logic';
 import { AGENCY_ROLES, ROLE_GUIDANCE, type AgencyRole, type UserRole } from '@webinfo-net/shared';
 
 import { WorkspaceMenu, WorkspaceScreen } from '@/features/workspace/workspace-screen';
+import { useAgencyData } from '@/features/workspace/use-agency-data';
 
 /**
  * The agent's dashboard.
@@ -25,6 +26,7 @@ import { WorkspaceMenu, WorkspaceScreen } from '@/features/workspace/workspace-s
  */
 export default function WorkspaceDashboardScreen() {
   const workspace = useAsync(() => getWorkspace(), []);
+  const entitlement = useAgencyData(getSubscriptionAccess);
 
   if (workspace.loading) {
     return (
@@ -104,6 +106,29 @@ export default function WorkspaceDashboardScreen() {
       title={`Welcome back, ${profile.fullName.split(' ')[0]}`}
       subtitle={`${profile.agencyName} · ${guidance.title}`}
     >
+      {entitlement.data?.status === 'trialing' && entitlement.data.trialEndsAt ? (
+        <Card className="border-primary/20 bg-accent">
+          <CardContent className="gap-3">
+            <View className="flex-row items-center gap-2">
+              <Feather name="clock" size={16} color={colors.brand} />
+              <SectionTitle>
+                {entitlement.data.daysRemaining === 0
+                  ? 'Your free trial ends today'
+                  : `${entitlement.data.daysRemaining} days left in your free trial`}
+              </SectionTitle>
+            </View>
+            <Caption>
+              Trial ends {formatDate(entitlement.data.trialEndsAt)}. Your agency team shares
+              this entitlement.
+            </Caption>
+            <Link href="/workspace/subscription" asChild>
+              <Button variant="outline">
+                <Text className="font-medium text-foreground">Review subscription</Text>
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      ) : null}
       {firstUse ? (
         <Card className="border-primary/20 bg-accent">
           <CardContent className="gap-3">

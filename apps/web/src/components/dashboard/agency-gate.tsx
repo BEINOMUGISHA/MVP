@@ -5,6 +5,7 @@ import * as React from 'react';
 import type { Permission } from '@webinfo-net/business-logic';
 
 import { AppShell } from '@/components/layout/app-shell';
+import { SubscriptionPaywall } from '@/components/subscription/access-state';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/states';
 import type { DashboardContext } from '@/lib/data/dashboard-context';
@@ -35,6 +36,8 @@ export interface AgencyGateProps {
   subtitle?: string;
   /** The permission the screen needs. */
   requirePermission?: Permission;
+  /** Whether this screen is a subscription controlled business feature. */
+  subscriptionRestricted?: boolean;
   /** The screen itself. */
   children: React.ReactNode;
 }
@@ -44,6 +47,7 @@ export function AgencyGate({
   title,
   subtitle,
   requirePermission,
+  subscriptionRestricted = false,
   children,
 }: AgencyGateProps) {
   const { agency, permissions, signedIn, configured, userName } = context;
@@ -133,6 +137,21 @@ export function AgencyGate({
             />
           </CardContent>
         </Card>
+      </AppShell>
+    );
+  }
+
+  if (
+    subscriptionRestricted &&
+    (!context.subscriptionVerified || !context.subscriptionAccess?.canWrite)
+  ) {
+    return (
+      <AppShell title={title} subtitle={agency.name} {...shellProps}>
+        <SubscriptionPaywall
+          access={context.subscriptionAccess}
+          verified={context.subscriptionVerified}
+          canManage={permissions.includes('subscription:manage')}
+        />
       </AppShell>
     );
   }

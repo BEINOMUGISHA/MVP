@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   CRASH_MARKERS,
   DEMO_ROUTES,
+  QA_ROUTE_DESTINATIONS,
   QA_ROUTES,
   horizontalOverflow,
   visibleText,
@@ -59,9 +60,12 @@ test.describe('every route answers', () => {
         route + ' received ' + problems.badResponses.join(' | '),
       ).toEqual([]);
 
-      // It stayed where it was asked to stay.
+      // It stayed where it was asked to stay, or followed a documented
+      // signed-out redirect that is part of the public route behavior.
+      const expectedDestination = QA_ROUTE_DESTINATIONS[route] ?? route;
+      await page.waitForURL((url) => url.pathname === expectedDestination);
       const landed = new URL(page.url()).pathname;
-      expect(landed, route + ' redirected to ' + landed).toBe(route);
+      expect(landed, route + ' landed at ' + landed).toBe(expectedDestination);
 
       // It fits the screen.
       const overflow = await horizontalOverflow(page);
@@ -90,7 +94,10 @@ test.describe('routes with a record in them', () => {
     const agencyHref = await page.locator('a[href^="/agencies/"]').first().getAttribute('href');
     expect(agencyHref, 'the agencies page publishes no agency links').toBeTruthy();
 
-    const targets = [listingHref!, agencyHref!];
+    const agentHref = await page.locator('a[href^="/agents/"]').first().getAttribute('href');
+    expect(agentHref, 'the agencies page publishes no agent links').toBeTruthy();
+
+    const targets = [listingHref!, agencyHref!, agentHref!];
 
     for (const target of targets) {
       const response = await page.goto(target, { waitUntil: 'domcontentloaded' });

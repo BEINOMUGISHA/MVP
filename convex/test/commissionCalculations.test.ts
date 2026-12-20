@@ -57,7 +57,7 @@ import {
 import { buildSandboxCallback } from '../lib/payments/sandbox.js';
 import { handleProviderCallback, initiatePayment } from '../payments.js';
 
-import { registerInternalFunctions } from './fixtures.js';
+import { insertTestPlan, registerInternalFunctions } from './fixtures.js';
 import { createTestContext, createTestStore, invoke } from './harness.js';
 import type { ConvexTestStore, TestContext } from './harness.js';
 
@@ -119,6 +119,36 @@ function createCommissionWorld(): CommissionWorld {
     createdAt: timestamp,
     updatedAt: timestamp,
   });
+
+  const testPlanId = insertTestPlan(store);
+  for (const agencyId of [agencyA, agencyB]) {
+    store.insert('subscriptions', {
+      agencyId,
+      planId: testPlanId,
+      planCode: 'test',
+      planName: 'Test plan',
+      status: 'active',
+      billingCycle: 'monthly',
+      amount: 0,
+      currency: 'UGX',
+      limits: {
+        maxProperties: null,
+        maxActiveListings: null,
+        maxTeamMembers: null,
+        maxBranches: null,
+        maxLandlords: null,
+        maxViewingsPerMonth: null,
+        maxReportExportsPerMonth: null,
+      },
+      capabilities: [],
+      currentPeriodStart: NOW,
+      currentPeriodEnd: NOW + 30 * DAY,
+      cancelAtPeriodEnd: false,
+      renewalCount: 0,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    });
+  }
 
   function makeUser(input: {
     subject: string;

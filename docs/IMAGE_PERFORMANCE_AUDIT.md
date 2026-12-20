@@ -37,6 +37,13 @@ An Expo Android JavaScript export is a bundle compatibility check only. No Andro
 
 The mobile app must receive its deployed `EXPO_PUBLIC_APP_URL` so it can call the web optimizer. Without that setting the existing media URL helper falls back to localhost, which is suitable only for local development.
 
+## 20 December 2026 current-HEAD export check
+
+The current Android JavaScript export also succeeded in a unique `.tmp`
+directory with `--no-bytecode`: 2,081 modules, 48 assets and a 4.5 MB bundle.
+This confirms bundling after the current source revision; it adds no
+device-level image timing, memory, low-bandwidth or gallery-smoothness data.
+
 Private gallery photos bypass the public Next.js optimizer and use memory-only image caching. Convex storage URLs remain bearer links: access checks govern who receives a URL from the app, but a recipient can still share a URL they already received. Strictly revocable, authenticated image delivery would require a separate proxy or storage access design.
 
 ## Platform references

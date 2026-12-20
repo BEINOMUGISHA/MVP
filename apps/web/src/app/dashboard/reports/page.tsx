@@ -37,6 +37,7 @@ export default async function ReportsPage({
       title="Payment reports"
       subtitle={context.agency?.name}
       requirePermission="report:read"
+      subscriptionRestricted
     >
       <ReportsBody context={context} month={month} />
     </AgencyGate>
