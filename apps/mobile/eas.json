@@ -33,7 +33,7 @@
       "env": {
         "EXPO_PUBLIC_APP_URL": "https://propviewv1.vercel.app",
         "EXPO_PUBLIC_APP_NAME": "WEB INFO-NET",
-        "EXPO_PUBLIC_CONVEX_URL": "https://calm-kangaroo-973.convex.cloud"
+        "EXPO_PUBLIC_CONVEX_URL": "https://necessary-panther-721.convex.cloud"
       },
       "android": {
         "buildType": "app-bundle"
@@ -55,7 +55,7 @@
       "env": {
         "EXPO_PUBLIC_APP_URL": "https://propviewv1.vercel.app",
         "EXPO_PUBLIC_APP_NAME": "WEB INFO-NET",
-        "EXPO_PUBLIC_CONVEX_URL": "https://calm-kangaroo-973.convex.cloud"
+        "EXPO_PUBLIC_CONVEX_URL": "https://necessary-panther-721.convex.cloud"
       },
       "android": {
         "buildType": "apk"
