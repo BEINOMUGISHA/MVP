@@ -21,6 +21,27 @@ import {
   propertyTypeName,
   transactionTypeName,
 } from '../lib/format.js';
+import { formatRelativeTime } from '../../../packages/shared/src/utils/date.js';
+
+describe('relative listing dates without Intl.RelativeTimeFormat', () => {
+  test('uses a readable fallback on Android runtimes without the constructor', () => {
+    const relativeTimeFormat = Intl.RelativeTimeFormat;
+    Object.defineProperty(Intl, 'RelativeTimeFormat', {
+      configurable: true,
+      value: undefined,
+    });
+
+    try {
+      assert.equal(formatRelativeTime(1_000, 61_000), '1 minute ago');
+      assert.equal(formatRelativeTime(121_000, 61_000), 'in 1 minute');
+    } finally {
+      Object.defineProperty(Intl, 'RelativeTimeFormat', {
+        configurable: true,
+        value: relativeTimeFormat,
+      });
+    }
+  });
+});
 
 describe('the type of a listing', () => {
   test('is named the way a person would name it', () => {

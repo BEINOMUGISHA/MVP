@@ -65,6 +65,22 @@ export function formatRelativeTime(timestamp: number | null | undefined, now = D
     ['minute', 60],
   ];
 
+  // Hermes on some Android versions does not include this Intl constructor.
+  // Listing cards render during app startup, so keep relative dates available
+  // there instead of throwing and crashing the whole screen.
+  if (typeof Intl.RelativeTimeFormat !== 'function') {
+    for (const [unit, seconds] of units) {
+      if (Math.abs(diffSeconds) >= seconds) {
+        const amount = Math.round(diffSeconds / seconds);
+        const count = Math.abs(amount);
+        const label = `${unit}${count === 1 ? '' : 's'}`;
+        return amount < 0 ? `${count} ${label} ago` : `in ${count} ${label}`;
+      }
+    }
+
+    return diffSeconds > 0 ? 'in less than a minute' : 'less than a minute ago';
+  }
+
   const formatter = new Intl.RelativeTimeFormat('en-UG', { numeric: 'auto' });
   for (const [unit, seconds] of units) {
     if (Math.abs(diffSeconds) >= seconds) {
