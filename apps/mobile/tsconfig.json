@@ -5,6 +5,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "nativewind",
     "noUncheckedIndexedAccess": true,
+    "types": ["google.maps", "node"],
     "lib": ["ESNext", "DOM"],
     "paths": {
       "@/*": ["./*"]

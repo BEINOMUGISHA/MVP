@@ -1,7 +1,6 @@
-import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { getDeviceItem, setDeviceItem } from '@/lib/device-storage';
 
 const STORAGE_KEY = 'webinfo.image-data-saver';
 
@@ -19,11 +18,7 @@ export function ImagePreferencesProvider({ children }: { children: ReactNode }) 
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const storedPreference =
-      Platform.OS === 'web'
-        ? Promise.resolve(globalThis.localStorage?.getItem(STORAGE_KEY) ?? null)
-        : SecureStore.getItemAsync(STORAGE_KEY);
-    void storedPreference
+    void getDeviceItem(STORAGE_KEY)
       .then((value) => setDataSaverState(value === 'true'))
       .catch(() => {
         // A missing or unavailable preference store leaves normal quality on.
@@ -35,13 +30,7 @@ export function ImagePreferencesProvider({ children }: { children: ReactNode }) 
 
   const setDataSaver = useCallback((enabled: boolean) => {
     setDataSaverState(enabled);
-    const storedPreference =
-      Platform.OS === 'web'
-        ? Promise.resolve().then(() =>
-            globalThis.localStorage?.setItem(STORAGE_KEY, String(enabled)),
-          )
-        : SecureStore.setItemAsync(STORAGE_KEY, enabled ? 'true' : 'false');
-    void storedPreference.catch(() => {
+    void setDeviceItem(STORAGE_KEY, enabled ? 'true' : 'false').catch(() => {
       // The current session still honors the preference if storage is unavailable.
     });
   }, []);

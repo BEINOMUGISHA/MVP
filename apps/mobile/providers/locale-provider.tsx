@@ -1,12 +1,12 @@
 'use client';
 
-import * as SecureStore from 'expo-secure-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { getMessage, isReadyAppLocale } from '@webinfo-net/shared';
 import type { AppLocale, MessageKey } from '@webinfo-net/shared';
 import { convexMutation } from '@/lib/session';
+import { getDeviceItem, setDeviceItem } from '@/lib/device-storage';
 
 const STORAGE_KEY = 'webinfo.locale';
 
@@ -22,7 +22,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<AppLocale>('en');
 
   useEffect(() => {
-    void SecureStore.getItemAsync(STORAGE_KEY).then((stored) => {
+    void getDeviceItem(STORAGE_KEY).then((stored) => {
       if (isReadyAppLocale(stored)) setLocaleState(stored);
     });
   }, []);
@@ -30,7 +30,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   const setLocale = useCallback((next: AppLocale) => {
     if (!isReadyAppLocale(next)) return;
     setLocaleState(next);
-    void SecureStore.setItemAsync(STORAGE_KEY, next);
+    void setDeviceItem(STORAGE_KEY, next);
     void convexMutation('users:updateProfile', { input: { preferredLanguage: next } }).catch(() => {
       // Keep a guest's choice locally; it can sync after sign-in.
     });

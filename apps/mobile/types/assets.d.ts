@@ -14,3 +14,9 @@ declare module '*.webp' {
   const asset: number;
   export default asset;
 }
+
+/** Expo bundles local JPEG images as static asset handles. */
+declare module '*.jpg' {
+  const asset: number;
+  export default asset;
+}

@@ -4,6 +4,8 @@ import { Link } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Text, View } from 'react-native';
 
+import kampalaPortfolio from '../assets/kampala-portfolio.jpg';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ErrorState, LoadingState } from '@/components/ui/state';
@@ -58,7 +60,11 @@ export default function LandlordDashboardScreen() {
           <Caption className="mt-1">Your portfolio dashboard</Caption>
         </View>
         <Link href="/notifications" asChild>
-          <Button variant="outline" className="size-11 min-h-11 px-0" accessibilityLabel="Notifications">
+          <Button
+            variant="outline"
+            className="size-11 min-h-11 px-0"
+            accessibilityLabel="Notifications"
+          >
             <Ionicons name="notifications-outline" size={19} color="#173D33" />
           </Button>
         </Link>
@@ -66,7 +72,7 @@ export default function LandlordDashboardScreen() {
 
       <View className="overflow-hidden rounded-[26px] bg-[#102b25] p-5">
         <Image
-          source={require('../assets/kampala-portfolio.jpg')}
+          source={kampalaPortfolio}
           contentFit="cover"
           cachePolicy="memory-disk"
           accessibilityLabel="Homes and apartments in Uganda"
@@ -160,7 +166,10 @@ export default function LandlordDashboardScreen() {
               </View>
             </View>
             <View className="h-3 overflow-hidden rounded-full bg-secondary">
-              <View className="h-full rounded-full bg-[#2eaa76]" style={{ width: `${occupancy}%` }} />
+              <View
+                className="h-full rounded-full bg-[#2eaa76]"
+                style={{ width: `${occupancy}%` }}
+              />
             </View>
             <View className="flex-row justify-between">
               <Caption>{occupied} occupied</Caption>
@@ -201,7 +210,9 @@ export default function LandlordDashboardScreen() {
               <View className="mt-1 w-full gap-2">
                 <Link href="/support" asChild>
                   <Button className="w-full">
-                    <Text className="font-semibold text-primary-foreground">Get help linking my account</Text>
+                    <Text className="font-semibold text-primary-foreground">
+                      Get help linking my account
+                    </Text>
                   </Button>
                 </Link>
                 <Link href="/guide" asChild>
@@ -213,7 +224,9 @@ export default function LandlordDashboardScreen() {
             </CardContent>
           </Card>
         ) : (
-          properties.map((property) => <PropertyCard key={property.propertyId} property={property} />)
+          properties.map((property) => (
+            <PropertyCard key={property.propertyId} property={property} />
+          ))
         )}
       </View>
 
@@ -225,7 +238,9 @@ export default function LandlordDashboardScreen() {
             </View>
             <View className="flex-1 gap-1">
               <Text className="font-semibold text-foreground">Your portfolio is private</Text>
-              <Caption>Only the properties linked to your landlord record appear in this account.</Caption>
+              <Caption>
+                Only the properties linked to your landlord record appear in this account.
+              </Caption>
             </View>
           </CardContent>
         </Card>
@@ -268,7 +283,10 @@ function MetricTile({
       <CardContent className="gap-3 p-4">
         <View className="flex-row items-center justify-between gap-2">
           <Caption className="font-medium text-ink-600">{label}</Caption>
-          <View className="size-8 items-center justify-center rounded-lg" style={{ backgroundColor: color.background }}>
+          <View
+            className="size-8 items-center justify-center rounded-lg"
+            style={{ backgroundColor: color.background }}
+          >
             <Ionicons name={icon} size={16} color={color.icon} />
           </View>
         </View>
@@ -326,7 +344,9 @@ function PropertyCard({
           <View
             className={`rounded-full px-2.5 py-1 ${property.isOccupied ? 'bg-emerald-50' : 'bg-amber-50'}`}
           >
-            <Text className={`text-[10px] font-bold ${property.isOccupied ? 'text-emerald-800' : 'text-amber-800'}`}>
+            <Text
+              className={`text-[10px] font-bold ${property.isOccupied ? 'text-emerald-800' : 'text-amber-800'}`}
+            >
               {property.isOccupied ? 'Occupied' : 'Vacant'}
             </Text>
           </View>
@@ -337,7 +357,7 @@ function PropertyCard({
         </View>
         <View className="flex-row items-center justify-between border-t border-border pt-3">
           <Caption>{property.sharePercent ?? 100}% ownership share</Caption>
-          {(property.managerName || property.agentName) ? (
+          {property.managerName || property.agentName ? (
             <Caption numberOfLines={1}>{property.managerName ?? property.agentName}</Caption>
           ) : null}
         </View>

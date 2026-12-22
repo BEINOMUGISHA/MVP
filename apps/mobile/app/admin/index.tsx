@@ -3,6 +3,8 @@ import { Image } from 'expo-image';
 import { Linking, ScrollView, View } from 'react-native';
 import { useState } from 'react';
 
+import kampalaPortfolio from '../../assets/kampala-portfolio.jpg';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Screen } from '@/components/ui/screen';
@@ -123,7 +125,7 @@ export default function AdminOverviewScreen() {
       <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-10">
         <View className="relative overflow-hidden rounded-[24px] bg-[#102b25]">
           <Image
-            source={require('../../assets/kampala-portfolio.jpg')}
+            source={kampalaPortfolio}
             contentFit="cover"
             cachePolicy="memory-disk"
             accessibilityLabel="Homes and apartments in Uganda"

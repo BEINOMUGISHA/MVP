@@ -15,6 +15,8 @@ import { getSubscriptionAccess, getWorkspace } from '@/lib/workspace';
 import { rolePermissions, type Permission } from '@webinfo-net/business-logic';
 import { AGENCY_ROLES, ROLE_GUIDANCE, type AgencyRole, type UserRole } from '@webinfo-net/shared';
 
+import kampalaPortfolio from '../../assets/kampala-portfolio.jpg';
+
 import { WorkspaceMenu, WorkspaceScreen } from '@/features/workspace/workspace-screen';
 import { useAgencyData } from '@/features/workspace/use-agency-data';
 
@@ -109,7 +111,7 @@ export default function WorkspaceDashboardScreen() {
     >
       <View className="relative overflow-hidden rounded-[24px] bg-[#102b25]">
         <Image
-          source={require('../../assets/kampala-portfolio.jpg')}
+          source={kampalaPortfolio}
           contentFit="cover"
           cachePolicy="memory-disk"
           accessibilityLabel="Homes and apartments in Uganda"

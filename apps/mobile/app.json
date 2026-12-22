@@ -2,7 +2,7 @@
   "expo": {
     "name": "WEB INFO-NET",
     "slug": "webinfo-net",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "orientation": "portrait",
     "scheme": "webinfonet",
     "userInterfaceStyle": "light",
@@ -15,7 +15,9 @@
       "checkAutomatically": "ON_LOAD"
     },
     "newArchEnabled": true,
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "icon": "./assets/icon.png",
     "ios": {
       "supportsTablet": true,
@@ -32,7 +34,7 @@
     },
     "android": {
       "package": "com.webinfonet.mobile",
-      "versionCode": 7,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#123B31"
@@ -76,21 +78,27 @@
                   "data": {
                     "scheme": "google.navigation"
                   },
-                  "category": ["DEFAULT"]
+                  "category": [
+                    "DEFAULT"
+                  ]
                 },
                 {
                   "action": "VIEW",
                   "data": {
                     "scheme": "https"
                   },
-                  "category": ["DEFAULT"]
+                  "category": [
+                    "DEFAULT"
+                  ]
                 },
                 {
                   "action": "DIAL",
                   "data": {
                     "scheme": "tel"
                   },
-                  "category": ["DEFAULT"]
+                  "category": [
+                    "DEFAULT"
+                  ]
                 }
               ]
             }
@@ -98,6 +106,7 @@
         }
       ],
       "expo-secure-store",
+      "expo-status-bar",
       "expo-image",
       "expo-sharing",
       [

@@ -117,6 +117,8 @@ export default function TenancyScreen() {
       return () => {
         cancelled = true;
       };
+      // The refresh token intentionally recreates this callback after a successful in-screen write.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [refreshKey]),
   );
 

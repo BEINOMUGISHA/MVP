@@ -1,4 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 import {
   acceptsSessionToken,
   requiresSessionToken,
@@ -45,7 +46,9 @@ export async function restoreSession(): Promise<string | null> {
   if (restored) return sessionToken;
 
   try {
-    const stored = await SecureStore.getItemAsync(TOKEN_KEY);
+    // Keep browser sessions in memory so web never tries to use the native
+    // keychain API and never writes an auth token to localStorage.
+    const stored = Platform.OS === 'web' ? null : await SecureStore.getItemAsync(TOKEN_KEY);
     sessionToken = stored ?? null;
   } catch {
     sessionToken = null;
@@ -67,7 +70,7 @@ export async function persistSession(token: string): Promise<void> {
   restored = true;
 
   try {
-    await SecureStore.setItemAsync(TOKEN_KEY, token);
+    if (Platform.OS !== 'web') await SecureStore.setItemAsync(TOKEN_KEY, token);
   } catch {
     // A device that will not keep the token still works for this session.
   }
@@ -79,7 +82,7 @@ export async function clearSession(): Promise<void> {
   restored = true;
 
   try {
-    await SecureStore.deleteItemAsync(TOKEN_KEY);
+    if (Platform.OS !== 'web') await SecureStore.deleteItemAsync(TOKEN_KEY);
   } catch {
     // Nothing to delete, or the store is unavailable. Either way the token
     // is gone from memory, which is what matters for this session.

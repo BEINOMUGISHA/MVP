@@ -38,7 +38,14 @@ function TabIcon({
   );
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View
+      style={animatedStyle}
+      className={
+        focused
+          ? 'h-8 w-12 items-center justify-center rounded-full bg-emerald-50'
+          : 'h-8 w-12 items-center justify-center rounded-full'
+      }
+    >
       <Feather
         name={name}
         color={typeof color === 'string' ? color : colors.mutedForeground}
@@ -57,14 +64,19 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.mutedForeground,
         tabBarStyle: {
           backgroundColor: colors.card,
-          borderTopColor: colors.line,
-          borderTopWidth: 1,
-          elevation: 0,
-          minHeight: 60,
-          paddingTop: 5,
-          paddingBottom: 5,
+          borderTopColor: 'transparent',
+          borderTopWidth: 0,
+          elevation: 8,
+          height: 68,
+          paddingTop: 7,
+          paddingBottom: 6,
+          shadowColor: colors.brand,
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.08,
+          shadowRadius: 14,
         },
-        tabBarLabelStyle: { fontFamily: 'Inter', fontSize: 11, fontWeight: '600' },
+        tabBarItemStyle: { gap: 1 },
+        tabBarLabelStyle: { fontFamily: 'Inter', fontSize: 10, fontWeight: '600' },
         headerShown: false,
       }}
     >

@@ -28,9 +28,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const googleMapsKey = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
 
   const plugins = (config.plugins ?? []) as unknown[];
+  const isLocalDevelopment =
+    process.env.NODE_ENV === 'development' && !process.env.EAS_BUILD_PROFILE;
 
   return {
     ...config,
+    updates: config.updates
+      ? {
+          ...config.updates,
+          checkAutomatically: isLocalDevelopment
+            ? 'NEVER'
+            : (config.updates.checkAutomatically ?? 'ON_LOAD'),
+        }
+      : undefined,
     plugins: [
       ...plugins,
       [
