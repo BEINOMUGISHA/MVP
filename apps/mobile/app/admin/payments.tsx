@@ -1,13 +1,13 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Screen } from '@/components/ui/screen';
 import { Caption, SectionTitle, Text } from '@/components/ui/text';
-import { platformAdminWebUrl, verifyMobilePaymentReceipt } from '@/lib/platform-admin';
+import { verifyMobilePaymentReceipt } from '@/lib/platform-admin';
 import type { MobileReceiptVerification } from '@/lib/platform-admin';
 
 /** In-app receipt lookup; the Convex query enforces the audit:read permission. */
@@ -16,7 +16,6 @@ export default function AdminPaymentsScreen() {
   const [result, setResult] = useState<MobileReceiptVerification | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [openError, setOpenError] = useState<string | null>(null);
 
   const verify = async () => {
     const code = receiptNumber.trim();
@@ -39,15 +38,6 @@ export default function AdminPaymentsScreen() {
       );
     } finally {
       setBusy(false);
-    }
-  };
-
-  const openWebLedger = async () => {
-    setOpenError(null);
-    try {
-      await Linking.openURL(platformAdminWebUrl('/admin/payments'));
-    } catch {
-      setOpenError('Could not open the payment ledger. Check your connection and try again.');
     }
   };
 
@@ -122,22 +112,18 @@ export default function AdminPaymentsScreen() {
             <CardContent className="gap-1">
               <SectionTitle>No matching receipt</SectionTitle>
               <Caption>
-                No provider-confirmed payment was found for that receipt number. Check the code
-                with the payer.
+                No provider-confirmed payment was found for that receipt number. Check the code with
+                the payer.
               </Caption>
             </CardContent>
           </Card>
         ) : null}
 
-        {openError ? (
-          <Text accessibilityRole="alert" className="text-sm text-destructive">
-            {openError}
-          </Text>
-        ) : null}
-
-        <Button variant="outline" onPress={() => void openWebLedger()}>
-          <Text className="font-medium text-foreground">Open full payment ledger</Text>
-        </Button>
+        <Link href="/admin/payment-ledger" asChild>
+          <Button variant="outline">
+            <Text className="font-medium text-foreground">Open full payment ledger</Text>
+          </Button>
+        </Link>
         <Link href="/admin" asChild>
           <Button variant="ghost">
             <Text className="font-medium text-foreground">Back to platform overview</Text>

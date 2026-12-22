@@ -17,6 +17,7 @@ const RESTRICTED_WORKSPACE_PATHS = [
   '/workspace/properties/new',
   '/workspace/team',
   '/workspace/automation',
+  '/workspace/commission-rules',
   '/workspace/reports',
   '/workspace/settings',
 ];
@@ -67,7 +68,9 @@ export default function WorkspaceLayout() {
     return <Redirect href={mobileRouteFor(dashboard)} />;
   }
 
-  const subscriptionRestricted = RESTRICTED_WORKSPACE_PATHS.includes(pathname);
+  const subscriptionRestricted =
+    RESTRICTED_WORKSPACE_PATHS.includes(pathname) ||
+    (pathname.startsWith('/workspace/properties/') && pathname.endsWith('/edit'));
   if (subscriptionRestricted && entitlement.loading) {
     return (
       <Screen>

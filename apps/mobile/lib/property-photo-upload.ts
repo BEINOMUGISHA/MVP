@@ -1,4 +1,5 @@
 import { convexMutation } from '@/lib/session';
+import { MAX_VIDEO_BYTES } from '@webinfo-net/shared';
 
 import { preparePropertyPhoto } from './image-processing';
 
@@ -43,6 +44,55 @@ export async function uploadPropertyPhoto(
     height: prepared.height,
     thumbnailStorageId,
   });
+}
+
+/** Upload and register one video tour from the device library. */
+export async function uploadPropertyVideo(
+  propertyId: string,
+  asset: { uri: string; mimeType?: string; fileSize?: number; fileName?: string },
+): Promise<void> {
+  const contentType = asset.mimeType ?? inferVideoType(asset.fileName);
+  if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(contentType)) {
+    throw new Error('Use an MP4, WebM or QuickTime video tour.');
+  }
+
+  const response = await fetch(asset.uri);
+  if (!response.ok) throw new Error('The video could not be read from your device.');
+  const blob = await response.blob();
+  const sizeBytes = asset.fileSize ?? blob.size;
+  if (sizeBytes > MAX_VIDEO_BYTES) throw new Error('A video tour can be up to 50 MB.');
+
+  const { uploadUrl } = await convexMutation<UploadUrlResponse>('propertyMedia:createUploadUrl', {
+    propertyId,
+    kind: 'video',
+    contentType,
+    sizeBytes,
+    ...(asset.fileName ? { fileName: asset.fileName } : {}),
+  });
+  const upload = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': contentType },
+    body: blob,
+  });
+  const result = (await upload.json().catch(() => ({}))) as UploadResponse;
+  if (!upload.ok || !result.storageId) {
+    throw new Error('The video could not be uploaded. Check your connection and try again.');
+  }
+
+  await convexMutation('propertyMedia:registerMedia', {
+    propertyId,
+    storageId: result.storageId,
+    kind: 'video',
+    contentType,
+    sizeBytes,
+  });
+}
+
+function inferVideoType(fileName?: string): string {
+  const extension = fileName?.split('.').pop()?.toLowerCase();
+  if (extension === 'webm') return 'video/webm';
+  if (extension === 'mov' || extension === 'qt') return 'video/quicktime';
+  return 'video/mp4';
 }
 
 async function uploadBlob(

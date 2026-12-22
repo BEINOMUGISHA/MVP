@@ -7,7 +7,7 @@ const DASHBOARD_ROUTES: Record<string, Href> = {
   approvals: '/workspace/approvals',
   automation: '/workspace/automation',
   commissions: '/workspace/commissions',
-  'commissions/rules': '/workspace/commissions',
+  'commissions/rules': '/workspace/commission-rules',
   customers: '/workspace/customers',
   enquiries: '/workspace/enquiries',
   financials: '/workspace/financials',
@@ -25,8 +25,8 @@ const DASHBOARD_ROUTES: Record<string, Href> = {
   team: '/workspace/team',
   tenants: '/workspace/tenants',
   transactions: '/workspace/transactions',
-  'viewing-passes': '/passes',
-  viewings: '/viewings',
+  'viewing-passes': '/workspace/viewing-passes',
+  viewings: '/workspace/diary',
   workspace: '/workspace',
 };
 
@@ -38,9 +38,7 @@ export default function DashboardRouteAlias() {
 
   if (segments[0] === 'transactions' && segments[1] && segments.length === 2) {
     return (
-      <Redirect
-        href={{ pathname: '/workspace/transactions/[id]', params: { id: segments[1] } }}
-      />
+      <Redirect href={{ pathname: '/workspace/transactions/[id]', params: { id: segments[1] } }} />
     );
   }
 
@@ -52,12 +50,20 @@ export default function DashboardRouteAlias() {
 
   if (segments[0] === 'properties' && segments[1] && segments[2] === 'edit') {
     return (
-      <Redirect href={{ pathname: '/workspace/properties/[id]', params: { id: segments[1] } }} />
+      <Redirect
+        href={{ pathname: '/workspace/properties/[id]/edit', params: { id: segments[1] } }}
+      />
     );
   }
 
   if (segments[0] === 'viewings' && segments[1]) {
-    return <Redirect href={{ pathname: '/(app)/viewings/[id]', params: { id: segments[1] } }} />;
+    return (
+      <Redirect href={{ pathname: '/workspace/viewings/[id]', params: { id: segments[1] } }} />
+    );
+  }
+
+  if (segments[0] === 'agents' && segments[1]) {
+    return <Redirect href={{ pathname: '/workspace/agents/[id]', params: { id: segments[1] } }} />;
   }
 
   return <Redirect href={DASHBOARD_ROUTES[route] ?? '/workspace'} />;

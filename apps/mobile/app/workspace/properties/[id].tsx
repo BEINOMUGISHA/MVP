@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import { Linking, ScrollView, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { PropertyType, TransactionType } from '@webinfo-net/shared';
@@ -103,6 +104,15 @@ export default function WorkspacePropertyScreen() {
             {formatCurrency(listing.rentAmount ?? listing.price ?? 0)}
           </Caption>
         </View>
+
+        <Link
+          href={{ pathname: '/workspace/properties/[id]/edit', params: { id: listing._id } }}
+          asChild
+        >
+          <Button variant="outline">
+            <Text className="font-medium text-foreground">Edit listing details</Text>
+          </Button>
+        </Link>
 
         <Card>
           <CardContent className="gap-1">

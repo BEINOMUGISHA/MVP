@@ -1,7 +1,6 @@
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { Image } from 'expo-image';
-import { Linking, ScrollView, View } from 'react-native';
-import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
 
 import kampalaPortfolio from '../../assets/kampala-portfolio.jpg';
 
@@ -13,7 +12,7 @@ import { Caption, SectionTitle, Text } from '@/components/ui/text';
 import { Stat, StatRow } from '@/components/ui/layout';
 import { useAsync } from '@/hooks/use-async';
 import { formatCurrency } from '@/lib/format';
-import { getMobilePlatformOverview, platformAdminWebUrl } from '@/lib/platform-admin';
+import { getMobilePlatformOverview } from '@/lib/platform-admin';
 import { useSession } from '@/providers/session-provider';
 
 const SUPPORT_TOOLS = [
@@ -21,17 +20,21 @@ const SUPPORT_TOOLS = [
   { label: 'Listings', path: '/admin/listings' },
   { label: 'Agents', path: '/admin/agents' },
   { label: 'Landlords', path: '/admin/landlords' },
+  { label: 'Payment review', path: '/admin/payment-ledger' },
   { label: 'Viewing passes', path: '/admin/viewing-passes' },
   { label: 'Audit log', path: '/admin/audit' },
 ];
 
 const SUPER_ADMIN_TOOLS = [
+  { label: 'Analytics', path: '/admin/analytics' },
+  { label: 'Revenue', path: '/admin/revenue' },
   { label: 'Agency approvals', path: '/admin/approvals' },
   { label: 'Subscriptions', path: '/admin/subscriptions' },
   { label: 'Plans', path: '/admin/plans' },
   { label: 'Billing', path: '/admin/billing' },
   { label: 'Refunds', path: '/admin/refunds' },
   { label: 'Disputes', path: '/admin/disputes' },
+  { label: 'Commissions', path: '/admin/commissions' },
   { label: 'Users and roles', path: '/admin/users' },
   { label: 'Trust and verification', path: '/admin/trust' },
   { label: 'Fraud', path: '/admin/fraud' },
@@ -43,18 +46,8 @@ const SUPER_ADMIN_TOOLS = [
 export default function AdminOverviewScreen() {
   const { user } = useSession();
   const data = useAsync(() => getMobilePlatformOverview(), []);
-  const [openError, setOpenError] = useState<string | null>(null);
   const isSuperAdmin = user?.role === 'platform-super-admin';
   const tools = isSuperAdmin ? [...SUPPORT_TOOLS, ...SUPER_ADMIN_TOOLS] : SUPPORT_TOOLS;
-
-  const openWebAdmin = async (path: string) => {
-    setOpenError(null);
-    try {
-      await Linking.openURL(platformAdminWebUrl(path));
-    } catch {
-      setOpenError('Could not open the web console. Check your connection and try again.');
-    }
-  };
 
   if (data.loading) {
     return (
@@ -96,7 +89,7 @@ export default function AdminOverviewScreen() {
     {
       label: 'Payments to reconcile',
       value: overview.queues.unreconciledPayments,
-      path: '/admin/payments',
+      path: '/admin/payment-ledger',
     },
     {
       label: 'Refunds waiting',
@@ -153,20 +146,18 @@ export default function AdminOverviewScreen() {
                   {waitingCount.toLocaleString('en-UG')}
                 </Text>
               </View>
-              {priorityQueue?.path === '/admin/payments' ? (
-                <Link href="/admin/payments" asChild>
+              {priorityQueue?.path === '/admin/payment-ledger' ? (
+                <Link href="/admin/payment-ledger" asChild>
                   <Button size="sm" variant="gold">
-                    <Text className="font-semibold text-emerald-950">Open receipt checks</Text>
+                    <Text className="font-semibold text-emerald-950">Open payment review</Text>
                   </Button>
                 </Link>
               ) : priorityQueue ? (
-                <Button
-                  size="sm"
-                  variant="gold"
-                  onPress={() => void openWebAdmin(priorityQueue.path)}
-                >
-                  <Text className="font-semibold text-emerald-950">Open next queue</Text>
-                </Button>
+                <Link href={priorityQueue.path as Href} asChild>
+                  <Button size="sm" variant="gold">
+                    <Text className="font-semibold text-emerald-950">Open next queue</Text>
+                  </Button>
+                </Link>
               ) : null}
             </View>
           </View>
@@ -233,16 +224,18 @@ export default function AdminOverviewScreen() {
                   <Text className="text-sm font-semibold text-foreground">{queue.label}</Text>
                   <Caption>{queue.value.toLocaleString('en-UG')} waiting</Caption>
                 </View>
-                {queue.path === '/admin/payments' ? (
-                  <Link href="/admin/payments" asChild>
+                {queue.path === '/admin/payment-ledger' ? (
+                  <Link href="/admin/payment-ledger" asChild>
                     <Button size="sm" variant="outline">
                       <Text className="font-medium text-foreground">Verify</Text>
                     </Button>
                   </Link>
                 ) : (
-                  <Button size="sm" variant="outline" onPress={() => openWebAdmin(queue.path)}>
-                    <Text className="font-medium text-foreground">Open</Text>
-                  </Button>
+                  <Link href={queue.path as Href} asChild>
+                    <Button size="sm" variant="outline">
+                      <Text className="font-medium text-foreground">Open</Text>
+                    </Button>
+                  </Link>
                 )}
               </CardContent>
             </Card>
@@ -267,21 +260,16 @@ export default function AdminOverviewScreen() {
         <View className="gap-2">
           <SectionTitle>Administration tools</SectionTitle>
           <Caption>
-            Detailed tools open in your browser at webinfo-net.com. Sign in there if asked; the
-            mobile session is separate from the web session.
+            Open every platform workflow here. Your platform session stays in the app.
           </Caption>
           {tools.map((tool) => (
-            <Button key={tool.path} variant="outline" onPress={() => openWebAdmin(tool.path)}>
-              <Text className="font-medium text-foreground">{tool.label}</Text>
-            </Button>
+            <Link key={tool.path} href={tool.path as Href} asChild>
+              <Button variant="outline">
+                <Text className="font-medium text-foreground">{tool.label}</Text>
+              </Button>
+            </Link>
           ))}
         </View>
-
-        {openError ? (
-          <Text accessibilityRole="alert" className="text-sm text-destructive">
-            {openError}
-          </Text>
-        ) : null}
 
         <View className="flex-row gap-2">
           <Button variant="outline" className="flex-1" onPress={data.reload}>

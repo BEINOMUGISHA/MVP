@@ -1,4 +1,14 @@
 import type { InAppPaymentMethod } from '@webinfo-net/shared';
+import type {
+  AgentDetail,
+  AgentSchedule,
+  CommissionRuleRecord,
+  GatewayPayment,
+  PassAgencyOption,
+  PassPackage,
+  PassPropertyOption,
+  ReferralPartnerRecord,
+} from '@webinfo-net/shared/catalogue';
 
 import { convexMutation, convexQuery } from './session';
 
@@ -431,6 +441,115 @@ export async function listCommissions(agencyId: string): Promise<WorkspaceCommis
   return convexQuery<WorkspaceCommission[]>('commissions:listCommissions', { agencyId });
 }
 
+/** The signed-in agent's day, including available slots and outstanding follow-ups. */
+export async function getAgentSchedule(date: string): Promise<AgentSchedule> {
+  return convexQuery<AgentSchedule>('viewings:agentSchedule', { date });
+}
+
+/** The agency's rules and the platform defaults it works to. */
+export async function getCommissionRules(agencyId: string): Promise<{
+  agencyRules: CommissionRuleRecord[];
+  platformRules: CommissionRuleRecord[];
+}> {
+  const result = await convexQuery<{
+    agencyRules: Array<Omit<CommissionRuleRecord, 'id'> & { _id: string }>;
+    platformRules: Array<Omit<CommissionRuleRecord, 'id'> & { _id: string }>;
+  }>('commissions:listRules', { agencyId });
+
+  return {
+    agencyRules: result.agencyRules.map(({ _id, ...rule }) => ({ ...rule, id: _id })),
+    platformRules: result.platformRules.map(({ _id, ...rule }) => ({ ...rule, id: _id })),
+  };
+}
+
+/** Team members and referral partners who may receive a commission share. */
+export async function getCommissionBeneficiaries(agencyId: string): Promise<{
+  agents: Array<{ id: string; name: string }>;
+  partners: ReferralPartnerRecord[];
+}> {
+  const [members, rawPartners] = await Promise.all([
+    convexQuery<Array<{ userId: string; fullName: string }>>('memberships:listMembers', {
+      agencyId,
+    }),
+    convexQuery<Array<Omit<ReferralPartnerRecord, 'id'> & { _id: string }>>(
+      'commissions:listReferralPartners',
+      { agencyId },
+    ),
+  ]);
+
+  return {
+    agents: members.map((member) => ({ id: member.userId, name: member.fullName })),
+    partners: rawPartners.map(({ _id, ...partner }) => ({ ...partner, id: _id })),
+  };
+}
+
+/** Save an agency commission rule using the backend's permission checked mutation. */
+export async function saveAgencyCommissionRule(
+  agencyId: string,
+  input: Omit<CommissionRuleRecord, 'id' | 'scope' | 'agencyId' | 'createdAt' | 'updatedAt'>,
+  ruleId?: string,
+): Promise<void> {
+  if (ruleId) {
+    await convexMutation('commissions:updateRule', { ruleId, ...input });
+    return;
+  }
+
+  await convexMutation('commissions:createRule', { agencyId, ...input });
+}
+
+/** Retire an agency commission rule while keeping its audit history. */
+export async function archiveAgencyCommissionRule(ruleId: string): Promise<void> {
+  await convexMutation('commissions:archiveRule', { ruleId });
+}
+
+/** The agency's viewing pass packages, selection options and payment history. */
+export async function getAgencyPassManagement(agencyId: string): Promise<{
+  packages: PassPackage[];
+  agencies: PassAgencyOption[];
+  properties: PassPropertyOption[];
+  payments: GatewayPayment[];
+}> {
+  const [packages, agencies, properties, payments] = await Promise.all([
+    convexQuery<PassPackage[]>('viewingPackages:listPackages', { agencyId }),
+    convexQuery<PassAgencyOption[]>('viewingPackages:listParticipatingAgencies'),
+    convexQuery<PassPropertyOption[]>('viewingPackages:listEligibleProperties', { agencyId }),
+    convexQuery<GatewayPayment[]>('payments:listPaymentHistory', { agencyId, limit: 100 }),
+  ]);
+
+  return {
+    packages,
+    agencies,
+    properties,
+    payments: payments.filter((payment) => payment.purpose === 'viewing-pass'),
+  };
+}
+
+/** Create or update a viewing pass package. */
+export async function saveAgencyPassPackage(
+  agencyId: string,
+  input: Record<string, unknown>,
+  packageId?: string,
+): Promise<void> {
+  if (packageId) {
+    await convexMutation('viewingPackages:updatePackage', { packageId, input });
+    return;
+  }
+
+  await convexMutation('viewingPackages:createPackage', { agencyId, input });
+}
+
+/** Publish or retire a viewing pass package. */
+export async function setAgencyPassPackageState(
+  packageId: string,
+  isPublished: boolean,
+): Promise<void> {
+  await convexMutation('viewingPackages:setPackageState', {
+    packageId,
+    isActive: isPublished,
+    isPublished,
+  });
+}
+
 /** The agency's approval queue. */
 export async function listApprovals(agencyId: string): Promise<
   Array<{
@@ -471,6 +590,17 @@ export async function listMembers(agencyId: string): Promise<
   }>
 > {
   return convexQuery('memberships:listMembers', { agencyId });
+}
+
+/** A manager's performance view for one agency member. */
+export async function getAgentPerformance(
+  agencyId: string,
+  userId: string,
+): Promise<AgentDetail | null> {
+  return convexQuery<AgentDetail | null>('agentWorkspace:getAgentPerformance', {
+    agencyId,
+    userId,
+  });
 }
 
 /** The agency's customers. */
@@ -609,17 +739,17 @@ export interface WorkspacePlanOption {
 
 /** Plans the agency's authorised billing administrator may select. */
 export async function getSubscriptionOptions(agencyId: string): Promise<WorkspacePlanOption[]> {
-  const result = await convexQuery<{ options: WorkspacePlanOption[] }>('subscriptions:listOptions', {
-    agencyId,
-  });
+  const result = await convexQuery<{ options: WorkspacePlanOption[] }>(
+    'subscriptions:listOptions',
+    {
+      agencyId,
+    },
+  );
   return result.options;
 }
 
 /** Start the plan's initial server-configured trial. */
-export async function startSubscriptionTrial(
-  agencyId: string,
-  planCode: string,
-): Promise<string> {
+export async function startSubscriptionTrial(agencyId: string, planCode: string): Promise<string> {
   return convexMutation<string>('subscriptions:register', {
     input: { agencyId, planCode, billingCycle: 'monthly', startTrial: true },
   });

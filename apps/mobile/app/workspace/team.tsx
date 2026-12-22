@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Link } from 'expo-router';
 
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardRow } from '@/components/ui/card';
@@ -27,40 +28,49 @@ export default function WorkspaceTeamScreen() {
       {members.data && members.data.length > 0 ? (
         <View className="gap-2">
           {members.data.map((member) => (
-            <Card key={member.id}>
-              <CardContent className="gap-1">
-                <View className="flex-row items-center gap-2">
-                  <Text className="flex-1 text-sm font-semibold text-foreground">
-                    {member.fullName}
-                  </Text>
-                  <Badge tone={member.isActive ? 'success' : 'neutral'}>
-                    {member.isActive ? member.agencyRole : 'inactive'}
-                  </Badge>
-                </View>
-                {member.email ? <Caption>{member.email}</Caption> : null}
-                <Caption>Joined {formatDate(member.joinedAt)}</Caption>
-                <CardRow>
-                  <Caption>Listings</Caption>
-                  <Text className="text-sm text-foreground">{member.properties}</Text>
-                </CardRow>
-                <CardRow>
-                  <Caption>Viewings</Caption>
-                  <Text className="text-sm text-foreground">{member.viewings}</Text>
-                </CardRow>
-                <CardRow>
-                  <Caption>Commission earned</Caption>
-                  <Text className="text-sm text-foreground">
-                    {formatCurrency(member.commissionEarned)}
-                  </Text>
-                </CardRow>
-                <CardRow>
-                  <Caption>Commission pending</Caption>
-                  <Text className="text-sm text-foreground">
-                    {formatCurrency(member.commissionPending)}
-                  </Text>
-                </CardRow>
-              </CardContent>
-            </Card>
+            <Link
+              key={member.id}
+              href={{ pathname: '/workspace/agents/[id]', params: { id: member.userId } }}
+              asChild
+            >
+              <Pressable accessibilityRole="button">
+                <Card>
+                  <CardContent className="gap-1">
+                    <View className="flex-row items-center gap-2">
+                      <Text className="flex-1 text-sm font-semibold text-foreground">
+                        {member.fullName}
+                      </Text>
+                      <Badge tone={member.isActive ? 'success' : 'neutral'}>
+                        {member.isActive ? member.agencyRole : 'inactive'}
+                      </Badge>
+                    </View>
+                    {member.email ? <Caption>{member.email}</Caption> : null}
+                    <Caption>Joined {formatDate(member.joinedAt)}</Caption>
+                    <CardRow>
+                      <Caption>Listings</Caption>
+                      <Text className="text-sm text-foreground">{member.properties}</Text>
+                    </CardRow>
+                    <CardRow>
+                      <Caption>Viewings</Caption>
+                      <Text className="text-sm text-foreground">{member.viewings}</Text>
+                    </CardRow>
+                    <CardRow>
+                      <Caption>Commission earned</Caption>
+                      <Text className="text-sm text-foreground">
+                        {formatCurrency(member.commissionEarned)}
+                      </Text>
+                    </CardRow>
+                    <CardRow>
+                      <Caption>Commission pending</Caption>
+                      <Text className="text-sm text-foreground">
+                        {formatCurrency(member.commissionPending)}
+                      </Text>
+                    </CardRow>
+                    <Caption>Open agent record →</Caption>
+                  </CardContent>
+                </Card>
+              </Pressable>
+            </Link>
           ))}
         </View>
       ) : null}

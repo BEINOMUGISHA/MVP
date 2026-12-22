@@ -1,8 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, usePathname, useRouter } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
-import { describeResultSummary, formatCurrency, parseListingFilters, SORT_OPTIONS } from '@webinfo-net/shared';
+import {
+  describeResultSummary,
+  formatCurrency,
+  parseListingFilters,
+  SORT_OPTIONS,
+} from '@webinfo-net/shared';
 import type { ListingFilters, ListingSummary } from '@webinfo-net/shared/catalogue';
 
 import { PropertyCard } from '@/components/property/property-card';
@@ -32,6 +37,7 @@ import { FilterSheet } from './filter-sheet';
  */
 export function ExploreView() {
   const params = useLocalSearchParams();
+  const pathname = usePathname();
   const router = useRouter();
   const { signedIn } = useSession();
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
@@ -76,7 +82,9 @@ export function ExploreView() {
       setPage((current) => [...current, ...next.items]);
       setPageInfo({ cursor: next.continueCursor, isDone: next.isDone });
     } catch (error) {
-      setLoadMoreError(error instanceof Error ? error.message : 'More properties could not be loaded.');
+      setLoadMoreError(
+        error instanceof Error ? error.message : 'More properties could not be loaded.',
+      );
     } finally {
       setLoadingMore(false);
     }
@@ -141,9 +149,11 @@ export function ExploreView() {
   return (
     <Screen>
       <View className="flex-1 gap-3 p-4">
-        <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
-          Explore
-        </Text>
+        {pathname !== '/listings' ? (
+          <Text className="font-display text-[30px] leading-9 font-extrabold tracking-tight text-foreground">
+            Explore
+          </Text>
+        ) : null}
 
         <View className="flex-row gap-2">
           <Input
@@ -165,9 +175,7 @@ export function ExploreView() {
           </Button>
           <Button
             variant="outline"
-            onPress={() =>
-              router.push({ pathname: '/map', params: filtersToRouteParams(applied) })
-            }
+            onPress={() => router.push({ pathname: '/map', params: filtersToRouteParams(applied) })}
             accessibilityLabel="Map view"
           >
             <Feather name="map" size={16} color={colors.foreground} />
@@ -284,11 +292,17 @@ export function ExploreView() {
             }
             ListFooterComponent={
               <View className="gap-2 pt-2">
-                {loadMoreError ? <Caption className="text-destructive">{loadMoreError}</Caption> : null}
+                {loadMoreError ? (
+                  <Caption className="text-destructive">{loadMoreError}</Caption>
+                ) : null}
                 {!pageInfo?.isDone && !results.data?.isDone ? (
                   <Button variant="outline" onPress={() => void loadMore()} disabled={loadingMore}>
                     <Text className="font-medium text-foreground">
-                      {loadingMore ? 'Loading…' : loadMoreError ? 'Retry loading properties' : 'Load more'}
+                      {loadingMore
+                        ? 'Loading…'
+                        : loadMoreError
+                          ? 'Retry loading properties'
+                          : 'Load more'}
                     </Text>
                   </Button>
                 ) : null}

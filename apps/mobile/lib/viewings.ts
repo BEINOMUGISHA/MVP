@@ -55,12 +55,17 @@ export interface MobileViewing {
   imageUrl?: string | null;
   agentName?: string;
   agentPhone?: string;
+  customerName?: string;
+  customerPhone?: string;
+  customerEmail?: string;
+  notes?: string | null;
   scheduledFor: number;
   slotStart: number;
   slotEnd: number;
   slot: string;
   status: ViewingStatus;
   creditState: string;
+  paymentState?: 'free' | 'paid' | 'unpaid';
   address?: string | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -102,6 +107,7 @@ interface BookingRecord {
   slot: string;
   status: ViewingStatus;
   creditState: string;
+  paymentState?: 'free' | 'paid' | 'unpaid';
   notes?: string | null;
   guestName?: string | null;
   guestPhone?: string | null;
@@ -162,12 +168,17 @@ async function withMapLocation(booking: BookingRecord): Promise<MobileViewing> {
     imageUrl: booking.property?.imageUrl ?? null,
     agentName: booking.agent?.fullName,
     agentPhone: booking.agent?.phone,
+    customerName: booking.guestName ?? undefined,
+    customerPhone: booking.guestPhone ?? undefined,
+    customerEmail: booking.guestEmail ?? undefined,
+    notes: booking.notes,
     scheduledFor: booking.scheduledFor,
     slotStart: booking.slotStart,
     slotEnd: booking.slotEnd,
     slot: booking.slot,
     status: booking.status,
     creditState: booking.creditState,
+    paymentState: booking.paymentState,
     address: map?.address ?? booking.property?.address ?? null,
     latitude: map?.location?.latitude ?? null,
     longitude: map?.location?.longitude ?? null,
@@ -177,6 +188,35 @@ async function withMapLocation(booking: BookingRecord): Promise<MobileViewing> {
       ? { label: map.meetingPoint.label, instructions: map.meetingPoint.instructions }
       : null,
   };
+}
+
+/** Confirm a customer booking as its agency's staff. */
+export async function confirmAgentViewing(bookingId: string): Promise<void> {
+  await convexMutation('viewings:confirmViewing', { bookingId });
+}
+
+/** Start an agency viewing. */
+export async function startAgentViewing(bookingId: string): Promise<void> {
+  await convexMutation('viewings:startViewing', { bookingId });
+}
+
+/** Record whether the customer attended the appointment. */
+export async function recordAgentViewingAttendance(
+  bookingId: string,
+  attended: boolean,
+): Promise<void> {
+  await convexMutation('viewings:recordAttendance', { input: { bookingId, attended } });
+}
+
+/** Add a follow-up task to a completed viewing. */
+export async function addAgentViewingFollowUp(
+  bookingId: string,
+  note: string,
+  dueAt?: number,
+): Promise<void> {
+  await convexMutation('viewings:addViewingFollowUp', {
+    input: { bookingId, note, dueAt },
+  });
 }
 
 /**

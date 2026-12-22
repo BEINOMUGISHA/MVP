@@ -285,6 +285,18 @@ const AREAS: Array<{
     permission: 'commission:manage',
   },
   {
+    href: '/workspace/commission-rules',
+    label: 'Commission rules',
+    icon: 'sliders',
+    permission: 'commission:manage',
+  },
+  {
+    href: '/workspace/viewing-passes',
+    label: 'Viewing passes',
+    icon: 'tag',
+    permission: 'viewing:manage',
+  },
+  {
     href: '/workspace/financials',
     label: 'Financials',
     icon: 'trending-up',
