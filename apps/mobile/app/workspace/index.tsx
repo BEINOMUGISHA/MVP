@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { Image } from 'expo-image';
 import { View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 
 import { Card, CardContent, CardRow } from '@/components/ui/card';
 import { Stat, StatRow } from '@/components/ui/layout';

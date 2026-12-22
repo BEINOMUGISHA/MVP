@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Alert, Linking, Platform, Pressable, Text, View } from 'react-native';
-import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { travelMode, TRAVEL_MODES } from '@webinfo-net/shared';
 import type { RouteMode, RouteSummary } from '@webinfo-net/shared';
+import Feather from '@expo/vector-icons/Feather';
+import { Circle, Path, Svg } from 'react-native-svg';
 
 import { Button, FullWidthButton } from '@/components/ui/button';
 import { Caption, SectionTitle } from '@/components/ui/text';
@@ -55,10 +56,42 @@ export interface DirectionsPanelProps {
 
 /** The icon for each way of travelling. */
 const MODE_ICONS = {
-  driving: { library: 'feather' as const, name: 'car' },
-  'boda-boda': { library: 'material' as const, name: 'motorcycle' },
-  walking: { library: 'feather' as const, name: 'footprints' },
+  driving: { library: 'car' as const },
+  'boda-boda': { library: 'motorcycle' as const },
+  walking: { library: 'feather' as const, name: 'user' },
 } as const;
+
+function CarIcon({ color, size }: { color: string; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="6.25" cy="17.5" r="2.25" stroke={color} strokeWidth={1.8} />
+      <Circle cx="17.75" cy="17.5" r="2.25" stroke={color} strokeWidth={1.8} />
+      <Path
+        d="m4 17.5-1-1v-4l1.5-1.5 2-5h11l2 5 1.5 1.5v4l-1 1h-1.5m-11.5 0h7m-10-5.5h15m-11.5-6 1.5 6m4-6 1.5 6"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function MotorcycleIcon({ color, size }: { color: string; size: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx="5.5" cy="17.5" r="3.25" stroke={color} strokeWidth={1.8} />
+      <Circle cx="18.5" cy="17.5" r="3.25" stroke={color} strokeWidth={1.8} />
+      <Path
+        d="m5.5 17.5 4-6h3.2l2.4 3.2h3.4m-9-3.2-1-2.2h-2m5.2 2.2 2.1 3.2-4.1 3.8m4.1-3.8h4.7l1.2 2.8m-3.8-7.2h2.4l1.2 2"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
 
 /**
  * Where the customer is, if the device will say.
@@ -237,12 +270,10 @@ export function DirectionsPanel({
                 active ? 'border-primary bg-primary' : 'border-border bg-background'
               }`}
             >
-              {icon.library === 'material' ? (
-                <MaterialCommunityIcons
-                  name={icon.name as never}
-                  size={18}
-                  color={active ? '#ffffff' : '#6b7280'}
-                />
+              {icon.library === 'car' ? (
+                <CarIcon size={18} color={active ? '#ffffff' : '#6b7280'} />
+              ) : icon.library === 'motorcycle' ? (
+                <MotorcycleIcon size={18} color={active ? '#ffffff' : '#6b7280'} />
               ) : (
                 <Feather
                   name={icon.name as never}

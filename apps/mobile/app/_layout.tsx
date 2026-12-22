@@ -86,19 +86,54 @@ export default function RootLayout() {
                 <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
                 <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
                 <Stack.Screen name="(app)" options={{ animation: 'slide_from_right' }} />
-                <Stack.Screen name="property/[id]" options={{ headerShown: true }} />
-                <Stack.Screen name="listings" options={{ headerShown: true }} />
-                <Stack.Screen name="agencies" options={{ headerShown: true }} />
-                <Stack.Screen name="agency/[slug]" options={{ headerShown: true }} />
-                <Stack.Screen name="agent/[id]" options={{ headerShown: true }} />
-                <Stack.Screen name="map" options={{ headerShown: true }} />
-                <Stack.Screen name="compare" options={{ headerShown: true }} />
-                <Stack.Screen name="pricing" options={{ headerShown: true }} />
-                <Stack.Screen name="passes" options={{ headerShown: true }} />
+                <Stack.Screen
+                  name="property/[id]"
+                  options={{ headerShown: true, title: 'Property details' }}
+                />
+                <Stack.Screen
+                  name="listings/[slug]"
+                  options={{ headerShown: true, title: 'Property details' }}
+                />
+                <Stack.Screen
+                  name="listings"
+                  options={{ headerShown: true, title: 'Explore properties' }}
+                />
+                <Stack.Screen name="agencies" options={{ headerShown: true, title: 'Agencies' }} />
+                <Stack.Screen
+                  name="agencies/[slug]"
+                  options={{ headerShown: true, title: 'Agency profile' }}
+                />
+                <Stack.Screen
+                  name="agents/[id]"
+                  options={{ headerShown: true, title: 'Agent profile' }}
+                />
+                <Stack.Screen
+                  name="agency/[slug]"
+                  options={{ headerShown: true, title: 'Agency profile' }}
+                />
+                <Stack.Screen
+                  name="agent/[id]"
+                  options={{ headerShown: true, title: 'Agent profile' }}
+                />
+                <Stack.Screen name="map" options={{ headerShown: true, title: 'Map' }} />
+                <Stack.Screen name="compare" options={{ headerShown: true, title: 'Compare' }} />
+                <Stack.Screen name="pricing" options={{ headerShown: true, title: 'Pricing' }} />
+                <Stack.Screen
+                  name="passes"
+                  options={{ headerShown: true, title: 'Viewing passes' }}
+                />
                 <Stack.Screen name="assistant" options={{ headerShown: true, title: 'Assistant' }} />
-                <Stack.Screen name="support" options={{ headerShown: true }} />
-                <Stack.Screen name="about" options={{ headerShown: true }} />
-                <Stack.Screen name="contact" options={{ headerShown: true }} />
+                <Stack.Screen name="support" options={{ headerShown: true, title: 'Support' }} />
+                <Stack.Screen name="about" options={{ headerShown: true, title: 'About' }} />
+                <Stack.Screen name="contact" options={{ headerShown: true, title: 'Contact us' }} />
+                <Stack.Screen
+                  name="privacy"
+                  options={{ headerShown: true, title: 'Privacy policy' }}
+                />
+                <Stack.Screen
+                  name="terms"
+                  options={{ headerShown: true, title: 'Terms of service' }}
+                />
                 <Stack.Screen
                   name="workspace"
                   options={{ headerShown: false, animation: 'slide_from_right' }}

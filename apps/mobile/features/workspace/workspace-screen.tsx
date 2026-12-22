@@ -1,6 +1,6 @@
 import { Link, usePathname, useRouter, type Href } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Card, CardContent } from '@/components/ui/card';

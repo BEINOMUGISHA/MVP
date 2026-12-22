@@ -266,6 +266,10 @@ export default function AdminOverviewScreen() {
 
         <View className="gap-2">
           <SectionTitle>Administration tools</SectionTitle>
+          <Caption>
+            Detailed tools open in your browser at webinfo-net.com. Sign in there if asked; the
+            mobile session is separate from the web session.
+          </Caption>
           {tools.map((tool) => (
             <Button key={tool.path} variant="outline" onPress={() => openWebAdmin(tool.path)}>
               <Text className="font-medium text-foreground">{tool.label}</Text>

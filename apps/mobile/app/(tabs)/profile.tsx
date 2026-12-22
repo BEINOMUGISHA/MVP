@@ -1,6 +1,6 @@
 import { Link, useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import {
   AGENCY_ROLES,
   profileEmojiFor,
@@ -215,8 +215,9 @@ export default function ProfileScreen() {
           <MenuLink href="/agencies" label="Agencies" icon="briefcase" />
           <MenuLink href="/map" label="Map" icon="map" />
           <MenuLink href="/pricing" label="Pricing" icon="tag" />
-          <MenuLink href="/passes" label="Viewing passes" icon="award" />
           <MenuLink href="/viewing-pass" label="Find my viewing pass" icon="award" />
+          <MenuLink href="/privacy" label="Privacy policy" icon="shield" />
+          <MenuLink href="/terms" label="Terms of service" icon="file-text" />
           <MenuLink href="/support" label="Support" icon="help-circle" />
           <MenuLink href="/contact" label="Contact us" icon="mail" />
           <MenuLink href="/about" label="About" icon="info" />

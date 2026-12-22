@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 import type { ViewProps } from 'react-native';
 import { twMerge } from 'tailwind-merge';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AMENITY_LABELS, formatRelativeTime } from '@webinfo-net/shared';
 import type { ListingSummary } from '@webinfo-net/shared/catalogue';

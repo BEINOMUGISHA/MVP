@@ -26,7 +26,7 @@ export async function printPaymentReceipt(
   if (receipt.payerPhone)
     rows.splice(3, 0, { label: 'Mobile money number', value: receipt.payerPhone });
 
-  const appUrl = (process.env.EXPO_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+  const appUrl = (process.env.EXPO_PUBLIC_APP_URL ?? 'https://webinfo-net.com').replace(/\/$/, '');
   const verifyUrl = `${appUrl}/admin/payments?verifyReceipt=${encodeURIComponent(receipt.receiptNumber)}`;
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=176x176&margin=4&data=${encodeURIComponent(verifyUrl)}`;
   const html = `<!doctype html>

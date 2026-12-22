@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, View } from 'react-native';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { describeResultSummary, formatCurrency, parseListingFilters, SORT_OPTIONS } from '@webinfo-net/shared';
 import type { ListingFilters, ListingSummary } from '@webinfo-net/shared/catalogue';
 

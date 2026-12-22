@@ -56,7 +56,7 @@ export default function AgenciesScreen() {
         {agencies.data && agencies.data.length > 0 ? (
           <View className="gap-3">
             {agencies.data.map((agency) => (
-              <Link key={agency.id} href={`/agency/${agency.slug}`} asChild>
+              <Link key={agency.id} href={`/agencies/${agency.slug}`} asChild>
                 <Card>
                   <CardContent className="gap-1">
                     <View className="flex-row items-center gap-2">

@@ -152,7 +152,7 @@ export default function MobileAssistantScreen() {
                   {item.results.slice(0, 5).map((listing) => (
                     <Link
                       key={listing._id}
-                      href={`/property/${listing.slug ?? listing._id}`}
+                      href={`/listings/${listing.slug ?? listing._id}`}
                       asChild
                     >
                       <Button variant="outline">

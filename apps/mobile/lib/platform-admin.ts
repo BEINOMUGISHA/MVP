@@ -72,6 +72,6 @@ export function verifyMobilePaymentReceipt(receiptNumber: string) {
 
 /** Build an absolute link to an existing page in the responsive web console. */
 export function platformAdminWebUrl(path: string): string {
-  const base = (process.env.EXPO_PUBLIC_APP_URL ?? 'https://propviewv1.vercel.app').replace(/\/$/, '');
+  const base = (process.env.EXPO_PUBLIC_APP_URL ?? 'https://webinfo-net.com').replace(/\/$/, '');
   return `${base}${path}`;
 }

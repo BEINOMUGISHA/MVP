@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { Link, useRouter } from 'expo-router';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 
 import { Button, FullWidthButton } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -289,21 +289,40 @@ export default function SignUpScreen() {
                 textContentType="newPassword"
                 placeholder="Type it again"
               />
-              <Pressable
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: acceptedTerms }}
-                onPress={() => setAcceptedTerms((value) => !value)}
-                className="min-h-12 flex-row items-start gap-3 py-2"
-              >
-                <Feather
-                  name={acceptedTerms ? 'check-square' : 'square'}
-                  size={20}
-                  color={acceptedTerms ? '#0F6A4F' : '#66736E'}
-                />
-                <Text className="flex-1 text-sm text-foreground">
-                  I accept the Terms and Privacy Policy and allow updates about my saved listings.
+              <View className="min-h-12 flex-row items-start gap-3 py-2">
+                <Pressable
+                  accessibilityRole="checkbox"
+                  accessibilityLabel="Accept the Terms of Service and Privacy Policy"
+                  accessibilityState={{ checked: acceptedTerms }}
+                  onPress={() => setAcceptedTerms((value) => !value)}
+                  className="h-8 w-8 items-center justify-center"
+                >
+                  <Feather
+                    name={acceptedTerms ? 'check-square' : 'square'}
+                    size={20}
+                    color={acceptedTerms ? '#0F6A4F' : '#66736E'}
+                  />
+                </Pressable>
+                <Text className="flex-1 text-sm leading-5 text-foreground">
+                  I accept the{' '}
+                  <Text
+                    accessibilityRole="link"
+                    onPress={() => router.push('/terms')}
+                    className="font-semibold text-primary underline"
+                  >
+                    Terms of Service
+                  </Text>{' '}
+                  and{' '}
+                  <Text
+                    accessibilityRole="link"
+                    onPress={() => router.push('/privacy')}
+                    className="font-semibold text-primary underline"
+                  >
+                    Privacy Policy
+                  </Text>{' '}
+                  and allow updates about my saved listings.
                 </Text>
-              </Pressable>
+              </View>
             </View>
           ) : null}
 

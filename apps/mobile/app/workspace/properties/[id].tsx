@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, ScrollView, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import type { PropertyType, TransactionType } from '@webinfo-net/shared';
 
 import { Badge } from '@/components/ui/badge';
@@ -145,7 +145,7 @@ export default function WorkspacePropertyScreen() {
           <>
             <Button
               onPress={() => {
-                if (listing.slug) router.push(`/property/${listing.slug}`);
+                if (listing.slug) router.push(`/listings/${listing.slug}`);
               }}
             >
               <Text className="font-medium text-primary-foreground">See it on the public site</Text>

@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import type { PopularLocation, PropertyCategory } from '@webinfo-net/shared/catalogue';
 
 import { Text } from '@/components/ui/text';

@@ -21,7 +21,7 @@ export function ListingList({
   return (
     <View className="gap-3" style={{ paddingBottom: footerSpace }}>
       {listings.map((listing, index) => (
-        <Link key={listing.id} href={`/property/${listing.slug}`} asChild>
+        <Link key={listing.id} href={`/listings/${listing.slug}`} asChild>
           <PropertyCard listing={listing} entranceDelay={Math.min(index, 8) * 45} />
         </Link>
       ))}
@@ -40,7 +40,7 @@ export function ListingRail({ listings }: { listings: readonly ListingSummary[] 
     <View className="-mx-4">
       <View className="flex-row gap-3 px-4">
         {listings.map((listing, index) => (
-          <Link key={listing.id} href={`/property/${listing.slug}`} asChild>
+          <Link key={listing.id} href={`/listings/${listing.slug}`} asChild>
             <View className="w-64">
               <PropertyCard listing={listing} entranceDelay={Math.min(index, 8) * 45} />
             </View>

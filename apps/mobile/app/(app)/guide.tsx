@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { Link, useRouter } from 'expo-router';
 
 import { Button, FullWidthButton } from '@/components/ui/button';

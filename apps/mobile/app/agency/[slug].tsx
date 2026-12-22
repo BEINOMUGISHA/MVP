@@ -109,7 +109,7 @@ export default function AgencyScreen() {
           <View className="gap-2">
             <SectionTitle>Their team</SectionTitle>
             {profile.agents.map((agent) => (
-              <Link key={agent.id} href={`/agent/${agent.id}`} asChild>
+              <Link key={agent.id} href={`/agents/${agent.id}`} asChild>
                 <Card>
                   <CardContent className="gap-1">
                     <View className="flex-row items-center gap-2">

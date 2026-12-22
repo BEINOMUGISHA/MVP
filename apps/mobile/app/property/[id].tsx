@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Alert,
   Linking,
@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { AMENITY_LABELS, formatRelativeTime, VIEWING_FEE_UGX } from '@webinfo-net/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -53,7 +53,8 @@ import { useSession } from '@/providers/session-provider';
  * "you might also like" rail underneath.
  */
 export default function PropertyDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, slug } = useLocalSearchParams<{ id?: string; slug?: string }>();
+  const listingIdentifier = String(id ?? slug ?? '');
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { signedIn } = useSession();
@@ -73,7 +74,7 @@ export default function PropertyDetailScreen() {
   const [savedOverride, setSavedOverride] = useState<boolean | null>(null);
 
   const detail = useAsync(async () => {
-    const listing = await getListing(String(id));
+    const listing = await getListing(listingIdentifier);
 
     if (!listing) return null;
 
@@ -94,7 +95,7 @@ export default function PropertyDetailScreen() {
       : false;
 
     return { listing, similar, alreadySaved, freshness };
-  }, [id, signedIn]);
+  }, [listingIdentifier, signedIn]);
 
   const saved = savedOverride ?? detail.data?.alreadySaved ?? false;
 
@@ -154,6 +155,7 @@ export default function PropertyDetailScreen() {
 
   return (
     <Screen>
+      <Stack.Screen options={{ title: listing.title }} />
       <ScrollView className="flex-1" contentContainerClassName="gap-5 p-4 pb-28">
         <PropertyGallery
           urls={listing.imageUrls}
@@ -253,7 +255,7 @@ export default function PropertyDetailScreen() {
             className="flex-1"
             onPress={async () => {
               const shareText = `${listing.title} in ${listingLocation(listing)} — View photos free on WEB INFO-NET`;
-              const appUrl = (process.env.EXPO_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(
+              const appUrl = (process.env.EXPO_PUBLIC_APP_URL ?? 'https://webinfo-net.com').replace(
                 /\/$/,
                 '',
               );
@@ -404,7 +406,7 @@ export default function PropertyDetailScreen() {
             </CardRow>
             <CardRow>
               <Caption>Price</Caption>
-              <Text className="text-sm text-foreground">{formatCurrency(listing.price)}</Text>
+              <Text className="text-sm text-foreground">{listingPrice(listing)}</Text>
             </CardRow>
           </CardContent>
         </Card>
@@ -449,7 +451,7 @@ export default function PropertyDetailScreen() {
                   <Text className="font-medium text-foreground">Call {listing.agent.name}</Text>
                 </Button>
               ) : null}
-              <Pressable onPress={() => router.push(`/agent/${listing.agent?.id}`)}>
+              <Pressable onPress={() => router.push(`/agents/${listing.agent?.id}`)}>
                 <Caption className="text-primary">See the agent&apos;s profile</Caption>
               </Pressable>
             </CardContent>
@@ -463,7 +465,7 @@ export default function PropertyDetailScreen() {
               <Caption>
                 {listing.agency.district} · {listing.agency.listingCount} listings
               </Caption>
-              <Pressable onPress={() => router.push(`/agency/${listing.agency?.slug}`)}>
+              <Pressable onPress={() => router.push(`/agencies/${listing.agency?.slug}`)}>
                 <Caption className="text-primary">See the agency</Caption>
               </Pressable>
             </CardContent>
@@ -482,9 +484,7 @@ export default function PropertyDetailScreen() {
         className="border-t border-border bg-background px-4 pt-3"
       >
         <Button
-          onPress={() =>
-            router.push(`/viewings/book?propertyId=${listing.id}&slug=${listing.slug}`)
-          }
+          onPress={() => router.push(`/listings/${listing.slug}/book`)}
         >
           <Feather name="calendar" size={15} color="#ffffff" />
           <Text className="font-medium text-primary-foreground">

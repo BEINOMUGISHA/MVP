@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import type { ComponentProps } from 'react';
@@ -16,7 +16,7 @@ import { formatCurrency } from '@/lib/format';
 import { getMyLandlordPortfolio } from '@/lib/role-dashboard';
 import { useSession } from '@/providers/session-provider';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
+type IconName = ComponentProps<typeof Feather>['name'];
 
 /** Signed-in landlord's portfolio home, sourced from the ownership-scoped query. */
 export default function LandlordDashboardScreen() {
@@ -65,7 +65,7 @@ export default function LandlordDashboardScreen() {
             className="size-11 min-h-11 px-0"
             accessibilityLabel="Notifications"
           >
-            <Ionicons name="notifications-outline" size={19} color="#173D33" />
+            <Feather name="bell" size={19} color="#173D33" />
           </Button>
         </Link>
       </View>
@@ -89,7 +89,7 @@ export default function LandlordDashboardScreen() {
               </Text>
             </View>
             <View className="size-10 items-center justify-center rounded-xl bg-white/10">
-              <Ionicons name="home-outline" size={20} color="#d8f1ad" />
+              <Feather name="home" size={20} color="#d8f1ad" />
             </View>
           </View>
           <View>
@@ -107,7 +107,7 @@ export default function LandlordDashboardScreen() {
             <View className="flex-row flex-wrap gap-2">
               <Link href="/support" asChild>
                 <Button variant="gold" className="min-h-11">
-                  <Ionicons name="help-circle-outline" size={17} color="#173D33" />
+                  <Feather name="help-circle" size={17} color="#173D33" />
                   <Text className="font-semibold text-emerald-950">Ask for account help</Text>
                 </Button>
               </Link>
@@ -126,28 +126,28 @@ export default function LandlordDashboardScreen() {
           label="Properties"
           value={String(totalProperties)}
           detail={firstUse ? 'Waiting for agency link' : 'On your portfolio'}
-          icon="business-outline"
+          icon="briefcase"
           tint="emerald"
         />
         <MetricTile
           label="Occupied"
           value={firstUse ? '—' : String(occupied)}
           detail={firstUse ? 'Available after linking' : `${vacant} vacant`}
-          icon="checkmark-circle-outline"
+          icon="check-circle"
           tint="green"
         />
         <MetricTile
           label="Rent collected"
           value={firstUse ? '—' : formatCurrency(income)}
           detail={firstUse ? 'Agency-reported payments' : 'Payments on record'}
-          icon="cash-outline"
+          icon="dollar-sign"
           tint="gold"
         />
         <MetricTile
           label="Occupancy"
           value={firstUse ? '—' : `${occupancy}%`}
           detail={firstUse ? 'Available after linking' : 'Active leases'}
-          icon="stats-chart-outline"
+          icon="bar-chart-2"
           tint="blue"
         />
       </View>
@@ -198,7 +198,7 @@ export default function LandlordDashboardScreen() {
           <Card className="border-dashed border-ink-200 bg-white">
             <CardContent className="items-center gap-3 px-6 py-7">
               <View className="size-14 items-center justify-center rounded-2xl bg-emerald-50">
-                <Ionicons name="business-outline" size={25} color="#17785B" />
+                <Feather name="briefcase" size={25} color="#17785B" />
               </View>
               <Text className="text-center font-display text-lg font-bold text-foreground">
                 No property linked yet
@@ -234,7 +234,7 @@ export default function LandlordDashboardScreen() {
         <Card className="border-emerald-100 bg-emerald-50/70">
           <CardContent className="flex-row items-start gap-3">
             <View className="size-10 items-center justify-center rounded-xl bg-white">
-              <Ionicons name="shield-checkmark-outline" size={20} color="#17785B" />
+              <Feather name="shield" size={20} color="#17785B" />
             </View>
             <View className="flex-1 gap-1">
               <Text className="font-semibold text-foreground">Your portfolio is private</Text>
@@ -248,9 +248,9 @@ export default function LandlordDashboardScreen() {
 
       <Link href="/landlord-tenants" asChild>
         <Button variant="outline" className="w-full">
-          <Ionicons name="people-outline" size={17} color="#173D33" />
+          <Feather name="users" size={17} color="#173D33" />
           <Text className="font-semibold text-foreground">Tenant verification</Text>
-          <Ionicons name="chevron-forward" size={16} color="#7b8580" />
+          <Feather name="chevron-right" size={16} color="#7b8580" />
         </Button>
       </Link>
     </ScrollScreen>
@@ -287,7 +287,7 @@ function MetricTile({
             className="size-8 items-center justify-center rounded-lg"
             style={{ backgroundColor: color.background }}
           >
-            <Ionicons name={icon} size={16} color={color.icon} />
+            <Feather name={icon} size={16} color={color.icon} />
           </View>
         </View>
         <View>
@@ -330,7 +330,7 @@ function PropertyCard({
         />
       ) : (
         <View className="h-[156px] items-center justify-center bg-emerald-50">
-          <Ionicons name="home-outline" size={38} color="#78a994" />
+          <Feather name="home" size={38} color="#78a994" />
         </View>
       )}
       <CardContent className="gap-3">

@@ -9,7 +9,8 @@ const preset = require('@webinfo-net/design-tokens/tailwind-preset.json');
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './components/**/*.{js,jsx,ts,tsx}'],
-  presets: [preset],
+  presets: [require('nativewind/preset'), preset],
+  darkMode: 'class',
   theme: {
     extend: {
       /*

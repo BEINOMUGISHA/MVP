@@ -94,7 +94,7 @@ export default function AgentScreen() {
           </CardContent>
         </Card>
 
-        <Link href={`/agency/${profile.agencySlug}`} asChild>
+        <Link href={`/agencies/${profile.agencySlug}`} asChild>
           <Button variant="outline">
             <Text className="font-medium text-foreground">See {profile.agencyName}</Text>
           </Button>

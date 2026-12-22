@@ -11,7 +11,7 @@
  * works.
  */
 
-const APP_URL = (process.env.EXPO_PUBLIC_APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
+const APP_URL = (process.env.EXPO_PUBLIC_APP_URL ?? 'https://webinfo-net.com').replace(/\/$/, '');
 
 /**
  * The address of a photograph.

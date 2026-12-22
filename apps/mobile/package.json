@@ -9,7 +9,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "eas-build-post-install": "pnpm -w run test:build",
-    "build": "expo export --platform android --output-dir dist --clear --no-bytecode",
+    "build": "expo export --platform android --output-dir dist --clear",
     "build:release-apk": "eas build --profile release-apk --platform android",
     "ota:preview": "eas update --channel preview --environment preview",
     "ota:production": "eas update --channel production --environment production",

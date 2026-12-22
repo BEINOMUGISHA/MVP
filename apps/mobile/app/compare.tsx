@@ -59,7 +59,7 @@ export default function CompareScreen() {
 
         <View className="flex-row gap-2">
           {properties.map((property) => (
-            <Link key={property.id} href={`/property/${property.slug}`} asChild>
+            <Link key={property.id} href={`/listings/${property.slug}`} asChild>
               <Card className="flex-1">
                 <CardContent className="gap-1">
                   <Text className="text-sm font-semibold text-foreground" numberOfLines={2}>

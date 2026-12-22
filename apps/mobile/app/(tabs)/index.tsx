@@ -2,7 +2,7 @@ import { Link, useRouter } from 'expo-router';
 import HeroImage from '../../assets/hero-01.webp';
 import { Pressable, ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Feather } from '@expo/vector-icons';
+import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
 
 import { ListingRail, ListingSectionHeader } from '@/components/listing/listing-list';
@@ -27,6 +27,12 @@ import {
 } from '@/lib/catalogue';
 import { useLocale } from '@/providers/locale-provider';
 import { readCache, writeCache } from '@/lib/offline-cache';
+import { ViewingJourneySteps } from '@/features/viewings/viewing-journey-steps';
+import {
+  HomeFaqSection,
+  HomeTestimonials,
+  HomeValuePropositions,
+} from '@/features/home/home-trust-sections';
 
 type TransactionType = 'sale' | 'rent';
 
@@ -228,44 +234,6 @@ export default function HomeScreen() {
         </View>
 
         <View className="gap-3 px-4">
-          <ListingSectionHeader title="Explore by property type" />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            className="-mx-4"
-            contentContainerClassName="gap-3 px-4"
-          >
-            {categories.map((category) => (
-              <View key={category.type} className="w-44">
-                <CategoryTile category={category} />
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-
-        <View className="flex-row gap-3 px-4">
-          <Card className="flex-1 border-0 bg-emerald-950 shadow-none">
-            <CardContent className="gap-1 p-4">
-              <CountUp
-                value={stats.listings}
-                className="font-display text-2xl font-extrabold text-white"
-              />
-              <Caption className="text-emerald-50/75">Live properties</Caption>
-            </CardContent>
-          </Card>
-          <Card className="flex-1 border-0 bg-emerald-50 shadow-none">
-            <CardContent className="gap-1 p-4">
-              <CountUp
-                value={stats.districts}
-                suffix="+"
-                className="font-display text-2xl font-extrabold text-primary"
-              />
-              <Caption>Districts covered</Caption>
-            </CardContent>
-          </Card>
-        </View>
-
-        <View className="gap-3 px-4">
           <ListingSectionHeader
             title={t('featuredProperties')}
             description="Handpicked homes and land worth a closer look."
@@ -276,6 +244,38 @@ export default function HomeScreen() {
           ) : (
             <EmptyState title="Featured listings are being prepared" />
           )}
+        </View>
+
+        <View className="flex-row flex-wrap border-y border-border bg-card px-3 py-5">
+          <View className="w-1/2 gap-1.5 px-2 py-2">
+            <CountUp
+              value={stats.districts}
+              suffix="+"
+              className="font-display text-2xl font-extrabold text-primary"
+            />
+            <Caption>Districts covered</Caption>
+          </View>
+          <View className="w-1/2 gap-1.5 px-2 py-2">
+            <CountUp
+              value={stats.listings}
+              className="font-display text-2xl font-extrabold text-primary"
+            />
+            <Caption>Live listings</Caption>
+          </View>
+          <View className="w-1/2 gap-1.5 px-2 py-2">
+            <CountUp
+              value={stats.agencies}
+              className="font-display text-2xl font-extrabold text-primary"
+            />
+            <Caption>Partner agencies</Caption>
+          </View>
+          <View className="w-1/2 gap-1.5 px-2 py-2">
+            <CountUp
+              value={stats.agents}
+              className="font-display text-2xl font-extrabold text-primary"
+            />
+            <Caption>Agents on the platform</Caption>
+          </View>
         </View>
 
         <View className="gap-3 px-4">
@@ -307,12 +307,32 @@ export default function HomeScreen() {
         </View>
 
         <View className="gap-3 px-4">
+          <ListingSectionHeader title="Property categories" />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            className="-mx-4"
+            contentContainerClassName="gap-3 px-4"
+          >
+            {categories.map((category) => (
+              <View key={category.type} className="w-44">
+                <CategoryTile category={category} />
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+
+        <ViewingJourneySteps />
+
+        <HomeValuePropositions />
+
+        <View className="gap-3 px-4">
           <ListingSectionHeader
             title={t('verifiedAgencies')}
             action={{ label: t('seeAll'), href: '/agencies' }}
           />
           {agencies.map((agency) => (
-            <Link key={agency.id} href={`/agency/${agency.slug}`} asChild>
+            <Link key={agency.id} href={`/agencies/${agency.slug}`} asChild>
               <Card>
                 <CardContent className="flex-row items-center gap-3 p-4">
                   <View className="h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50">
@@ -332,6 +352,9 @@ export default function HomeScreen() {
             </Link>
           ))}
         </View>
+
+        <HomeTestimonials />
+        <HomeFaqSection />
       </ScrollView>
     </SafeAreaView>
   );
